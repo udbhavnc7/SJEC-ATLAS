@@ -26,3 +26,8 @@ if (typeof window !== 'undefined' && (!window.localStorage || typeof window.loca
   Object.defineProperty(window, 'localStorage', { value: memoryStorage, writable: true });
   Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage, writable: true });
 }
+
+if (typeof window !== 'undefined' && typeof window.URL.createObjectURL !== 'function') {
+  window.URL.createObjectURL = () => 'blob:mock';
+  window.URL.revokeObjectURL = () => {};
+}

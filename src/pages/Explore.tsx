@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, MapPin, ChevronUp, ChevronDown, PanelRightClose, PanelRightOpen, Building2, Navigation } from 'lucide-react';
+import {
+  Search,
+  MapPin,
+  ChevronUp,
+  ChevronDown,
+  PanelRightClose,
+  PanelRightOpen,
+  Building2,
+  Navigation,
+  CheckCircle2,
+  X,
+} from 'lucide-react';
 import { dataService } from '@/services/dataService';
-import type { Building, CampusPlace } from '@/types/atlas';
-import { CampusMapView } from '@/components/map/CampusMapView';
+import type { Building, CampusPlace, PlaceCategory, RouteEdge, RouteNode } from '@/types/atlas';
+import { CampusMap } from '@/components/map/CampusMap';
 import { CategoryChips } from '@/components/map/CategoryChips';
+import { StartPointPickerModal } from '@/components/map/StartPointPickerModal';
 import { PlacePreviewCard } from '@/components/places/PlacePreviewCard';
 import { PlaceCard } from '@/components/places/PlaceCard';
 import { Sheet } from '@/components/common/Sheet';
@@ -19,23 +31,49 @@ import { cn } from '@/lib/utils';
 
 type MobileSheetSnap = 'collapsed' | 'half' | 'full';
 
+const SIDEBAR_CATS: Array<{ key: PlaceCategory; label: string }> = [
+  { key: 'food', label: 'Food & Dining' },
+  { key: 'shop', label: 'Shops & Services' },
+  { key: 'department', label: 'Academic Departments' },
+  { key: 'lab', label: 'Labs & Classrooms' },
+  { key: 'hall', label: 'Halls & Venues' },
+  { key: 'facility', label: 'Facilities' },
+];
+
 export default function Explore() {
   const navigate = useNavigate();
-  const { state: urlState, toggleCategory, clearCategories, selectPlace, selectBuilding } = useUrlSync();
+  const {
+    state: urlState,
+    toggleCategory,
+    clearCategories,
+    selectPlace,
+    selectBuilding,
+    setStartNodeId,
+  } = useUrlSync();
   const { isSaved, toggleSave, addRecent } = useSavedPlaces();
 
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [places, setPlaces] = useState<CampusPlace[]>([]);
+  const [routeNodes, setRouteNodes] = useState<RouteNode[]>([]);
+  const [routeEdges, setRouteEdges] = useState<RouteEdge[]>([]);
   const [loading, setLoading] = useState(true);
+
   const [selectedPlace, setSelectedPlace] = useState<CampusPlace | null>(null);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
   const [mobileSnap, setMobileSnap] = useState<MobileSheetSnap>('collapsed');
+  const [startPickerOpen, setStartPickerOpen] = useState(false);
 
   useEffect(() => {
-    Promise.all([dataService.getBuildings(), dataService.getPlaces()]).then(([blds, plcs]) => {
+    Promise.all([
+      dataService.getBuildings(),
+      dataService.getPlaces(),
+      dataService.getRouteGraph(),
+    ]).then(([blds, plcs, graph]) => {
       setBuildings(blds);
       setPlaces(plcs);
+      setRouteNodes(graph.nodes);
+      setRouteEdges(graph.edges);
       setLoading(false);
     });
   }, []);
@@ -57,6 +95,11 @@ export default function Explore() {
       setSelectedBuilding(null);
     }
   }, [urlState.placeId, urlState.buildingId, addRecent]);
+
+  const startNode = useMemo(
+    () => (urlState.startNodeId ? routeNodes.find((n) => n.id === urlState.startNodeId) : undefined),
+    [routeNodes, urlState.startNodeId]
+  );
 
   const filteredPlaces = useMemo(() => {
     if (urlState.categories.length === 0) return places;
@@ -140,12 +183,38 @@ export default function Explore() {
       <div className="relative flex-1 min-h-0 p-3 pb-24 lg:p-4 lg:pb-4 flex flex-col">
         {/* Top Floating Bar */}
         <div className="z-10 flex flex-col gap-2.5 mb-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <h1 className="text-lg font-bold text-ink-primary tracking-tight lg:hidden">SJEC ATLAS</h1>
-              <Badge variant="unavailable" className="shrink-0">
-                <MapPin className="h-3 w-3 mr-1" /> Location unavailable
-              </Badge>
+              {startNode ? (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50 dark:border-green-800/60 dark:bg-green-950/40 px-2.5 py-1 text-xs font-medium text-atlas-confirmed">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => setStartPickerOpen(true)}
+                    className="truncate max-w-[190px] hover:underline"
+                  >
+                    Start: {startNode.label}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStartNodeId(undefined)}
+                    aria-label="Clear starting point"
+                    className="ml-0.5 rounded-full p-0.5 hover:bg-green-200/40"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStartPickerOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-elevated"
+                >
+                  <MapPin className="h-3 w-3 text-ink-muted" />
+                  Location unavailable · Set start
+                </button>
+              )}
             </div>
 
             {!desktopPanelOpen && (
@@ -177,21 +246,25 @@ export default function Explore() {
           />
         </div>
 
-        {/* Interactive Schematic Campus Map */}
+        {/* Interactive Campus Map (MapLibre GL JS with automatic schematic fallback) */}
         <div className="flex-1 min-h-0">
-          <CampusMapView
+          <CampusMap
             buildings={buildings}
             places={places}
+            routeNodes={routeNodes}
+            routeEdges={routeEdges}
             selectedCategories={urlState.categories}
             selectedPlaceId={urlState.placeId}
             selectedBuildingId={urlState.buildingId}
+            startNode={startNode}
             onSelectPlace={handleSelectPlace}
             onSelectBuilding={handleSelectBuilding}
+            onOpenStartPicker={() => setStartPickerOpen(true)}
           />
         </div>
       </div>
 
-      {/* Desktop Contextual Side Panel (380px–420px) */}
+      {/* Desktop Contextual Side Panel (380px–420px, inspired by map.psu.edu) */}
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
@@ -208,6 +281,44 @@ export default function Explore() {
               <PanelRightClose className="h-4 w-4" />
             </button>
           </div>
+
+          {/* Multi-category checkbox filters synced with map & URL */}
+          <div className="border-b border-subtle px-4 py-2.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                Map Layers
+              </span>
+              {urlState.categories.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearCategories}
+                  className="text-[11px] font-medium text-atlas-accent hover:underline"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {SIDEBAR_CATS.map(({ key, label }) => {
+                const checked = urlState.categories.includes(key);
+                return (
+                  <label
+                    key={key}
+                    className="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-ink-secondary hover:bg-elevated cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCategory(key)}
+                      className="rounded border-subtle accent-atlas-accent"
+                    />
+                    <span className="truncate">{label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex-1 overflow-y-auto p-3">{renderPlaceList(true)}</div>
         </aside>
       )}
@@ -259,7 +370,16 @@ export default function Explore() {
           <PlacePreviewCard
             place={selectedPlace}
             isSaved={isSaved(selectedPlace.id)}
+            startNodeId={urlState.startNodeId}
             onToggleSave={() => toggleSave(selectedPlace.id)}
+            onSetAsStart={
+              selectedPlace.routeNodeId
+                ? () => {
+                    setStartNodeId(selectedPlace.routeNodeId);
+                    selectPlace(undefined);
+                  }
+                : undefined
+            }
             onClose={() => selectPlace(undefined)}
           />
         )}
@@ -285,22 +405,40 @@ export default function Explore() {
             </p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" className="min-h-[44px]" onClick={() => navigate(`/building/${selectedBuilding.id}`)}>
-                <Building2 className="h-4 w-4" /> Explore Building
+                <Building2 className="h-4 w-4" /> Explore Floors
               </Button>
               {selectedBuilding.entranceNodeIds[0] && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="min-h-[44px]"
-                  onClick={() => navigate(`/navigate?to=${selectedBuilding.entranceNodeIds[0]}`)}
-                >
-                  <Navigation className="h-4 w-4" /> Get Directions
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-[44px]"
+                    onClick={() => {
+                      const to = selectedBuilding.entranceNodeIds[0];
+                      navigate(urlState.startNodeId ? `/navigate?from=${urlState.startNodeId}&to=${to}` : `/navigate?to=${to}`);
+                    }}
+                  >
+                    <Navigation className="h-4 w-4" /> Get Directions
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-[44px]"
+                    onClick={() => {
+                      setStartNodeId(selectedBuilding.entranceNodeIds[0]);
+                      selectBuilding(undefined);
+                    }}
+                  >
+                    <MapPin className="h-4 w-4 text-atlas-confirmed" /> Set as starting point
+                  </Button>
+                </>
               )}
             </div>
             {buildingPlaces.length > 0 && (
               <div className="pt-2 border-t border-subtle space-y-2">
-                <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide">Inside {selectedBuilding.abbreviation}</h4>
+                <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide">
+                  Inside {selectedBuilding.abbreviation}
+                </h4>
                 <div className="flex flex-col gap-2">
                   {buildingPlaces.map((bp) => (
                     <PlaceCard
@@ -320,6 +458,16 @@ export default function Explore() {
           </Card>
         )}
       </Sheet>
+
+      {/* Manual Starting Point Picker Modal */}
+      <StartPointPickerModal
+        open={startPickerOpen}
+        nodes={routeNodes}
+        currentStartNodeId={urlState.startNodeId}
+        onSelectStartNode={(id) => setStartNodeId(id)}
+        onClearStartNode={() => setStartNodeId(undefined)}
+        onClose={() => setStartPickerOpen(false)}
+      />
     </div>
   );
 }

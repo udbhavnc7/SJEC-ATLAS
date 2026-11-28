@@ -44,5 +44,18 @@ export function useUrlSync() {
     [updateState]
   );
 
-  return { state, updateState, toggleCategory, clearCategories, selectPlace, selectBuilding };
+  const setStartNodeId = useCallback(
+    (startNodeId: string | undefined) => updateState({ startNodeId }),
+    [updateState]
+  );
+
+  return {
+    state,
+    updateState,
+    toggleCategory,
+    clearCategories,
+    selectPlace,
+    selectBuilding,
+    setStartNodeId,
+  };
 }
