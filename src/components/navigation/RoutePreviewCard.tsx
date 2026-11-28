@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Footprints, Play, ShieldAlert, ArrowRight, Building2, Layers } from 'lucide-react';
+import type { ComputedRoute } from '@/types/navigation';
+import { Card } from '@/components/common/Card';
+import { Badge } from '@/components/common/Badge';
+import { Button } from '@/components/common/Button';
+import { EmptyState } from '@/components/common/EmptyState';
+
+interface Props {
+  route: ComputedRoute;
+  onStartNavigation: () => void;
+}
+
+export function RoutePreviewCard({ route, onStartNavigation }: Props) {
+  const [stepsExpanded, setStepsExpanded] = useState(true);
+
+  if (route.status === 'same_node') {
+    return (
+      <Card>
+        <EmptyState
+          title="You are already at this location"
+          description="Pick a different origin or destination to view walking directions."
+          className="py-8"
+        />
+      </Card>
+    );
+  }
+
+  if (route.status === 'no_verified_path') {
+    return (
+      <Card>
+        <EmptyState
+          icon={ShieldAlert}
+          title="No verified path available"
+          description="No connected route exists under the selected constraint. Try switching preference (e.g., Fastest)."
+          className="py-8"
+        />
+      </Card>
+    );
+  }
+
+  const outdoorSteps = route.steps.filter((s) => s.environment === 'outdoor').length;
+  const indoorSteps = route.steps.filter((s) => s.environment === 'indoor').length;
+  const floorTransitions = route.steps.filter((s) => s.transitionType === 'floor_change').length;
+  const buildingEnters = route.steps.filter((s) => s.transitionType === 'enter_building').length;
+
+  return (
+    <Card className="space-y-4">
+      {/* Summary Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex items-baseline gap-2">
+            <span className="tabular-nums text-2xl font-bold text-ink-primary">
+              {route.totalDistanceMeters} m
+            </span>
+            {route.estimatedWalkMinutes !== null && (
+              <span className="tabular-nums text-sm text-ink-secondary">
+                · ~{route.estimatedWalkMinutes} min walk
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-xs">
+            {outdoorSteps > 0 && (
+              <Badge variant="default" className="tabular-nums">
+                <Footprints className="h-3 w-3 mr-1" /> {outdoorSteps} outdoor
+              </Badge>
+            )}
+            {buildingEnters > 0 && (
+              <Badge variant="department" className="tabular-nums">
+                <Building2 className="h-3 w-3 mr-1" /> Enter building
+              </Badge>
+            )}
+            {floorTransitions > 0 && (
+              <Badge variant="lab" className="tabular-nums">
+                <Layers className="h-3 w-3 mr-1" /> {floorTransitions} floor change
+              </Badge>
+            )}
+            {indoorSteps > 0 && (
+              <Badge variant="default" className="tabular-nums">
+                {indoorSteps} indoor
+              </Badge>
+            )}
+            {route.isVerifiedStepFree && <Badge variant="confirmed">Verified Step-Free</Badge>}
+          </div>
+        </div>
+
+        <Button className="min-h-[46px] w-full sm:w-auto" onClick={onStartNavigation}>
+          <Play className="h-4 w-4" /> Start Navigation
+        </Button>
+      </div>
+
+      {/* Honest Unverified Segment Notice */}
+      {route.hasUnverifiedSegments && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/30 p-2.5 text-xs text-amber-800 dark:text-amber-200">
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>Includes sample/unverified route segments pending physical campus survey. Follow campus signage.</span>
+        </div>
+      )}
+
+      {/* Expandable Step List */}
+      <div className="border-t border-subtle pt-3">
+        <button
+          type="button"
+          onClick={() => setStepsExpanded((prev) => !prev)}
+          className="flex w-full items-center justify-between text-xs font-semibold text-ink-secondary hover:text-ink-primary min-h-[36px]"
+        >
+          <span>Step-by-step directions ({route.steps.length} steps)</span>
+          {stepsExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+
+        {stepsExpanded && (
+          <ol className="mt-2 space-y-2">
+            {route.steps.map((step) => (
+              <li
+                key={step.index}
+                className="flex items-start gap-2.5 rounded-lg bg-elevated/60 p-2.5 text-xs"
+              >
+                <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface border border-subtle font-semibold text-ink-primary">
+                  {step.index}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm text-ink-primary">{step.instruction}</p>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+                    <span className="tabular-nums">{step.distanceMeters} m</span>
+                    <span className="capitalize">{step.environment}</span>
+                    {step.transitionType && (
+                      <span className="inline-flex items-center gap-0.5 text-atlas-accent font-medium capitalize">
+                        <ArrowRight className="h-3 w-3" /> {step.transitionType.replace('_', ' ')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </Card>
+  );
+}

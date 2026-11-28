@@ -1,0 +1,69 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, Navigation, X, DoorOpen } from 'lucide-react';
+import type { Room } from '@/types/atlas';
+import { Card } from '@/components/common/Card';
+import { Badge } from '@/components/common/Badge';
+import { Button } from '@/components/common/Button';
+import { VerificationBadge } from '@/components/common/VerificationBadge';
+
+interface Props {
+  room: Room;
+  floorLabel?: string;
+  onClose: () => void;
+}
+
+export function RoomPopover({ room, floorLabel, onClose }: Props) {
+  const navigate = useNavigate();
+
+  return (
+    <Card className="space-y-3 border-atlas-accent/40">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <DoorOpen className="h-4 w-4 text-atlas-accent shrink-0" />
+            <h3 className="text-sm font-semibold text-ink-primary truncate">
+              {room.roomNumber ? `Room ${room.roomNumber} — ${room.name}` : room.name}
+            </h3>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <Badge variant="lab" className="capitalize">
+              {room.type.replace('_', ' ')}
+            </Badge>
+            {floorLabel && <span className="text-xs text-ink-muted">{floorLabel}</span>}
+            <VerificationBadge status={room.verification.status} compact />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close room details"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink-primary"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {room.description && <p className="text-xs text-ink-secondary">{room.description}</p>}
+
+      <div className="flex flex-wrap gap-2">
+        {room.entranceNodeId && (
+          <Button
+            size="sm"
+            className="min-h-[44px]"
+            onClick={() => navigate(`/navigate?to=${room.entranceNodeId}`)}
+          >
+            <Navigation className="h-4 w-4" /> Navigate to Room
+          </Button>
+        )}
+        {room.placeId && (
+          <Link
+            to={`/place/${room.placeId}`}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-subtle px-3 min-h-[44px] text-xs font-medium text-ink-primary hover:bg-elevated"
+          >
+            <Eye className="h-4 w-4" /> View Full Details
+          </Link>
+        )}
+      </div>
+    </Card>
+  );
+}

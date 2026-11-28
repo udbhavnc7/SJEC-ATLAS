@@ -75,3 +75,81 @@
 
 ## Next: Phase 1 Sprint 1B
 Universal Search UI, Directory, Department Profiles, Staff Profiles, Saved enhancements, and Settings routing preferences.
+
+---
+
+## Phase 1 Sprint 1B — Universal Search, Directory, Departments, Staff & Saved/Settings ✅
+
+**Completed:** 2026-11-29
+**Status:** Automated checks pass; live Chrome DevTools QA blocked (Chrome remote debugging unavailable)
+
+### Deliverables
+
+#### Pure TypeScript Search Engine (`src/engines/search/`)
+- Enhanced `scoreMatch` for single- and multi-word fuzzy typo matching (`"lasii"`, `"auditorum"`, `"statonery"`, `"Prerena"`), exact/prefix matching (`"3502"`, `"CSE"`, `"AB3"`), alias matching (`"NoSQL Lab"`), and need-tag matching (`"printing"`, `"lunch"`, `"something to drink"`, `"contact CSE"`).
+- Expanded `src/engines/search/__tests__/searchEngine.test.ts` (5 tests including `entityFilter` and `categoryFilter`).
+
+#### Universal Search (`src/pages/Search.tsx`, `src/components/search/`)
+- `SearchBar` (auto-focused, clear button), `NeedTagChips` (`Printing`, `Food & Drinks`, `Labs`, `Auditoriums`, `CSE Office`), `SearchResults` with entity/category icons, `VerificationBadge`, and quick `Directions` buttons.
+- Entity filter pills (`All`, `Buildings`, `Rooms`, `Shops & Food`, `Departments`, `Staff`, `Facilities`), URL query sync (`?q=...`), and `localStorage` recent searches (`useRecentSearches.ts`).
+
+#### Directory (`src/pages/Directory.tsx`)
+- All 8 PRD Section 7.7 groups (`Food & Drinks`, `Shops & Services`, `Academic Departments`, `Faculty & Staff`, `Laboratories & Classrooms`, `Facilities`, `Halls & Event Venues`, `Sports & Recreation`).
+- Inline filter input, group counts, `View on Map` category links (`/?cat=...`), and `List / View on Map` toggle.
+
+#### Department & Staff Profiles (`src/pages/DepartmentDetails.tsx`, `src/pages/StaffDetails.tsx`, `src/components/departments/`)
+- `DepartmentCard`, `StaffCard`, `OfficialContactBlock` (renders `mailto:` / `tel:` ONLY when published; never renders fake Call buttons; offers department email fallback when appropriate).
+- Department profile (`/department/:deptId`): official name/abbreviation, office building/floor link, `Navigate to Department Office`, HOD highlight card, searchable staff list.
+- Staff profile (`/staff/:staffId`): designation, department link, office location, specializations, approved institutional contacts only.
+
+#### Saved & Settings (`src/pages/Saved.tsx`, `src/pages/Settings.tsx`, `src/hooks/usePreferences.ts`)
+- `Saved`: `Saved` + `Recent` tabs with counts, quick `Directions`, individual `Remove`, and `Clear recent`.
+- `Settings`: Theme toggle, Default Routing Preference (`Fastest`, `Avoid stairs`, `Avoid lifts`, `Covered`), Step-Length Calibration (`0.50 m`–`1.00 m`, default `0.70 m`), Reduced Motion switch (`.reduce-motion`), and About/Data Sources block.
+
+### Known Placeholders / Sample Records
+- `dept-cse` and `staff-sample-hod-cse` are `sample_placeholder` records with no published emails or work phones.
+- Empty directory groups (`Facilities`, `Sports & Recreation`) display `"No verified entries yet — pending campus survey"`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (51/51 tests across 5 files: `astar.test.ts`, `dataIntegrity.test.ts`, `searchEngine.test.ts`, `sprint1a.test.tsx`, `sprint1b.test.tsx`)
+- `npm run validate:data` — passed
+- `npm run build` — passed (`tsc -b && vite build`)
+
+---
+
+## Next: Phase 1 Sprint 1C
+Building Overview (`/building/:buildingId`), Interactive SVG Indoor Floor Explorer (`SvgFloorViewer`), Route Preview, and Active Navigation HUD (`/navigate`) + `verify-atlas-ui` audit.
+
+---
+
+## Phase 1 Sprint 1C — Building Overview, Interactive Indoor Floor Explorer & Navigation UI Shell ✅
+
+**Completed:** 2026-11-29
+**Status:** Phase 1 complete (automated checks pass; live Chrome DevTools QA blocked on host)
+
+### Deliverables
+
+#### Building Overview & Indoor Floor Explorer (`src/pages/Building.tsx`, `src/components/buildings/`)
+- **Building Overview (`/building/:buildingId`):** Name, abbreviation, verification badge, entrance summary, honest accessibility status (`"Accessible entrance survey pending"` when unverified), departments & places housed inside, `Explore Floors` and `Navigate Here` CTAs.
+- **FloorSelector (`FloorSelector.tsx`):** Preserves exact SJEC floor labels per building (`Basement`, `Ground Floor`, `Floor 5`, `Floor 7`) with URL sync (`?floor=...&room=...`).
+- **SvgFloorViewer (`SvgFloorViewer.tsx`):** Lazy-fetches SVG floor plans from `public/floors/`, supports zoom (`+`/`-`/wheel/Reset), drag pan, clickable `[data-room-id]` polygons, accessible room chips, visual legend, and honest fallback (`"Indoor SVG floor plan pending physical campus survey"`) for unmapped floors/buildings (`AB-III Floor 7`, `Admin`).
+- **RoomPopover (`RoomPopover.tsx`):** Room number/name, type badge, `Navigate to Room` (`room.entranceNodeId`), and `View Full Details` (`room.placeId`).
+
+#### Route Planner, Preview & Active Navigation HUD (`src/pages/Navigation.tsx`, `src/components/navigation/`)
+- **RoutePlannerBar:** Origin/destination node pickers, Swap (`⇅`) button, URL deep-link sync (`?from=...&to=...&mode=...`), and preference chips (`Fastest`, `Avoid stairs`, `Avoid lifts`, `Covered (unsurveyed)` disabled honestly when no covered outdoor edges exist).
+- **RoutePreviewCard:** Wired to pure TypeScript `computeRoute()` (`src/engines/routing/astar.ts`) showing distance (`tabular-nums`), walk estimate, outdoor/indoor/floor transition badges, unverified segment notice, expandable step list, and `Start Navigation`.
+- **ActiveNavHUD:** Distraction-free full-screen overlay hiding bottom nav/chrome, showing prominent next instruction + distance, Prev/Next step controls, 3-state Location Confidence badge (`Location confirmed` / `Estimated location` / `Location unavailable`), `"I'm on <Floor>"` quick confirmation pill, collapsible `StepCalibrator` (`0.50 m`–`1.00 m`, `Firm`/`Normal`/`Light` sensitivity, `+1 step`), and `"I'm lost / Confirm location"` trigger.
+- **LostRecoveryModal:** Allows confirming a landmark or QR checkpoint code/URL (`parseQrCheckpointInput`) to anchor position (`confirmed`) and recalculate A* from the confirmed node.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (54/54 tests across 6 files: `astar.test.ts`, `dataIntegrity.test.ts`, `searchEngine.test.ts`, `sprint1a.test.tsx`, `sprint1b.test.tsx`, `sprint1c.test.tsx`)
+- `npm run validate:data` — passed
+- `npm run build` — passed (`tsc -b && vite build`)
+- `src/engines/` purity check — zero React imports
+
+---
+
+## Next: Phase 2 — Real Outdoor Campus Map (MapLibre GL JS)
+Replace schematic `<CampusMapView />` with MapLibre GL JS centered on SJEC Mangaluru, GeoJSON footprints, style switcher (Standard / Satellite / Dark), and manual starting-point selection.
