@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Bookmark as BookmarkIcon, Clock, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Bookmark as BookmarkIcon, Clock, Navigation, Trash2, X } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import type { CampusPlace } from '@/types/atlas';
 import { EmptyState } from '@/components/common/EmptyState';
-import { PlaceCard } from '@/components/places/PlaceCard';
+import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { Button } from '@/components/common/Button';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { cn } from '@/lib/utils';
@@ -11,7 +12,8 @@ import { cn } from '@/lib/utils';
 type Tab = 'saved' | 'recent';
 
 export default function Saved() {
-  const { saved, recent, toggleSave, isSaved, clearRecent } = useSavedPlaces();
+  const navigate = useNavigate();
+  const { saved, recent, removeSaved, clearRecent } = useSavedPlaces();
   const [tab, setTab] = useState<Tab>('saved');
   const [allPlaces, setAllPlaces] = useState<CampusPlace[]>([]);
 
@@ -21,7 +23,7 @@ export default function Saved() {
 
   const list = tab === 'saved' ? saved : recent;
   const places = list
-    .map(id => allPlaces.find(p => p.id === id))
+    .map((id) => allPlaces.find((p) => p.id === id))
     .filter((p): p is CampusPlace => !!p);
 
   return (
@@ -29,18 +31,27 @@ export default function Saved() {
       <h1 className="text-xl font-bold text-ink-primary">Saved & Recent</h1>
 
       <div className="flex gap-2">
-        {(['saved', 'recent'] as Tab[]).map(t => (
+        {(['saved', 'recent'] as Tab[]).map((t) => (
           <button
             key={t}
+            type="button"
             onClick={() => setTab(t)}
             className={cn(
-              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors capitalize',
+              'inline-flex items-center gap-1.5 rounded-full px-4 min-h-[44px] text-sm font-medium transition-colors',
               tab === t
                 ? 'bg-atlas-accent text-white'
-                : 'bg-elevated text-ink-secondary border border-subtle'
+                : 'bg-elevated text-ink-secondary border border-subtle hover:bg-surface'
             )}
           >
-            {t === 'saved' ? <><BookmarkIcon className="inline h-3.5 w-3.5 mr-1" />Saved</> : <><Clock className="inline h-3.5 w-3.5 mr-1" />Recent</>}
+            {t === 'saved' ? (
+              <>
+                <BookmarkIcon className="h-4 w-4" /> Saved ({saved.length})
+              </>
+            ) : (
+              <>
+                <Clock className="h-4 w-4" /> Recent ({recent.length})
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -49,23 +60,66 @@ export default function Saved() {
         <EmptyState
           icon={tab === 'saved' ? BookmarkIcon : Clock}
           title={tab === 'saved' ? 'No saved places' : 'No recent views'}
-          description={tab === 'saved' ? 'Tap the bookmark icon on any place to save it.' : 'Places you view will appear here.'}
-        />
+          description={
+            tab === 'saved'
+              ? 'Tap the bookmark icon on any place to save it here for quick access.'
+              : 'Places you view will appear here automatically.'
+          }
+        >
+          <Button variant="outline" size="sm" onClick={() => navigate('/')}>
+            Explore Campus
+          </Button>
+        </EmptyState>
       ) : (
         <>
           {tab === 'recent' && (
-            <Button variant="ghost" size="sm" onClick={clearRecent}>
-              <Trash2 className="h-3.5 w-3.5" /> Clear recent
-            </Button>
+            <div className="flex justify-end">
+              <Button variant="ghost" size="sm" onClick={clearRecent}>
+                <Trash2 className="h-3.5 w-3.5" /> Clear recent
+              </Button>
+            </div>
           )}
           <div className="flex flex-col gap-2">
-            {places.map(p => (
-              <PlaceCard
+            {places.map((p) => (
+              <div
                 key={p.id}
-                place={p}
-                isSaved={isSaved(p.id)}
-                onToggleSave={(e) => { e.preventDefault(); toggleSave(p.id); }}
-              />
+                className="flex items-center gap-2 rounded-card border border-subtle bg-surface p-3"
+              >
+                <Link to={`/place/${p.id}`} className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-medium text-ink-primary truncate">{p.name}</span>
+                    <VerificationBadge status={p.verification.status} compact />
+                  </div>
+                  <p className="mt-0.5 text-xs text-ink-muted truncate">
+                    {p.landmarkNote ?? p.shortDescription ?? p.category}
+                  </p>
+                </Link>
+
+                {p.routeNodeId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 min-h-[44px]"
+                    aria-label={`Directions to ${p.name}`}
+                    onClick={() => navigate(`/navigate?to=${p.routeNodeId}`)}
+                  >
+                    <Navigation className="h-4 w-4" />
+                    <span className="hidden sm:inline">Directions</span>
+                  </Button>
+                )}
+
+                {tab === 'saved' && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="shrink-0 min-h-[44px] min-w-[44px] px-2"
+                    aria-label={`Remove ${p.name} from saved`}
+                    onClick={() => removeSaved(p.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
             ))}
           </div>
         </>

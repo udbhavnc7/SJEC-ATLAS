@@ -13,13 +13,36 @@ describe('SJEC ATLAS Universal Search Engine', () => {
     expect(byAlias.some((r) => r.entityId === 'rm-ab3-3502')).toBe(true);
   });
 
-  it('finds Stationery Shop via search-by-need tag "printing"', () => {
-    const res = runUniversalSearch(index, { text: 'printing' });
-    expect(res.some((r) => r.entityId === 'plc-stationery')).toBe(true);
+  it('finds CSE department and AB-III building by abbreviations', () => {
+    const cse = runUniversalSearch(index, { text: 'CSE' });
+    expect(cse.some((r) => r.entityType === 'department' && r.entityId === 'dept-cse')).toBe(true);
+
+    const ab3 = runUniversalSearch(index, { text: 'AB3' });
+    expect(ab3.some((r) => r.entityType === 'building' && r.entityId === 'bld-ab3')).toBe(true);
   });
 
-  it('tolerates minor spelling typos', () => {
-    const res = runUniversalSearch(index, { text: 'Prerena' });
-    expect(res.some((r) => r.title.includes('Prerana'))).toBe(true);
+  it('finds destinations via search-by-need tags ("printing", "lunch", "something to drink", "contact CSE")', () => {
+    expect(runUniversalSearch(index, { text: 'printing' }).some((r) => r.entityId === 'plc-stationery')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'lunch' }).some((r) => r.entityId === 'plc-canteen')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'something to drink' }).some((r) => r.entityId === 'plc-lassi-cafe')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'contact CSE' }).some((r) => r.entityId === 'dept-cse')).toBe(true);
+  });
+
+  it('tolerates minor spelling typos ("lasii", "auditorum", "statonery", "Prerena")', () => {
+    expect(runUniversalSearch(index, { text: 'lasii' }).some((r) => r.entityId === 'plc-lassi-cafe')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'auditorum' }).some((r) => r.entityId === 'plc-kalam-auditorium')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'statonery' }).some((r) => r.entityId === 'plc-stationery')).toBe(true);
+    expect(runUniversalSearch(index, { text: 'Prerena' }).some((r) => r.title.includes('Prerana'))).toBe(true);
+  });
+
+  it('respects entityFilter and categoryFilter', () => {
+    const onlyBuildings = runUniversalSearch(index, { text: 'AB', entityFilter: 'building' });
+    expect(onlyBuildings.every((r) => r.entityType === 'building')).toBe(true);
+
+    const onlyFood = runUniversalSearch(index, { text: 'lassi', entityFilter: 'place', categoryFilter: ['food'] });
+    expect(onlyFood.every((r) => r.category === 'food')).toBe(true);
+
+    const emptyFood = runUniversalSearch(index, { text: 'stationery', entityFilter: 'place', categoryFilter: ['food'] });
+    expect(emptyFood).toEqual([]);
   });
 });

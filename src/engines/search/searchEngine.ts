@@ -58,31 +58,39 @@ function scoreMatch(
   for (const alias of aliasFields) {
     const a = normalize(alias);
     if (!a) continue;
-    if (a === queryNorm || a.includes(queryNorm) || queryNorm.includes(a)) {
+    if (a === queryNorm) return { score: 92, matchedBy: 'alias' };
+    if (a.includes(queryNorm) || queryNorm.includes(a)) {
       return { score: 80, matchedBy: 'alias' };
     }
   }
 
-  const queryTokens = queryNorm.split(' ');
+  const queryTokens = queryNorm.split(' ').filter(Boolean);
   for (const tag of needTags) {
     const t = normalize(tag);
     if (!t) continue;
-    if (t === queryNorm || queryNorm.includes(t) || queryTokens.includes(t)) {
+    if (t === queryNorm || queryNorm.includes(t) || t.includes(queryNorm) || queryTokens.includes(t)) {
       return { score: 70, matchedBy: 'need_tag' };
     }
   }
 
-  // Fuzzy token fallback (handles 1-2 character typos)
-  for (const field of [...primaryFields, ...aliasFields]) {
-    const tokens = normalize(field).split(' ');
-    for (const token of tokens) {
-      if (token.length < 3 || queryNorm.length < 3) continue;
-      const dist = levenshtein(queryNorm, token);
-      const maxAllowed = queryNorm.length >= 6 ? 2 : 1;
+  // Fuzzy token fallback (handles 1-2 character typos on single or multi-word queries)
+  const candidateTokens = [...primaryFields, ...aliasFields, ...needTags]
+    .flatMap((field) => normalize(field).split(' '))
+    .filter((token) => token.length >= 3);
+
+  let bestFuzzyScore = 0;
+  for (const qToken of queryTokens) {
+    if (qToken.length < 3) continue;
+    const maxAllowed = qToken.length >= 6 ? 2 : 1;
+    for (const token of candidateTokens) {
+      const dist = levenshtein(qToken, token);
       if (dist <= maxAllowed) {
-        return { score: 55 - dist * 10, matchedBy: 'fuzzy' };
+        bestFuzzyScore = Math.max(bestFuzzyScore, 55 - dist * 10);
       }
     }
+  }
+  if (bestFuzzyScore > 0) {
+    return { score: bestFuzzyScore, matchedBy: 'fuzzy' };
   }
 
   return null;
@@ -97,6 +105,7 @@ export function runUniversalSearch(
 
   const buildingMap = new Map(index.buildings.map((b) => [b.id, b]));
   const floorMap = new Map(index.floors.map((f) => [f.id, f]));
+  const departmentMap = new Map(index.departments.map((d) => [d.id, d]));
   const aliasByKey = new Map<string, SearchAlias>();
   for (const a of index.aliases) {
     aliasByKey.set(`${a.entityType}:${a.entityId}`, a);
@@ -200,13 +209,17 @@ export function runUniversalSearch(
         aliasRec?.needTags ?? []
       );
       if (match) {
+        const bld = dept.buildingId ? buildingMap.get(dept.buildingId) : undefined;
+        const flr = dept.floorId ? floorMap.get(dept.floorId) : undefined;
         results.push({
           id: `department:${dept.id}`,
           entityType: 'department',
           entityId: dept.id,
           title: `${dept.officialName} (${dept.abbreviation})`,
-          subtitle: dept.officialEmail ?? 'Academic Department',
+          subtitle: dept.officialEmail ?? ([bld?.abbreviation, flr?.label].filter(Boolean).join(' · ') || 'Academic Department'),
           category: 'department',
+          buildingLabel: bld?.abbreviation,
+          floorLabel: flr?.label,
           canonicalPath: `/department/${dept.id}`,
           verificationStatus: dept.verification.status,
           ...match,
@@ -219,19 +232,24 @@ export function runUniversalSearch(
     for (const member of index.staff) {
       if (member.visibilityStatus !== 'public') continue;
       const aliasRec = aliasByKey.get(`staff:${member.id}`);
+      const dept = departmentMap.get(member.departmentId);
       const match = scoreMatch(
         queryNorm,
-        [member.name, member.designation, ...(member.specializations ?? [])],
+        [member.name, member.designation, dept?.abbreviation ?? '', ...(member.specializations ?? [])],
         aliasRec?.aliases ?? [],
         aliasRec?.needTags ?? []
       );
       if (match) {
+        const bld = member.officeBuildingId ? buildingMap.get(member.officeBuildingId) : undefined;
+        const flr = member.officeFloorId ? floorMap.get(member.officeFloorId) : undefined;
         results.push({
           id: `staff:${member.id}`,
           entityType: 'staff',
           entityId: member.id,
           title: member.name,
-          subtitle: member.designation,
+          subtitle: [member.designation, dept?.abbreviation].filter(Boolean).join(' · '),
+          buildingLabel: bld?.abbreviation,
+          floorLabel: flr?.label,
           canonicalPath: `/staff/${member.id}`,
           verificationStatus: member.verification.status,
           ...match,
