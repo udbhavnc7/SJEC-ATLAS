@@ -39,19 +39,19 @@ export function PlacePreviewCard({ place, isSaved, onToggleSave }: Props) {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => navigate(`/place/${place.id}`)}>
+        {place.routeNodeId && (
+          <Button size="sm" className="min-h-[44px]" onClick={() => navigate(`/navigate?to=${place.routeNodeId}`)}>
+            <Navigation className="h-4 w-4" /> Get Directions
+          </Button>
+        )}
+        <Button variant="outline" size="sm" className="min-h-[44px]" onClick={() => navigate(`/place/${place.id}`)}>
           <Eye className="h-4 w-4" /> View Details
         </Button>
-        <Button variant="outline" size="sm" onClick={onToggleSave}>
-          {isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+        <Button variant="outline" size="sm" className="min-h-[44px]" onClick={onToggleSave}>
+          {isSaved ? <BookmarkCheck className="h-4 w-4 text-atlas-accent" /> : <Bookmark className="h-4 w-4" />}
           {isSaved ? 'Saved' : 'Save'}
         </Button>
         <ShareButton url={`${window.location.origin}/place/${place.id}`} title={place.name} />
-        {place.routeNodeId && (
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/navigate?to=${place.routeNodeId}`)}>
-            <Navigation className="h-4 w-4" /> Directions
-          </Button>
-        )}
       </div>
     </Card>
   );

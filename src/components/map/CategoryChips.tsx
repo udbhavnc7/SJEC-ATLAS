@@ -19,31 +19,33 @@ const chips: CategoryChip[] = [
 interface Props {
   selected: PlaceCategory[];
   onToggle: (cat: PlaceCategory) => void;
+  onClearAll: () => void;
 }
 
-export function CategoryChips({ selected, onToggle }: Props) {
+export function CategoryChips({ selected, onToggle, onClearAll }: Props) {
   const isAll = selected.length === 0;
 
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="Filter places by category">
       {chips.map(({ key, label }) => {
         const active = key === 'all' ? isAll : selected.includes(key as PlaceCategory);
         return (
           <button
             key={key}
+            type="button"
+            aria-pressed={active}
             onClick={() => {
               if (key === 'all') {
-                // Clear all filters — handled by parent via empty array
-                if (!isAll) onToggle(selected[0]);
+                onClearAll();
               } else {
                 onToggle(key as PlaceCategory);
               }
             }}
             className={cn(
-              'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
+              'shrink-0 min-h-[44px] rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shadow-sm',
               active
-                ? 'bg-atlas-accent text-white shadow-sm'
-                : 'bg-elevated text-ink-secondary hover:bg-surface border border-subtle'
+                ? 'bg-atlas-accent text-white'
+                : 'bg-surface/95 text-ink-secondary hover:bg-elevated border border-subtle backdrop-blur-sm'
             )}
           >
             {label}

@@ -23,17 +23,26 @@ export function useUrlSync() {
   const toggleCategory = useCallback(
     (cat: PlaceCategory) => {
       const cats = state.categories.includes(cat)
-        ? state.categories.filter(c => c !== cat)
+        ? state.categories.filter((c) => c !== cat)
         : [...state.categories, cat];
       updateState({ categories: cats });
     },
     [state.categories, updateState]
   );
 
+  const clearCategories = useCallback(() => {
+    updateState({ categories: [] });
+  }, [updateState]);
+
   const selectPlace = useCallback(
-    (placeId: string | undefined) => updateState({ placeId }),
+    (placeId: string | undefined) => updateState({ placeId, buildingId: undefined }),
     [updateState]
   );
 
-  return { state, updateState, toggleCategory, selectPlace };
+  const selectBuilding = useCallback(
+    (buildingId: string | undefined) => updateState({ buildingId, placeId: undefined }),
+    [updateState]
+  );
+
+  return { state, updateState, toggleCategory, clearCategories, selectPlace, selectBuilding };
 }

@@ -25,7 +25,7 @@ export function ShareButton({ url, title, size = 'sm' }: Props) {
   }, [url, title]);
 
   return (
-    <Button variant="outline" size={size} onClick={handleShare}>
+    <Button variant="outline" size={size} className="min-h-[44px]" onClick={handleShare}>
       {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
       {copied ? 'Copied!' : 'Share'}
     </Button>
