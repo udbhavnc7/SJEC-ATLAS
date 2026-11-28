@@ -184,3 +184,33 @@ Replace schematic `<CampusMapView />` with MapLibre GL JS centered on SJEC Manga
 
 ## Next: Phase 3 — Indoor Mapping & Verified Directory Data
 Production SVG floor overlays, surveyed campus data import (`import-campus-survey` skill), and multi-floor building completion.
+
+---
+
+## Phase 3 — Indoor Mapping, Validation Pipeline & Root README ✅
+
+**Completed:** 2026-11-29
+**Status:** Automated checks pass; sample/seed records remain honestly tagged until campus survey workbook rows are imported
+
+### Deliverables
+- **Root Documentation (`README.md`):** Concise project README covering outdoor MapLibre map, indoor per-building floor coverage, truthful verification tags, URL deep-links, file layout, commands, and OpenStreetMap ODbL attribution.
+- **Production SVG Floor Viewer (`src/components/buildings/SvgFloorViewer.tsx`, `RoomPopover.tsx`, `Building.tsx`):**
+  - 2-finger pinch-to-zoom, mouse wheel zoom, drag pan, `+`/`-`/`Fit to screen` controls.
+  - Dynamic `<g id="layer-route-overlay">` rendered in exact `svgViewBox` space on top of the floor SVG.
+  - Auto-focus & pulse ring highlight on deep-linked rooms (`?floor=...&room=...`) + department links in `RoomPopover`.
+- **Zod Schemas & Validation CLI (`src/types/schemas.ts`, `scripts/validate-data.ts`):**
+  - Strict Zod schema validation across all 12 entity collections (`StaffMemberSchema` strict privacy guard).
+  - Duplicate ID checks, full referential integrity, SVG `layer-rooms` + `svgElementId` presence verification, truthfulness guard (`sample_placeholder` cannot be `verified`), and `%` Campus Verification Coverage Report (including Menu Prices %).
+- **Survey CSV Import Helper (`scripts/import-survey.ts` + `src/data/__tests__/importSurvey.test.ts`):**
+  - Parses `rooms_survey.csv` and `shops_menus_survey.csv`, enforcing `price: null` for blank prices and explicit `VerificationStatus`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (65/65 tests across 9 files)
+- `npm run validate:data` — passed (Zod, referential integrity, privacy, SVG bindings)
+- `npm run build` — passed
+
+---
+
+## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
+Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.

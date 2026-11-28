@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Plus, Minus, RotateCcw, Layers } from 'lucide-react';
 import type { Floor, Room } from '@/types/atlas';
 import { HonestFallback } from '@/components/common/HonestFallback';
-import { cn } from '@/lib/utils';
+import { cn, resolvePublicAssetUrl } from '@/lib/utils';
 
 interface Props {
   floor: Floor;
@@ -53,7 +53,7 @@ export function SvgFloorViewer({
     setLoading(true);
     setSvgError(false);
 
-    fetch(floor.svgAssetPath)
+    fetch(resolvePublicAssetUrl(floor.svgAssetPath))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();

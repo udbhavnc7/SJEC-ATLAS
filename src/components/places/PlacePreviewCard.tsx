@@ -7,6 +7,7 @@ import { Button } from '@/components/common/Button';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { ShareButton } from '@/components/common/ShareButton';
 import { HonestFallback } from '@/components/common/HonestFallback';
+import { resolvePublicAssetUrl } from '@/lib/utils';
 
 interface Props {
   place: CampusPlace;
@@ -75,7 +76,7 @@ export function PlacePreviewCard({
           {isSaved ? <BookmarkCheck className="h-4 w-4 text-atlas-accent" /> : <Bookmark className="h-4 w-4" />}
           {isSaved ? 'Saved' : 'Save'}
         </Button>
-        <ShareButton url={`${window.location.origin}/place/${place.id}`} title={place.name} />
+        <ShareButton url={`${window.location.origin}${resolvePublicAssetUrl(`place/${place.id}`)}`} title={place.name} />
       </div>
     </Card>
   );
