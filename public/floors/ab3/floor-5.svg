@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Academic Block III Fifth Floor Schematic Template">
+  <g id="layer-shell">
+    <rect x="40" y="40" width="720" height="420" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3" />
+    <text x="58" y="445" font-family="Inter, sans-serif" font-size="11" fill="#64748B">SCHEMATIC TEMPLATE — REPLACE WITH SURVEYED AB-III FLOOR 5 PLAN</text>
+  </g>
+  <g id="layer-corridors">
+    <rect x="65" y="210" width="670" height="80" rx="8" fill="#E2E8F0" />
+  </g>
+  <g id="layer-rooms">
+    <rect id="rm-ab3-3502" data-room-id="rm-ab3-3502" data-room-type="lab" x="75" y="65" width="210" height="125" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access">
+    <rect id="conn-ab3-5-stairs" data-connector-type="stairs" x="520" y="215" width="80" height="70" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" />
+    <rect id="conn-ab3-5-lift" data-connector-type="elevator" x="520" y="105" width="80" height="70" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2" />
+  </g>
+  <g id="layer-facilities">
+    <rect id="fac-ab3-5-restroom" data-facility-type="restroom" x="640" y="105" width="85" height="70" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="180" y="118" font-size="14" font-weight="700" fill="#4C1D95">Room 3502</text>
+    <text x="180" y="138" font-size="12" fill="#5B21B6">CS01 / NoSQL / SSCD Lab</text>
+    <text x="560" y="254" font-size="12" font-weight="600" fill="#1E40AF">Floor 5 Stairs</text>
+    <text x="560" y="144" font-size="12" font-weight="600" fill="#5B21B6">Lift Lobby</text>
+    <text x="682" y="144" font-size="11" font-weight="600" fill="#166534">Restrooms</text>
+  </g>
+</svg>

@@ -1,0 +1,158 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "project": "SJEC ATLAS",
+    "status": "sample_placeholder_coordinates",
+    "note": "Approximate Mangaluru campus footprints for Phase 2 MapLibre bootup. Replace polygon vertices with verified campus survey coordinates."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bld-ab1",
+        "name": "Academic Block I",
+        "abbreviation": "AB-I",
+        "hasIndoorMap": true,
+        "verificationStatus": "needs_review"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.8979,
+              12.91035
+            ],
+            [
+              74.8983,
+              12.91035
+            ],
+            [
+              74.8983,
+              12.91065
+            ],
+            [
+              74.8979,
+              12.91065
+            ],
+            [
+              74.8979,
+              12.91035
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bld-ab2",
+        "name": "Academic Block II",
+        "abbreviation": "AB-II",
+        "hasIndoorMap": true,
+        "verificationStatus": "needs_review"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.8984,
+              12.91005
+            ],
+            [
+              74.89885,
+              12.91005
+            ],
+            [
+              74.89885,
+              12.91035
+            ],
+            [
+              74.8984,
+              12.91035
+            ],
+            [
+              74.8984,
+              12.91005
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bld-ab3",
+        "name": "Academic Block III",
+        "abbreviation": "AB-III",
+        "hasIndoorMap": true,
+        "verificationStatus": "needs_review"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.8989,
+              12.90965
+            ],
+            [
+              74.89935,
+              12.90965
+            ],
+            [
+              74.89935,
+              12.90998
+            ],
+            [
+              74.8989,
+              12.90998
+            ],
+            [
+              74.8989,
+              12.90965
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bld-admin",
+        "name": "Administrative Block",
+        "abbreviation": "Admin",
+        "hasIndoorMap": false,
+        "verificationStatus": "unverified"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.8986,
+              12.9105
+            ],
+            [
+              74.89905,
+              12.9105
+            ],
+            [
+              74.89905,
+              12.91078
+            ],
+            [
+              74.8986,
+              12.91078
+            ],
+            [
+              74.8986,
+              12.9105
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

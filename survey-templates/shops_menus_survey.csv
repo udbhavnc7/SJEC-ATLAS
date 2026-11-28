@@ -1,0 +1,3 @@
+place_id,shop_name,category,landmark,approved_phone,approved_whatsapp,hours_mon_sat,menu_category,item_name,verified_price_inr,availability,verification_status,verified_by,verified_date
+plc-lassi-cafe,Lassi Cafe,food,Survey exact landmark,,,,,Sweet Lassi (Sample),,unconfirmed,unverified,,
+plc-stationery,Stationery Shop,shop,Survey exact landmark,,,,Printing,A4 B&W Printing (Sample),,unconfirmed,unverified,,

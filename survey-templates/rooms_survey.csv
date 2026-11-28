@@ -1,0 +1,6 @@
+room_id,building_id,floor_id,room_number,official_name,room_type,aliases,svg_element_id,entrance_node_id,verification_status,source
+rm-ab3-3502,bld-ab3,flr-ab3-5,3502,CS01 / NoSQL / SSCD Lab,lab,"3502,CS01,NoSQL,SSCD",rm-ab3-3502,node-ab3-rm-3502,needs_review,SJEC Official Info
+rm-ab2-kalam,bld-ab2,flr-ab2-5,,Kalam Auditorium,auditorium,"Kalam,Auditorium",rm-ab2-kalam,node-ab2-main-ent,needs_review,SJEC Official Info
+rm-ab3-spoorthi,bld-ab3,flr-ab3-7,,Spoorthi Conference Hall,seminar_hall,"Spoorthi,Conference Hall",rm-ab3-spoorthi,,needs_review,SJEC Official Info
+rm-ab1-frfred,bld-ab1,flr-ab1-b,,Fr Fred Memorial Hall,auditorium,"Fr Fred,Basement Hall",rm-ab1-frfred,node-ab1-main-ent,needs_review,SJEC Official Info
+rm-ab3-prerana,bld-ab3,flr-ab3-0,,Prerana Hall,seminar_hall,"Prerana,Ground Hall",rm-ab3-prerana,node-ab3-prerana,needs_review,SJEC Official Info
