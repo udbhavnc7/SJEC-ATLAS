@@ -203,6 +203,7 @@ export default function BuildingPage() {
               <RoomPopover
                 room={selectedRoom}
                 floorLabel={floors.find((f) => f.id === selectedRoom.floorId)?.label}
+                department={departments.find((d) => d.roomId === selectedRoom.id || d.floorId === selectedRoom.floorId)}
                 onClose={handleClearRoom}
               />
             )}

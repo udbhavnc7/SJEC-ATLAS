@@ -13,21 +13,34 @@ export function useUrlSync() {
 
   const updateState = useCallback(
     (partial: Partial<ExploreUrlState>) => {
-      const next = { ...state, ...partial };
-      const qs = serializeExploreUrl(next);
-      setSearchParams(qs ? new URLSearchParams(qs.slice(1)) : {}, { replace: true });
+      setSearchParams(
+        (prev) => {
+          const current = parseExploreUrl(prev.toString());
+          const next = { ...current, ...partial };
+          const qs = serializeExploreUrl(next);
+          return qs ? new URLSearchParams(qs.slice(1)) : new URLSearchParams();
+        },
+        { replace: true }
+      );
     },
-    [state, setSearchParams]
+    [setSearchParams]
   );
 
   const toggleCategory = useCallback(
     (cat: PlaceCategory) => {
-      const cats = state.categories.includes(cat)
-        ? state.categories.filter((c) => c !== cat)
-        : [...state.categories, cat];
-      updateState({ categories: cats });
+      setSearchParams(
+        (prev) => {
+          const current = parseExploreUrl(prev.toString());
+          const cats = current.categories.includes(cat)
+            ? current.categories.filter((c) => c !== cat)
+            : [...current.categories, cat];
+          const qs = serializeExploreUrl({ ...current, categories: cats });
+          return qs ? new URLSearchParams(qs.slice(1)) : new URLSearchParams();
+        },
+        { replace: true }
+      );
     },
-    [state.categories, updateState]
+    [setSearchParams]
   );
 
   const clearCategories = useCallback(() => {

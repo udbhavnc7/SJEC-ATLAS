@@ -57,6 +57,9 @@ describe('Phase 1 Sprint 1C UI Verification', () => {
 
     expect(screen.getByRole('heading', { name: /Room 3502 — CS01 \/ NoSQL \/ SSCD Lab/ })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Floor 5/i })).toHaveAttribute('aria-selected', 'true');
+    await waitFor(() => {
+      expect(document.getElementById('layer-route-overlay')).toBeInTheDocument();
+    });
 
     // Switch to Floor 7 -> shows honest pending survey fallback
     fireEvent.click(screen.getByRole('tab', { name: /Floor 7/i }));

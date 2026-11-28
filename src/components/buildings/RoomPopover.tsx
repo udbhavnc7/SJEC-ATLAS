@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, Navigation, X, DoorOpen } from 'lucide-react';
-import type { Room } from '@/types/atlas';
+import { Eye, Navigation, X, DoorOpen, GraduationCap } from 'lucide-react';
+import type { Department, Room } from '@/types/atlas';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -9,10 +9,11 @@ import { VerificationBadge } from '@/components/common/VerificationBadge';
 interface Props {
   room: Room;
   floorLabel?: string;
+  department?: Department;
   onClose: () => void;
 }
 
-export function RoomPopover({ room, floorLabel, onClose }: Props) {
+export function RoomPopover({ room, floorLabel, department, onClose }: Props) {
   const navigate = useNavigate();
 
   return (
@@ -44,6 +45,15 @@ export function RoomPopover({ room, floorLabel, onClose }: Props) {
       </div>
 
       {room.description && <p className="text-xs text-ink-secondary">{room.description}</p>}
+
+      {department && (
+        <Link
+          to={`/department/${department.id}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-atlas-accent hover:underline"
+        >
+          <GraduationCap className="h-3.5 w-3.5" /> {department.officialName} ({department.abbreviation})
+        </Link>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {room.entranceNodeId && (

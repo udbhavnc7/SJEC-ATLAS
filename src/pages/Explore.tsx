@@ -44,6 +44,7 @@ export default function Explore() {
   const navigate = useNavigate();
   const {
     state: urlState,
+    updateState,
     toggleCategory,
     clearCategories,
     selectPlace,
@@ -374,10 +375,12 @@ export default function Explore() {
             onToggleSave={() => toggleSave(selectedPlace.id)}
             onSetAsStart={
               selectedPlace.routeNodeId
-                ? () => {
-                    setStartNodeId(selectedPlace.routeNodeId);
-                    selectPlace(undefined);
-                  }
+                ? () =>
+                    updateState({
+                      startNodeId: selectedPlace.routeNodeId,
+                      placeId: undefined,
+                      buildingId: undefined,
+                    })
                 : undefined
             }
             onClose={() => selectPlace(undefined)}
@@ -424,10 +427,13 @@ export default function Explore() {
                     variant="outline"
                     size="sm"
                     className="min-h-[44px]"
-                    onClick={() => {
-                      setStartNodeId(selectedBuilding.entranceNodeIds[0]);
-                      selectBuilding(undefined);
-                    }}
+                    onClick={() =>
+                      updateState({
+                        startNodeId: selectedBuilding.entranceNodeIds[0],
+                        placeId: undefined,
+                        buildingId: undefined,
+                      })
+                    }
                   >
                     <MapPin className="h-4 w-4 text-atlas-confirmed" /> Set as starting point
                   </Button>

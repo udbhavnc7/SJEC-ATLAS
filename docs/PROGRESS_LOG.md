@@ -153,3 +153,34 @@ Building Overview (`/building/:buildingId`), Interactive SVG Indoor Floor Explor
 
 ## Next: Phase 2 — Real Outdoor Campus Map (MapLibre GL JS)
 Replace schematic `<CampusMapView />` with MapLibre GL JS centered on SJEC Mangaluru, GeoJSON footprints, style switcher (Standard / Satellite / Dark), and manual starting-point selection.
+
+---
+
+## Phase 2 — Real Outdoor Campus Map (MapLibre GL JS) ✅
+
+**Completed:** 2026-11-29
+**Status:** Automated checks pass; live WebGL/tile inspection requires browser (`npm run dev`)
+
+### Deliverables
+
+#### Pure GeoJSON & URL Mapping Engine (`src/engines/mapping/`)
+- `geojsonBuilders.ts`: Pure TypeScript builders (`buildBuildingsGeoJson`, `buildEntrancesGeoJson`, `buildPathwaysGeoJson`, `buildPlacesGeoJson`, `buildStartPointGeoJson`, `buildOfflineFallbackStyle`) centered on SJEC Mangaluru (`[74.8986, 12.9102]`, bounded to `SJEC_MAX_BOUNDS`).
+- `urlState.ts`: Extended with optional camera state (`?cam=lng,lat,zoom`) alongside `?cat=...`, `?place=...`, `?building=...`, `?startNode=...`.
+- `mapping.test.ts`: 5 unit tests covering footprints, pathways/entrances, category-filtered pins, start markers, and URL round-trip serialization.
+
+#### MapLibre GL JS Campus Map & Controls (`src/components/map/`)
+- `CampusMap.tsx`: Lazy-loads `maplibre-gl` when WebGL is supported (gracefully falling back to `<CampusMapView />` in non-WebGL environments), preserves `AttributionControl` (`© OpenStreetMap contributors`), syncs Light/Dark styles automatically via `VITE_MAP_STYLE_LIGHT` / `VITE_MAP_STYLE_DARK` (plus offline local fallback style on tile error), and renders GeoJSON layers (`sjec-pathways-line`, `sjec-buildings-fill/outline/label`, `sjec-entrances-circle`, `sjec-places-circle/pulse/label`, `sjec-start-circle/label`).
+- `MapControls.tsx`: Floating controls for Set Start Point, Recenter, Reset North, Zoom In/Out, and Style Switcher (`Std` / `Drk` / `Sat` when `VITE_MAP_STYLE_SATELLITE` is configured).
+- `StartPointPickerModal.tsx`: Curated starting-point selector (`Main Gate`, `AB-I/II/III Entrances`, `Central Plaza`, `Lassi Cafe`, etc.) usable without GPS permission.
+- `Explore.tsx` & `PlacePreviewCard.tsx`: Desktop `Map Layers` category checkboxes (`map.psu.edu` pattern) synced with chips and URL, active starting-point banner (`Start: <Node>`), `"Set as starting point"` on Place/Building previews, and atomic URL updates via `useUrlSync`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (62/62 tests across 8 files)
+- `npm run validate:data` — passed
+- `npm run build` — passed (`maplibre-gl` code-split into separate async chunk)
+
+---
+
+## Next: Phase 3 — Indoor Mapping & Verified Directory Data
+Production SVG floor overlays, surveyed campus data import (`import-campus-survey` skill), and multi-floor building completion.
