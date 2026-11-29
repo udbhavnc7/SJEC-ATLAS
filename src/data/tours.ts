@@ -37,7 +37,7 @@ export const guidedTours: GuidedTour[] = [
       { order: 1, placeId: 'plc-lassi-cafe', highlightNote: 'Begin at Lassi Cafe & Cafeteria near the Josarena junction.' },
       { order: 2, placeId: 'plc-canteen', highlightNote: 'Visit the SJEC Canteen in the west campus block.' },
       { order: 3, placeId: 'plc-stationery', highlightNote: 'Pick up notebooks and printing supplies next door at Campus Stationery Shop.' },
-      { order: 4, placeId: 'plc-central-library', highlightNote: 'End at the Central Library on Academic Block II Ground Floor.' },
+      { order: 4, placeId: 'plc-central-library', highlightNote: 'End at the standalone Central Library in front of Academic Block II.' },
     ],
     verification: SAMPLE_PLACEHOLDER_META,
   },

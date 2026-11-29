@@ -534,15 +534,16 @@ export function Campus3DCanvas({
           markerGroup.add(mesh);
           st.interactiveMeshes.push(mesh);
 
-          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin') {
+          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin' || b.id === 'bld-library') {
             const storyCount = b.storeyCount ?? b.floorIds.length;
             const height = storyCount * 3.8;
             const buildingShape = shapeForFootprint(ring);
             const wallBaseY = 0.72;
             const isAdmin = b.id === 'bld-admin';
             const isAb2 = b.id === 'bld-ab2';
+            const isLibrary = b.id === 'bld-library';
             const wallMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : '#D7D8D0',
+              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : isLibrary ? '#E4DED1' : '#D7D8D0',
               roughness: 0.82,
             });
             const trimMaterial = new THREE.MeshStandardMaterial({
@@ -619,7 +620,7 @@ export function Campus3DCanvas({
               roofDeck.receiveShadow = true;
               markerGroup.add(roofDeck);
 
-              if (!isAdmin) {
+              if (!isAdmin && !isLibrary) {
                 for (let edge = 0; edge < ring.length; edge++) {
                   const [x1, z1] = toCampusMeters(ring[edge].lng, ring[edge].lat);
                   const [x2, z2] = toCampusMeters(ring[(edge + 1) % ring.length].lng, ring[(edge + 1) % ring.length].lat);
@@ -653,6 +654,7 @@ export function Campus3DCanvas({
           'bld-ab3',
           'bld-ab1',
           'bld-ab2',
+          'bld-library',
           'bld-admin',
           'bld-ab4',
           'bld-canteen',

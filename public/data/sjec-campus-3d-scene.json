@@ -250,7 +250,7 @@
       "name": "Administrative Block",
       "short": "ADMIN",
       "category": "administrative",
-      "levels": 2,
+      "levels": 3,
       "height": 12,
       "roofShape": "flat",
       "wallColor": "#9aa893",

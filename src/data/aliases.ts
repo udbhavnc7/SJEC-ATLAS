@@ -96,7 +96,7 @@ export const searchAliases: SearchAlias[] = [
     id: 'alias-sanjosh',
     entityType: 'place',
     entityId: 'plc-sanjosh-hall',
-    aliases: ['Sanjosh', 'Sanjosh Hall', 'AB1 4th Floor', 'TLC'],
+    aliases: ['Sanjosh', 'Sanjosh Hall', 'Admin Block Sanjosh Hall', 'Administrative Block Hall', 'TLC'],
     needTags: ['hall', 'auditorium', 'ab1 fourth floor'],
   },
 ];

@@ -1,6 +1,60 @@
 import type { RouteEdge, RouteNode } from '../types/atlas';
 import { OFFICIAL_SEED_META, SAMPLE_PLACEHOLDER_META } from './seedMeta';
 
+const adminFloorIds = ['flr-admin-lg', 'flr-admin-ug', 'flr-admin-1', 'flr-admin-2'];
+const ab1FloorIds = ['flr-ab1-b', 'flr-ab1-ug', 'flr-ab1-1', 'flr-ab1-2', 'flr-ab1-4'];
+const floorLinkNode = (buildingId: string, floorId: string, label: string): RouteNode => ({
+  id: `node-${buildingId}-${floorId}-pathway`,
+  type: 'indoor_junction',
+  label: `${label} pathway landing`,
+  environment: 'indoor',
+  buildingId,
+  floorId,
+  verification: SAMPLE_PLACEHOLDER_META,
+});
+const adminAb1PathwayNodes: RouteNode[] = [
+  ...adminFloorIds.map((floorId) => floorLinkNode('bld-admin', floorId, 'Admin Block')),
+  ...ab1FloorIds.map((floorId) => floorLinkNode('bld-ab1', floorId, 'AB-I')),
+];
+const adminAb1PathwayEdges: RouteEdge[] = adminFloorIds.flatMap((adminFloorId) =>
+  ab1FloorIds.map((ab1FloorId) => ({
+    id: `edge-pathway-${adminFloorId}-${ab1FloorId}`,
+    fromNodeId: `node-bld-admin-${adminFloorId}-pathway`,
+    toNodeId: `node-bld-ab1-${ab1FloorId}-pathway`,
+    distanceMeters: 22,
+    connectionType: 'corridor',
+    covered: true,
+    stepFree: true,
+    bidirectional: true,
+    isAvailable: true,
+    verification: SAMPLE_PLACEHOLDER_META,
+  }))
+);
+const adminAb1EntranceEdges: RouteEdge[] = [
+  ...adminFloorIds.map((floorId) => ({
+    id: `edge-admin-entry-${floorId}`,
+    fromNodeId: 'node-admin-main-ent',
+    toNodeId: `node-bld-admin-${floorId}-pathway`,
+    distanceMeters: 8,
+    connectionType: 'corridor' as const,
+    covered: true,
+    bidirectional: true,
+    isAvailable: true,
+    verification: SAMPLE_PLACEHOLDER_META,
+  })),
+  ...ab1FloorIds.map((floorId) => ({
+    id: `edge-ab1-entry-${floorId}`,
+    fromNodeId: 'node-ab1-main-ent',
+    toNodeId: `node-bld-ab1-${floorId}-pathway`,
+    distanceMeters: 8,
+    connectionType: 'corridor' as const,
+    covered: true,
+    bidirectional: true,
+    isAvailable: true,
+    verification: SAMPLE_PLACEHOLDER_META,
+  })),
+];
+
 export const routeNodes: RouteNode[] = [
   {
     id: 'node-main-gate',
@@ -39,6 +93,17 @@ export const routeNodes: RouteNode[] = [
     buildingId: 'bld-ab1',
     coordinates: { lng: 74.898518, lat: 12.910202 },
     qrCheckpointCode: 'QR-AB1-ENT',
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: 'node-library-main-ent',
+    type: 'building_entrance',
+    label: 'Central Library Entrance',
+    environment: 'outdoor',
+    buildingId: 'bld-library',
+    floorId: 'flr-library-g',
+    coordinates: { lng: 74.899335, lat: 12.910536 },
+    qrCheckpointCode: 'QR-LIBRARY-ENT',
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -358,6 +423,7 @@ export const routeNodes: RouteNode[] = [
     qrCheckpointCode: 'QR-AB3-3502',
     verification: OFFICIAL_SEED_META,
   },
+  ...adminAb1PathwayNodes,
 ];
 
 export const routeEdges: RouteEdge[] = [
@@ -381,6 +447,7 @@ export const routeEdges: RouteEdge[] = [
   { id: 'edge-ab1-civil-s', fromNodeId: 'node-ab1-main-ent', toNodeId: 'node-civil-south-main-ent', distanceMeters: 60, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-admin-workshop', fromNodeId: 'node-admin-main-ent', toNodeId: 'node-mech-workshop-main-ent', distanceMeters: 42, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-admin-ab1', fromNodeId: 'node-admin-main-ent', toNodeId: 'node-ab1-main-ent', distanceMeters: 22, connectionType: 'outdoor_path', covered: true, stepFree: true, bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
+  { id: 'edge-library-ab2', fromNodeId: 'node-library-main-ent', toNodeId: 'node-ab2-main-ent', distanceMeters: 12, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-plaza-chapel', fromNodeId: 'node-central-plaza', toNodeId: 'node-chapel-main-ent', distanceMeters: 70, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-chapel-parking', fromNodeId: 'node-chapel-main-ent', toNodeId: 'node-parking-pavilion-main-ent', distanceMeters: 22, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-chapel-bethania', fromNodeId: 'node-chapel-main-ent', toNodeId: 'node-bethania-main-ent', distanceMeters: 50, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
@@ -403,4 +470,6 @@ export const routeEdges: RouteEdge[] = [
   { id: 'edge-ab3-5-stairs-corr', fromNodeId: 'node-ab3-f5-stairs', toNodeId: 'node-ab3-f5-corridor', distanceMeters: 16, connectionType: 'corridor', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-ab3-5-lift-corr', fromNodeId: 'node-ab3-f5-lift', toNodeId: 'node-ab3-f5-corridor', distanceMeters: 14, connectionType: 'corridor', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
   { id: 'edge-ab3-5-corr-3502', fromNodeId: 'node-ab3-f5-corridor', toNodeId: 'node-ab3-rm-3502', distanceMeters: 8, connectionType: 'corridor', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },
+  ...adminAb1PathwayEdges,
+  ...adminAb1EntranceEdges,
 ];
