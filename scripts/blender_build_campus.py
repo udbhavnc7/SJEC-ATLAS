@@ -798,6 +798,9 @@ def main():
     for idx, rp in enumerate(scene.get("roofParts", [])):
         poly = rp["polygonM"]
         bid = rp.get("buildingId", "")
+        # AB-II and AB-III get current runtime roofs; avoid exporting stale duplicates.
+        if bid in ("bldg-ab2", "bldg-ab3"):
+            continue
         z0 = building_heights.get(bid, rp.get("baseHeight", 8.0)) + 0.9
         z1 = z0 + max(0.35, min(2.4, rp.get("height", 1.0)))
         col = rp.get("roofColor", "#0f172a")

@@ -384,7 +384,7 @@ export default function Explore() {
                       : 'border-subtle bg-surface text-ink-secondary hover:bg-elevated'
                   )}
                 >
-                  {b.abbreviation} · {b.floorIds.length}F
+                  {b.abbreviation} · {b.storeyCount ?? b.floorIds.length}F
                 </button>
               ))}
             </div>

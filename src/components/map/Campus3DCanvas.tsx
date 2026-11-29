@@ -243,10 +243,14 @@ export function Campus3DCanvas({
 
       const loader = new GLTFLoader();
       loader.load(
-        resolvePublicAssetUrl('/models/sjec-campus.glb'),
+        resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-architectural-roofs-v3'),
         (gltf) => {
           if (disposed) return;
+          const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           gltf.scene.traverse((obj) => {
+            if (obj.name === 'RoofPart_1' || obj.name === 'RoofPart_4' || obj.name.startsWith('RoofPart_2')) {
+              retiredRoofMeshes.push(obj);
+            }
             if (
               obj.name.startsWith('ADMIN_') || obj.name.startsWith('MAINT_') ||
               obj.name.includes('Administrative Block') || obj.name.includes('Maintenance Depot') ||
@@ -258,6 +262,7 @@ export function Campus3DCanvas({
               obj.receiveShadow = true;
             }
           });
+          for (const mesh of retiredRoofMeshes) mesh.parent?.remove(mesh);
           campusGroup.add(gltf.scene);
           setGlbReady(true);
         },
@@ -403,6 +408,101 @@ export function Campus3DCanvas({
     st.interactiveMeshes = [];
     st.anchorMeta = [];
 
+    const shapeForFootprint = (ring: NonNullable<Building['footprintPolygon']>) => {
+      const points = ring.map((point) => {
+        const [x, z] = toCampusMeters(point.lng, point.lat);
+        return new THREE.Vector2(x, -z);
+      });
+      const shape = new THREE.Shape();
+      if (points.length > 0) {
+        shape.moveTo(points[0].x, points[0].y);
+        for (const point of points.slice(1)) shape.lineTo(point.x, point.y);
+        shape.closePath();
+      }
+      return shape;
+    };
+
+    const addFacadeDetails = (
+      ring: NonNullable<Building['footprintPolygon']>,
+      storeys: number,
+      wallBaseY: number,
+      trim: THREE_NS.Material
+    ) => {
+      const points = ring.map((point) => {
+        const [x, z] = toCampusMeters(point.lng, point.lat);
+        return { x, z };
+      });
+      if (points.length < 3) return;
+
+      const winding = points.reduce((area, point, i) => {
+        const next = points[(i + 1) % points.length];
+        return area + point.x * next.z - next.x * point.z;
+      }, 0);
+      const glassMaterial = new THREE.MeshStandardMaterial({
+        color: '#365765',
+        roughness: 0.24,
+        metalness: 0.18,
+        emissive: '#172D38',
+        emissiveIntensity: 0.14,
+      });
+
+      for (let i = 0; i < points.length; i++) {
+        const start = points[i];
+        const end = points[(i + 1) % points.length];
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+        const edgeLength = Math.hypot(dx, dz);
+        if (edgeLength < 4.2) continue;
+
+        const outwardX = winding > 0 ? dz / edgeLength : -dz / edgeLength;
+        const outwardZ = winding > 0 ? -dx / edgeLength : dx / edgeLength;
+        const rotationY = Math.atan2(outwardX, outwardZ);
+        const windowCount = Math.max(1, Math.floor((edgeLength - 1.2) / 3.1));
+        const segment = (edgeLength - 1.2) / windowCount;
+
+        for (let storey = 0; storey < storeys; storey++) {
+          const floorY = wallBaseY + storey * 3.8;
+          const windowHeight = storey === 0 ? 1.85 : 1.72;
+          const windowY = floorY + (storey === 0 ? 1.9 : 2.05);
+
+          const belt = new THREE.Mesh(
+            new THREE.BoxGeometry(edgeLength + 0.16, 0.2, 0.34),
+            trim
+          );
+          belt.position.set(
+            (start.x + end.x) / 2 + outwardX * 0.12,
+            floorY + 3.56,
+            (start.z + end.z) / 2 + outwardZ * 0.12
+          );
+          belt.rotation.y = -Math.atan2(dz, dx);
+          belt.castShadow = true;
+          markerGroup.add(belt);
+
+          for (let pane = 0; pane < windowCount; pane++) {
+            const t = (1.2 + segment * (pane + 0.5)) / edgeLength;
+            const width = Math.min(2.25, segment * 0.72);
+            const x = start.x + dx * t + outwardX * 0.16;
+            const z = start.z + dz * t + outwardZ * 0.16;
+            const window = new THREE.Mesh(
+              new THREE.BoxGeometry(width, windowHeight, 0.12),
+              glassMaterial
+            );
+            window.position.set(x, windowY, z);
+            window.rotation.y = rotationY;
+            markerGroup.add(window);
+
+            const mullion = new THREE.Mesh(
+              new THREE.BoxGeometry(0.1, windowHeight + 0.08, 0.2),
+              trim
+            );
+            mullion.position.set(x, windowY, z);
+            mullion.rotation.y = rotationY;
+            markerGroup.add(mullion);
+          }
+        }
+      }
+    };
+
     const inFloorCutaway = Boolean(selectedBuilding && floorLayout);
     campusGroup.visible = !inFloorCutaway;
 
@@ -434,39 +534,118 @@ export function Campus3DCanvas({
           markerGroup.add(mesh);
           st.interactiveMeshes.push(mesh);
 
-          if (b.id === 'bld-ab2' || b.id === 'bld-ab3') {
+          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin') {
             const storyCount = b.storeyCount ?? b.floorIds.length;
             const height = storyCount * 3.8;
-            const buildingShape = new THREE.Shape(ring.map((pt, i) => {
-              const [x, z] = toCampusMeters(pt.lng, pt.lat);
-              return i === 0 ? new THREE.Vector2(x, -z) : new THREE.Vector2(x, -z);
-            }));
+            const buildingShape = shapeForFootprint(ring);
+            const wallBaseY = 0.72;
+            const isAdmin = b.id === 'bld-admin';
+            const isAb2 = b.id === 'bld-ab2';
+            const wallMaterial = new THREE.MeshStandardMaterial({
+              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : '#D7D8D0',
+              roughness: 0.82,
+            });
+            const trimMaterial = new THREE.MeshStandardMaterial({
+              color: isAdmin ? '#A78F70' : '#B7B8B1',
+              roughness: 0.68,
+            });
+
+            const plinth = new THREE.Mesh(
+              new THREE.ExtrudeGeometry(buildingShape, { depth: wallBaseY, bevelEnabled: false }),
+              new THREE.MeshStandardMaterial({ color: '#77766D', roughness: 0.9 })
+            );
+            plinth.rotation.x = -Math.PI / 2;
+            plinth.castShadow = true;
+            plinth.receiveShadow = true;
+            markerGroup.add(plinth);
+
             const shell = new THREE.Mesh(
               new THREE.ExtrudeGeometry(buildingShape, { depth: height, bevelEnabled: false }),
-              new THREE.MeshStandardMaterial({ color: b.id === 'bld-ab2' ? '#D7CCB7' : '#D8D8CF', roughness: 0.78 })
+              wallMaterial
             );
             shell.rotation.x = -Math.PI / 2;
+            shell.position.y = wallBaseY;
             shell.userData = { kind: 'building', id: b.id };
             shell.castShadow = true;
             shell.receiveShadow = true;
             markerGroup.add(shell);
             st.interactiveMeshes.push(shell);
-            for (let floor = 1; floor < storyCount; floor++) {
-              const band = new THREE.Mesh(
-                new THREE.ExtrudeGeometry(buildingShape, { depth: 0.16, bevelEnabled: false }),
-                new THREE.MeshStandardMaterial({ color: '#AAB3AD', roughness: 0.68 })
+            addFacadeDetails(ring, storyCount, wallBaseY, trimMaterial);
+
+            const roofY = wallBaseY + height;
+            if (isAb2) {
+              const xs = ring.map((point) => toCampusMeters(point.lng, point.lat)[0]);
+              const zs = ring.map((point) => toCampusMeters(point.lng, point.lat)[1]);
+              const minX = Math.min(...xs);
+              const maxX = Math.max(...xs);
+              const minZ = Math.min(...zs);
+              const maxZ = Math.max(...zs);
+              const centerX = (minX + maxX) / 2;
+              const centerZ = (minZ + maxZ) / 2;
+              const longAlongX = maxX - minX >= maxZ - minZ;
+              const halfLong = (longAlongX ? maxX - minX : maxZ - minZ) / 2 + 0.7;
+              const halfShort = (longAlongX ? maxZ - minZ : maxX - minX) / 2 + 0.7;
+              const roofGeometry = new THREE.BufferGeometry();
+              const eaveY = roofY + 0.42;
+              const ridgeY = roofY + 2.65;
+              const halfRidge = halfLong;
+              const vertices = [
+                -halfLong, eaveY, -halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
+                -halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, -halfLong, eaveY, halfShort,
+                -halfLong, eaveY, halfShort, halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
+                halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
+                -halfLong, eaveY, -halfShort, -halfLong, eaveY, halfShort, -halfLong, eaveY, 0,
+                halfLong, eaveY, -halfShort, halfLong, eaveY, 0, halfLong, eaveY, halfShort,
+              ];
+              roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+              roofGeometry.computeVertexNormals();
+              const roof = new THREE.Mesh(
+                roofGeometry,
+                new THREE.MeshStandardMaterial({ color: '#824536', roughness: 0.76, side: THREE.DoubleSide })
               );
-              band.rotation.x = -Math.PI / 2;
-              band.position.y = floor * 3.8;
-              markerGroup.add(band);
+              roof.position.set(centerX, 0, centerZ);
+              if (!longAlongX) roof.rotation.y = Math.PI / 2;
+              roof.castShadow = true;
+              roof.receiveShadow = true;
+              markerGroup.add(roof);
+            } else {
+              const roofDeck = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(buildingShape, { depth: 0.24, bevelEnabled: false }),
+                new THREE.MeshStandardMaterial({ color: isAdmin ? '#B6AB99' : '#AAAFA9', roughness: 0.76 })
+              );
+              roofDeck.rotation.x = -Math.PI / 2;
+              roofDeck.position.y = roofY;
+              roofDeck.castShadow = true;
+              roofDeck.receiveShadow = true;
+              markerGroup.add(roofDeck);
+
+              if (!isAdmin) {
+                for (let edge = 0; edge < ring.length; edge++) {
+                  const [x1, z1] = toCampusMeters(ring[edge].lng, ring[edge].lat);
+                  const [x2, z2] = toCampusMeters(ring[(edge + 1) % ring.length].lng, ring[(edge + 1) % ring.length].lat);
+                  const dx = x2 - x1;
+                  const dz = z2 - z1;
+                  const edgeLength = Math.hypot(dx, dz);
+                  if (edgeLength < 1.8) continue;
+                  const parapet = new THREE.Mesh(
+                    new THREE.BoxGeometry(edgeLength + 0.12, 0.82, 0.3),
+                    trimMaterial
+                  );
+                  parapet.position.set((x1 + x2) / 2, roofY + 0.65, (z1 + z2) / 2);
+                  parapet.rotation.y = -Math.atan2(dz, dx);
+                  parapet.castShadow = true;
+                  markerGroup.add(parapet);
+                }
+
+                const serviceRoom = new THREE.Mesh(
+                  new THREE.BoxGeometry(7.2, 2.15, 4.8),
+                  new THREE.MeshStandardMaterial({ color: '#C5C8C2', roughness: 0.82 })
+                );
+                serviceRoom.position.set(cx + 8, roofY + 1.46, cz);
+                serviceRoom.castShadow = true;
+                markerGroup.add(serviceRoom);
+              }
             }
-            const roof = new THREE.Mesh(
-              new THREE.ExtrudeGeometry(buildingShape, { depth: 0.8, bevelEnabled: false }),
-              new THREE.MeshStandardMaterial({ color: b.id === 'bld-ab2' ? '#78513E' : '#737D74', roughness: 0.66 })
-            );
-            roof.rotation.x = -Math.PI / 2;
-            roof.position.y = height;
-            markerGroup.add(roof);
           }
         }
 
@@ -499,9 +678,9 @@ export function Campus3DCanvas({
             title: b.abbreviation,
             subtitle: b.hasIndoorMap
               ? `${levels} floors · Indoor`
-              : `${b.floorIds.length} floor${b.floorIds.length === 1 ? '' : 's'}`,
+              : `${levels} floor${levels === 1 ? '' : 's'}`,
             kind: 'building',
-            pos: new THREE.Vector3(cx, h + 3.2, cz),
+            pos: new THREE.Vector3(cx, h + (b.id === 'bld-admin' ? 9 : 3.2), cz),
             selected: b.id === selectedBuildingId,
           });
         } else {
@@ -533,32 +712,46 @@ export function Campus3DCanvas({
       const admin = buildings.find((b) => b.id === 'bld-admin');
       if (admin) {
         const [ax, az] = toCampusMeters(admin.center.lng, admin.center.lat);
-        const domeHeight = 2 * 3.8 + 1.8;
-        const adminShape = new THREE.Shape((admin.footprintPolygon ?? []).map((pt, i) => {
-          const [x, z] = toCampusMeters(pt.lng, pt.lat);
-          return i === 0 ? new THREE.Vector2(x, -z) : new THREE.Vector2(x, -z);
-        }));
-        const walls = new THREE.Mesh(new THREE.ExtrudeGeometry(adminShape, { depth: domeHeight, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#C8C7B9', roughness: 0.82 }));
-        walls.rotation.x = -Math.PI / 2;
-        walls.userData = { kind: 'building', id: admin.id };
-        markerGroup.add(walls);
-        st.interactiveMeshes.push(walls);
-        const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(adminShape, { depth: 0.7, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#596A68', roughness: 0.7 }));
-        roof.rotation.x = -Math.PI / 2;
-        roof.position.y = domeHeight;
-        markerGroup.add(roof);
+        const roofHeight = 0.72 + (admin.storeyCount ?? 2) * 3.8 + 0.38;
+        const domeRadius = 7.4;
         const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(7.4, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.SphereGeometry(domeRadius, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2),
           new THREE.MeshPhysicalMaterial({ color: '#A9D7E5', roughness: 0.18, metalness: 0.18, transmission: 0.45, transparent: true, opacity: 0.82 })
         );
-        dome.position.set(ax, domeHeight + 0.8, az);
+        dome.position.set(ax, roofHeight + domeRadius * 0.08, az);
         dome.userData = { kind: 'building', id: admin.id };
         markerGroup.add(dome);
         st.interactiveMeshes.push(dome);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(7.4, 0.28, 8, 36), new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.45, metalness: 0.35 }));
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(domeRadius, 0.28, 10, 48), new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.45, metalness: 0.35 }));
         rim.rotation.x = Math.PI / 2;
-        rim.position.set(ax, domeHeight + 0.8, az);
+        rim.position.set(ax, roofHeight, az);
         markerGroup.add(rim);
+        const finial = new THREE.Mesh(
+          new THREE.ConeGeometry(0.34, 1.15, 8),
+          new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.38, metalness: 0.45 })
+        );
+        finial.position.set(ax, roofHeight + domeRadius + 0.55, az);
+        markerGroup.add(finial);
+
+        const domeFrameMaterial = new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.42, metalness: 0.38 });
+        for (let meridian = 0; meridian < 8; meridian++) {
+          const phi = (meridian / 8) * Math.PI * 2;
+          const points: THREE_NS.Vector3[] = [];
+          for (let sample = 0; sample <= 20; sample++) {
+            const theta = (sample / 20) * (Math.PI / 2);
+            points.push(new THREE.Vector3(
+              ax + domeRadius * Math.sin(theta) * Math.cos(phi),
+              roofHeight + domeRadius * Math.cos(theta),
+              az + domeRadius * Math.sin(theta) * Math.sin(phi)
+            ));
+          }
+          const rib = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 28, 0.075, 6, false),
+            domeFrameMaterial
+          );
+          rib.castShadow = true;
+          markerGroup.add(rib);
+        }
       }
 
       const stationery = places.find((p) => p.id === 'plc-stationery')?.coordinates;
@@ -572,23 +765,6 @@ export function Campus3DCanvas({
         const bar = new THREE.Mesh(new THREE.BoxGeometry(11, 0.18, 0.2), new THREE.MeshStandardMaterial({ color: '#8E9B90', metalness: 0.35, roughness: 0.5 }));
         bar.position.set(gx, 1.5, gz);
         markerGroup.add(bar);
-      }
-
-      const chapel = buildings.find((b) => b.id === 'bld-chapel');
-      if (chapel) {
-        const [cx, cz] = toCampusMeters(chapel.center.lng, chapel.center.lat);
-        const columnMaterial = new THREE.MeshStandardMaterial({ color: '#E7DED0', roughness: 0.74 });
-        for (const dx of [-3.4, 0, 3.4]) {
-          const column = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.5, 0.5), columnMaterial);
-          column.position.set(cx + dx, 2.55, cz + 14.5);
-          markerGroup.add(column);
-        }
-        const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.55, 3.4), new THREE.MeshStandardMaterial({ color: '#8B4334', roughness: 0.72 }));
-        porchRoof.position.set(cx, 4.55, cz + 14.5);
-        markerGroup.add(porchRoof);
-        const step = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 2.2), new THREE.MeshStandardMaterial({ color: '#C8C1B4', roughness: 0.84 }));
-        step.position.set(cx, 0.42, cz + 16.8);
-        markerGroup.add(step);
       }
 
       for (const lm of SECONDARY_LANDMARKS) {

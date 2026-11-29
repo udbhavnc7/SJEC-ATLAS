@@ -10,7 +10,7 @@
  *
  * Bump CACHE_VERSION on breaking cache changes.
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v3';
 const SHELL_CACHE = `atlas-shell-${CACHE_VERSION}`;
 const IMMUTABLE_CACHE = `atlas-immutable-${CACHE_VERSION}`;
 const SURVEY_CACHE = `atlas-survey-${CACHE_VERSION}`;
