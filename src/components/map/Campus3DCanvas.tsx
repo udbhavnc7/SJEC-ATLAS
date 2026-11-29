@@ -19,6 +19,14 @@ const roadMeshesCrossingTrack = new Set([
   'Road_32', 'Verge_32',
   'Road_33', 'Verge_33',
   'Road_47', 'Verge_47',
+  // This imported spur cuts diagonally between AB-IV and the Chapel.
+  'Road_43',
+]);
+const retiredRoofMeshNames = new Set([
+  // Replaced by the correctly fitted procedural roof on these blocks.
+  'RoofPart_1', 'RoofPart_2', 'RoofPart_4',
+  // Detached legacy roof pieces and the Chapel-side parking canopy.
+  'RoofPart_14', 'RoofPart_18', 'RoofPart_22',
 ]);
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
@@ -142,7 +150,10 @@ export function Campus3DCanvas({
       .sort((a, b) => b.levelOrder - a.levelOrder);
   }, [floors, selectedBuildingId]);
 
-  const displayedBuildings = useMemo(() => buildings.filter((b) => b.id !== 'bld-depot'), [buildings]);
+  const displayedBuildings = useMemo(
+    () => buildings.filter((b) => b.id !== 'bld-depot'),
+    [buildings]
+  );
 
   const filteredPlaces = useMemo(() => {
     if (selectedCategories.length === 0) return places;
@@ -358,7 +369,7 @@ export function Campus3DCanvas({
         }
 
         // Aim paired warm spots toward the amphitheatre stage from its rear corners.
-        const amphiCenter = toCampusMeters(74.899321, 12.911319);
+        const amphiCenter = toCampusMeters(74.899424, 12.911408);
         const stageAngle = (52.4 * Math.PI) / 180;
         const stageTarget = {
           x: amphiCenter[0] + Math.cos(stageAngle) * 11,
@@ -411,7 +422,7 @@ export function Campus3DCanvas({
         (gltf) => {
           if (disposed) return;
           gltf.scene.updateMatrixWorld(true);
-          const amphiClearCenter = toCampusMeters(74.899321, 12.911319);
+          const amphiClearCenter = toCampusMeters(74.899424, 12.911408);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           gltf.scene.traverse((obj) => {
             if (roadMeshesCrossingTrack.has(obj.name)) obj.visible = false;
@@ -422,9 +433,8 @@ export function Campus3DCanvas({
                 obj.visible = false;
               }
             }
-            if (obj.name === 'RoofPart_1' || obj.name === 'RoofPart_4' || obj.name.startsWith('RoofPart_2')) {
-              retiredRoofMeshes.push(obj);
-            }
+            if (retiredRoofMeshNames.has(obj.name)) retiredRoofMeshes.push(obj);
+            if (obj.name.startsWith('PARK_PAV_')) obj.visible = false;
             if (
               obj.name.startsWith('ADMIN_') || obj.name.startsWith('MAINT_') ||
               obj.name.startsWith('BETHANIA_') || obj.name.startsWith('GUEST_') ||
@@ -441,7 +451,7 @@ export function Campus3DCanvas({
           });
           for (const mesh of retiredRoofMeshes) mesh.parent?.remove(mesh);
           campusGroup.add(gltf.scene);
-          const arenaCenter = toCampusMeters(74.899321, 12.911319);
+          const arenaCenter = toCampusMeters(74.899424, 12.911408);
           const arenaGroup = new THREE.Group();
           arenaGroup.name = 'Josarena_Relocated_Amphitheatre';
           const stageAngle = (52.4 * Math.PI) / 180;
@@ -449,10 +459,10 @@ export function Campus3DCanvas({
           const arcStart = worldAngle + (55 * Math.PI) / 180;
           const arcEnd = worldAngle + (305 * Math.PI) / 180;
           const tierMaterial = new THREE.MeshStandardMaterial({
-            color: nightMode ? '#42504A' : '#BCC9B2',
+            color: nightMode ? '#E4E0D5' : '#F8F7F2',
             roughness: 0.78,
-            emissive: nightMode ? '#26352F' : '#000000',
-            emissiveIntensity: nightMode ? 0.45 : 0,
+            emissive: nightMode ? '#6E5D45' : '#000000',
+            emissiveIntensity: nightMode ? 0.2 : 0,
             side: THREE.DoubleSide,
           });
           for (let tier = 0; tier < 7; tier++) {
@@ -473,7 +483,7 @@ export function Campus3DCanvas({
           }
           const arenaFloor = new THREE.Mesh(
             new THREE.CylinderGeometry(9.2, 9.2, 0.28, 56),
-            new THREE.MeshStandardMaterial({ color: nightMode ? '#5E675C' : '#D1D0C5', roughness: 0.86 })
+            new THREE.MeshStandardMaterial({ color: nightMode ? '#DAD7CE' : '#F1F0EA', roughness: 0.86 })
           );
           arenaFloor.position.set(arenaCenter[0], 0.18, arenaCenter[1]);
           arenaGroup.add(arenaFloor);
@@ -486,7 +496,7 @@ export function Campus3DCanvas({
           stage.castShadow = true;
           arenaGroup.add(stage);
           campusGroup.add(arenaGroup);
-          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json'))
+          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-11-29-arena-roof-road-cleanup-v1'))
             .then((response) => response.ok ? response.json() : null)
             .then((payload: { roads?: Array<{ name?: string; width?: number; isPedestrian?: boolean; pointsM: Array<[number, number]> }> } | null) => {
               if (disposed || !payload?.roads) return;
@@ -1024,7 +1034,6 @@ export function Campus3DCanvas({
           'bld-cafeteria',
           'bld-lassi-mech',
           'bld-chapel',
-          'bld-parking-pavilion',
           'bld-mech-complex',
           'bld-mech-workshop',
           'bld-civil-south',

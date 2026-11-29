@@ -2923,17 +2923,6 @@ export const rooms: Room[] = [
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
-    id: "rm-parking-pavilion-g-shell",
-    buildingId: "bld-parking-pavilion",
-    floorId: "flr-parking-pavilion-g",
-    name: "Parking Open Floorplate (Pending Survey)",
-    type: "utility",
-    description: "OSM building footprint (~8.5×9.5m) for Central Covered Parking Pavilion, Ground Floor. Individual interior rooms pending physical campus survey.",
-    svgElementId: "rm-parking-pavilion-g-shell",
-    svgCenter: {"x":90,"y":90},
-    verification: SAMPLE_PLACEHOLDER_META,
-  },
-  {
     id: "rm-main-gate-g-shell",
     buildingId: "bld-main-gate",
     floorId: "flr-main-gate-g",

@@ -86,7 +86,10 @@ export function CampusMapView({
   className,
 }: CampusMapViewProps) {
   const [zoom, setZoom] = useState(1);
-  const visibleBuildings = useMemo(() => buildings.filter((b) => b.id !== 'bld-depot'), [buildings]);
+  const visibleBuildings = useMemo(
+    () => buildings.filter((b) => b.id !== 'bld-depot'),
+    [buildings]
+  );
 
   const filteredPlaces = useMemo(() => {
     if (selectedCategories.length === 0) return places;
@@ -181,7 +184,7 @@ export function CampusMapView({
         />
         {(() => {
           const track = projectToSvg(12.91036, 74.90098);
-          const amphi = projectToSvg(12.911319, 74.899321);
+          const amphi = projectToSvg(12.911408, 74.899424);
           const bb = projectToSvg(12.91032, 74.89897);
           return (
             <g className="pointer-events-none">
@@ -190,7 +193,10 @@ export function CampusMapView({
               <text x={track.x} y={track.y + 3} textAnchor="middle" className="fill-emerald-950 dark:fill-emerald-100 text-[9px] font-semibold">
                 Sports Ground
               </text>
-              <circle cx={amphi.x} cy={amphi.y} r="18" className="fill-emerald-400/50 stroke-emerald-700/60" strokeWidth="1.5" />
+              <circle cx={amphi.x} cy={amphi.y} r="18" className="fill-stone-50/95 dark:fill-stone-200/90 stroke-stone-500/80" strokeWidth="1.5" />
+              <circle cx={amphi.x} cy={amphi.y} r="13.5" fill="none" stroke="#A8A29E" strokeWidth="0.8" opacity="0.9" />
+              <circle cx={amphi.x} cy={amphi.y} r="9" fill="none" stroke="#A8A29E" strokeWidth="0.8" opacity="0.85" />
+              <rect x={amphi.x - 4} y={amphi.y - 1.6} width="8" height="3.2" rx="0.8" fill="#B9B3A8" />
               <text x={amphi.x} y={amphi.y - 22} textAnchor="middle" className="fill-ink-secondary text-[8.5px] font-medium">
                 Josarena
               </text>

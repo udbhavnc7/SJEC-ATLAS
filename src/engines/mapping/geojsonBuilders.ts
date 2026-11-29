@@ -7,6 +7,8 @@ import type {
   RouteNode,
 } from '../../types/atlas';
 
+const hiddenMapBuildingIds = new Set(['bld-depot']);
+
 export const DEFAULT_CAMPUS_CENTER: LngLat = { lng: 74.8991, lat: 12.9106 };
 export const DEFAULT_CAMPUS_ZOOM = 17.3;
 
@@ -69,7 +71,7 @@ export function buildBuildingsGeoJson(
 > {
   return {
     type: 'FeatureCollection',
-    features: buildings.map((b) => {
+    features: buildings.filter((b) => !hiddenMapBuildingIds.has(b.id)).map((b) => {
       const ring = b.footprintPolygon?.length
         ? b.footprintPolygon.map((p) => [p.lng, p.lat])
         : fallbackBoxAround(b.center);
@@ -113,6 +115,7 @@ export function buildEntrancesGeoJson(
   > = [];
 
   for (const b of buildings) {
+    if (hiddenMapBuildingIds.has(b.id)) continue;
     const accessibleSet = new Set(b.accessibleEntranceNodeIds ?? []);
     for (const nodeId of b.entranceNodeIds) {
       const node = nodeMap.get(nodeId);
@@ -217,6 +220,7 @@ export function buildPlacesGeoJson(
   > = [];
 
   for (const p of filtered) {
+    if (p.buildingId && hiddenMapBuildingIds.has(p.buildingId)) continue;
     const coords = p.coordinates ?? (p.buildingId ? buildingMap.get(p.buildingId)?.center : undefined);
     if (!coords) continue;
     features.push({
@@ -360,7 +364,7 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
       type: 'Feature',
       id: 'josarena-amphi-outer',
       geometry: { type: 'Polygon', coordinates: [outerRing] },
-      properties: { id: 'josarena-amphi-outer', kind: 'amphitheatre', color: '#86EFAC' },
+      properties: { id: 'josarena-amphi-outer', kind: 'amphitheatre', color: '#F8F7F2' },
     });
   }
 

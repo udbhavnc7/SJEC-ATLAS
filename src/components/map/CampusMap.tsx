@@ -166,7 +166,7 @@ export function CampusMap({
         if (!map) return;
         if (!sceneGeoCache) {
           try {
-            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json'));
+            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-11-29-arena-roof-road-cleanup-v1'));
             if (res.ok) {
               const payload = (await res.json()) as CampusSceneJsonPayload;
               sceneGeoCache = buildCampusSceneGeoJson(payload);
@@ -191,6 +191,17 @@ export function CampusMap({
             },
             'sjec-pathways-line'
           );
+          map.addLayer({
+            id: 'sjec-amphitheatre-outline',
+            type: 'line',
+            source: SRC_SCENE_AREAS,
+            filter: ['==', ['get', 'kind'], 'amphitheatre'],
+            paint: {
+              'line-color': '#78716C',
+              'line-width': 1.5,
+              'line-opacity': 0.9,
+            },
+          }, 'sjec-pathways-line');
         }
 
         if (!map.getSource(SRC_SCENE_MARKS)) {

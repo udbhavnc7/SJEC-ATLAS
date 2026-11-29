@@ -995,40 +995,6 @@
       ]
     },
     {
-      "id": "bldg-parking-pavilion",
-      "osmId": "bldg-parking-pavilion",
-      "name": "Central Covered Parking Pavilion",
-      "short": "PARK-PAV",
-      "category": "amenity",
-      "levels": 1,
-      "height": 4,
-      "roofShape": "sloped",
-      "wallColor": "#334155",
-      "roofColor": "#852b1b",
-      "centerM": [
-        25.2,
-        57.14
-      ],
-      "polygonM": [
-        [
-          21.4,
-          52.39
-        ],
-        [
-          29.47,
-          54.88
-        ],
-        [
-          26.95,
-          61.89
-        ],
-        [
-          20.92,
-          58.87
-        ]
-      ]
-    },
-    {
       "id": "bldg-scholars-a",
       "osmId": "bldg-scholars-a",
       "name": "Club Department",
@@ -1931,31 +1897,6 @@
       ]
     },
     {
-      "buildingId": "bldg-canteen",
-      "name": "Central Canteen & Food Court (The Lassi Corner) — Roof Pitch Wing",
-      "baseHeight": 8.4,
-      "height": 10.4,
-      "roofColor": "#852b1b",
-      "polygonM": [
-        [
-          81.19,
-          7.17
-        ],
-        [
-          80.87,
-          -2.98
-        ],
-        [
-          99.58,
-          -3.6
-        ],
-        [
-          99.89,
-          6.56
-        ]
-      ]
-    },
-    {
       "buildingId": "bldg-bethania",
       "name": "Bethania House — Roof Pitch Wing",
       "baseHeight": 11.4,
@@ -2002,31 +1943,6 @@
         [
           -193.66,
           -5.1
-        ]
-      ]
-    },
-    {
-      "buildingId": "bldg-parking-pavilion",
-      "name": "Central Covered Parking Pavilion — Roof Pitch Wing",
-      "baseHeight": 3.4,
-      "height": 5.4,
-      "roofColor": "#852b1b",
-      "polygonM": [
-        [
-          21.89,
-          53.08
-        ],
-        [
-          28.75,
-          55.2
-        ],
-        [
-          26.62,
-          61.16
-        ],
-        [
-          21.48,
-          58.59
         ]
       ]
     },
@@ -8446,16 +8362,28 @@
           129.71
         ],
         [
-          41.22,
-          105.42
+          34,
+          124
         ],
         [
-          58.84,
-          85.44
+          45,
+          119
         ],
         [
-          65.7,
-          83.06
+          55,
+          115
+        ],
+        [
+          61,
+          111
+        ],
+        [
+          62,
+          101
+        ],
+        [
+          61,
+          84
         ],
         [
           74.13,
@@ -9187,12 +9115,12 @@
   "amphi": {
     "name": "Josarena Amphitheatre",
     "centerM": [
-      24,
-      80
+      35,
+      90
     ],
     "lngLat": {
-      "lng": 74.899321,
-      "lat": 12.911319
+      "lng": 74.899424,
+      "lat": 12.911408
     },
     "radius": 20.5,
     "stageDirDeg": 52.4

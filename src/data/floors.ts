@@ -653,16 +653,6 @@ export const floors: Floor[] = [
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
-    id: "flr-parking-pavilion-g",
-    buildingId: "bld-parking-pavilion",
-    label: "Ground Floor",
-    shortLabel: "G",
-    levelOrder: 0,
-    svgAssetPath: "floors/parking-pavilion/ground.svg",
-    svgViewBox: {"width":180,"height":180},
-    verification: SAMPLE_PLACEHOLDER_META,
-  },
-  {
     id: "flr-main-gate-g",
     buildingId: "bld-main-gate",
     label: "Ground Floor",

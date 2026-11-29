@@ -200,18 +200,6 @@ export const buildings: Building[] = [
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
-    id: "bld-parking-pavilion",
-    name: "Central Covered Parking Pavilion",
-    abbreviation: "Parking",
-    description: "Covered two-wheeler and four-wheeler campus parking shelter beside Chapel.",
-    center: {"lng":74.899327,"lat":12.911112},
-    footprintPolygon: [{"lng":74.899297,"lat":12.911071},{"lng":74.899372,"lat":12.911093},{"lng":74.899348,"lat":12.911156},{"lng":74.899293,"lat":12.911129}],
-    entranceNodeIds: ["node-parking-pavilion-main-ent"],
-    floorIds: ["flr-parking-pavilion-g"],
-    hasIndoorMap: false,
-    verification: SAMPLE_PLACEHOLDER_META,
-  },
-  {
     id: "bld-main-gate",
     name: "SJEC Main Entrance Gatehouse & Archway",
     abbreviation: "Main Gate",
