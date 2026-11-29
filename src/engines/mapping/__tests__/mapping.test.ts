@@ -15,7 +15,8 @@ import { parseExploreUrl, serializeExploreUrl } from '../urlState';
 describe('SJEC ATLAS GeoJSON Builders & URL State', () => {
   it('builds building footprint polygons with indoor indicators', () => {
     const fc = buildBuildingsGeoJson(buildings, 'bld-ab3');
-    expect(fc.features).toHaveLength(buildings.length);
+    const visibleBuildingCount = buildings.filter((building) => building.id !== 'bld-depot').length;
+    expect(fc.features).toHaveLength(visibleBuildingCount);
 
     const ab3 = fc.features.find((f) => f.properties.id === 'bld-ab3');
     expect(ab3?.geometry.type).toBe('Polygon');
