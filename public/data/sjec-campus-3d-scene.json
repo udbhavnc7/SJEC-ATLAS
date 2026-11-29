@@ -851,34 +851,34 @@
     {
       "id": "bldg-canteen",
       "osmId": "bldg-canteen",
-      "name": "Central Canteen & Food Court (The Lassi Corner)",
+      "name": "SJEC Canteen & Stationery",
       "short": "CANTEEN",
       "category": "amenity",
       "levels": 2,
-      "height": 9,
+      "height": 8.4,
       "roofShape": "gabled",
-      "wallColor": "#889983",
+      "wallColor": "#e8e3d6",
       "roofColor": "#852b1b",
       "centerM": [
-        90.38,
-        1.79
+        -181.06,
+        -5.13
       ],
       "polygonM": [
         [
-          79.58,
-          8.12
+          -188.52,
+          7.68
         ],
         [
-          79.19,
-          -3.83
+          -166.24,
+          -5.17
         ],
         [
-          101.19,
-          -4.54
+          -173.62,
+          -17.94
         ],
         [
-          101.57,
-          7.4
+          -195.89,
+          -5.1
         ]
       ]
     },
@@ -961,34 +961,34 @@
     {
       "id": "bldg-main-gate",
       "osmId": "bldg-main-gate",
-      "name": "Main Entrance Security Gatehouse",
-      "short": "GATE-1",
+      "name": "SJEC Main Entrance Gatehouse & Archway",
+      "short": "MAIN GATE",
       "category": "administrative",
       "levels": 1,
-      "height": 5,
-      "roofShape": "flat",
-      "wallColor": "#64748b",
+      "height": 7.6,
+      "roofShape": "gabled",
+      "wallColor": "#e8e3d6",
       "roofColor": "#852b1b",
       "centerM": [
-        -181.06,
-        -5.13
+        -148.11,
+        113.53
       ],
       "polygonM": [
         [
-          -188.52,
-          7.68
+          -156.11,
+          107.65
         ],
         [
-          -166.24,
-          -5.17
+          -148.74,
+          103.62
         ],
         [
-          -173.62,
-          -17.94
+          -140.11,
+          119.41
         ],
         [
-          -195.89,
-          -5.1
+          -147.48,
+          123.44
         ]
       ]
     },
@@ -1159,6 +1159,74 @@
         [
           34.15,
           274.11
+        ]
+      ]
+    },
+    {
+      "id": "bldg-cafeteria",
+      "osmId": "bldg-cafeteria",
+      "name": "SJEC Cafeteria & Lassi Cafe (Josarena)",
+      "short": "CAFETERIA",
+      "category": "amenity",
+      "levels": 1,
+      "height": 5,
+      "roofShape": "gabled",
+      "wallColor": "#ebe6da",
+      "roofColor": "#852b1b",
+      "centerM": [
+        80.5,
+        67
+      ],
+      "polygonM": [
+        [
+          72.43,
+          62.99
+        ],
+        [
+          87.3,
+          61.09
+        ],
+        [
+          88.57,
+          71.01
+        ],
+        [
+          73.7,
+          72.91
+        ]
+      ]
+    },
+    {
+      "id": "bldg-lassi-mech",
+      "osmId": "bldg-lassi-mech",
+      "name": "Lassi Cafe (Mech Block)",
+      "short": "LASSI",
+      "category": "amenity",
+      "levels": 1,
+      "height": 3.8,
+      "roofShape": "gabled",
+      "wallColor": "#f5efe6",
+      "roofColor": "#852b1b",
+      "centerM": [
+        100.5,
+        19.5
+      ],
+      "polygonM": [
+        [
+          98,
+          17.5
+        ],
+        [
+          103,
+          17.5
+        ],
+        [
+          103,
+          21.5
+        ],
+        [
+          98,
+          21.5
         ]
       ]
     }
@@ -2058,8 +2126,8 @@
       ]
     },
     {
-      "buildingId": "bldg-main-gate",
-      "name": "Main Entrance Security Gatehouse — Roof Pitch Wing",
+      "buildingId": "bldg-canteen",
+      "name": "SJEC Canteen & Stationery — Gable Roof",
       "baseHeight": 4.4,
       "height": 6.4,
       "roofColor": "#852b1b",
@@ -4022,10 +4090,10 @@
       ]
     },
     {
-      "id": "plaza-main-gate",
-      "name": "plaza main gate",
+      "id": "plaza-canteen",
+      "name": "plaza canteen stationery",
       "kind": "plaza_pavement",
-      "color": "#475569",
+      "color": "#ded8ce",
       "polygonM": [
         [
           -200.74,
@@ -4042,6 +4110,54 @@
         [
           -200.74,
           11.13
+        ]
+      ]
+    },
+    {
+      "id": "plaza-main-gate",
+      "name": "plaza main gate",
+      "kind": "plaza_pavement",
+      "color": "#ded8ce",
+      "polygonM": [
+        [
+          -165.35,
+          107
+        ],
+        [
+          -144.29,
+          95.49
+        ],
+        [
+          -130.87,
+          120.06
+        ],
+        [
+          -151.93,
+          131.57
+        ]
+      ]
+    },
+    {
+      "id": "plaza-cafeteria-josarena",
+      "name": "plaza cafeteria josarena",
+      "kind": "plaza_pavement",
+      "color": "#ded8ce",
+      "polygonM": [
+        [
+          70.5,
+          59.5
+        ],
+        [
+          90.2,
+          57.5
+        ],
+        [
+          92.2,
+          74.2
+        ],
+        [
+          72,
+          77.2
         ]
       ]
     }

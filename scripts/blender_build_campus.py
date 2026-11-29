@@ -566,7 +566,7 @@ def main():
     mat_amphi_turf = make_textured_material("AmphiTurf", img_grass, (0.88, 1.06, 0.88, 1.0), uv_scale=0.08, roughness=0.92)
     mat_amphi_wall = make_material("AmphiWall", (0.80, 0.76, 0.69, 1.0), 0.82)
     mat_monument = make_material("StatueMonument", (0.96, 0.95, 0.91, 1.0), 0.48)
-    mat_pylon = make_material("MainGatePylon", (0.76, 0.77, 0.62, 1.0), 0.78)
+    mat_pylon = make_material("MainGatePylon", (0.94, 0.91, 0.85, 1.0), 0.68)
 
     mat_trunk = make_material("TreeTrunk", (0.35, 0.26, 0.19, 1.0), 0.94)
     leaf_mats = [
@@ -680,7 +680,45 @@ def main():
         is_parking = b["id"] == "bldg-parking-pavilion"
         is_chapel = b["id"] == "bldg-chapel"
         is_gate = b["id"] == "bldg-main-gate"
+        is_cafe = b["id"] in ("bldg-cafeteria", "bldg-lassi-mech")
         is_flat_solar = b.get("roofShape") in ("flat_solar", "flat", "terraced")
+
+        if is_gate:
+            # Architectural SJEC Main Entrance Archway + Pylons spanning Road 20/21 heading to Admin Block
+            cx, cy = b["centerM"]
+            ux, uy = 0.8775, -0.4795  # Along road toward Administrative Block Roundabout
+            px, py = 0.4795, 0.8775   # Perpendicular across entry & exit lanes
+
+            def gate_rect(along_c, perp_c, along_hw, perp_hw):
+                ox = cx + along_c * ux + perp_c * px
+                oy = cy + along_c * uy + perp_c * py
+                return [
+                    (ox - along_hw * ux - perp_hw * px, oy - along_hw * uy - perp_hw * py),
+                    (ox + along_hw * ux - perp_hw * px, oy + along_hw * uy - perp_hw * py),
+                    (ox + along_hw * ux + perp_hw * px, oy + along_hw * uy + perp_hw * py),
+                    (ox - along_hw * ux + perp_hw * px, oy - along_hw * uy + perp_hw * py),
+                ]
+
+            # 4 Tall entrance pylons straddling the divided dual carriageway (roadway stays clear!)
+            for pi, p_off in enumerate((-8.2, -5.0, 5.0, 8.2)):
+                create_prism(f"GatePylonPlinth_{pi}", gate_rect(0.0, p_off, 0.72, 0.72), 0.0, 1.0, mat_laterite)
+                create_prism(f"GatePylonShaft_{pi}", gate_rect(0.0, p_off, 0.56, 0.56), 1.0, 6.2, mat_pylon)
+                create_prism(f"GatePylonCap_{pi}", gate_rect(0.0, p_off, 0.70, 0.70), 6.2, 6.8, mat_roof_terracotta)
+
+            # Central median lane divider island
+            create_prism("GateMedianDivider", gate_rect(0.0, 0.0, 3.2, 0.42), 0.0, 0.95, mat_laterite)
+
+            # Overhead SJEC Entrance Arch Fascia & Terracotta Gable Crown (clearance >= 5.2m)
+            create_prism("GateArchLintel", gate_rect(0.0, 0.0, 1.05, 9.1), 5.2, 6.45, mat_pylon)
+            create_prism("GateArchFascia", gate_rect(0.0, 0.0, 1.15, 9.3), 5.65, 6.05, mat_roof_terracotta)
+            create_prism("GateArchCrown", gate_rect(0.0, 0.0, 1.45, 9.7), 6.45, 8.15, mat_roof_terracotta, top_inset=0.45)
+
+            # Security Guardhouse Booth tucked neatly on SW road shoulder (-10.8m perp)
+            create_prism("GateGuardPlinth", gate_rect(1.4, -10.8, 2.2, 1.7), 0.0, 0.55, mat_laterite)
+            create_prism("GateGuardWalls", gate_rect(1.4, -10.8, 1.9, 1.45), 0.55, 3.4, mat_pylon)
+            create_prism("GateGuardGlass", gate_rect(1.4, -10.8, 1.98, 1.52), 1.5, 2.6, mat_glass)
+            create_prism("GateGuardRoof", gate_rect(1.4, -10.8, 2.45, 1.95), 3.4, 4.45, mat_roof_terracotta, top_inset=0.45)
+            continue
 
         create_prism(f"{name_slug}_Plinth", offset_polygon(poly, 0.35), 0.0, 0.8, mat_laterite)
 
@@ -695,6 +733,10 @@ def main():
         create_prism(f"{name_slug}_Walls", poly, 0.8, wall_top, mat_wall)
         if levels >= 2:
             add_facade_windows_and_mullions(name_slug, poly, levels, floor_h, mat_glass, mat_mullion)
+        elif is_cafe:
+            # Inviting wrap-around serving counter glass band & wide shady porch eaves for campus cafes
+            create_prism(f"{name_slug}_CafeGlass", offset_polygon(poly, 0.08), 1.4, 2.95, mat_glass)
+            create_prism(f"{name_slug}_CafePorchEaves", offset_polygon(poly, 1.15), wall_top - 0.15, wall_top + 0.18, mat_slab)
 
         slab_poly = offset_polygon(poly, 0.40)
         for lvl in range(1, levels + 1):
@@ -714,10 +756,6 @@ def main():
             # Crisp White Cross atop Saint Pio Chapel bell tower
             create_prism(f"{name_slug}_CrossV", [(cx - 0.25, cy - 0.25), (cx + 0.25, cy - 0.25), (cx + 0.25, cy + 0.25), (cx - 0.25, cy + 0.25)], wall_top + 9.2, wall_top + 13.5, mat_chapel_spire)
             create_prism(f"{name_slug}_CrossH", [(cx - 1.35, cy - 0.22), (cx + 1.35, cy - 0.22), (cx + 1.35, cy + 0.22), (cx - 1.35, cy + 0.22)], wall_top + 11.4, wall_top + 11.9, mat_chapel_spire)
-        elif is_gate:
-            # 4 Iconic SJEC Entrance Pylons
-            for pi, dx in enumerate((-8.5, -6.2, 6.2, 8.5)):
-                create_prism(f"GatePylon_{pi}", [(cx + dx - 0.45, cy - 6.0), (cx + dx + 0.45, cy - 6.0), (cx + dx + 0.45, cy - 5.1), (cx + dx - 0.45, cy - 5.1)], 0.0, 9.0, mat_pylon)
         elif levels >= 5:
             pent_poly = [(cx - 3.6, cy - 2.6), (cx + 3.6, cy - 2.6), (cx + 3.6, cy + 2.6), (cx - 3.6, cy + 2.6)]
             create_prism(f"{name_slug}_Penthouse", pent_poly, wall_top + 0.8, wall_top + 3.6, mat_slab)

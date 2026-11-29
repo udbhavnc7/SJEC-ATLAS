@@ -334,7 +334,7 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 - **Confidence machine (`src/engines/positioning/confidenceMachine.ts`):** `confirmed → estimated → unavailable` transitions, TTL decay, QR deep-link parsing (`?startNode=` and bare checkpoint codes), landmark recovery, and honest `unavailable` state when no anchor exists.
 - **GPS mapper (`src/engines/geo/haversine.ts`, `src/engines/positioning/gpsMapper.ts`):** Snaps outdoor readings only to outdoor nodes, never to indoor nodes, never claims floor precision, and reports off-campus readings as unavailable rather than forcing a campus position.
 - **Step estimator (`src/engines/positioning/stepEstimator.ts`):** Pure step detector with calibration, sensitivity, manual `+1 step`, and drift-based downgrade to `estimated`.
-- **Step calibration storage (`src/services/stepCalibrationStorage.ts`):** localStorage persistence of calibrated step length and sensitivity with validation and graceful fallback.
+- **Voice command layer (`src/engines/voice/`, `src/services/voiceRecognition.ts`, `src/hooks/useVoiceRecognition.ts`, `src/hooks/useVoiceSynthesis.ts`):** dependency-free keyword intent parser (search, navigate, step control, locate me, help) plus Web Speech API wrappers and TTS, supporting 5 languages (English, Hindi, Malayalam, Konkani, Tulu) with honest fallback — Konkani and Tulu report no browser speech support and fall back to English/Hindi. No LLM or chatbot; commands map to existing search/route engines.
 - **QR encoder (`src/engines/positioning/qrEncoder.ts`):** Dependency-free byte-mode QR encoder (versions 1–10, error-correction level M, automatic mask selection). Output is decoded by the independent `jsqr` reader in tests, so "scannable" is verified rather than assumed.
 - **Printable checkpoints (`src/engines/positioning/qrCheckpoints.ts`, `scripts/generate-qr-checkpoints.ts`):** Builds `?startNode=<id>` deep links and a self-contained A4 print sheet with building/floor labels, checkpoint code, verification status, quiet zone, and a "do not mount unverified cards" notice.
 - **Tests:** `positioning.test.ts` (24), `qrEncoder.test.ts` (7), `qrCheckpoints.test.ts` (7).
@@ -362,7 +362,7 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ### Verification Evidence
 - `npm run typecheck` — passed (0 errors)
-- `npm test` — passed (180/180 tests across 22 files)
+- `npm test` — passed (202/202 tests across 24 files)
 - `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms, 16 places, 33 route nodes, 34 route edges)
 - `npm run build` — passed
 - `npm run generate:qr -- https://udbhavnc7.github.io/SJEC-ATLAS/` — generated 33 checkpoint cards (`2 needs_review`, `31 unverified`)
