@@ -7,6 +7,7 @@ import { useThemeContext } from '@/contexts/ThemeContext';
 import { resolvePublicAssetUrl, cn } from '@/lib/utils';
 import { CampusMapView } from './CampusMapView';
 import { getShapeColor } from './FloorSpaceBreakdown';
+import { routeEdges as campusRouteEdges, routeNodes as campusRouteNodes } from '@/data/routeGraph';
 
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
@@ -225,6 +226,108 @@ export function Campus3DCanvas({
           const lantern = new THREE.PointLight('#FFB86B', point.intensity, point.distance, 2);
           lantern.position.set(x, point.height, z);
           scene.add(lantern);
+        }
+
+        const roadNodes = new Map(campusRouteNodes.map((node) => [node.id, node]));
+        const roadPoleMaterial = new THREE.MeshStandardMaterial({ color: '#26313A', metalness: 0.72, roughness: 0.34 });
+        const roadBulbMaterial = new THREE.MeshStandardMaterial({
+          color: '#FFE8B8',
+          emissive: '#FFB957',
+          emissiveIntensity: 2.2,
+          roughness: 0.28,
+        });
+        const poleGeometry = new THREE.CylinderGeometry(0.055, 0.1, 4.15, 7);
+        const armGeometry = new THREE.BoxGeometry(0.82, 0.075, 0.085);
+        const lampGeometry = new THREE.BoxGeometry(0.55, 0.16, 0.3);
+        let roadLampCount = 0;
+        for (const edge of campusRouteEdges) {
+          if (edge.connectionType !== 'outdoor_path' || edge.covered || roadLampCount >= 32) continue;
+          const from = roadNodes.get(edge.fromNodeId)?.coordinates;
+          const to = roadNodes.get(edge.toNodeId)?.coordinates;
+          if (!from || !to) continue;
+          const [x1, z1] = toCampusMeters(from.lng, from.lat);
+          const [x2, z2] = toCampusMeters(to.lng, to.lat);
+          const roadLength = Math.hypot(x2 - x1, z2 - z1);
+          if (roadLength < 10) continue;
+          const lampCount = Math.min(3, Math.max(1, Math.floor(roadLength / 34)));
+          for (let lampIndex = 0; lampIndex < lampCount && roadLampCount < 32; lampIndex++) {
+            const t = (lampIndex + 1) / (lampCount + 1);
+            const x = x1 + (x2 - x1) * t;
+            const z = z1 + (z2 - z1) * t;
+            const side = Math.sign((lampIndex % 2) - 0.5);
+            const sideX = ((z2 - z1) / roadLength) * 1.8 * side;
+            const sideZ = (-(x2 - x1) / roadLength) * 1.8 * side;
+            const poleX = x + sideX;
+            const poleZ = z + sideZ;
+
+            const pole = new THREE.Mesh(poleGeometry, roadPoleMaterial);
+            pole.position.set(poleX, 2.08, poleZ);
+            scene.add(pole);
+            const arm = new THREE.Mesh(armGeometry, roadPoleMaterial);
+            arm.position.set(poleX + 0.34, 4.08, poleZ);
+            arm.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+            scene.add(arm);
+            const lamp = new THREE.Mesh(lampGeometry, roadBulbMaterial);
+            lamp.position.set(poleX + 0.68, 3.98, poleZ);
+            scene.add(lamp);
+            // Visible lamp fixtures line the full route; fewer actual lights keep
+            // the night scene performant while maintaining overlapping pools.
+            if (roadLampCount % 2 === 0) {
+              const pool = new THREE.PointLight('#FFCA78', 9, 25, 2);
+              pool.position.set(poleX + 0.65, 3.8, poleZ);
+              scene.add(pool);
+            }
+            roadLampCount++;
+          }
+        }
+
+        const addFloodlight = (
+          x: number,
+          z: number,
+          targetX: number,
+          targetZ: number,
+          height: number,
+          color: string,
+          intensity: number,
+          distance: number,
+          beamAngle: number
+        ) => {
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, height, 8), roadPoleMaterial);
+          mast.position.set(x, height / 2, z);
+          scene.add(mast);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.5), roadBulbMaterial);
+          head.position.set(x, height - 0.2, z);
+          scene.add(head);
+          const target = new THREE.Object3D();
+          target.position.set(targetX, 0.6, targetZ);
+          scene.add(target);
+          const flood = new THREE.SpotLight(color, intensity, distance, beamAngle, 0.72, 1.3);
+          flood.position.set(x, height - 0.25, z);
+          flood.target = target;
+          scene.add(flood);
+        };
+
+        // High-mast floods sit around the existing sports-ground track boundary.
+        const groundTarget = { x: 200.7, z: 27.8 };
+        for (const [x, z] of [[112, 88], [289, 88], [112, -32], [289, -32]]) {
+          addFloodlight(x, z, groundTarget.x, groundTarget.z, 17, '#FFE2AE', 105, 225, Math.PI / 4.5);
+        }
+
+        // Lower corner floods light the basketball court apron and inbounds surface.
+        const courtTarget = { x: -11.9, z: 21.2 };
+        for (const [x, z] of [[-26, 46], [2, 46], [-26, -4], [2, -4]]) {
+          addFloodlight(x, z, courtTarget.x, courtTarget.z, 9.5, '#FFDCA3', 54, 82, Math.PI / 3.8);
+        }
+
+        // Aim paired warm spots toward the amphitheatre stage from its rear corners.
+        const amphiCenter = toCampusMeters(74.899771, 12.911678);
+        const stageAngle = (225 * Math.PI) / 180;
+        const stageTarget = {
+          x: amphiCenter[0] + Math.cos(stageAngle) * 11,
+          z: amphiCenter[1] - Math.sin(stageAngle) * 11,
+        };
+        for (const offset of [-5, 5]) {
+          addFloodlight(stageTarget.x + offset, stageTarget.z - 7, stageTarget.x, stageTarget.z, 8, '#FFC477', 58, 56, Math.PI / 4.2);
         }
       }
 
@@ -504,6 +607,7 @@ export function Campus3DCanvas({
           markerGroup.add(belt);
 
           for (let pane = 0; pane < windowCount; pane++) {
+            if (nightMode && (storey * 13 + i * 7 + pane * 3) % 4 !== 0) continue;
             const t = (1.2 + segment * (pane + 0.5)) / edgeLength;
             const width = Math.min(2.25, segment * 0.72);
             const x = start.x + dx * t + outwardX * 0.16;
@@ -528,6 +632,69 @@ export function Campus3DCanvas({
       }
     };
 
+    const addNightWindowLights = (
+      ring: NonNullable<Building['footprintPolygon']>,
+      storeys: number,
+      wallBaseY = 0.72
+    ) => {
+      if (!nightMode || ring.length < 3) return;
+      const points = ring.map((point) => {
+        const [x, z] = toCampusMeters(point.lng, point.lat);
+        return { x, z };
+      });
+      const winding = points.reduce((area, point, index) => {
+        const next = points[(index + 1) % points.length];
+        return area + point.x * next.z - next.x * point.z;
+      }, 0);
+      const litGlass = new THREE.MeshStandardMaterial({
+        color: '#FFD18B',
+        emissive: '#FF9B43',
+        emissiveIntensity: 1.25,
+        roughness: 0.42,
+        metalness: 0.02,
+      });
+
+      for (let storey = 0; storey < storeys; storey++) {
+        let floorHasLight = false;
+        const candidates: Array<{ mesh: THREE_NS.Mesh; key: number }> = [];
+        for (let edge = 0; edge < points.length; edge++) {
+          const start = points[edge];
+          const end = points[(edge + 1) % points.length];
+          const dx = end.x - start.x;
+          const dz = end.z - start.z;
+          const length = Math.hypot(dx, dz);
+          if (length < 4.2) continue;
+          const outwardX = winding > 0 ? dz / length : -dz / length;
+          const outwardZ = winding > 0 ? -dx / length : dx / length;
+          const count = Math.max(1, Math.floor((length - 1.2) / 3.6));
+          const segment = (length - 1.2) / count;
+          for (let pane = 0; pane < count; pane++) {
+            const key = storey * 17 + edge * 11 + pane * 5;
+            if (key % 5 !== 0 && floorHasLight) continue;
+            const t = (1.2 + segment * (pane + 0.5)) / length;
+            const width = Math.min(1.3, segment * 0.54);
+            const mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(width, 1.2, 0.1),
+              litGlass
+            );
+            mesh.position.set(
+              start.x + dx * t + outwardX * 0.2,
+              wallBaseY + storey * 3.8 + 2.02,
+              start.z + dz * t + outwardZ * 0.2
+            );
+            mesh.rotation.y = Math.atan2(outwardX, outwardZ);
+            candidates.push({ mesh, key });
+          }
+        }
+
+        for (const candidate of candidates) {
+          if (candidate.key % 5 !== 0 && floorHasLight) continue;
+          markerGroup.add(candidate.mesh);
+          floorHasLight = true;
+        }
+      }
+    };
+
     const inFloorCutaway = Boolean(selectedBuilding && floorLayout);
     campusGroup.visible = !inFloorCutaway;
 
@@ -537,6 +704,16 @@ export function Campus3DCanvas({
         const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
         const levels = b.storeyCount ?? Math.max(b.floorIds.length, 1);
         const h = levels * 3.8 + 1.8;
+
+        if (nightMode && !['bld-ab2', 'bld-ab3', 'bld-admin', 'bld-library'].includes(b.id)) {
+          const mappedLevels = new Set(
+            floors
+              .filter((floor) => floor.buildingId === b.id && floor.levelOrder >= 0)
+              .map((floor) => floor.levelOrder)
+          );
+          const lightedStoreys = Math.max(1, Math.min(12, b.storeyCount ?? (mappedLevels.size || b.floorIds.length)));
+          addNightWindowLights(ring, lightedStoreys);
+        }
 
         if (ring.length >= 3) {
           const shape = new THREE.Shape(
