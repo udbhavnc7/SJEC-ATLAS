@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE_NS from 'three';
 import { Box, Layers, LocateFixed, Navigation2 } from 'lucide-react';
-import type { Building, CampusPlace, Floor, PlaceCategory, Room } from '@/types/atlas';
+import type { Building, CampusPlace, Floor, PlaceCategory } from '@/types/atlas';
 import type { ParsedFloorLayout3D } from '@/engines/mapping/floorSvgTo3D';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { resolvePublicAssetUrl, cn } from '@/lib/utils';
@@ -14,7 +14,6 @@ const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
 
 function toCampusMeters(lng: number, lat: number): [number, number] {
-  // Three.js scene frame: +X = East, -Z = North (right-handed Y-up matching GLB export)
   const x = (lng - ORIGIN_LNG) * M_PER_LNG;
   const z = -(lat - ORIGIN_LAT) * M_PER_LAT;
   return [x, z];
@@ -29,11 +28,25 @@ function detectWebGL(): boolean {
   }
 }
 
+interface OsmLandmark {
+  name: string;
+  centerM: [number, number];
+  height: number;
+}
+
+const SECONDARY_LANDMARKS: OsmLandmark[] = [
+  { name: 'Saint Pio Chapel', centerM: [2.82, -53.54], height: 14.5 },
+  { name: 'Gents Hostel', centerM: [158.2, -100.5], height: 9 },
+  { name: 'Girls Hostel', centerM: [53.4, 142.8], height: 9 },
+  { name: 'SJEC Ground', centerM: [-75, 45], height: 2 },
+  { name: 'Student Square', centerM: [-25, 10], height: 2 },
+];
+
 interface ProjectedLabel {
   id: string;
   title: string;
   subtitle?: string;
-  kind: 'building' | 'place' | 'room';
+  kind: 'building' | 'place' | 'room' | 'landmark';
   x: number;
   y: number;
   visible: boolean;
@@ -44,7 +57,6 @@ export interface Campus3DCanvasProps {
   buildings: Building[];
   places: CampusPlace[];
   floors: Floor[];
-  rooms: Room[];
   selectedCategories: PlaceCategory[];
   selectedPlaceId?: string;
   selectedBuildingId?: string;
@@ -97,18 +109,14 @@ export function Campus3DCanvas({
       id: string;
       title: string;
       subtitle?: string;
-      kind: 'building' | 'place' | 'room';
+      kind: 'building' | 'place' | 'room' | 'landmark';
       pos: THREE_NS.Vector3;
       selected?: boolean;
     }>;
     cameraGoal?: { pos: THREE_NS.Vector3; target: THREE_NS.Vector3 };
   } | null>(null);
 
-  const callbacksRef = useRef({
-    onSelectPlace,
-    onSelectBuilding,
-    onSelectRoom,
-  });
+  const callbacksRef = useRef({ onSelectPlace, onSelectBuilding, onSelectRoom });
   callbacksRef.current = { onSelectPlace, onSelectBuilding, onSelectRoom };
 
   const selectedBuilding = useMemo(
@@ -128,7 +136,6 @@ export function Campus3DCanvas({
     return places.filter((p) => selectedCategories.includes(p.category));
   }, [places, selectedCategories]);
 
-  // Initialize Three.js + Blender GLB scene once
   useEffect(() => {
     if (!webgl || !mountRef.current) return;
     let disposed = false;
@@ -147,45 +154,53 @@ export function Campus3DCanvas({
 
       const scene = new THREE.Scene();
       const isDark = theme === 'dark';
-      scene.background = new THREE.Color(isDark ? '#0B1120' : '#E8EEF4');
-      scene.fog = new THREE.Fog(isDark ? '#0B1120' : '#E8EEF4', 240, 560);
+      scene.background = new THREE.Color(isDark ? '#0B1120' : '#DCE7F2');
+      scene.fog = new THREE.FogExp2(isDark ? '#0B1120' : '#DCE7F2', 0.0018);
 
-      const camera = new THREE.PerspectiveCamera(44, w / h, 0.5, 1200);
-      camera.position.set(115, 110, 145);
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 1200);
+      camera.position.set(108, 96, 138);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = isDark ? 0.95 : 1.12;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.maxPolarAngle = Math.PI * 0.47;
-      controls.minDistance = 18;
-      controls.maxDistance = 360;
-      controls.target.set(12, 6, 8);
+      controls.dampingFactor = 0.075;
+      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.minDistance = 16;
+      controls.maxDistance = 340;
+      controls.target.set(8, 5, 4);
       controls.update();
 
-      // Lighting: hemisphere + warm directional sun
-      const hemi = new THREE.HemisphereLight('#FFFBEB', '#64748B', isDark ? 0.65 : 1.05);
+      // Cinematic 3-point outdoor campus lighting
+      const hemi = new THREE.HemisphereLight('#FFFDF7', '#475569', isDark ? 0.75 : 1.15);
       scene.add(hemi);
 
-      const sun = new THREE.DirectionalLight('#FFF7ED', isDark ? 0.9 : 1.35);
-      sun.position.set(110, 175, 95);
+      const sun = new THREE.DirectionalLight('#FFF6E5', isDark ? 1.15 : 1.65);
+      sun.position.set(115, 180, 95);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.bias = -0.0004;
       sun.shadow.camera.near = 20;
       sun.shadow.camera.far = 450;
-      const d = 180;
+      const d = 185;
       sun.shadow.camera.left = -d;
       sun.shadow.camera.right = d;
       sun.shadow.camera.top = d;
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
+
+      const rimFill = new THREE.DirectionalLight('#93C5FD', isDark ? 0.35 : 0.42);
+      rimFill.position.set(-120, 80, -100);
+      scene.add(rimFill);
 
       const campusGroup = new THREE.Group();
       const cutawayGroup = new THREE.Group();
@@ -206,7 +221,6 @@ export function Campus3DCanvas({
         anchorMeta: [],
       };
 
-      // Load Blender-generated GLB campus
       const loader = new GLTFLoader();
       loader.load(
         resolvePublicAssetUrl('/models/sjec-campus.glb'),
@@ -223,10 +237,9 @@ export function Campus3DCanvas({
         },
         undefined,
         () => {
-          // Fallback ground plane if GLB fails
           const plane = new THREE.Mesh(
-            new THREE.PlaneGeometry(400, 400),
-            new THREE.MeshLambertMaterial({ color: isDark ? '#111827' : '#DDE5D9' })
+            new THREE.PlaneGeometry(420, 420),
+            new THREE.MeshStandardMaterial({ color: isDark ? '#111827' : '#DDE5D9', roughness: 0.95 })
           );
           plane.rotation.x = -Math.PI / 2;
           plane.receiveShadow = true;
@@ -235,7 +248,6 @@ export function Campus3DCanvas({
         }
       );
 
-      // Raycasting for clicking 3D buildings, places, and indoor rooms
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let downPos = { x: 0, y: 0 };
@@ -303,7 +315,12 @@ export function Campus3DCanvas({
           const ch = mountRef.current.clientHeight;
           const nextLabels: ProjectedLabel[] = st.anchorMeta.map((a) => {
             projVec.copy(a.pos).project(camera);
-            const visible = projVec.z < 1 && projVec.x > -1.05 && projVec.x < 1.05 && projVec.y > -1.05 && projVec.y < 1.05;
+            const visible =
+              projVec.z < 1 &&
+              projVec.x > -1.02 &&
+              projVec.x < 1.02 &&
+              projVec.y > -1.02 &&
+              projVec.y < 1.02;
             return {
               id: a.id,
               title: a.title,
@@ -337,23 +354,20 @@ export function Campus3DCanvas({
     };
   }, [webgl]);
 
-  // Sync theme background/fog dynamically
   useEffect(() => {
     const st = sceneStateRef.current;
     if (!st) return;
     const isDark = theme === 'dark';
-    const bg = new st.THREE.Color(isDark ? '#0B1120' : '#E8EEF4');
+    const bg = new st.THREE.Color(isDark ? '#0B1120' : '#DCE7F2');
     st.scene.background = bg;
     if (st.scene.fog) st.scene.fog.color = bg;
   }, [theme]);
 
-  // Sync interactive building hit proxies, place pins, AND 3D floor cutaway
   useEffect(() => {
     const st = sceneStateRef.current;
     if (!st) return;
     const { THREE, campusGroup, cutawayGroup, markerGroup } = st;
 
-    // Clear previous dynamic groups
     while (cutawayGroup.children.length) cutawayGroup.remove(cutawayGroup.children[0]);
     while (markerGroup.children.length) markerGroup.remove(markerGroup.children[0]);
     st.interactiveMeshes = [];
@@ -363,12 +377,11 @@ export function Campus3DCanvas({
     campusGroup.visible = !inFloorCutaway;
 
     if (!inFloorCutaway) {
-      // Campus 3D mode: add clickable building hit proxies & place pins
       for (const b of buildings) {
         const ring = b.footprintPolygon ?? [];
         const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
         const levels = b.id === 'bld-ab3' ? 9 : b.id === 'bld-ab2' ? 5 : b.id === 'bld-ab1' ? 5 : 2;
-        const h = levels * 3.8 + 1.5;
+        const h = levels * 3.8 + 2.2;
 
         if (ring.length >= 3) {
           const shape = new THREE.Shape(
@@ -382,7 +395,7 @@ export function Campus3DCanvas({
           const mat = new THREE.MeshBasicMaterial({
             color: isSel ? '#2563EB' : '#4F46E5',
             transparent: true,
-            opacity: isSel ? 0.35 : 0.04,
+            opacity: isSel ? 0.28 : 0.02,
             depthWrite: false,
           });
           const mesh = new THREE.Mesh(geo, mat);
@@ -402,26 +415,42 @@ export function Campus3DCanvas({
         });
       }
 
-      // Outdoor place pins
+      for (const lm of SECONDARY_LANDMARKS) {
+        st.anchorMeta.push({
+          id: `lm-${lm.name}`,
+          title: lm.name,
+          kind: 'landmark',
+          pos: new THREE.Vector3(lm.centerM[0], lm.height + 2.5, lm.centerM[1]),
+        });
+      }
+
       for (const p of filteredPlaces) {
         if (!p.coordinates) continue;
         const [px, pz] = toCampusMeters(p.coordinates.lng, p.coordinates.lat);
         const isSel = p.id === selectedPlaceId;
-        const pin = new THREE.Mesh(
-          new THREE.CylinderGeometry(isSel ? 2.4 : 1.7, 0.4, 7, 16),
-          new THREE.MeshLambertMaterial({ color: isSel ? '#2563EB' : '#EA580C' })
-        );
-        pin.position.set(px, 4.5, pz);
-        pin.castShadow = true;
-        pin.userData = { kind: 'place', id: p.id };
-        markerGroup.add(pin);
-        st.interactiveMeshes.push(pin);
+
+        // Sleek floating pin + ring base
+        const pinMat = new THREE.MeshStandardMaterial({
+          color: isSel ? '#2563EB' : '#EA580C',
+          roughness: 0.35,
+        });
+        const head = new THREE.Mesh(new THREE.SphereGeometry(isSel ? 2.2 : 1.55, 16, 16), pinMat);
+        head.position.set(px, 8.2, pz);
+        head.castShadow = true;
+        head.userData = { kind: 'place', id: p.id };
+
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 6.8, 10), pinMat);
+        stem.position.set(px, 4.1, pz);
+        stem.userData = { kind: 'place', id: p.id };
+
+        markerGroup.add(head, stem);
+        st.interactiveMeshes.push(head, stem);
 
         st.anchorMeta.push({
           id: p.id,
           title: p.name,
           kind: 'place',
-          pos: new THREE.Vector3(px, 10.5, pz),
+          pos: new THREE.Vector3(px, 11.5, pz),
           selected: isSel,
         });
       }
@@ -429,52 +458,74 @@ export function Campus3DCanvas({
       if (selectedBuilding) {
         const [bx, bz] = toCampusMeters(selectedBuilding.center.lng, selectedBuilding.center.lat);
         st.cameraGoal = {
-          pos: new THREE.Vector3(bx + 42, 46, bz + 55),
+          pos: new THREE.Vector3(bx + 38, 42, bz + 50),
           target: new THREE.Vector3(bx, 8, bz),
         };
       }
     } else if (floorLayout) {
-      // 3D Floor Cutaway Stage: crisp rooms proportional to real space!
+      // Architectural 3D Floor Cutaway Stage
       const isDark = theme === 'dark';
+      const wM = floorLayout.widthMeters;
+      const dM = floorLayout.depthMeters;
+
+      // Structural floor slab + subtle architectural glass enclosure
       const basePlate = new THREE.Mesh(
-        new THREE.BoxGeometry(floorLayout.widthMeters + 4, 0.8, floorLayout.depthMeters + 4),
-        new THREE.MeshLambertMaterial({ color: isDark ? '#1E293B' : '#F8FAFC' })
+        new THREE.BoxGeometry(wM + 3.2, 0.9, dM + 3.2),
+        new THREE.MeshStandardMaterial({ color: isDark ? '#1E293B' : '#F8FAFC', roughness: 0.85 })
       );
-      basePlate.position.set(0, -0.4, 0);
+      basePlate.position.set(0, -0.45, 0);
       basePlate.receiveShadow = true;
       cutawayGroup.add(basePlate);
 
+      const curtainGeo = new THREE.BoxGeometry(wM + 0.6, 3.8, dM + 0.6);
+      const curtain = new THREE.Mesh(
+        curtainGeo,
+        new THREE.MeshStandardMaterial({
+          color: '#93C5FD',
+          transparent: true,
+          opacity: 0.08,
+          roughness: 0.15,
+          depthWrite: false,
+        })
+      );
+      curtain.position.set(0, 1.9, 0);
+      const curtainEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(curtainGeo),
+        new THREE.LineBasicMaterial({ color: isDark ? '#475569' : '#94A3B8', transparent: true, opacity: 0.45 })
+      );
+      curtain.add(curtainEdges);
+      cutawayGroup.add(curtain);
+
       const grid = new THREE.GridHelper(
-        Math.max(floorLayout.widthMeters, floorLayout.depthMeters) + 12,
-        18,
+        Math.max(wM, dM) + 16,
+        20,
         isDark ? '#334155' : '#CBD5E1',
         isDark ? '#1E293B' : '#E2E8F0'
       );
-      grid.position.y = 0.02;
+      grid.position.y = -0.88;
       cutawayGroup.add(grid);
 
       for (const s of floorLayout.shapes) {
         if (s.kind === 'corridor') {
           const slab = new THREE.Mesh(
-            new THREE.BoxGeometry(s.widthMeters, 0.2, s.depthMeters),
-            new THREE.MeshLambertMaterial({ color: isDark ? '#334155' : '#E2E8F0' })
+            new THREE.BoxGeometry(s.widthMeters, 0.24, s.depthMeters),
+            new THREE.MeshStandardMaterial({ color: isDark ? '#334155' : '#E2E8F0', roughness: 0.8 })
           );
-          slab.position.set(s.xMeters, 0.1, s.zMeters);
+          slab.position.set(s.xMeters, 0.12, s.zMeters);
           slab.receiveShadow = true;
           cutawayGroup.add(slab);
           continue;
         }
 
         if (s.kind === 'stairs') {
-          // 4-step 3D staircase block
-          for (let step = 0; step < 4; step++) {
+          for (let step = 0; step < 5; step++) {
             const stepMesh = new THREE.Mesh(
-              new THREE.BoxGeometry(s.widthMeters / 4, (step + 1) * 0.75, s.depthMeters),
-              new THREE.MeshLambertMaterial({ color: '#475569' })
+              new THREE.BoxGeometry(s.widthMeters / 5, (step + 1) * 0.64, s.depthMeters),
+              new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.7 })
             );
             stepMesh.position.set(
-              s.xMeters - s.widthMeters / 2 + (step + 0.5) * (s.widthMeters / 4),
-              ((step + 1) * 0.75) / 2,
+              s.xMeters - s.widthMeters / 2 + (step + 0.5) * (s.widthMeters / 5),
+              ((step + 1) * 0.64) / 2,
               s.zMeters
             );
             stepMesh.castShadow = true;
@@ -491,24 +542,24 @@ export function Campus3DCanvas({
         }
 
         const isSel = Boolean(s.roomId && s.roomId === selectedRoomId);
-        const height = s.kind === 'entrance' ? 0.5 : s.kind === 'elevator' ? 4.2 : 3.4;
+        const height = s.kind === 'entrance' ? 0.6 : s.kind === 'elevator' ? 4.4 : 3.4;
         const color = isSel ? '#2563EB' : getShapeColor(s);
 
         const geo = new THREE.BoxGeometry(s.widthMeters, height, s.depthMeters);
-        const mat = new THREE.MeshLambertMaterial({
+        const mat = new THREE.MeshStandardMaterial({
           color,
           transparent: true,
-          opacity: isSel ? 0.95 : 0.86,
+          opacity: isSel ? 0.94 : 0.84,
+          roughness: 0.45,
         });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.position.set(s.xMeters, height / 2, s.zMeters);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
-        // Crisp architectural edges
         const edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: isSel ? '#1D4ED8' : '#0F172A', transparent: true, opacity: 0.35 })
+          new THREE.LineBasicMaterial({ color: isSel ? '#1E40AF' : '#0F172A', transparent: true, opacity: 0.4 })
         );
         mesh.add(edges);
 
@@ -518,20 +569,43 @@ export function Campus3DCanvas({
         }
         cutawayGroup.add(mesh);
 
+        // Interior architectural scale furniture cues (desks in labs, rows in halls)
+        if (s.kind === 'room' && (s.roomType === 'lab' || s.roomType === 'classroom')) {
+          const deskMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.6 });
+          for (let r = -1; r <= 1; r++) {
+            const desk = new THREE.Mesh(
+              new THREE.BoxGeometry(Math.max(2, s.widthMeters * 0.65), 0.75, 1.1),
+              deskMat
+            );
+            desk.position.set(s.xMeters, 0.45, s.zMeters + r * (s.depthMeters * 0.24));
+            cutawayGroup.add(desk);
+          }
+        } else if (s.kind === 'room' && (s.roomType === 'seminar_hall' || s.roomType === 'auditorium')) {
+          const seatMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.7 });
+          for (let r = -1; r <= 2; r++) {
+            const row = new THREE.Mesh(
+              new THREE.BoxGeometry(Math.max(3, s.widthMeters * 0.72), 0.65 + (r + 1) * 0.15, 1.2),
+              seatMat
+            );
+            row.position.set(s.xMeters, 0.38, s.zMeters + r * (s.depthMeters * 0.18));
+            cutawayGroup.add(row);
+          }
+        }
+
         if (s.kind !== 'entrance') {
           st.anchorMeta.push({
             id: s.roomId ?? s.id,
             title: s.label,
-            subtitle: `${s.areaSqMeters} m² (${s.areaSharePct}%)`,
+            subtitle: `${s.widthMeters}×${s.depthMeters}m · ${s.areaSqMeters} m² (${s.areaSharePct}%)`,
             kind: 'room',
-            pos: new THREE.Vector3(s.xMeters, height + 1.4, s.zMeters),
+            pos: new THREE.Vector3(s.xMeters, height + 1.5, s.zMeters),
             selected: isSel,
           });
         }
       }
 
       st.cameraGoal = {
-        pos: new THREE.Vector3(0, 56, 62),
+        pos: new THREE.Vector3(0, 52, 58),
         target: new THREE.Vector3(0, 1, 0),
       };
     }
@@ -564,13 +638,24 @@ export function Campus3DCanvas({
   }
 
   return (
-    <div className={cn('relative w-full h-full min-h-[340px] overflow-hidden rounded-card border border-subtle', className)}>
+    <div className={cn('relative w-full h-full min-h-[360px] overflow-hidden bg-canvas', className)}>
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" aria-label="SJEC Blender 3D Campus" />
 
       {/* Projected 3D Labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
           if (!lbl.visible) return null;
+          if (lbl.kind === 'landmark') {
+            return (
+              <div
+                key={lbl.id}
+                style={{ left: `${lbl.x}px`, top: `${lbl.y}px`, transform: 'translate(-50%, -100%)' }}
+                className="pointer-events-none absolute rounded-md bg-surface/75 px-1.5 py-0.5 text-[9px] font-medium text-ink-secondary backdrop-blur-sm border border-subtle/60 whitespace-nowrap"
+              >
+                {lbl.title}
+              </div>
+            );
+          }
           return (
             <button
               key={lbl.id}
@@ -586,12 +671,12 @@ export function Campus3DCanvas({
                 transform: 'translate(-50%, -100%)',
               }}
               className={cn(
-                'pointer-events-auto absolute rounded-lg border px-2 py-1 text-left shadow-md backdrop-blur-sm transition-transform hover:scale-105',
+                'pointer-events-auto absolute rounded-lg border px-2 py-1 text-left shadow-md backdrop-blur-md transition-transform hover:scale-105',
                 lbl.selected
                   ? 'border-atlas-accent bg-atlas-accent text-white'
                   : lbl.kind === 'building'
-                  ? 'border-subtle bg-surface/95 text-ink-primary'
-                  : 'border-subtle bg-surface/90 text-ink-primary'
+                  ? 'border-indigo-400/50 bg-surface/95 text-ink-primary'
+                  : 'border-subtle bg-surface/92 text-ink-primary'
               )}
             >
               <div className="text-[11px] font-bold leading-tight whitespace-nowrap">{lbl.title}</div>
@@ -605,13 +690,13 @@ export function Campus3DCanvas({
         })}
       </div>
 
-      {/* Top-right 3D Controls */}
-      <div className="absolute right-3 top-3 flex flex-col gap-1.5 z-10">
+      {/* Right-side Floating Map Controls (positioned clear of top floating search) */}
+      <div className="absolute right-3 bottom-24 lg:bottom-12 flex flex-col gap-1.5 z-10">
         <button
           type="button"
           onClick={onSwitchTo2DMap}
           aria-label="Switch to 2D MapLibre map"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-subtle bg-surface/95 px-3 min-h-[42px] text-xs font-semibold text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-semibold text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
         >
           <Layers className="h-3.5 w-3.5 text-atlas-accent" /> 2D Map
         </button>
@@ -620,9 +705,9 @@ export function Campus3DCanvas({
           type="button"
           onClick={onOpenStartPicker}
           aria-label="Set starting location manually"
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-subtle bg-surface/95 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-medium text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
         >
-          <Navigation2 className="h-3.5 w-3.5 text-atlas-confirmed" /> Set Start
+          <Navigation2 className="h-3.5 w-3.5 text-atlas-confirmed" /> Start
         </button>
 
         <button
@@ -633,29 +718,29 @@ export function Campus3DCanvas({
             } else if (sceneStateRef.current) {
               const st = sceneStateRef.current;
               st.cameraGoal = {
-                pos: new st.THREE.Vector3(115, 110, 145),
-                target: new st.THREE.Vector3(12, 6, 8),
+                pos: new st.THREE.Vector3(108, 96, 138),
+                target: new st.THREE.Vector3(8, 5, 4),
               };
             }
           }}
           aria-label="Recenter 3D campus"
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-subtle bg-surface/95 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-medium text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
         >
           <LocateFixed className="h-3.5 w-3.5" /> {selectedBuildingId ? 'Outside' : 'Reset'}
         </button>
       </div>
 
-      {/* Right-Edge Floor Rail when a Building is Selected (inspired by sjec-navigator) */}
+      {/* Right-Edge Vertical Floor Rail when a Building is Selected */}
       {selectedBuilding && (
         <nav
           aria-label={`${selectedBuilding.abbreviation} floor selector`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5 rounded-xl border border-subtle bg-surface/95 p-1.5 shadow-lg backdrop-blur-md"
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5 rounded-2xl border border-subtle bg-surface/92 p-1.5 shadow-xl backdrop-blur-md"
         >
           <button
             type="button"
             onClick={() => onSelectBuilding(undefined)}
             title="Return to full 3D campus"
-            className="flex h-10 px-2.5 items-center justify-center rounded-lg text-[10px] font-semibold text-ink-secondary hover:bg-elevated"
+            className="flex h-9 px-2.5 items-center justify-center rounded-xl text-[10px] font-semibold text-ink-secondary hover:bg-elevated"
           >
             Out
           </button>
@@ -669,7 +754,7 @@ export function Campus3DCanvas({
                 title={flr.label}
                 aria-pressed={active}
                 className={cn(
-                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-lg text-xs font-bold transition-colors',
+                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-xl text-xs font-bold transition-colors',
                   active
                     ? 'bg-atlas-accent text-white shadow-sm'
                     : 'bg-elevated/70 text-ink-primary hover:bg-elevated'
@@ -682,14 +767,14 @@ export function Campus3DCanvas({
         </nav>
       )}
 
-      {/* Bottom status / hint bar */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 z-10">
-        <span className="rounded-lg border border-subtle bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-ink-secondary backdrop-blur-sm">
+      {/* Subtle Bottom Attribution & Guide */}
+      <div className="pointer-events-none absolute bottom-2.5 left-3 flex items-center gap-2 z-10">
+        <span className="rounded-xl border border-subtle bg-surface/88 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-md">
           {selectedBuilding
             ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
-            : 'Blender 3D Campus · Tap AB-I, AB-II, AB-III or Admin to view floors'}
+            : 'Tap AB-I, AB-II, AB-III or Admin to inspect floors & room space'}
         </span>
-        <span className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-subtle bg-surface/90 px-2.5 py-1 text-[10px] text-ink-muted backdrop-blur-sm">
+        <span className="hidden md:inline-flex items-center gap-1 rounded-xl border border-subtle bg-surface/85 px-2.5 py-1.5 text-[10px] text-ink-muted backdrop-blur-md">
           <Box className="h-3 w-3" /> © OpenStreetMap contributors
         </span>
       </div>

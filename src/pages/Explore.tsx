@@ -383,15 +383,17 @@ export default function Explore() {
 
   return (
     <div className="relative flex h-full w-full flex-col lg:flex-row overflow-hidden">
-      {/* Main 3D / 2D Canvas */}
-      <div className="relative flex-1 min-h-0 p-3 pb-24 lg:p-4 lg:pb-4 flex flex-col">
-        {/* Top Floating Bar */}
-        <div className="z-10 flex flex-col gap-2.5 mb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Full-bleed Edge-to-Edge 3D / 2D Canvas with Floating Glassmorphic Search */}
+      <div className="relative flex-1 min-h-0">
+        {/* Top Floating Search + Chips */}
+        <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-col gap-2 max-w-xl">
+          <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h1 className="text-lg font-bold text-ink-primary tracking-tight lg:hidden">SJEC ATLAS</h1>
+              <h1 className="text-base font-bold text-ink-primary tracking-tight lg:hidden rounded-xl bg-surface/90 px-2.5 py-1 shadow-sm backdrop-blur-md border border-subtle">
+                SJEC ATLAS
+              </h1>
               {startNode ? (
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50 dark:border-green-800/60 dark:bg-green-950/40 px-2.5 py-1 text-xs font-medium text-atlas-confirmed">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50/95 dark:border-green-800/60 dark:bg-green-950/80 px-2.5 py-1 text-xs font-medium text-atlas-confirmed shadow-sm backdrop-blur-md">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <button
                     type="button"
@@ -413,7 +415,7 @@ export default function Explore() {
                 <button
                   type="button"
                   onClick={() => setStartPickerOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:bg-elevated"
+                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink-secondary shadow-sm backdrop-blur-md hover:bg-elevated"
                 >
                   <MapPin className="h-3 w-3 text-ink-muted" />
                   Location unavailable · Set start
@@ -422,12 +424,12 @@ export default function Explore() {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-subtle bg-surface p-0.5 shadow-sm">
+              <div className="inline-flex rounded-xl border border-subtle bg-surface/90 p-0.5 shadow-sm backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => setViewMode('3d')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
                     viewMode === '3d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
@@ -437,7 +439,7 @@ export default function Explore() {
                   type="button"
                   onClick={() => setViewMode('2d')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
                     viewMode === '2d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
@@ -450,7 +452,7 @@ export default function Explore() {
                   variant="secondary"
                   size="sm"
                   onClick={() => setDesktopPanelOpen(true)}
-                  className="hidden lg:inline-flex min-h-[38px]"
+                  className="hidden lg:inline-flex min-h-[38px] shadow-sm backdrop-blur-md"
                   aria-label="Open discovery panel"
                 >
                   <PanelRightOpen className="h-4 w-4" /> Panel
@@ -462,27 +464,28 @@ export default function Explore() {
           <button
             type="button"
             onClick={() => navigate('/search')}
-            className="flex w-full items-center gap-3 rounded-xl border border-subtle bg-surface/95 px-4 min-h-[46px] text-left shadow-sm backdrop-blur-sm transition-colors hover:bg-elevated"
+            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle bg-surface/90 px-4 min-h-[46px] text-left shadow-md backdrop-blur-md transition-colors hover:bg-surface"
           >
             <Search className="h-5 w-5 text-ink-muted shrink-0" />
             <span className="text-sm text-ink-muted">Where do you want to go?</span>
           </button>
 
-          <CategoryChips
-            selected={urlState.categories}
-            onToggle={toggleCategory}
-            onClearAll={clearCategories}
-          />
+          <div className="pointer-events-auto">
+            <CategoryChips
+              selected={urlState.categories}
+              onToggle={toggleCategory}
+              onClearAll={clearCategories}
+            />
+          </div>
         </div>
 
-        {/* 3D Blender + Three.js Campus OR 2D MapLibre Map */}
-        <div className="flex-1 min-h-0">
+        {/* Full-bleed 3D Blender + Three.js Campus OR 2D MapLibre Map */}
+        <div className="h-full w-full pb-20 lg:pb-0">
           {viewMode === '3d' ? (
             <Campus3DCanvas
               buildings={buildings}
               places={places}
               floors={floors}
-              rooms={rooms}
               selectedCategories={urlState.categories}
               selectedPlaceId={urlState.placeId}
               selectedBuildingId={urlState.buildingId}

@@ -1,17 +1,16 @@
 """
-SJEC ATLAS — Blender 5.x Procedural 3D Campus Generator
-Generates public/models/sjec-campus.glb from OpenStreetMap (ODbL) footprints in
-public/data/sjec-campus-3d-scene.json.
+SJEC ATLAS — Blender 5.x Architectural 3D Campus Generator
+Builds an Apple Maps / architectural-grade 3D campus GLB from OpenStreetMap (ODbL)
+footprints in public/data/sjec-campus-3d-scene.json.
 
-Includes:
-- Campus terrain + OSM leisure/landuse lawns
-- Paved campus roads & warm laterite footpaths
-- Multi-story buildings with laterite plinths, cream/sage stucco walls,
-  floor-slab bands, and pitched terracotta roofs
-- Low-poly tropical trees around campus plazas
-
-Run headless:
-  blender -b --python scripts/blender_build_campus.py
+Features:
+- Campus terrain + styled OSM areas (Saint Joseph College Ground, Volleyball/Sports pitches,
+  Mary's Garden, Student Square plaza)
+- Paved roads (highway, campus drive) + warm stone footpaths
+- Multi-story buildings with laterite plinths, stucco spandrels, reflective glass window
+  ribbons, vertical mullions, floor slab overhangs, roof parapets, terracotta hipped roofs,
+  rooftop lift/stair bulkheads, and Saint Pio Chapel spire
+- Tropical shade trees & curved coconut palms (excluded from buildings, roads & courts)
 """
 
 import json
@@ -42,18 +41,56 @@ def make_material(name, rgba, roughness=0.78, metallic=0.0):
     return mat
 
 
-def create_extruded_polygon(name, pts_2d, z0, z1, mat, roof_inset=0.0):
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    pts = pts_2d[:-1] if len(pts_2d) > 3 and pts_2d[0] == pts_2d[-1] else pts_2d
+def clean_ring(pts_2d):
+    pts = pts_2d[:-1] if len(pts_2d) > 3 and pts_2d[0] == pts_2d[-1] else list(pts_2d)
+    # Deduplicate consecutive near-identical points
+    out = []
+    for x, y in pts:
+        if not out or math.hypot(x - out[-1][0], y - out[-1][1]) > 0.15:
+            out.append((x, y))
+    return out
+
+
+def signed_area(pts):
+    a = 0.0
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % len(pts)]
+        a += x1 * y2 - x2 * y1
+    return 0.5 * a
+
+
+def ensure_ccw(pts):
+    return pts if signed_area(pts) >= 0 else pts[::-1]
+
+
+def offset_polygon(pts, delta):
+    """Simple centroid-radial offset for clean overhangs/insets without self-intersection."""
+    if len(pts) < 3:
+        return pts
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    out = []
+    for x, y in pts:
+        dx, dy = x - cx, y - cy
+        d = math.hypot(dx, dy) or 1.0
+        scale = max(0.2, (d + delta) / d)
+        out.append((cx + dx * scale, cy + dy * scale))
+    return out
+
+
+def create_prism(name, pts_2d, z0, z1, mat, top_inset=0.0):
+    pts = clean_ring(pts_2d)
     if len(pts) < 3:
         return None
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
     cx = sum(p[0] for p in pts) / len(pts)
     cy = sum(p[1] for p in pts) / len(pts)
     verts_bot = [bm.verts.new((x, y, z0)) for x, y in pts]
-    if roof_inset > 0.0:
+    if top_inset != 0.0:
         verts_top = [
-            bm.verts.new((cx + (x - cx) * (1.0 - roof_inset), cy + (y - cy) * (1.0 - roof_inset), z1))
+            bm.verts.new((cx + (x - cx) * (1.0 - top_inset), cy + (y - cy) * (1.0 - top_inset), z1))
             for x, y in pts
         ]
     else:
@@ -77,6 +114,96 @@ def create_extruded_polygon(name, pts_2d, z0, z1, mat, roof_inset=0.0):
     return obj
 
 
+def add_box_to_bmesh(bm, cx, cy, z0, z1, sx, sy, angle=0.0):
+    ca, sa = math.cos(angle), math.sin(angle)
+    hx, hy = sx * 0.5, sy * 0.5
+    corners = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    pts = [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in corners]
+    vb = [bm.verts.new((x, y, z0)) for x, y in pts]
+    vt = [bm.verts.new((x, y, z1)) for x, y in pts]
+    bm.faces.new(vb[::-1])
+    bm.faces.new(vt)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
+
+
+def add_facade_windows_and_mullions(name_slug, poly, levels, floor_h, mat_glass, mat_mullion):
+    pts = ensure_ccw(clean_ring(poly))
+    if len(pts) < 3:
+        return
+
+    bm_glass = bmesh.new()
+    bm_mullion = bmesh.new()
+
+    n = len(pts)
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        dx, dy = x2 - x1, y2 - y1
+        edge_len = math.hypot(dx, dy)
+        if edge_len < 3.5:
+            continue
+        angle = math.atan2(dy, dx)
+        # Outward normal for CCW polygon is (dy, -dx) / edge_len
+        nx, ny = dy / edge_len, -dx / edge_len
+        mx, my = (x1 + x2) * 0.5, (y1 + y2) * 0.5
+        win_len = max(1.0, edge_len - 1.2)
+
+        for lvl in range(levels):
+            base_z = 0.8 + lvl * floor_h
+            win_z0 = base_z + 0.95
+            win_z1 = base_z + floor_h - 0.85
+            if win_z1 <= win_z0:
+                continue
+            # Continuous subtle recessed/proud glass band along wall
+            add_box_to_bmesh(
+                bm_glass,
+                mx + nx * 0.08,
+                my + ny * 0.08,
+                win_z0,
+                win_z1,
+                win_len,
+                0.14,
+                angle,
+            )
+
+        # Vertical mullions along the wall every ~4.5 m
+        mullion_count = max(1, int(edge_len // 4.5))
+        for k in range(1, mullion_count):
+            t = k / mullion_count
+            px = x1 + dx * t + nx * 0.16
+            py = y1 + dy * t + ny * 0.16
+            add_box_to_bmesh(
+                bm_mullion,
+                px,
+                py,
+                0.8,
+                0.8 + levels * floor_h,
+                0.24,
+                0.24,
+                angle,
+            )
+
+    if len(bm_glass.verts) > 0:
+        bm_glass.normal_update()
+        mg = bpy.data.meshes.new(f"{name_slug}_Glass")
+        bm_glass.to_mesh(mg)
+        og = bpy.data.objects.new(f"{name_slug}_Glass", mg)
+        og.data.materials.append(mat_glass)
+        bpy.context.collection.objects.link(og)
+    bm_glass.free()
+
+    if len(bm_mullion.verts) > 0:
+        bm_mullion.normal_update()
+        mm = bpy.data.meshes.new(f"{name_slug}_Mullions")
+        bm_mullion.to_mesh(mm)
+        om = bpy.data.objects.new(f"{name_slug}_Mullions", mm)
+        om.data.materials.append(mat_mullion)
+        bpy.context.collection.objects.link(om)
+    bm_mullion.free()
+
+
 def create_road_ribbon(name, pts_2d, width, z, mat):
     if len(pts_2d) < 2:
         return None
@@ -95,7 +222,7 @@ def create_road_ribbon(name, pts_2d, width, z, mat):
         left_pts.append((x + nx * half, y + ny * half))
         right_pts.append((x - nx * half, y - ny * half))
     poly = left_pts + right_pts[::-1]
-    return create_extruded_polygon(name, poly, z - 0.04, z, mat)
+    return create_prism(name, poly, z - 0.04, z, mat)
 
 
 def point_in_poly(x, y, poly):
@@ -111,34 +238,76 @@ def point_in_poly(x, y, poly):
     return inside
 
 
-def add_tree(idx, x, y, mat_trunk, mat_canopy):
-    bm = bmesh.new()
-    bmesh.ops.create_cone(
-        bm, cap_ends=True, cap_tris=False, segments=6, radius1=0.28, radius2=0.18, depth=3.2
-    )
-    for v in bm.verts:
-        v.co.x += x
-        v.co.y += y
-        v.co.z += 1.6
-    mesh_t = bpy.data.meshes.new(f"Trunk_{idx}")
-    bm.to_mesh(mesh_t)
-    bm.free()
-    obj_t = bpy.data.objects.new(f"Trunk_{idx}", mesh_t)
-    obj_t.data.materials.append(mat_trunk)
-    bpy.context.collection.objects.link(obj_t)
+def build_foliage_batch(positions, mat_trunk, mat_canopy, mat_palm):
+    bm_trunks = bmesh.new()
+    bm_canopies = bmesh.new()
+    bm_palms = bmesh.new()
 
-    bm_c = bmesh.new()
-    bmesh.ops.create_icosphere(bm_c, subdivisions=1, radius=2.1)
-    for v in bm_c.verts:
-        v.co.x += x
-        v.co.y += y
-        v.co.z = v.co.z * 0.72 + 4.0
-    mesh_c = bpy.data.meshes.new(f"Canopy_{idx}")
-    bm_c.to_mesh(mesh_c)
-    bm_c.free()
-    obj_c = bpy.data.objects.new(f"Canopy_{idx}", mesh_c)
-    obj_c.data.materials.append(mat_canopy)
-    bpy.context.collection.objects.link(obj_c)
+    for idx, (x, y, is_palm, scale) in enumerate(positions):
+        if is_palm:
+            # Tall slender palm trunk
+            h = 7.5 * scale
+            bmesh.ops.create_cone(
+                bm_trunks,
+                cap_ends=True,
+                cap_tris=False,
+                segments=6,
+                radius1=0.22,
+                radius2=0.12,
+                depth=h,
+                matrix=bmesh.ops.create_cone.__globals__["Matrix"].Translation((x, y, h * 0.5))
+                if False
+                else __import__("mathutils").Matrix.Translation((x, y, h * 0.5)),
+            )
+            # Radiating palm frond crown
+            for f_idx in range(6):
+                ang = (f_idx / 6.0) * math.tau + (idx * 0.3)
+                fx = x + math.cos(ang) * 1.45 * scale
+                fy = y + math.sin(ang) * 1.45 * scale
+                add_box_to_bmesh(
+                    bm_palms,
+                    fx,
+                    fy,
+                    h - 0.25,
+                    h + 0.15,
+                    2.6 * scale,
+                    0.55 * scale,
+                    ang,
+                )
+        else:
+            h = 3.2 * scale
+            mat_t = __import__("mathutils").Matrix.Translation((x, y, h * 0.5))
+            bmesh.ops.create_cone(
+                bm_trunks,
+                cap_ends=True,
+                cap_tris=False,
+                segments=6,
+                radius1=0.26 * scale,
+                radius2=0.17 * scale,
+                depth=h,
+                matrix=mat_t,
+            )
+            mat_c = __import__("mathutils").Matrix.Translation((x, y, h + 1.2 * scale)) @ __import__("mathutils").Matrix.Scale(0.75, 4, (0, 0, 1))
+            bmesh.ops.create_icosphere(
+                bm_canopies,
+                subdivisions=1,
+                radius=2.1 * scale,
+                matrix=mat_c,
+            )
+
+    for mesh_name, bm, mat in [
+        ("Campus_TreeTrunks", bm_trunks, mat_trunk),
+        ("Campus_ShadeCanopies", bm_canopies, mat_canopy),
+        ("Campus_PalmCrowns", bm_palms, mat_palm),
+    ]:
+        if len(bm.verts) > 0:
+            bm.normal_update()
+            mesh = bpy.data.meshes.new(mesh_name)
+            bm.to_mesh(mesh)
+            obj = bpy.data.objects.new(mesh_name, mesh)
+            obj.data.materials.append(mat)
+            bpy.context.collection.objects.link(obj)
+        bm.free()
 
 
 def main():
@@ -146,36 +315,58 @@ def main():
     with open(SCENE_JSON, "r", encoding="utf-8") as f:
         scene = json.load(f)
 
-    mat_terrain = make_material("CampusTerrain", (0.87, 0.89, 0.85, 1.0), 0.96)
-    mat_grass = make_material("CampusGrass", (0.64, 0.77, 0.56, 1.0), 0.95)
-    mat_laterite = make_material("LateritePlinth", (0.54, 0.29, 0.22, 1.0), 0.85)
-    mat_wall_acad = make_material("AcademicStucco", (0.94, 0.92, 0.86, 1.0), 0.76)
-    mat_wall_other = make_material("CampusStucco", (0.85, 0.87, 0.81, 1.0), 0.80)
-    mat_ledge = make_material("SlabLedge", (0.44, 0.49, 0.56, 1.0), 0.65)
-    mat_roof = make_material("TerracottaRoof", (0.74, 0.34, 0.22, 1.0), 0.68)
-    mat_road = make_material("CampusRoad", (0.31, 0.34, 0.39, 1.0), 0.90)
-    mat_path = make_material("CampusFootpath", (0.78, 0.73, 0.65, 1.0), 0.90)
-    mat_trunk = make_material("TreeTrunk", (0.40, 0.29, 0.20, 1.0), 0.92)
-    mat_canopy = make_material("TropicalCanopy", (0.29, 0.52, 0.27, 1.0), 0.88)
+    mat_terrain = make_material("CampusTerrain", (0.86, 0.89, 0.84, 1.0), 0.95)
+    mat_turf = make_material("SportsTurf", (0.34, 0.58, 0.31, 1.0), 0.92)
+    mat_court = make_material("TerracottaCourt", (0.76, 0.44, 0.29, 1.0), 0.85)
+    mat_lawn = make_material("GardenLawn", (0.43, 0.65, 0.37, 1.0), 0.94)
+    mat_plaza = make_material("StonePlaza", (0.82, 0.78, 0.71, 1.0), 0.86)
 
-    # Base terrain slab
-    create_extruded_polygon(
+    mat_laterite = make_material("LateritePlinth", (0.55, 0.29, 0.21, 1.0), 0.85)
+    mat_wall_acad = make_material("AcademicStucco", (0.95, 0.93, 0.88, 1.0), 0.72)
+    mat_wall_other = make_material("CampusStucco", (0.88, 0.89, 0.83, 1.0), 0.78)
+    mat_slab = make_material("ConcreteSlab", (0.70, 0.73, 0.78, 1.0), 0.62)
+    mat_glass = make_material("ArchitecturalGlass", (0.16, 0.28, 0.40, 1.0), 0.14, metallic=0.35)
+    mat_mullion = make_material("FacadeMullion", (0.90, 0.88, 0.82, 1.0), 0.70)
+    mat_roof = make_material("TerracottaRoof", (0.74, 0.33, 0.21, 1.0), 0.65)
+    mat_chapel_spire = make_material("ChapelSpire", (0.96, 0.95, 0.90, 1.0), 0.50)
+
+    mat_road = make_material("CampusRoad", (0.28, 0.31, 0.36, 1.0), 0.88)
+    mat_path = make_material("CampusFootpath", (0.80, 0.74, 0.65, 1.0), 0.88)
+    mat_trunk = make_material("TreeTrunk", (0.38, 0.27, 0.19, 1.0), 0.92)
+    mat_canopy = make_material("ShadeCanopy", (0.25, 0.48, 0.24, 1.0), 0.86)
+    mat_palm = make_material("PalmFronds", (0.31, 0.56, 0.25, 1.0), 0.82)
+
+    # Terrain base
+    create_prism(
         "TerrainBase",
         [(-280, -280), (280, -280), (280, 280), (-280, 280)],
-        -0.25,
+        -0.30,
         -0.02,
         mat_terrain,
     )
 
-    # Campus areas (grounds / greenery)
+    area_polys = []
     for idx, area in enumerate(scene.get("areas", [])):
-        create_extruded_polygon(
-            f"Area_{idx}_{area.get('kind', 'green')}",
-            area["polygonM"],
-            -0.04,
-            0.03,
-            mat_grass,
-        )
+        poly = area["polygonM"]
+        kind = area.get("kind", "grass")
+        name = area.get("name", "")
+        area_polys.append(poly)
+        if kind == "pitch":
+            mat = mat_court
+            z1 = 0.05
+        elif kind == "playground":
+            mat = mat_turf
+            z1 = 0.04
+        elif kind == "outdoor_seating":
+            mat = mat_plaza
+            z1 = 0.06
+        else:
+            mat = mat_lawn
+            z1 = 0.03
+        create_prism(f"Area_{idx}_{kind}", poly, -0.04, z1, mat)
+        if "Ground" in name:
+            # Subtle perimeter track border around main SJEC ground
+            create_prism(f"GroundBorder_{idx}", offset_polygon(poly, 2.2), -0.05, 0.02, mat_plaza)
 
     # Roads & footpaths
     for idx, road in enumerate(scene.get("roads", [])):
@@ -184,45 +375,73 @@ def main():
             f"Road_{idx}",
             road["pointsM"],
             road.get("width", 4.0),
-            0.07 if is_path else 0.09,
+            0.08 if is_path else 0.10,
             mat_path if is_path else mat_road,
         )
 
-    # Buildings
+    # Buildings with full multi-story architectural detail
     building_polys = []
     for idx, b in enumerate(scene.get("buildings", [])):
         poly = b["polygonM"]
         building_polys.append(poly)
         levels = max(1, int(b.get("levels", 2)))
         floor_h = 3.8
-        total_h = levels * floor_h
-        name_slug = (b.get("name") or f"Building_{b.get('osmId', idx)}").replace(" ", "_")
+        wall_top = 0.8 + levels * floor_h
+        raw_name = b.get("name") or f"Building_{b.get('osmId', idx)}"
+        name_slug = raw_name.replace(" ", "_")
         is_academic = "Academic" in name_slug or "Administrative" in name_slug or "Civil" in name_slug
+        is_chapel = "Chapel" in name_slug
 
-        create_extruded_polygon(f"{name_slug}_Plinth", poly, 0.0, 0.75, mat_laterite)
-        create_extruded_polygon(
+        # 1. Laterite plinth
+        create_prism(f"{name_slug}_Plinth", offset_polygon(poly, 0.35), 0.0, 0.8, mat_laterite)
+
+        # 2. Main architectural shaft
+        create_prism(
             f"{name_slug}_Walls",
             poly,
-            0.75,
-            total_h,
+            0.8,
+            wall_top,
             mat_wall_acad if is_academic else mat_wall_other,
         )
-        for lvl in range(1, levels):
-            z_ledge = lvl * floor_h
-            create_extruded_polygon(f"{name_slug}_Slab_{lvl}", poly, z_ledge - 0.12, z_ledge + 0.12, mat_ledge)
-        # Beveled/hipped terracotta roof
-        create_extruded_polygon(f"{name_slug}_Roof", poly, total_h, total_h + 1.5, mat_roof, roof_inset=0.22)
 
-    # Deterministic tropical trees around campus lawns (avoiding building footprints)
-    rng = random.Random(42)
-    tree_idx = 0
-    for _ in range(90):
-        tx = rng.uniform(-170, 170)
-        ty = rng.uniform(-150, 170)
+        # 3. Recessed/glazing window ribbons & facade mullions
+        add_facade_windows_and_mullions(name_slug, poly, levels, floor_h, mat_glass, mat_mullion)
+
+        # 4. Crisp overhanging concrete floor-slab ledges
+        slab_poly = offset_polygon(poly, 0.42)
+        for lvl in range(1, levels + 1):
+            z_slab = 0.8 + lvl * floor_h
+            create_prism(f"{name_slug}_Slab_{lvl}", slab_poly, z_slab - 0.16, z_slab + 0.16, mat_slab)
+
+        # 5. Roof: hipped terracotta roof + parapet (+ chapel spire or academic lift bulkhead)
+        roof_poly = offset_polygon(poly, 0.55)
+        create_prism(f"{name_slug}_Roof", roof_poly, wall_top + 0.15, wall_top + (3.2 if is_chapel else 2.0), mat_roof, top_inset=0.35)
+
+        cx, cy = b["centerM"]
+        if is_chapel:
+            # Iconic Chapel bell spire
+            spire_poly = [(cx - 1.4, cy - 1.4), (cx + 1.4, cy - 1.4), (cx + 1.4, cy + 1.4), (cx - 1.4, cy + 1.4)]
+            create_prism(f"{name_slug}_Spire", spire_poly, wall_top + 2.5, wall_top + 8.0, mat_chapel_spire, top_inset=0.65)
+        elif is_academic and levels >= 5:
+            # Rooftop lift/staircase penthouse
+            pent_poly = [(cx - 3.6, cy - 2.6), (cx + 3.6, cy - 2.6), (cx + 3.6, cy + 2.6), (cx - 3.6, cy + 2.6)]
+            create_prism(f"{name_slug}_Penthouse", pent_poly, wall_top + 1.5, wall_top + 4.2, mat_slab)
+
+    # Tropical shade trees + coconut palms
+    rng = random.Random(2026)
+    foliage = []
+    for _ in range(150):
+        tx = rng.uniform(-175, 175)
+        ty = rng.uniform(-160, 175)
         if any(point_in_poly(tx, ty, bp) for bp in building_polys):
             continue
-        add_tree(tree_idx, tx, ty, mat_trunk, mat_canopy)
-        tree_idx += 1
+        if any(point_in_poly(tx, ty, ap) for ap in area_polys):
+            continue
+        is_palm = rng.random() < 0.35
+        scale = rng.uniform(0.85, 1.25)
+        foliage.append((tx, ty, is_palm, scale))
+
+    build_foliage_batch(foliage, mat_trunk, mat_canopy, mat_palm)
 
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -231,7 +450,7 @@ def main():
         export_yup=True,
         export_apply=True,
     )
-    print(f"Exported Blender 3D campus ({tree_idx} trees) to {OUT_GLB}")
+    print(f"Exported architectural Blender 3D campus ({len(foliage)} trees/palms) to {OUT_GLB}")
 
 
 if __name__ == "__main__":
