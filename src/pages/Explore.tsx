@@ -11,23 +11,27 @@ import {
   Navigation,
   CheckCircle2,
   X,
+  ArrowLeft,
+  Box,
+  Map as MapIcon,
 } from 'lucide-react';
 import { dataService } from '@/services/dataService';
-import type { Building, CampusPlace, PlaceCategory, RouteEdge, RouteNode } from '@/types/atlas';
+import { parseFloorSvgTo3D, type ParsedFloorLayout3D } from '@/engines/mapping/floorSvgTo3D';
+import type { Building, CampusPlace, Floor, PlaceCategory, Room, RouteEdge, RouteNode } from '@/types/atlas';
+import { Campus3DCanvas } from '@/components/map/Campus3DCanvas';
 import { CampusMap } from '@/components/map/CampusMap';
 import { CategoryChips } from '@/components/map/CategoryChips';
+import { FloorSpaceBreakdown } from '@/components/map/FloorSpaceBreakdown';
 import { StartPointPickerModal } from '@/components/map/StartPointPickerModal';
 import { PlacePreviewCard } from '@/components/places/PlacePreviewCard';
 import { PlaceCard } from '@/components/places/PlaceCard';
 import { Sheet } from '@/components/common/Sheet';
-import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
-import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { useUrlSync } from '@/hooks/useUrlSync';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
-import { cn } from '@/lib/utils';
+import { cn, resolvePublicAssetUrl } from '@/lib/utils';
 
 type MobileSheetSnap = 'collapsed' | 'half' | 'full';
 
@@ -54,13 +58,20 @@ export default function Explore() {
   const { isSaved, toggleSave, addRecent } = useSavedPlaces();
 
   const [buildings, setBuildings] = useState<Building[]>([]);
+  const [floors, setFloors] = useState<Floor[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [places, setPlaces] = useState<CampusPlace[]>([]);
   const [routeNodes, setRouteNodes] = useState<RouteNode[]>([]);
   const [routeEdges, setRouteEdges] = useState<RouteEdge[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [selectedPlace, setSelectedPlace] = useState<CampusPlace | null>(null);
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null);
+  const [selectedFloorId, setSelectedFloorId] = useState<string | undefined>();
+  const [selectedRoomId, setSelectedRoomId] = useState<string | undefined>();
+  const [floorLayout, setFloorLayout] = useState<ParsedFloorLayout3D | null>(null);
+
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
   const [mobileSnap, setMobileSnap] = useState<MobileSheetSnap>('collapsed');
   const [startPickerOpen, setStartPickerOpen] = useState(false);
@@ -68,10 +79,14 @@ export default function Explore() {
   useEffect(() => {
     Promise.all([
       dataService.getBuildings(),
+      dataService.getAllFloors(),
+      dataService.getAllRooms(),
       dataService.getPlaces(),
       dataService.getRouteGraph(),
-    ]).then(([blds, plcs, graph]) => {
+    ]).then(([blds, flrs, rms, plcs, graph]) => {
       setBuildings(blds);
+      setFloors(flrs);
+      setRooms(rms);
       setPlaces(plcs);
       setRouteNodes(graph.nodes);
       setRouteEdges(graph.edges);
@@ -90,12 +105,72 @@ export default function Explore() {
       dataService.getBuildingById(urlState.buildingId).then((b) => {
         setSelectedBuilding(b ?? null);
         setSelectedPlace(null);
+        if (b) {
+          setDesktopPanelOpen(true);
+          setMobileSnap((prev) => (prev === 'collapsed' ? 'half' : prev));
+        }
       });
     } else {
       setSelectedPlace(null);
       setSelectedBuilding(null);
+      setSelectedFloorId(undefined);
+      setSelectedRoomId(undefined);
+      setFloorLayout(null);
     }
   }, [urlState.placeId, urlState.buildingId, addRecent]);
+
+  const buildingFloors = useMemo(() => {
+    if (!selectedBuilding) return [];
+    return floors
+      .filter((f) => f.buildingId === selectedBuilding.id)
+      .sort((a, b) => a.levelOrder - b.levelOrder);
+  }, [floors, selectedBuilding]);
+
+  // Default to first mapped floor when selecting a building
+  useEffect(() => {
+    if (!selectedBuilding) return;
+    if (buildingFloors.length === 0) {
+      setSelectedFloorId(undefined);
+      return;
+    }
+    setSelectedFloorId((prev) => {
+      if (prev && buildingFloors.some((f) => f.id === prev)) return prev;
+      return (buildingFloors.find((f) => f.svgAssetPath) ?? buildingFloors[0]).id;
+    });
+    setSelectedRoomId(undefined);
+  }, [selectedBuilding, buildingFloors]);
+
+  const activeFloor = useMemo(
+    () => buildingFloors.find((f) => f.id === selectedFloorId),
+    [buildingFloors, selectedFloorId]
+  );
+
+  const floorRooms = useMemo(() => {
+    if (!activeFloor) return [];
+    return rooms.filter((r) => r.floorId === activeFloor.id);
+  }, [rooms, activeFloor]);
+
+  // Parse active floor SVG into 3D rooms & area proportions
+  useEffect(() => {
+    if (!activeFloor?.svgAssetPath) {
+      setFloorLayout(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(resolvePublicAssetUrl(activeFloor.svgAssetPath))
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error('SVG fetch failed'))))
+      .then((svgText) => {
+        if (!cancelled) {
+          setFloorLayout(parseFloorSvgTo3D(svgText, floorRooms));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFloorLayout(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeFloor?.id, activeFloor?.svgAssetPath, floorRooms]);
 
   const startNode = useMemo(
     () => (urlState.startNodeId ? routeNodes.find((n) => n.id === urlState.startNodeId) : undefined),
@@ -120,7 +195,7 @@ export default function Explore() {
   );
 
   const handleSelectBuilding = useCallback(
-    (buildingId: string) => {
+    (buildingId: string | undefined) => {
       selectBuilding(buildingId);
     },
     [selectBuilding]
@@ -132,12 +207,140 @@ export default function Explore() {
     );
   }, []);
 
-  const listTitle =
-    urlState.categories.length > 0
-      ? `${filteredPlaces.length} matching place${filteredPlaces.length === 1 ? '' : 's'}`
-      : `Explore campus (${places.length})`;
+  const listTitle = selectedBuilding
+    ? `${selectedBuilding.abbreviation} · Floors & Rooms`
+    : urlState.categories.length > 0
+    ? `${filteredPlaces.length} matching place${filteredPlaces.length === 1 ? '' : 's'}`
+    : `Explore campus (${places.length})`;
 
-  const renderPlaceList = (compact?: boolean) => {
+  const renderBuildingInspector = () => {
+    if (!selectedBuilding) return null;
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => handleSelectBuilding(undefined)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-atlas-accent hover:underline min-h-[36px]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> All Campus
+          </button>
+          <VerificationBadge status={selectedBuilding.verification.status} compact />
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold text-ink-primary">{selectedBuilding.name}</h3>
+          {selectedBuilding.description && (
+            <p className="mt-0.5 text-xs text-ink-secondary">{selectedBuilding.description}</p>
+          )}
+        </div>
+
+        {/* Floor Buttons */}
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+            Select Floor ({buildingFloors.length})
+          </span>
+          {buildingFloors.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Building floors">
+              {buildingFloors.map((flr) => {
+                const active = flr.id === selectedFloorId;
+                return (
+                  <button
+                    key={flr.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedFloorId(flr.id);
+                      setSelectedRoomId(undefined);
+                    }}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-lg px-3 min-h-[40px] text-xs font-semibold transition-colors border',
+                      active
+                        ? 'border-atlas-accent bg-atlas-accent text-white shadow-sm'
+                        : 'border-subtle bg-elevated/70 text-ink-primary hover:bg-elevated'
+                    )}
+                  >
+                    <span>{flr.shortLabel}</span>
+                    <span className={cn('font-normal', active ? 'text-white/90' : 'text-ink-muted')}>
+                      {flr.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-xs text-ink-muted italic">Indoor floor plans pending campus survey.</p>
+          )}
+        </div>
+
+        {/* Room & Space Breakdown for active floor */}
+        {activeFloor && (
+          <FloorSpaceBreakdown
+            floor={activeFloor}
+            layout={floorLayout}
+            rooms={floorRooms}
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={(rmId) => setSelectedRoomId(rmId)}
+          />
+        )}
+
+        {/* Building CTAs */}
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-subtle">
+          <Button
+            size="sm"
+            className="min-h-[42px]"
+            onClick={() =>
+              navigate(
+                activeFloor
+                  ? `/building/${selectedBuilding.id}?floor=${activeFloor.id}${selectedRoomId ? `&room=${selectedRoomId}` : ''}`
+                  : `/building/${selectedBuilding.id}`
+              )
+            }
+          >
+            <Building2 className="h-4 w-4" /> Full Floor View
+          </Button>
+          {selectedBuilding.entranceNodeIds[0] && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-[42px]"
+              onClick={() => {
+                const to = selectedBuilding.entranceNodeIds[0];
+                navigate(urlState.startNodeId ? `/navigate?from=${urlState.startNodeId}&to=${to}` : `/navigate?to=${to}`);
+              }}
+            >
+              <Navigation className="h-4 w-4" /> Directions
+            </Button>
+          )}
+        </div>
+
+        {buildingPlaces.length > 0 && (
+          <div className="space-y-1.5 pt-2 border-t border-subtle">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+              Destinations in {selectedBuilding.abbreviation}
+            </span>
+            <div className="flex flex-col gap-1.5">
+              {buildingPlaces.map((bp) => (
+                <PlaceCard
+                  key={bp.id}
+                  place={bp}
+                  isSaved={isSaved(bp.id)}
+                  onToggleSave={(e) => {
+                    e.preventDefault();
+                    toggleSave(bp.id);
+                  }}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderDiscoveryList = (compact?: boolean) => {
+    if (selectedBuilding) return renderBuildingInspector();
     if (loading) {
       return (
         <div className="space-y-2 animate-pulse">
@@ -180,7 +383,7 @@ export default function Explore() {
 
   return (
     <div className="relative flex h-full w-full flex-col lg:flex-row overflow-hidden">
-      {/* Full-bleed Map Canvas with Floating Search & Category Chips */}
+      {/* Main 3D / 2D Canvas */}
       <div className="relative flex-1 min-h-0 p-3 pb-24 lg:p-4 lg:pb-4 flex flex-col">
         {/* Top Floating Bar */}
         <div className="z-10 flex flex-col gap-2.5 mb-3">
@@ -218,17 +421,42 @@ export default function Explore() {
               )}
             </div>
 
-            {!desktopPanelOpen && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setDesktopPanelOpen(true)}
-                className="hidden lg:inline-flex min-h-[44px]"
-                aria-label="Open discovery panel"
-              >
-                <PanelRightOpen className="h-4 w-4" /> Places
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-lg border border-subtle bg-surface p-0.5 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('3d')}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    viewMode === '3d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
+                  )}
+                >
+                  <Box className="h-3.5 w-3.5" /> 3D Campus
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('2d')}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    viewMode === '2d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
+                  )}
+                >
+                  <MapIcon className="h-3.5 w-3.5" /> 2D Map
+                </button>
+              </div>
+
+              {!desktopPanelOpen && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setDesktopPanelOpen(true)}
+                  className="hidden lg:inline-flex min-h-[38px]"
+                  aria-label="Open discovery panel"
+                >
+                  <PanelRightOpen className="h-4 w-4" /> Panel
+                </Button>
+              )}
+            </div>
           </div>
 
           <button
@@ -247,32 +475,56 @@ export default function Explore() {
           />
         </div>
 
-        {/* Interactive Campus Map (MapLibre GL JS with automatic schematic fallback) */}
+        {/* 3D Blender + Three.js Campus OR 2D MapLibre Map */}
         <div className="flex-1 min-h-0">
-          <CampusMap
-            buildings={buildings}
-            places={places}
-            routeNodes={routeNodes}
-            routeEdges={routeEdges}
-            selectedCategories={urlState.categories}
-            selectedPlaceId={urlState.placeId}
-            selectedBuildingId={urlState.buildingId}
-            startNode={startNode}
-            onSelectPlace={handleSelectPlace}
-            onSelectBuilding={handleSelectBuilding}
-            onOpenStartPicker={() => setStartPickerOpen(true)}
-          />
+          {viewMode === '3d' ? (
+            <Campus3DCanvas
+              buildings={buildings}
+              places={places}
+              floors={floors}
+              rooms={rooms}
+              selectedCategories={urlState.categories}
+              selectedPlaceId={urlState.placeId}
+              selectedBuildingId={urlState.buildingId}
+              selectedFloorId={selectedFloorId}
+              selectedRoomId={selectedRoomId}
+              floorLayout={floorLayout}
+              onSelectPlace={handleSelectPlace}
+              onSelectBuilding={handleSelectBuilding}
+              onSelectFloor={(fid) => {
+                setSelectedFloorId(fid);
+                setSelectedRoomId(undefined);
+              }}
+              onSelectRoom={(rid) => setSelectedRoomId(rid)}
+              onOpenStartPicker={() => setStartPickerOpen(true)}
+              onSwitchTo2DMap={() => setViewMode('2d')}
+            />
+          ) : (
+            <CampusMap
+              buildings={buildings}
+              places={places}
+              routeNodes={routeNodes}
+              routeEdges={routeEdges}
+              selectedCategories={urlState.categories}
+              selectedPlaceId={urlState.placeId}
+              selectedBuildingId={urlState.buildingId}
+              startNode={startNode}
+              onSelectPlace={handleSelectPlace}
+              onSelectBuilding={(id) => handleSelectBuilding(id)}
+              onOpenStartPicker={() => setStartPickerOpen(true)}
+            />
+          )}
         </div>
       </div>
 
-      {/* Desktop Contextual Side Panel (380px–420px, inspired by map.psu.edu) */}
+      {/* Desktop Contextual Side Panel (Buildings/Floors/Rooms OR Places) */}
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
-          className="hidden lg:flex lg:flex-col lg:w-[390px] xl:w-[410px] lg:shrink-0 lg:border-l lg:border-subtle lg:bg-surface lg:overflow-hidden"
+          className="hidden lg:flex lg:flex-col lg:w-[390px] xl:w-[420px] lg:shrink-0 lg:border-l lg:border-subtle lg:bg-surface lg:overflow-hidden"
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-subtle">
-            <h2 className="text-sm font-semibold text-ink-primary">{listTitle}</h2>
+            <h2 className="text-sm font-semibold text-ink-primary truncate">{listTitle}</h2>
             <button
               type="button"
               onClick={() => setDesktopPanelOpen(false)}
@@ -283,44 +535,45 @@ export default function Explore() {
             </button>
           </div>
 
-          {/* Multi-category checkbox filters synced with map & URL */}
-          <div className="border-b border-subtle px-4 py-2.5 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                Map Layers
-              </span>
-              {urlState.categories.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearCategories}
-                  className="text-[11px] font-medium text-atlas-accent hover:underline"
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {SIDEBAR_CATS.map(({ key, label }) => {
-                const checked = urlState.categories.includes(key);
-                return (
-                  <label
-                    key={key}
-                    className="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-ink-secondary hover:bg-elevated cursor-pointer"
+          {!selectedBuilding && (
+            <div className="border-b border-subtle px-4 py-2.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                  Map Layers
+                </span>
+                {urlState.categories.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearCategories}
+                    className="text-[11px] font-medium text-atlas-accent hover:underline"
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleCategory(key)}
-                      className="rounded border-subtle accent-atlas-accent"
-                    />
-                    <span className="truncate">{label}</span>
-                  </label>
-                );
-              })}
+                    Clear all
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {SIDEBAR_CATS.map(({ key, label }) => {
+                  const checked = urlState.categories.includes(key);
+                  return (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-ink-secondary hover:bg-elevated cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCategory(key)}
+                        className="rounded border-subtle accent-atlas-accent"
+                      />
+                      <span className="truncate">{label}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="flex-1 overflow-y-auto p-3">{renderPlaceList(true)}</div>
+          <div className="flex-1 overflow-y-auto p-3.5">{renderDiscoveryList(true)}</div>
         </aside>
       )}
 
@@ -330,7 +583,7 @@ export default function Explore() {
         className={cn(
           'lg:hidden fixed left-0 right-0 bottom-[56px] z-20 flex flex-col rounded-t-sheet border-t border-subtle bg-surface shadow-xl transition-[height] duration-200',
           mobileSnap === 'collapsed' && 'h-20',
-          mobileSnap === 'half' && 'h-[45vh]',
+          mobileSnap === 'half' && 'h-[48vh]',
           mobileSnap === 'full' && 'h-[78vh]'
         )}
       >
@@ -342,8 +595,8 @@ export default function Explore() {
         >
           <span className="h-1 w-10 rounded-full bg-ink-muted/30" />
           <div className="flex w-full items-center justify-between">
-            <span className="text-sm font-semibold text-ink-primary">{listTitle}</span>
-            <span className="inline-flex items-center gap-1 text-xs text-atlas-accent font-medium">
+            <span className="text-sm font-semibold text-ink-primary truncate">{listTitle}</span>
+            <span className="inline-flex items-center gap-1 text-xs text-atlas-accent font-medium shrink-0">
               {mobileSnap === 'full' ? (
                 <>
                   Collapse <ChevronDown className="h-4 w-4" />
@@ -357,7 +610,7 @@ export default function Explore() {
           </div>
         </button>
         {mobileSnap !== 'collapsed' && (
-          <div className="flex-1 overflow-y-auto px-4 pb-4">{renderPlaceList(false)}</div>
+          <div className="flex-1 overflow-y-auto px-4 pb-4">{renderDiscoveryList(false)}</div>
         )}
       </section>
 
@@ -385,83 +638,6 @@ export default function Explore() {
             }
             onClose={() => selectPlace(undefined)}
           />
-        )}
-      </Sheet>
-
-      {/* Compact Building Preview Sheet */}
-      <Sheet
-        open={!!selectedBuilding}
-        onClose={() => selectBuilding(undefined)}
-        title={selectedBuilding?.name}
-      >
-        {selectedBuilding && (
-          <Card className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <Badge variant="department">{selectedBuilding.abbreviation}</Badge>
-              <VerificationBadge status={selectedBuilding.verification.status} />
-            </div>
-            {selectedBuilding.description && (
-              <p className="text-sm text-ink-secondary">{selectedBuilding.description}</p>
-            )}
-            <p className="text-xs text-ink-muted">
-              {selectedBuilding.floorIds.length} mapped floor(s) · {buildingPlaces.length} listed place(s)
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" className="min-h-[44px]" onClick={() => navigate(`/building/${selectedBuilding.id}`)}>
-                <Building2 className="h-4 w-4" /> Explore Floors
-              </Button>
-              {selectedBuilding.entranceNodeIds[0] && (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-h-[44px]"
-                    onClick={() => {
-                      const to = selectedBuilding.entranceNodeIds[0];
-                      navigate(urlState.startNodeId ? `/navigate?from=${urlState.startNodeId}&to=${to}` : `/navigate?to=${to}`);
-                    }}
-                  >
-                    <Navigation className="h-4 w-4" /> Get Directions
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-h-[44px]"
-                    onClick={() =>
-                      updateState({
-                        startNodeId: selectedBuilding.entranceNodeIds[0],
-                        placeId: undefined,
-                        buildingId: undefined,
-                      })
-                    }
-                  >
-                    <MapPin className="h-4 w-4 text-atlas-confirmed" /> Set as starting point
-                  </Button>
-                </>
-              )}
-            </div>
-            {buildingPlaces.length > 0 && (
-              <div className="pt-2 border-t border-subtle space-y-2">
-                <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wide">
-                  Inside {selectedBuilding.abbreviation}
-                </h4>
-                <div className="flex flex-col gap-2">
-                  {buildingPlaces.map((bp) => (
-                    <PlaceCard
-                      key={bp.id}
-                      place={bp}
-                      isSaved={isSaved(bp.id)}
-                      onToggleSave={(e) => {
-                        e.preventDefault();
-                        toggleSave(bp.id);
-                      }}
-                      compact
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </Card>
         )}
       </Sheet>
 

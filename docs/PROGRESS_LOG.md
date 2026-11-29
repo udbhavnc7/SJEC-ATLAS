@@ -221,5 +221,14 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Phase 3 (Upgrade) — Blender 5.3.0 3D Campus + Three.js Interactive Floor Cutaway & Room Space Inspector ✅
+
+**Completed:** 2026-11-29
+- **Blender 5.3.0 Procedural Campus (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 623 KB):** Built full metric 3D campus from OSM ODbL buildings, roads, footpaths, and leisure/grass areas (`public/data/sjec-campus-3d-scene.json`) with laterite plinths, cream/sage stucco walls, floor slab bands, hipped terracotta roofs, and tropical trees.
+- **Three.js Interactive 3D Campus & Floor Cutaway (`src/components/map/Campus3DCanvas.tsx`):** Loads `sjec-campus.glb` via `GLTFLoader` with `OrbitControls`, shadow lighting, raycasted clickable buildings/pins, projected 3D labels, right-edge **Floor Rail** (`Out`, `7`, `5`, `G`, `B`), and 3D extruded floor cutaways parsed from `public/floors/*.svg` (`src/engines/mapping/floorSvgTo3D.ts`).
+- **Room & Space Inspector (`src/components/map/FloorSpaceBreakdown.tsx`, `src/pages/Explore.tsx`):** Selecting any building reveals floor selector buttons and proportional room space bars (`width×depth m` + `%` share), clickable 3D room selection, and one-tap `3D Campus / 2D Map` toggle.
+
+---
+
 ## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
 Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.
