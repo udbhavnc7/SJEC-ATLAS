@@ -76,14 +76,22 @@ export default function Explore() {
   const [isDesktopLayout, setIsDesktopLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
   const [mobileSnap, setMobileSnap] = useState<MobileSheetSnap>('collapsed');
   const [startPickerOpen, setStartPickerOpen] = useState(false);
-  const [directionsOpen, setDirectionsOpen] = useState(false);
-  const [routeOriginId, setRouteOriginId] = useState('node-main-gate');
-  const [routeDestinationId, setRouteDestinationId] = useState('node-ab3-rm-3502');
-  const [routePreference, setRoutePreference] = useState<RoutePreference>('fastest');
+  const [directionsOpen, setDirectionsOpen] = useState(Boolean(urlState.directionsOpen && urlState.routeToNodeId));
+  const [routeOriginId, setRouteOriginId] = useState(urlState.routeFromNodeId ?? urlState.startNodeId ?? 'node-main-gate');
+  const [routeDestinationId, setRouteDestinationId] = useState(urlState.routeToNodeId ?? 'node-ab3-rm-3502');
+  const [routePreference, setRoutePreference] = useState<RoutePreference>(urlState.routeMode ?? 'fastest');
   const [directionsLanguage, setDirectionsLanguage] = useState<DirectionLanguage>(() =>
     (localStorage.getItem('atlas-directions-language') as DirectionLanguage | null) ?? 'en'
   );
   const [routeStatusMessage, setRouteStatusMessage] = useState('');
+
+  useEffect(() => {
+    if (!urlState.directionsOpen || !urlState.routeToNodeId) return;
+    setDirectionsOpen(true);
+    setDesktopPanelOpen(true);
+    setMobileSnap('full');
+    setViewMode('2d');
+  }, [urlState.directionsOpen, urlState.routeToNodeId]);
 
   useEffect(() => {
     const updateLayout = () => setIsDesktopLayout(window.innerWidth >= 1024);
@@ -113,8 +121,10 @@ export default function Explore() {
       }
       for (const alias of searchAliases) {
         const place = plcs.find((item) => item.id === alias.entityId || item.id === `plc-${alias.entityId}`);
-        const roomNode = alias.entityType === 'room' ? graph.nodes.find((node) => node.id.endsWith(alias.entityId)) : undefined;
-        const nodeId = place?.routeNodeId ?? roomNode?.id;
+        const room = alias.entityType === 'room' ? rms.find((item) => item.id === alias.entityId) : undefined;
+        const roomPlace = room ? plcs.find((item) => item.roomId === room.id) : undefined;
+        const roomNode = room?.entranceNodeId ? graph.nodes.find((node) => node.id === room.entranceNodeId) : undefined;
+        const nodeId = place?.routeNodeId ?? roomNode?.id ?? roomPlace?.routeNodeId;
         if (!nodeId || !destinations.has(nodeId)) continue;
         const current = destinations.get(nodeId)!;
         destinations.set(nodeId, { ...current, aliases: [...current.aliases, ...alias.aliases, ...alias.needTags] });
@@ -213,13 +223,31 @@ export default function Explore() {
   }, [directionsOpen, routeNodes, routeEdges, routeOriginId, routeDestinationId, routePreference]);
 
   const openDirections = useCallback((destinationId?: string) => {
-    setRouteOriginId(urlState.startNodeId ?? 'node-main-gate');
-    if (destinationId) setRouteDestinationId(destinationId);
+    const fromNodeId = urlState.startNodeId ?? urlState.routeFromNodeId ?? routeOriginId ?? 'node-main-gate';
+    const toNodeId = destinationId ?? routeDestinationId;
+    setRouteOriginId(fromNodeId);
+    if (toNodeId) setRouteDestinationId(toNodeId);
     setDirectionsOpen(true);
     setDesktopPanelOpen(true);
     setMobileSnap('full');
     setViewMode('2d');
-  }, [urlState.startNodeId]);
+    updateState({ directionsOpen: true, routeFromNodeId: fromNodeId, routeToNodeId: toNodeId });
+  }, [routeDestinationId, routeOriginId, updateState, urlState.routeFromNodeId, urlState.startNodeId]);
+
+  const changeRouteOrigin = useCallback((id: string) => {
+    setRouteOriginId(id);
+    updateState({ routeFromNodeId: id || undefined });
+  }, [updateState]);
+
+  const changeRouteDestination = useCallback((id: string) => {
+    setRouteDestinationId(id);
+    updateState({ routeToNodeId: id || undefined });
+  }, [updateState]);
+
+  const changeRoutePreference = useCallback((preference: RoutePreference) => {
+    setRoutePreference(preference);
+    updateState({ routeMode: preference });
+  }, [updateState]);
 
   const useCurrentLocationForRoute = useCallback(() => {
     if (!navigator.geolocation) {
@@ -346,7 +374,6 @@ export default function Explore() {
             layout={floorLayout}
             rooms={floorRooms}
             selectedRoomId={selectedRoomId}
-            buildingEntranceNodeId={selectedBuilding.entranceNodeIds[0]}
             onSelectRoom={(rmId) => setSelectedRoomId(rmId)}
           />
         )}
@@ -482,15 +509,20 @@ export default function Explore() {
         preference={routePreference}
         route={activeRoute}
         language={directionsLanguage}
-        onOriginChange={setRouteOriginId}
-        onDestinationChange={setRouteDestinationId}
-        onPreferenceChange={setRoutePreference}
+        onOriginChange={changeRouteOrigin}
+        onDestinationChange={changeRouteDestination}
+        onPreferenceChange={changeRoutePreference}
         onLanguageChange={(language) => {
           setDirectionsLanguage(language);
           localStorage.setItem('atlas-directions-language', language);
         }}
         onUseMyLocation={useCurrentLocationForRoute}
-        onClose={() => { setDirectionsOpen(false); setRouteStatusMessage(''); setMobileSnap('collapsed'); }}
+        onClose={() => {
+          setDirectionsOpen(false);
+          setRouteStatusMessage('');
+          setMobileSnap('collapsed');
+          updateState({ directionsOpen: false, routeFromNodeId: undefined, routeToNodeId: undefined, routeMode: undefined });
+        }}
       />
       {routeStatusMessage && <p role="status" className="px-3 pb-3 text-[11px] text-ink-muted">{routeStatusMessage}</p>}
     </>

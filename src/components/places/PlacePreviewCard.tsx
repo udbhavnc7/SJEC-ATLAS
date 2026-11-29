@@ -8,6 +8,7 @@ import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { ShareButton } from '@/components/common/ShareButton';
 import { HonestFallback } from '@/components/common/HonestFallback';
 import { resolvePublicAssetUrl } from '@/lib/utils';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 interface Props {
   place: CampusPlace;
@@ -30,9 +31,7 @@ export function PlacePreviewCard({
   const navigate = useNavigate();
 
   const navUrl = place.routeNodeId
-    ? startNodeId
-      ? `/navigate?from=${startNodeId}&to=${place.routeNodeId}`
-      : `/navigate?to=${place.routeNodeId}`
+    ? serializeMapDirectionsUrl({ fromNodeId: startNodeId, toNodeId: place.routeNodeId })
     : undefined;
 
   return (

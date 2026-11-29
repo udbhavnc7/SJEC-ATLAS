@@ -8,6 +8,7 @@ import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { Button } from '@/components/common/Button';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { cn } from '@/lib/utils';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 type Tab = 'saved' | 'recent';
 
@@ -101,7 +102,7 @@ export default function Saved() {
                     size="sm"
                     className="shrink-0 min-h-[44px]"
                     aria-label={`Directions to ${p.name}`}
-                    onClick={() => navigate(`/navigate?to=${p.routeNodeId}`)}
+                    onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: p.routeNodeId! }))}
                   >
                     <Navigation className="h-4 w-4" />
                     <span className="hidden sm:inline">Directions</span>

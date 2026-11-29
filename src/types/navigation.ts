@@ -1,4 +1,4 @@
-import type { LngLat, RouteEdge } from './atlas';
+import type { LngLat, RouteEdge, RouteInstructionKey } from './atlas';
 
 export type RoutePreference =
   | 'fastest'
@@ -27,6 +27,8 @@ export interface RouteStep {
   fromNodeId: string;
   toNodeId: string;
   instruction: string;
+  instructionKey?: RouteInstructionKey;
+  connectionType: RouteEdge['connectionType'];
   distanceMeters: number;
   environment: 'outdoor' | 'indoor';
   buildingId?: string;

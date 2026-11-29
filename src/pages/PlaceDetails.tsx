@@ -12,6 +12,7 @@ import { ShareButton } from '@/components/common/ShareButton';
 import { ShopMenuSection } from '@/components/places/ShopMenuSection';
 import { ContactActions } from '@/components/places/ContactActions';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 export default function PlaceDetails() {
   const { placeId } = useParams<{ placeId: string }>();
@@ -148,7 +149,7 @@ export default function PlaceDetails() {
 
       <div className="flex flex-wrap gap-2">
         {place.routeNodeId && (
-          <Button className="min-h-[44px]" onClick={() => navigate(`/navigate?to=${place.routeNodeId}`)}>
+          <Button className="min-h-[44px]" onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: place.routeNodeId! }))}>
             <Navigation className="h-4 w-4" /> Get Directions
           </Button>
         )}

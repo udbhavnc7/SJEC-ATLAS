@@ -585,6 +585,7 @@ export const rooms: Room[] = [
     description: "Fifth floor Computer Science laboratory wing in Academic Block III.",
     svgElementId: "rm-ab3-3502",
     svgCenter: {"x":234.8,"y":254.4},
+    entranceNodeId: "node-ab3-rm-3502",
     verification: OFFICIAL_SEED_META,
   },
   {
@@ -865,6 +866,7 @@ export const rooms: Room[] = [
     description: "Seventh floor conference hall in Academic Block III.",
     svgElementId: "rm-ab3-spoorthi",
     svgCenter: {"x":234.8,"y":254.4},
+    entranceNodeId: "node-ab3-spoorthi-hall",
     verification: OFFICIAL_SEED_META,
   },
   {
@@ -1038,6 +1040,7 @@ export const rooms: Room[] = [
     description: "Lower ground auditorium / seminar hall in Academic Block I.",
     svgElementId: "rm-ab1-frfred",
     svgCenter: {"x":252.9,"y":146.6},
+    entranceNodeId: "node-ab1-frfred-hall",
     verification: OFFICIAL_SEED_META,
   },
   {
@@ -1533,7 +1536,7 @@ export const rooms: Room[] = [
     svgElementId: "rm-admin-2-sanjosh",
     svgCenter: {"x":304,"y":297},
     placeId: "plc-sanjosh-hall",
-    entranceNodeId: "node-bld-admin-flr-admin-2-pathway",
+    entranceNodeId: "node-admin-sanjosh-hall",
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -2060,6 +2063,7 @@ export const rooms: Room[] = [
     description: "Fifth floor auditorium in Academic Block II.",
     svgElementId: "rm-ab2-kalam",
     svgCenter: {"x":217.3,"y":313.6},
+    entranceNodeId: "node-ab2-kalam-entrance",
     verification: OFFICIAL_SEED_META,
   },
   {

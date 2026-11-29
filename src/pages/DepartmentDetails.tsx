@@ -12,6 +12,7 @@ import { ShareButton } from '@/components/common/ShareButton';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { OfficialContactBlock } from '@/components/departments/OfficialContactBlock';
 import { StaffCard } from '@/components/departments/StaffCard';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 export default function DepartmentDetails() {
   const { deptId } = useParams<{ deptId: string }>();
@@ -97,7 +98,7 @@ export default function DepartmentDetails() {
     );
   }
 
-  const officeRouteNodeId = place?.routeNodeId ?? building?.entranceNodeIds[0];
+  const officeRouteNodeId = place?.routeNodeId;
 
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-5">
@@ -163,7 +164,7 @@ export default function DepartmentDetails() {
 
         <div className="flex flex-wrap gap-2 pt-1">
           {officeRouteNodeId && (
-            <Button className="min-h-[44px]" onClick={() => navigate(`/navigate?to=${officeRouteNodeId}`)}>
+            <Button className="min-h-[44px]" onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: officeRouteNodeId }))}>
               <Navigation className="h-4 w-4" /> Navigate to Department Office
             </Button>
           )}

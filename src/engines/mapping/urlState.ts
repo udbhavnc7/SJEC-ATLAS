@@ -12,6 +12,10 @@ export interface ExploreUrlState {
   placeId?: string;
   buildingId?: string;
   startNodeId?: string;
+  directionsOpen?: boolean;
+  routeFromNodeId?: string;
+  routeToNodeId?: string;
+  routeMode?: RoutePreference;
   camera?: ExploreCameraState;
 }
 
@@ -53,11 +57,18 @@ export function parseExploreUrl(search: string): ExploreUrlState {
   const categories = rawCats.filter((c): c is PlaceCategory =>
     VALID_CATEGORIES.has(c as PlaceCategory)
   );
+  const rawRouteMode = params.get('routeMode');
   return {
     categories,
     placeId: params.get('place') ?? undefined,
     buildingId: params.get('building') ?? undefined,
     startNodeId: params.get('startNode') ?? undefined,
+    directionsOpen: params.get('directions') === '1',
+    routeFromNodeId: params.get('routeFrom') ?? undefined,
+    routeToNodeId: params.get('routeTo') ?? undefined,
+    routeMode: rawRouteMode && VALID_PREFERENCES.has(rawRouteMode as RoutePreference)
+      ? rawRouteMode as RoutePreference
+      : undefined,
     camera: parseCamera(params.get('cam')),
   };
 }
@@ -68,6 +79,10 @@ export function serializeExploreUrl(state: ExploreUrlState): string {
   if (state.placeId) params.set('place', state.placeId);
   if (state.buildingId) params.set('building', state.buildingId);
   if (state.startNodeId) params.set('startNode', state.startNodeId);
+  if (state.directionsOpen) params.set('directions', '1');
+  if (state.routeFromNodeId) params.set('routeFrom', state.routeFromNodeId);
+  if (state.routeToNodeId) params.set('routeTo', state.routeToNodeId);
+  if (state.routeMode) params.set('routeMode', state.routeMode);
   if (state.camera) {
     params.set(
       'cam',
@@ -76,6 +91,17 @@ export function serializeExploreUrl(state: ExploreUrlState): string {
   }
   const qs = params.toString();
   return qs ? `?${qs}` : '';
+}
+
+export function serializeMapDirectionsUrl(state: {
+  fromNodeId?: string;
+  toNodeId: string;
+  mode?: RoutePreference;
+}): string {
+  const params = new URLSearchParams({ directions: '1', routeTo: state.toNodeId });
+  if (state.fromNodeId) params.set('routeFrom', state.fromNodeId);
+  if (state.mode) params.set('routeMode', state.mode);
+  return `/?${params.toString()}`;
 }
 
 export function parseBuildingUrl(

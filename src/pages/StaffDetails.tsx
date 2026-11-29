@@ -11,6 +11,7 @@ import { HonestFallback } from '@/components/common/HonestFallback';
 import { ShareButton } from '@/components/common/ShareButton';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { OfficialContactBlock } from '@/components/departments/OfficialContactBlock';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 export default function StaffDetails() {
   const { staffId } = useParams<{ staffId: string }>();
@@ -85,7 +86,7 @@ export default function StaffDetails() {
   const officePath = building
     ? `/building/${building.id}${floor ? `?floor=${floor.id}${room ? `&room=${room.id}` : ''}` : ''}`
     : undefined;
-  const officeRouteNodeId = room?.entranceNodeId ?? building?.entranceNodeIds[0];
+  const officeRouteNodeId = room?.entranceNodeId;
 
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-5">
@@ -178,7 +179,7 @@ export default function StaffDetails() {
             <Button
               variant="outline"
               className="min-h-[44px]"
-              onClick={() => navigate(`/navigate?to=${officeRouteNodeId}`)}
+              onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: officeRouteNodeId }))}
             >
               <Navigation className="h-4 w-4" /> Get Directions
             </Button>

@@ -16,6 +16,7 @@ import {
 import type { SearchResult } from '@/types/search';
 import type { PlaceCategory } from '@/types/atlas';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 
@@ -102,7 +103,7 @@ export function SearchResults({ results, onSelectResult }: Props) {
                 aria-label={`Directions to ${result.title}`}
                 onClick={() => {
                   onSelectResult?.(result);
-                  navigate(`/navigate?to=${result.routeNodeId}`);
+                  navigate(serializeMapDirectionsUrl({ toNodeId: result.routeNodeId! }));
                 }}
               >
                 <Navigation className="h-4 w-4" />

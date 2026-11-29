@@ -223,6 +223,14 @@ export type EdgeConnectionType =
   | 'ramp'
   | 'doorway';
 
+export type RouteInstructionKey =
+  | 'admin_enter_upper_staircase'
+  | 'admin_steps_into_opening'
+  | 'admin_follow_corridor_to_sanjosh'
+  | 'ab2_kalam_entrance_ahead'
+  | 'ab1_descend_to_fr_fred'
+  | 'ab1_follow_corridor_to_fr_fred';
+
 export interface RouteEdge {
   id: string;
   fromNodeId: string;
@@ -234,6 +242,7 @@ export interface RouteEdge {
   covered?: boolean;
   isAvailable: boolean;
   closureReason?: string;
+  instructionKey?: RouteInstructionKey;
   verification: VerificationMeta;
 }
 

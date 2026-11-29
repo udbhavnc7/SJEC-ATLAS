@@ -1,3 +1,4 @@
+import type { RouteInstructionKey } from '@/types/atlas';
 import type { RouteStep } from '@/types/navigation';
 
 export type DirectionLanguage = 'en' | 'hi' | 'kn' | 'tcy' | 'kok' | 'ml';
@@ -59,6 +60,57 @@ const transitions: Record<DirectionLanguage, {
   tcy: { enter: (a, b) => `${a} ದ್ವಾರ ಕಟ್ಟಡೊಗು ಒಳ್‍ಪುಲೆ, ಆಮೆ ${b}ಗ್ ಪೋಲೆ`, exit: (a, b) => `${a} ದ್ವಾರ ಕಟ್ಟಡೊಡ್ದ್ ಬರ್ಪುಲೆ, ಆಮೆ ${b} ದಿಕ್ಕ್‍ಗ್ ಪೋಲೆ`, stairs: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ಮೆಟ್ಟಿಲುಡ್ ಪೋಲೆ`, lift: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ಲಿಫ್ಟ್‍ಡ್ ಪೋಲೆ`, ramp: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ರಾಂಪ್‍ಡ್ ಪೋಲೆ` },
 };
 
+const curated: Record<DirectionLanguage, Record<RouteInstructionKey, string>> = {
+  en: {
+    admin_enter_upper_staircase: 'Enter the Administrative Block and walk toward the upper staircase.',
+    admin_steps_into_opening: 'Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.',
+    admin_follow_corridor_to_sanjosh: 'Follow the opening corridor to the Sanjosh Hall entrance.',
+    ab2_kalam_entrance_ahead: 'At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.',
+    ab1_descend_to_fr_fred: 'Enter Academic Block I, take the stairs down to the basement, and reach the basement landing.',
+    ab1_follow_corridor_to_fr_fred: 'Follow the basement corridor to the Fr Fred Memorial Hall entrance.',
+  },
+  hi: {
+    admin_enter_upper_staircase: 'प्रशासनिक ब्लॉक में प्रवेश करें और ऊपर जाने वाली सीढ़ियों की ओर चलें।',
+    admin_steps_into_opening: 'ऊपरी सीढ़ियाँ चढ़ें। ऊपर पहुँचकर सीढ़ियों के सामने बने खुले रास्ते से गलियारे में जाएँ।',
+    admin_follow_corridor_to_sanjosh: 'खुले गलियारे से Sanjosh Hall के प्रवेश द्वार तक जाएँ।',
+    ab2_kalam_entrance_ahead: 'पाँचवीं मंज़िल के लिफ्ट लॉबी से Kalam Auditorium का प्रवेश द्वार सीधे सामने है।',
+    ab1_descend_to_fr_fred: 'Academic Block I में प्रवेश करें, सीढ़ियों से बेसमेंट में उतरें और बेसमेंट लैंडिंग तक जाएँ।',
+    ab1_follow_corridor_to_fr_fred: 'बेसमेंट के गलियारे से Fr Fred Memorial Hall के प्रवेश द्वार तक जाएँ।',
+  },
+  kn: {
+    admin_enter_upper_staircase: 'ಆಡಳಿತ ಬ್ಲಾಕ್‌ಗೆ ಪ್ರವೇಶಿಸಿ ಮೇಲಿನ ಮೆಟ್ಟಿಲುಗಳ ಕಡೆಗೆ ನಡೆಯಿರಿ.',
+    admin_steps_into_opening: 'ಮೇಲಿನ ಮೆಟ್ಟಿಲುಗಳನ್ನು ಏರಿ. ಮೇಲಕ್ಕೆ ತಲುಪಿದಾಗ, ಮೆಟ್ಟಿಲುಗಳ ಎದುರಿನ ತೆರೆಯ ಮೂಲಕ ಕಾರಿಡಾರ್‌ಗೆ ಹೋಗಿ.',
+    admin_follow_corridor_to_sanjosh: 'ತೆರೆದ ಕಾರಿಡಾರ್ ಮೂಲಕ Sanjosh Hall ಪ್ರವೇಶದ್ವಾರಕ್ಕೆ ಸಾಗಿರಿ.',
+    ab2_kalam_entrance_ahead: 'ಐದನೇ ಮಹಡಿಯ ಲಿಫ್ಟ್ ಲಾಬಿಯಿಂದ Kalam Auditorium ಪ್ರವೇಶದ್ವಾರ ನೇರವಾಗಿ ಎದುರಿಗಿದೆ.',
+    ab1_descend_to_fr_fred: 'Academic Block I ಒಳಗೆ ಹೋಗಿ, ಮೆಟ್ಟಿಲುಗಳಲ್ಲಿ ನೆಲಮಾಳಿಗೆಗೆ ಇಳಿದು ಬೇಸ್‌ಮೆಂಟ್ ಲ್ಯಾಂಡಿಂಗ್‌ಗೆ ಸಾಗಿರಿ.',
+    ab1_follow_corridor_to_fr_fred: 'ಬೇಸ್‌ಮೆಂಟ್ ಕಾರಿಡಾರ್ ಮೂಲಕ Fr Fred Memorial Hall ಪ್ರವೇಶದ್ವಾರಕ್ಕೆ ನಡೆಯಿರಿ.',
+  },
+  ml: {
+    admin_enter_upper_staircase: 'അഡ്മിനിസ്ട്രേറ്റീവ് ബ്ലോക്കിൽ പ്രവേശിച്ച് മുകളിലേക്കുള്ള പടികളിലേക്ക് നടക്കുക.',
+    admin_steps_into_opening: 'മുകളിലെ പടികൾ കയറുക. മുകളിലെത്തുമ്പോൾ പടികൾക്ക് മുന്നിലുള്ള തുറന്ന വഴിയിലൂടെ ഇടനാഴിയിലേക്ക് കടക്കുക.',
+    admin_follow_corridor_to_sanjosh: 'തുറന്ന ഇടനാഴിയിലൂടെ Sanjosh Hall പ്രവേശന കവാടത്തിലെത്തുക.',
+    ab2_kalam_entrance_ahead: 'അഞ്ചാം നിലയിലെ ലിഫ്റ്റ് ലോബിയിൽ നിന്ന് Kalam Auditorium പ്രവേശന കവാടം നേരെ മുന്നിലാണ്.',
+    ab1_descend_to_fr_fred: 'Academic Block I-ൽ പ്രവേശിച്ച് പടികളിലൂടെ ബേസ്മെന്റിലേക്ക് ഇറങ്ങി ബേസ്മെന്റ് ലാൻഡിംഗിലെത്തുക.',
+    ab1_follow_corridor_to_fr_fred: 'ബേസ്മെന്റ് ഇടനാഴിയിലൂടെ Fr Fred Memorial Hall പ്രവേശന കവാടത്തിലെത്തുക.',
+  },
+  kok: {
+    admin_enter_upper_staircase: 'प्रशासकीय ब्लॉकांत वचात आनी वरच्या जिन्यां कडेन चलात.',
+    admin_steps_into_opening: 'वरचे जिने चडात. वयर पावल्या उपरांत, जिन्यां मुखार आशिल्ल्या उगड्या वाटेन कॉरिडोरांत वचात.',
+    admin_follow_corridor_to_sanjosh: 'उगड्या कॉरिडोरांतल्यान Sanjosh Hall च्या प्रवेश दाराक वचात.',
+    ab2_kalam_entrance_ahead: 'पाचव्या मजल्याच्या लिफ्ट लॉबींतल्यान Kalam Auditorium चें प्रवेश दार थेट मुखार आसा.',
+    ab1_descend_to_fr_fred: 'Academic Block I-ांत वचात, जिन्यांनी बेसमेंटांत उतरात आनी बेसमेंट लँडिंग मेरेन पावात.',
+    ab1_follow_corridor_to_fr_fred: 'बेसमेंट कॉरिडोरांतल्यान Fr Fred Memorial Hall च्या प्रवेश दाराक वचात.',
+  },
+  tcy: {
+    admin_enter_upper_staircase: 'ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್‌ಗ್ ಒಳ್‌ಪುಲೆ ಆನಿ ಮೇಲಿನ ಮೆಟ್ಟಿಲು ದಿಕ್ಕ್‌ಗ್ ನಡಪಲೆ.',
+    admin_steps_into_opening: 'ಮೇಲಿನ ಮೆಟ್ಟಿಲುಡ್ ಏರಲೆ. ಮೇಲ್ಗ್ ಸೇರ್ದ್, ಮೆಟ್ಟಿಲುಲೆ ಮುಲ್ಪು ಉಂಡು ತೆರದ ದ್ವಾರದ ಮೂಲಕ ಕಾರಿಡಾರ್‌ಗ್ ಪೋಲೆ.',
+    admin_follow_corridor_to_sanjosh: 'ತೆರೆದ ಕಾರಿಡಾರ್ ದ್ವಾರ Sanjosh Hall ಪ್ರವೇಶ ದ್ವಾರಗ್ ಪೋಲೆ.',
+    ab2_kalam_entrance_ahead: 'ಐದನೇ ಮಹಡಿ ಲಿಫ್ಟ್ ಲಾಬಿದ್ Kalam Auditorium ಪ್ರವೇಶ ದ್ವಾರ ನೇರ ಮುಲ್ಪು ಉಂಡು.',
+    ab1_descend_to_fr_fred: 'Academic Block I-ಗ್ ಒಳ್‌ಪುಲೆ, ಮೆಟ್ಟಿಲುಡ್ ಬೇಸ್‌ಮೆಂಟ್‌ಗ್ ಇಳಿದು ಬೇಸ್‌ಮೆಂಟ್ ಲ್ಯಾಂಡಿಂಗ್‌ಗ್ ಪೋಲೆ.',
+    ab1_follow_corridor_to_fr_fred: 'ಬೇಸ್‌ಮೆಂಟ್ ಕಾರಿಡಾರ್ ದ್ವಾರ Fr Fred Memorial Hall ಪ್ರವೇಶ ದ್ವಾರಗ್ ಪೋಲೆ.',
+  },
+};
+
 function applyTemplate(step: RouteStep, language: DirectionLanguage): string | null {
   const text = step.instruction;
   const t = transitions[language];
@@ -82,5 +134,6 @@ function applyTemplate(step: RouteStep, language: DirectionLanguage): string | n
 }
 
 export function translateRouteInstruction(step: RouteStep, language: DirectionLanguage): string {
+  if (step.instructionKey) return curated[language][step.instructionKey];
   return language === 'en' ? step.instruction : applyTemplate(step, language) ?? step.instruction;
 }

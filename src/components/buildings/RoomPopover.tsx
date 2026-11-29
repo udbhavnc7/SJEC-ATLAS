@@ -5,6 +5,7 @@ import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 interface Props {
   room: Room;
@@ -60,7 +61,7 @@ export function RoomPopover({ room, floorLabel, department, onClose }: Props) {
           <Button
             size="sm"
             className="min-h-[44px]"
-            onClick={() => navigate(`/navigate?to=${room.entranceNodeId}`)}
+            onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: room.entranceNodeId! }))}
           >
             <Navigation className="h-4 w-4" /> Navigate to Room
           </Button>

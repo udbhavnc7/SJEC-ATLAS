@@ -122,7 +122,22 @@ export function buildRouteSteps(
     let transitionType: RouteStep['transitionType'];
     let instruction: string;
 
-    if (fromNode.environment === 'outdoor' && toNode.environment === 'indoor') {
+    if (edge.instructionKey === 'admin_enter_upper_staircase') {
+      transitionType = 'enter_building';
+      instruction = 'Enter the Administrative Block and walk toward the upper staircase.';
+    } else if (edge.instructionKey === 'admin_steps_into_opening') {
+      transitionType = 'floor_change';
+      instruction = 'Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.';
+    } else if (edge.instructionKey === 'admin_follow_corridor_to_sanjosh') {
+      instruction = 'Follow the opening corridor to the Sanjosh Hall entrance.';
+    } else if (edge.instructionKey === 'ab2_kalam_entrance_ahead') {
+      instruction = 'At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.';
+    } else if (edge.instructionKey === 'ab1_descend_to_fr_fred') {
+      transitionType = 'floor_change';
+      instruction = 'Enter Academic Block I, take the stairs down to the basement, and reach the basement landing.';
+    } else if (edge.instructionKey === 'ab1_follow_corridor_to_fr_fred') {
+      instruction = 'Follow the basement corridor to the Fr Fred Memorial Hall entrance.';
+    } else if (fromNode.environment === 'outdoor' && toNode.environment === 'indoor') {
       transitionType = 'enter_building';
       instruction = `Enter the building at ${fromNode.label}, then continue to ${toNode.label}`;
     } else if (fromNode.environment === 'indoor' && toNode.environment === 'outdoor') {
@@ -153,6 +168,8 @@ export function buildRouteSteps(
       fromNodeId: fromNode.id,
       toNodeId: toNode.id,
       instruction,
+      instructionKey: edge.instructionKey,
+      connectionType: edge.connectionType,
       distanceMeters: edge.distanceMeters,
       environment: toNode.environment,
       buildingId: toNode.buildingId,

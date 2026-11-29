@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Route, X } from 'lucide-react';
 import type { Floor, RouteNode } from '@/types/atlas';
 import type { ComputedRoute, RoutePreference } from '@/types/navigation';
 import { RoutePlannerBar } from './RoutePlannerBar';
 import { DIRECTION_LANGUAGES, translateRouteInstruction, type DirectionLanguage } from '@/engines/routing/directionTranslations';
+import { buildIndoorRouteOverlays, type IndoorRouteOverlay } from '@/engines/mapping/routeOverlay';
+import { resolvePublicAssetUrl } from '@/lib/utils';
 
 interface DestinationOption { id: string; label: string; aliases: string[] }
 
@@ -23,14 +26,55 @@ interface Props {
   onClose: () => void;
 }
 
-const copy: Record<DirectionLanguage, { title: string; steps: string; distance: string; minutes: string; floor: (label: string) => string; unavailable: string; survey: string; stairs: string; lift: string; language: string }> = {
-  en: { title: 'Campus directions', steps: 'Step-by-step', distance: 'total', minutes: 'min walk', floor: (f) => f, unavailable: 'No connected mapped route is available for this destination yet.', survey: 'Some parts of this route still need an on-campus survey. Check campus signs as you walk.', stairs: 'Stairs', lift: 'Lift', language: 'Directions language' },
-  hi: { title: 'कैंपस दिशा-निर्देश', steps: 'चरण-दर-चरण', distance: 'कुल', minutes: 'मिनट पैदल', floor: (f) => f, unavailable: 'इस स्थान के लिए अभी जुड़ा हुआ मार्ग उपलब्ध नहीं है।', survey: 'इस मार्ग के कुछ हिस्सों का परिसर में सर्वे बाकी है। चलते समय परिसर के संकेत देखें।', stairs: 'सीढ़ियाँ', lift: 'लिफ्ट', language: 'दिशा-निर्देश की भाषा' },
-  kn: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿಗಳು', steps: 'ಹಂತ ಹಂತದ ದಾರಿ', distance: 'ಒಟ್ಟು', minutes: 'ನಿಮಿಷ ನಡಿಗೆ', floor: (f) => f, unavailable: 'ಈ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿತ ಮಾರ್ಗ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.', survey: 'ಈ ಮಾರ್ಗದ ಕೆಲವು ಭಾಗಗಳ ಸಮೀಕ್ಷೆ ಇನ್ನೂ ಆಗಿಲ್ಲ. ನಡೆಯುವಾಗ ಸೂಚನಾ ಫಲಕಗಳನ್ನು ಗಮನಿಸಿ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆಯ ಭಾಷೆ' },
-  ml: { title: 'ക്യാമ്പസ് വഴികൾ', steps: 'ഓരോ ഘട്ടവും', distance: 'ആകെ', minutes: 'മിനിറ്റ് നടത്തം', floor: (f) => f, unavailable: 'ഈ സ്ഥലത്തേക്ക് ബന്ധിപ്പിച്ച വഴി ഇപ്പോൾ ലഭ്യമല്ല.', survey: 'ഈ വഴിയിലെ ചില ഭാഗങ്ങൾ ക്യാമ്പസിൽ സർവേ ചെയ്യേണ്ടതുണ്ട്. നടക്കുമ്പോൾ അടയാളങ്ങൾ ശ്രദ്ധിക്കുക.', stairs: 'പടികൾ', lift: 'ലിഫ്റ്റ്', language: 'ദിശാ നിർദ്ദേശങ്ങളുടെ ഭാഷ' },
-  kok: { title: 'कॅम्पसाचो रस्तो', steps: 'पावलां-पावलांनी', distance: 'एकूण', minutes: 'मिनटां चलप', floor: (f) => f, unavailable: 'ह्या सुवातेर जोडिल्लो रस्तो अजून उपलब्ध ना.', survey: 'ह्या रस्त्याचो कांय भाग अजून सर्वे करपाक जाय. चलताना कॅम्पसाचीं चिन्हां पळयात.', stairs: 'जिणे', lift: 'लिफ्ट', language: 'दिशा भाषेची निवड' },
-  tcy: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿ', steps: 'ಒಂಜಿ ಒಂಜಿ ಹೆಜ್ಜೆ', distance: 'ಮಾತ', minutes: 'ನಡತ್ ನಿಮಿಷ', floor: (f) => f, unavailable: 'ಈ ಜಾಗೊಗು ಸಂಪರ್ಕದ ದಾರಿ ಇನಿ ಲಭ್ಯ ಇಜ್ಜಿ.', survey: 'ಈ ದಾರಿದ ಕೆಲ ಭಾಗೊಲೆ ಸರ್ವೇ ಮಲ್ಪುಲೆ ಬಾಕಿ ಉಂಡು. ನಡಪುನಗ ಸೂಚನಾ ಫಲಕಲೆ ಗಮನಿಸಲೆ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆದ ಬಾಸೆ' },
+const copy: Record<DirectionLanguage, { title: string; steps: string; distance: string; minutes: string; floor: (label: string) => string; unavailable: string; survey: string; stairs: string; lift: string; language: string; floorMap: string }> = {
+  en: { title: 'Campus directions', steps: 'Step-by-step', distance: 'total', minutes: 'min walk', floor: (f) => f, unavailable: 'No connected mapped route is available for this destination yet.', survey: 'Some parts of this route still need an on-campus survey. Check campus signs as you walk.', stairs: 'Stairs', lift: 'Lift', language: 'Directions language', floorMap: 'Indoor floor route' },
+  hi: { title: 'कैंपस दिशा-निर्देश', steps: 'चरण-दर-चरण', distance: 'कुल', minutes: 'मिनट पैदल', floor: (f) => f, unavailable: 'इस स्थान के लिए अभी जुड़ा हुआ मार्ग उपलब्ध नहीं है।', survey: 'इस मार्ग के कुछ हिस्सों का परिसर में सर्वे बाकी है। चलते समय परिसर के संकेत देखें।', stairs: 'सीढ़ियाँ', lift: 'लिफ्ट', language: 'दिशा-निर्देश की भाषा', floorMap: 'अंदरूनी मंज़िल का मार्ग' },
+  kn: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿಗಳು', steps: 'ಹಂತ ಹಂತದ ದಾರಿ', distance: 'ಒಟ್ಟು', minutes: 'ನಿಮಿಷ ನಡಿಗೆ', floor: (f) => f, unavailable: 'ಈ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿತ ಮಾರ್ಗ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.', survey: 'ಈ ಮಾರ್ಗದ ಕೆಲವು ಭಾಗಗಳ ಸಮೀಕ್ಷೆ ಇನ್ನೂ ಆಗಿಲ್ಲ. ನಡೆಯುವಾಗ ಸೂಚನಾ ಫಲಕಗಳನ್ನು ಗಮನಿಸಿ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆಯ ಭಾಷೆ', floorMap: 'ಒಳಾಂಗಣ ಮಹಡಿಯ ದಾರಿ' },
+  ml: { title: 'ക്യാമ്പസ് വഴികൾ', steps: 'ഓരോ ഘട്ടവും', distance: 'ആകെ', minutes: 'മിനിറ്റ് നടത്തം', floor: (f) => f, unavailable: 'ഈ സ്ഥലത്തേക്ക് ബന്ധിപ്പിച്ച വഴി ഇപ്പോൾ ലഭ്യമല്ല.', survey: 'ഈ വഴിയിലെ ചില ഭാഗങ്ങൾ ക്യാമ്പസിൽ സർവേ ചെയ്യേണ്ടതുണ്ട്. നടക്കുമ്പോൾ അടയാളങ്ങൾ ശ്രദ്ധിക്കുക.', stairs: 'പടികൾ', lift: 'ലിഫ്റ്റ്', language: 'ദിശാ നിർദ്ദേശങ്ങളുടെ ഭാഷ', floorMap: 'അകത്തെ നിലയിലേക്കുള്ള വഴി' },
+  kok: { title: 'कॅम्पसाचो रस्तो', steps: 'पावलां-पावलांनी', distance: 'एकूण', minutes: 'मिनटां चलप', floor: (f) => f, unavailable: 'ह्या सुवातेर जोडिल्लो रस्तो अजून उपलब्ध ना.', survey: 'ह्या रस्त्याचो कांय भाग अजून सर्वे करपाक जाय. चलताना कॅम्पसाचीं चिन्हां पळयात.', stairs: 'जिणे', lift: 'लिफ्ट', language: 'दिशा भाषेची निवड', floorMap: 'इमारतीच्या मजल्याचो रस्तो' },
+  tcy: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿ', steps: 'ಒಂಜಿ ಒಂಜಿ ಹೆಜ್ಜೆ', distance: 'ಮಾತ', minutes: 'ನಡತ್ ನಿಮಿಷ', floor: (f) => f, unavailable: 'ಈ ಜಾಗೊಗು ಸಂಪರ್ಕದ ದಾರಿ ಇನಿ ಲಭ್ಯ ಇಜ್ಜಿ.', survey: 'ಈ ದಾರಿದ ಕೆಲ ಭಾಗೊಲೆ ಸರ್ವೇ ಮಲ್ಪುಲೆ ಬಾಕಿ ಉಂಡು. ನಡಪುನಗ ಸೂಚನಾ ಫಲಕಲೆ ಗಮನಿಸಲೆ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆದ ಬಾಸೆ', floorMap: 'ಒಳಗಿನ ಮಹಡಿ ದಾರಿ' },
 };
+
+function IndoorFloorRoutePreview({ floor, overlay }: { floor: Floor; overlay: IndoorRouteOverlay }) {
+  const [svgMarkup, setSvgMarkup] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    fetch(resolvePublicAssetUrl(floor.svgAssetPath ?? ''))
+      .then((response) => response.ok ? response.text() : '')
+      .then((markup) => {
+        if (cancelled || !markup) return;
+        const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+        parsed.setAttribute('width', '100%');
+        parsed.setAttribute('height', '100%');
+        setSvgMarkup(parsed.outerHTML);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [floor.svgAssetPath]);
+
+  const viewBox = floor.svgViewBox ? `0 0 ${floor.svgViewBox.width} ${floor.svgViewBox.height}` : '0 0 400 500';
+  const points = overlay.points.map((point) => `${point.x},${point.y}`).join(' ');
+  const start = overlay.points[0];
+  const end = overlay.points.at(-1);
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-subtle bg-white shadow-sm">
+      <div className="px-3 py-2 text-xs font-semibold text-ink-primary">{floor.label}</div>
+      <div className="relative w-full bg-slate-50" style={{ aspectRatio: `${floor.svgViewBox?.width ?? 400}/${floor.svgViewBox?.height ?? 500}` }}>
+        {svgMarkup && <div className="absolute inset-0 [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svgMarkup }} />}
+        {overlay.points.length > 0 && <svg aria-label={`${floor.label} indoor route`} className="absolute inset-0 h-full w-full" viewBox={viewBox} preserveAspectRatio="none">
+          {overlay.points.length > 1 && <>
+            <polyline points={points} fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points={points} fill="none" stroke="#e11d48" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+            {start && <circle cx={start.x} cy={start.y} r="9" fill="#22c55e" stroke="#fff" strokeWidth="3" />}
+            {end && <circle cx={end.x} cy={end.y} r="9" fill="#e11d48" stroke="#fff" strokeWidth="3" />}
+          </>}
+          {overlay.points.length === 1 && start && <circle cx={start.x} cy={start.y} r="9" fill="#0ea5e9" stroke="#fff" strokeWidth="3" />}
+        </svg>}
+      </div>
+    </div>
+  );
+}
 
 export function MapDirectionsPanel({
   nodes, floors, destinations, originId, destinationId, preference, route, language,
@@ -40,6 +84,9 @@ export function MapDirectionsPanel({
   const text = copy[language];
   const floorLabels = new Map(floors.map((floor) => [floor.id, floor.shortLabel || floor.label]));
   const hasCoveredEdges = route?.edges.some((edge) => edge.covered) ?? false;
+  const indoorRouteMaps = route?.status === 'ok'
+    ? buildIndoorRouteOverlays(route, nodes).filter((overlay) => overlay.points.length > 0)
+    : [];
 
   return (
     <section className="flex h-full min-h-0 flex-col" aria-label={text.title}>
@@ -86,6 +133,13 @@ export function MapDirectionsPanel({
             <span className="rounded-full bg-atlas-accent/10 px-2.5 py-1 text-[11px] font-semibold text-atlas-accent">{route.steps.length} {text.steps}</span>
           </div>
           {route.hasUnverifiedSegments && <p className="mb-3 rounded-lg border border-amber-300/60 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100">{text.survey}</p>}
+          {indoorRouteMaps.length > 0 && <section className="mb-4 space-y-2">
+            <h3 className="text-xs font-bold text-ink-primary">{text.floorMap}</h3>
+            {indoorRouteMaps.map((overlay) => {
+              const floor = floors.find((item) => item.id === overlay.floorId);
+              return floor ? <IndoorFloorRoutePreview key={overlay.floorId} floor={floor} overlay={overlay} /> : null;
+            })}
+          </section>}
           <ol className="space-y-2">
             {route.steps.map((step) => (
               <li key={step.index} className="flex items-start gap-3 rounded-xl border border-subtle bg-surface p-3 shadow-sm">
@@ -95,7 +149,7 @@ export function MapDirectionsPanel({
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
                     <span>{step.distanceMeters} m</span>
                     {step.floorId && <span>· {text.floor(floorLabels.get(step.floorId) ?? '')}</span>}
-                    {step.transitionType === 'floor_change' && <span className="rounded-full bg-elevated px-2 py-0.5">{step.instruction.toLowerCase().includes('stairs') ? text.stairs : text.lift}</span>}
+                    {step.transitionType === 'floor_change' && <span className="rounded-full bg-elevated px-2 py-0.5">{step.connectionType === 'stairs' ? text.stairs : text.lift}</span>}
                   </div>
                 </div>
               </li>

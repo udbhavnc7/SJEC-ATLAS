@@ -16,6 +16,7 @@ import { FloorSelector } from '@/components/buildings/FloorSelector';
 import { SvgFloorViewer } from '@/components/buildings/SvgFloorViewer';
 import { RoomPopover } from '@/components/buildings/RoomPopover';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 export default function BuildingPage() {
   const { buildingId } = useParams<{ buildingId: string }>();
@@ -161,7 +162,7 @@ export default function BuildingPage() {
             <Button
               variant="outline"
               className="min-h-[44px]"
-              onClick={() => navigate(`/navigate?to=${primaryEntranceNodeId}`)}
+              onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: primaryEntranceNodeId }))}
             >
               <Navigation className="h-4 w-4" /> Navigate Here
             </Button>

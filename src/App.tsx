@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
 import { SplashScreen } from '@/components/common/SplashScreen';
 import { lazy, Suspense } from 'react';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 
 const Explore = lazy(() => import('@/pages/Explore'));
 const SearchPage = lazy(() => import('@/pages/Search'));
@@ -13,7 +14,17 @@ const PlaceDetails = lazy(() => import('@/pages/PlaceDetails'));
 const Building = lazy(() => import('@/pages/Building'));
 const DepartmentDetails = lazy(() => import('@/pages/DepartmentDetails'));
 const StaffDetails = lazy(() => import('@/pages/StaffDetails'));
-const NavigationPage = lazy(() => import('@/pages/Navigation'));
+
+function LegacyNavigationRedirect() {
+  const [params] = useSearchParams();
+  const toNodeId = params.get('to');
+  if (!toNodeId) return <Navigate to="/" replace />;
+  return <Navigate to={serializeMapDirectionsUrl({
+    fromNodeId: params.get('from') ?? undefined,
+    toNodeId,
+    mode: (params.get('mode') as 'fastest' | 'avoid_stairs' | 'avoid_lifts' | 'covered' | null) ?? undefined,
+  })} replace />;
+}
 
 function Loading() {
   return (
@@ -41,7 +52,7 @@ export default function App() {
               <Route path="building/:buildingId" element={<Building />} />
               <Route path="department/:deptId" element={<DepartmentDetails />} />
               <Route path="staff/:staffId" element={<StaffDetails />} />
-              <Route path="navigate" element={<NavigationPage />} />
+              <Route path="navigate" element={<LegacyNavigationRedirect />} />
             </Route>
           </Routes>
         </Suspense>
