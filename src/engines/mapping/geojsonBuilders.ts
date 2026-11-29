@@ -153,10 +153,11 @@ export function buildPathwaysGeoJson(
   > = [];
 
   for (const e of edges) {
-    if (e.connectionType !== 'outdoor_path') continue;
-    // This synthetic graph edge targets the middle of the sports ground and
-    // would render as a false road straight across the running track.
-    if (e.id === 'edge-mech-ground') continue;
+    // The routing graph contains direct node-to-node shortcuts for search.
+    // Drawing every shortcut makes the map look like a web of scattered roads.
+    // The mapped road network comes from the scene GeoJSON; keep only the
+    // confirmed covered Admin ↔ AB-I walkway in the base map.
+    if (e.id !== 'edge-admin-ab1' || e.connectionType !== 'outdoor_path') continue;
     const from = nodeMap.get(e.fromNodeId);
     const to = nodeMap.get(e.toNodeId);
     if (!from?.coordinates || !to?.coordinates) continue;
@@ -376,6 +377,16 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
     }
     return inside;
   };
+  const segmentsIntersect = (a: [number, number], b: [number, number], c: [number, number], d: [number, number]) => {
+    const orient = (p: [number, number], q: [number, number], r: [number, number]) =>
+      (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    return (o1 > 0) !== (o2 > 0) && (o3 > 0) !== (o4 > 0);
+  };
+  const crossesTrackBoundary = (from: [number, number], to: [number, number]) => {
+    if (!trackRing || trackRing.length < 3) return false;
+    return trackRing.some((point, index) => segmentsIntersect(from, to, point, trackRing[(index + 1) % trackRing.length]));
+  };
   const roadFeatures = (scene.roads ?? []).flatMap((road, roadIndex) => {
     if (road.pointsM.length < 2) return [];
     const chunks: Array<Array<[number, number]>> = [];
@@ -389,7 +400,7 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
       const from = road.pointsM[i - 1];
       const to = road.pointsM[i];
       const midpoint: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-      const crossesTrack = isInsideTrack(from) || isInsideTrack(to) || isInsideTrack(midpoint);
+      const crossesTrack = isInsideTrack(from) || isInsideTrack(to) || isInsideTrack(midpoint) || crossesTrackBoundary(from, to);
       if (crossesTrack) {
         flush();
         if (!isInsideTrack(to)) chunk = [to];
@@ -405,6 +416,7 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
       id: `road-${roadIndex}-${chunkIndex}`,
       geometry: { type: 'LineString' as const, coordinates: points.map(toLL) },
       properties: {
+        name: road.name ?? '',
         kind: road.highway,
         pedestrian: Boolean(road.isPedestrian),
         width: road.width ?? (road.isPedestrian ? 2.5 : 5.5),

@@ -42,7 +42,7 @@ const toLngLat = ([x, y]) => [+(ORIGIN_LNG + x / M_PER_LNG).toFixed(6), +(ORIGIN
 // A compact bank annex beside the canteen block. This remains a separate building footprint.
 realBuildings.push({
   type: 'Feature',
-  geometry: { type: 'Polygon', coordinates: [[[-162, -11], [-150, -11], [-150, 1], [-162, 1], [-162, -11]].map(toLngLat)] },
+  geometry: { type: 'Polygon', coordinates: [[[-168.085, -8.3625], [-170.775, -14.7475], [-159.525, -21.2475], [-156.835, -14.8625], [-168.085, -8.3625]].map(toLngLat)] },
   properties: { id: 'bldg-pnb-bank', name: 'Punjab National Bank', short_code: 'PNB Bank', category: 'commercial', levels: 1, height: 4.2, wall_color: '#e6dcc5', roof_color: '#8e523d', roof_shape: 'flat' },
 });
 const combinedBethaniaRing = [
@@ -221,12 +221,12 @@ let sceneRoads = realHighways.flatMap((f, index) => {
   };
 });
 
-const amphiCenterM = [38, 84];
+const amphiCenterM = [24, 80];
 const amphiLL = [
   +(ORIGIN_LNG + amphiCenterM[0] / M_PER_LNG).toFixed(6),
   +(ORIGIN_LAT + amphiCenterM[1] / M_PER_LAT).toFixed(6),
 ];
-const amphiSite = { centerM: amphiCenterM, radius: 20.5, stageDirDeg: 41.4 };
+const amphiSite = { centerM: amphiCenterM, radius: 20.5, stageDirDeg: 52.4 };
 const distanceToSegment = (point, start, end) => {
   const dx = end[0] - start[0];
   const dy = end[1] - start[1];
@@ -757,7 +757,7 @@ for (const blkCfg of INDOOR_BLOCKS) {
 const EXTRA_BUILDINGS = [
   { oId: 'bldg-ab4', id: 'bld-ab4', dir: 'ab4', name: 'Academic Block IV — Civil Engineering', abbr: 'AB-IV', desc: 'Department of Civil Engineering & Civil Laboratories.', entNode: 'node-ab4-main-ent', floors: ['G', '1', '2', '3', '4'] },
   { oId: 'bldg-mech-complex', id: 'bld-mech-complex', dir: 'mech-complex', name: 'Mechanical Engineering Complex', abbr: 'Mech Block', desc: 'Department of Mechanical Engineering, faculty offices & classrooms.', entNode: 'node-mech-complex-main-ent', floors: ['G', '1', '2', '3', '4'] },
-  { oId: 'bldg-civil-south', id: 'bld-civil-south', dir: 'civil-south', name: 'Civil Block & Environmental Labs', abbr: 'Civil Labs', desc: 'South Civil Engineering testing & environmental laboratories.', entNode: 'node-civil-south-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-civil-south', id: 'bld-civil-south', dir: 'civil-south', name: 'Civil Block', abbr: 'Civil Block', desc: 'South Civil Engineering block and laboratories.', entNode: 'node-civil-south-main-ent', floors: ['G', '1', '2'] },
   { oId: 'bldg-mech-workshop', id: 'bld-mech-workshop', dir: 'mech-workshop', name: 'IDEA-Lab', abbr: 'IDEA-Lab', desc: 'Innovation, design, engineering and applied research laboratory.', entNode: 'node-mech-workshop-main-ent', floors: ['G', '1'] },
   { oId: 'bldg-chapel', id: 'bld-chapel', dir: 'chapel', name: 'Saint Pio Chapel', abbr: 'Chapel', desc: 'Campus chapel in front of Academic Block II.', entNode: 'node-chapel-main-ent', floors: ['G', '1'] },
   { oId: 'bldg-canteen', id: 'bld-canteen', dir: 'canteen', name: 'Central Canteen & Food Court', abbr: 'Canteen', desc: 'Stationery on the ground floor, with dining across the first and second floors.', entNode: 'node-canteen-main-ent', floors: ['G', '1', '2'] },

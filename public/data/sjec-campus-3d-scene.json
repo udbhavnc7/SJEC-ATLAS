@@ -543,8 +543,8 @@
     {
       "id": "bldg-civil-south",
       "osmId": "bldg-civil-south",
-      "name": "Civil Block & Environmental Labs",
-      "short": "CIVIL-S",
+      "name": "Civil Block",
+      "short": "Civil Block",
       "category": "academic",
       "levels": 3,
       "height": 12,
@@ -1210,25 +1210,25 @@
       "wallColor": "#e6dcc5",
       "roofColor": "#8e523d",
       "centerM": [
-        -156,
-        -5
+        -163.46,
+        -14.805
       ],
       "polygonM": [
         [
-          -162,
-          -11
+          -168.085,
+          -8.3625
         ],
         [
-          -150,
-          -11
+          -170.775,
+          -14.7475
         ],
         [
-          -150,
-          1
+          -159.525,
+          -21.2475
         ],
         [
-          -162,
-          1
+          -156.835,
+          -14.8625
         ]
       ]
     }
@@ -1560,7 +1560,7 @@
     },
     {
       "buildingId": "bldg-civil-south",
-      "name": "Civil Block & Environmental Labs — Roof Pitch Wing",
+      "name": "Civil Block — Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -7412,19 +7412,15 @@
         [
           280.7,
           -73.16
-        ],
-        [
-          278.65,
-          -63.63
-        ],
-        [
-          278.57,
-          -56.21
-        ],
-        [
-          285.86,
-          -46.73
-        ],
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "tertiary",
+      "isPedestrian": false,
+      "width": 7,
+      "pointsM": [
         [
           311.39,
           -30.76
@@ -8564,22 +8560,6 @@
       ]
     },
     {
-      "name": "Campus Access Road",
-      "highway": "service",
-      "isPedestrian": false,
-      "width": 4.5,
-      "pointsM": [
-        [
-          121.53,
-          -5.55
-        ],
-        [
-          150.3,
-          -39.5
-        ]
-      ]
-    },
-    {
       "name": "Saint Mary's Street",
       "highway": "residential",
       "isPedestrian": false,
@@ -8592,30 +8572,6 @@
         [
           149.27,
           44.85
-        ]
-      ]
-    },
-    {
-      "name": "Saint Mary's Street",
-      "highway": "residential",
-      "isPedestrian": false,
-      "width": 6.5,
-      "pointsM": [
-        [
-          149.56,
-          37.78
-        ],
-        [
-          139.9,
-          22.46
-        ],
-        [
-          133.73,
-          13.83
-        ],
-        [
-          129.52,
-          2.86
         ]
       ]
     },
@@ -8716,11 +8672,15 @@
         [
           47.48,
           64.48
-        ],
-        [
-          35.17,
-          57.25
-        ],
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": true,
+      "width": 6.5,
+      "pointsM": [
         [
           29.92,
           51.71
@@ -8752,34 +8712,6 @@
         [
           98.52,
           -21.95
-        ],
-        [
-          121.53,
-          -5.55
-        ],
-        [
-          126.9,
-          -1.66
-        ],
-        [
-          129.52,
-          2.86
-        ]
-      ]
-    },
-    {
-      "name": "Saint Mary's Street",
-      "highway": "residential",
-      "isPedestrian": false,
-      "width": 6.5,
-      "pointsM": [
-        [
-          162,
-          23.18
-        ],
-        [
-          155.08,
-          35.12
         ]
       ]
     },
@@ -8954,42 +8886,6 @@
     {
       "name": "Campus Access Road",
       "highway": "service",
-      "isPedestrian": false,
-      "width": 4.5,
-      "pointsM": [
-        [
-          29.92,
-          51.71
-        ],
-        [
-          23.49,
-          58.08
-        ]
-      ]
-    },
-    {
-      "name": "Campus Access Road",
-      "highway": "footway",
-      "isPedestrian": true,
-      "width": 2.4,
-      "pointsM": [
-        [
-          47.48,
-          64.48
-        ],
-        [
-          43.39,
-          72.24
-        ],
-        [
-          40.49,
-          77.08
-        ]
-      ]
-    },
-    {
-      "name": "Campus Access Road",
-      "highway": "service",
       "isPedestrian": true,
       "width": 4.5,
       "pointsM": [
@@ -9064,15 +8960,15 @@
         [
           -28.11,
           65.8
-        ],
-        [
-          -2.38,
-          82.21
-        ],
-        [
-          0.54,
-          89.92
-        ],
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
         [
           4.89,
           101.43
@@ -9114,32 +9010,12 @@
       "width": 4.5,
       "pointsM": [
         [
-          133.73,
-          13.83
-        ],
-        [
           133.21,
           38.37
         ],
         [
           116.04,
           38.27
-        ]
-      ]
-    },
-    {
-      "name": "Campus Access Road",
-      "highway": "service",
-      "isPedestrian": false,
-      "width": 4.5,
-      "pointsM": [
-        [
-          35.17,
-          57.25
-        ],
-        [
-          70.92,
-          52.91
         ]
       ]
     },
@@ -9209,10 +9085,6 @@
       "isPedestrian": false,
       "width": 5.5,
       "pointsM": [
-        [
-          9,
-          101
-        ],
         [
           30,
           145
@@ -9327,14 +9199,14 @@
   "amphi": {
     "name": "Josarena Amphitheatre",
     "centerM": [
-      38,
-      84
+      24,
+      80
     ],
     "lngLat": {
-      "lng": 74.899451,
-      "lat": 12.911355
+      "lng": 74.899321,
+      "lat": 12.911319
     },
     "radius": 20.5,
-    "stageDirDeg": 41.4
+    "stageDirDeg": 52.4
   }
 }

@@ -15,6 +15,7 @@ interface Props {
   startNodeId?: string;
   onToggleSave: () => void;
   onSetAsStart?: () => void;
+  onGetDirections?: () => void;
   onClose?: () => void;
 }
 
@@ -24,6 +25,7 @@ export function PlacePreviewCard({
   startNodeId,
   onToggleSave,
   onSetAsStart,
+  onGetDirections,
 }: Props) {
   const navigate = useNavigate();
 
@@ -55,7 +57,7 @@ export function PlacePreviewCard({
 
       <div className="flex flex-wrap gap-2">
         {navUrl && (
-          <Button size="sm" className="min-h-[44px]" onClick={() => navigate(navUrl)}>
+          <Button size="sm" className="min-h-[44px]" onClick={() => onGetDirections ? onGetDirections() : navigate(navUrl)}>
             <Navigation className="h-4 w-4" /> Get Directions
           </Button>
         )}

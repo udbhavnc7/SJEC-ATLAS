@@ -15,11 +15,13 @@ import {
   buildStartPointGeoJson,
   type CampusSceneJsonPayload,
 } from '@/engines/mapping/geojsonBuilders';
+import { buildRouteGeoJson, buildRouteBounds } from '@/engines/mapping/routeOverlay';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { resolvePublicAssetUrl } from '@/lib/utils';
 import { CampusMapView } from './CampusMapView';
 import { MapControls, type MapStyleMode } from './MapControls';
 import { cn } from '@/lib/utils';
+import type { ComputedRoute } from '@/types/navigation';
 
 export interface CampusMapProps {
   buildings: Building[];
@@ -30,6 +32,7 @@ export interface CampusMapProps {
   selectedPlaceId?: string;
   selectedBuildingId?: string;
   startNode?: RouteNode;
+  activeRoute?: ComputedRoute | null;
   onSelectPlace: (placeId: string) => void;
   onSelectBuilding: (buildingId: string) => void;
   onOpenStartPicker: () => void;
@@ -60,6 +63,7 @@ const SRC_PATHWAYS = 'sjec-pathways';
 const SRC_ENTRANCES = 'sjec-entrances';
 const SRC_PLACES = 'sjec-places';
 const SRC_START = 'sjec-start';
+const SRC_ROUTE = 'sjec-active-route';
 
 const PITCH_3D = 50;
 const BEARING_3D = -15;
@@ -73,6 +77,7 @@ export function CampusMap({
   selectedPlaceId,
   selectedBuildingId,
   startNode,
+  activeRoute,
   onSelectPlace,
   onSelectBuilding,
   onOpenStartPicker,
@@ -115,9 +120,13 @@ export function CampusMap({
     [places, buildings, selectedCategories, selectedPlaceId]
   );
   const startFc = useMemo(() => buildStartPointGeoJson(startNode), [startNode]);
+  const routeFc = useMemo(
+    () => activeRoute ? buildRouteGeoJson(activeRoute, routeNodes) : { type: 'FeatureCollection' as const, features: [] },
+    [activeRoute, routeNodes]
+  );
 
-  const dataRef = useRef({ buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc });
-  dataRef.current = { buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc };
+  const dataRef = useRef({ buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc });
+  dataRef.current = { buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc };
 
   const resolveStyle = (): string | maplibregl.StyleSpecification => {
     if (offlineFallback) {
@@ -205,24 +214,49 @@ export function CampusMap({
           map.addSource(SRC_SCENE_ROADS, { type: 'geojson', data: sceneGeoCache.roadsFc as GeoJSON.FeatureCollection });
           map.addLayer(
             {
-              id: 'sjec-scene-roads-line',
+              id: 'sjec-scene-roads-casing',
               type: 'line',
               source: SRC_SCENE_ROADS,
               layout: { 'line-cap': 'round', 'line-join': 'round' },
               paint: {
-                'line-color': ['case', ['get', 'pedestrian'], '#D6CFC2', '#64748B'],
-                'line-width': ['case', ['get', 'pedestrian'], 3.2, 6.0],
-                'line-opacity': 0.9,
+                'line-color': '#F8F6EF',
+                'line-width': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], 12, ['get', 'pedestrian'], 5.6, 9],
+                'line-opacity': 0.96,
               },
             },
             'sjec-pathways-line'
           );
+          map.addLayer({
+            id: 'sjec-scene-roads-line',
+            type: 'line',
+            source: SRC_SCENE_ROADS,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], '#BD5C22', ['get', 'pedestrian'], '#C9BFAF', '#4A5660'],
+              'line-width': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], 8.2, ['get', 'pedestrian'], 3.4, 5.8],
+              'line-opacity': 1,
+            },
+          }, 'sjec-pathways-line');
+          map.addLayer({
+            id: 'sjec-idea-canteen-road-label',
+            type: 'symbol',
+            source: SRC_SCENE_ROADS,
+            filter: ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'],
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': 220,
+              'text-field': 'IDEA-Lab  ↔  Canteen',
+              'text-size': 10,
+              'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
+            },
+            paint: { 'text-color': '#6E3419', 'text-halo-color': '#FFFDF8', 'text-halo-width': 2 },
+          }, 'sjec-pathways-line');
         }
       };
 
       const ensureSourcesAndLayers = () => {
         if (!map) return;
-        const { buildingsFc: bFc, pathwaysFc: pFc, entrancesFc: eFc, placesFc: plFc, startFc: sFc } = dataRef.current;
+        const { buildingsFc: bFc, pathwaysFc: pFc, entrancesFc: eFc, placesFc: plFc, startFc: sFc, routeFc: rFc } = dataRef.current;
 
         // Directional Apple/Google Maps style sunlight for crisp 3D extrusion shading
         map.setLight({
@@ -375,6 +409,24 @@ export function CampusMap({
             },
           });
         }
+
+        if (!map.getSource(SRC_ROUTE)) {
+          map.addSource(SRC_ROUTE, { type: 'geojson', data: rFc as GeoJSON.FeatureCollection });
+          map.addLayer({
+            id: 'sjec-active-route-casing',
+            type: 'line',
+            source: SRC_ROUTE,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#FFFDF8', 'line-width': 11, 'line-opacity': 0.96 },
+          });
+          map.addLayer({
+            id: 'sjec-active-route-line',
+            type: 'line',
+            source: SRC_ROUTE,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#F05A36', 'line-width': 7, 'line-opacity': 1 },
+          });
+        }
       };
 
       map.on('style.load', ensureSourcesAndLayers);
@@ -454,7 +506,15 @@ export function CampusMap({
     setData(SRC_ENTRANCES, entrancesFc);
     setData(SRC_PLACES, placesFc);
     setData(SRC_START, startFc);
-  }, [buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc]);
+    setData(SRC_ROUTE, routeFc);
+  }, [buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !activeRoute || activeRoute.status !== 'ok') return;
+    const bounds = buildRouteBounds(activeRoute, routeNodes);
+    if (bounds) map.fitBounds(bounds, { padding: { top: 110, right: 44, bottom: 150, left: 390 }, maxZoom: 18.5, duration: 700 });
+  }, [activeRoute, routeNodes]);
 
   if (!webglSupported) {
     return (

@@ -161,7 +161,7 @@ export const routeNodes: RouteNode[] = [
   {
     id: 'node-civil-south-main-ent',
     type: 'building_entrance',
-    label: 'Civil Labs South Entrance',
+    label: 'Civil Block Main Entrance',
     environment: 'outdoor',
     buildingId: 'bld-civil-south',
     coordinates: { lng: 74.898787, lat: 12.909731 },
@@ -214,7 +214,7 @@ export const routeNodes: RouteNode[] = [
     label: 'PNB Bank Entrance',
     environment: 'outdoor',
     buildingId: 'bld-pnb-bank',
-    coordinates: { lng: 74.897602, lat: 12.910555 },
+    coordinates: { lng: 74.89765459, lat: 12.91046649 },
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -320,7 +320,7 @@ export const routeNodes: RouteNode[] = [
     type: 'destination',
     label: 'Josarena Amphitheatre',
     environment: 'outdoor',
-    coordinates: { lng: 74.899450, lat: 12.911355 },
+    coordinates: { lng: 74.899321, lat: 12.911319 },
     qrCheckpointCode: 'QR-JOSARENA',
     verification: SAMPLE_PLACEHOLDER_META,
   },
