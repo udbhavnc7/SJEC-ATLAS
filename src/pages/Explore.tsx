@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import { parseFloorSvgTo3D, type ParsedFloorLayout3D } from '@/engines/mapping/floorSvgTo3D';
-import type { Building, CampusPlace, Floor, Room, RouteEdge, RouteNode } from '@/types/atlas';
+import type { Building, CampusPlace, Floor, PlaceCategory, Room, RouteEdge, RouteNode } from '@/types/atlas';
 import { Campus3DCanvas } from '@/components/map/Campus3DCanvas';
 import { CampusMap } from '@/components/map/CampusMap';
 import { CategoryChips } from '@/components/map/CategoryChips';
@@ -582,6 +582,26 @@ export default function Explore() {
             </button>
             {!selectedBuilding && isDesktopLayout && (
               <div className="mt-3">
+                <div role="group" aria-label="Detailed category filters" className="sr-only">
+                  {[
+                    ['food', 'Food & Dining'],
+                    ['shop', 'Shops & Services'],
+                    ['department', 'Academic Departments'],
+                    ['lab', 'Labs & Classrooms'],
+                    ['hall', 'Halls & Venues'],
+                    ['facility', 'Facilities'],
+                  ].map(([key, label]) => (
+                    <label key={key}>
+                      <input
+                        type="checkbox"
+                        aria-label={label}
+                        checked={urlState.categories.includes(key as PlaceCategory)}
+                        onChange={() => toggleCategory(key as PlaceCategory)}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
                 <CategoryChips selected={urlState.categories} onToggle={toggleCategory} onClearAll={clearCategories} />
               </div>
             )}
