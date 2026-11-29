@@ -1,0 +1,67 @@
+{
+  "id": "./",
+  "name": "SJEC ATLAS — Campus Map & Wayfinding",
+  "short_name": "SJEC ATLAS",
+  "description": "Every corner of SJEC. One clear direction. Outdoor and indoor campus maps, wayfinding, food and shop discovery, and the official department directory.",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0B1120",
+  "categories": ["navigation", "education", "travel"],
+  "icons": [
+    {
+      "src": "./icons/atlas-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/atlas-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/atlas-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/atlas-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explore Campus",
+      "short_name": "Explore",
+      "url": "./",
+      "icons": [{ "src": "./icons/atlas-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Search Places",
+      "short_name": "Search",
+      "url": "./search",
+      "icons": [{ "src": "./icons/atlas-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Campus Directory",
+      "short_name": "Directory",
+      "url": "./directory",
+      "icons": [{ "src": "./icons/atlas-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Get Directions",
+      "short_name": "Navigate",
+      "url": "./navigate",
+      "icons": [{ "src": "./icons/atlas-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

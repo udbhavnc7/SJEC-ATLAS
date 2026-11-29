@@ -14,6 +14,7 @@
   </g>
   <g id="layer-rooms">
     <rect id="rm-ab3-2-2-lib" data-room-id="rm-ab3-2-2-lib" data-room-type="classroom" x="133" y="203" width="437.7" height="102.9" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab3-2-2-lib-ext" data-room-type="classroom" x="235.9" y="100.1" width="231.9" height="102.9" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
     <rect id="rm-ab3-2-2-ccc" data-room-id="rm-ab3-2-2-ccc" data-room-type="lab" x="56.4" y="336.4" width="517" height="100.7" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.8" cursor="pointer" />
   </g>
   <g id="layer-vertical-access">

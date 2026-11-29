@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 359 359" role="img" aria-label="Civil Block &amp; Environmental Labs Second Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="359" height="359" fill="#F1F5F9" />
+    <polygon points="324.2,285.4 65.4,324 35,155.3 121.3,142.8 102.2,60.3 286.1,35" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">CIVIL LABS · SECOND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="349" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-civil-south-2-shell" data-room-id="rm-civil-south-2-shell" data-room-type="utility" x="98.6" y="98.6" width="161.8" height="161.8" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-civil-south-2-ent" data-facility-type="entrance" x="163.5" y="262.4" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="179.5" y="175.5" font-size="10.5" font-weight="700" fill="#334155">Civil Labs · Second Floor</text>
+    <text x="179.5" y="190.5" font-size="8.5" fill="#64748B">OSM Footprint (28.9×28.9m · Interior Pending)</text>
+  </g>
+</svg>

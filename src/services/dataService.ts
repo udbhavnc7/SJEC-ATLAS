@@ -26,6 +26,8 @@ import type {
   SearchAlias,
   StaffMember,
 } from '../types/atlas';
+import { SupabaseGateway, type SupabaseLikeClient } from './supabase/supabaseGateway';
+import { SupabaseDataRepository } from './supabaseDataRepository';
 
 export interface DataRepository {
   getBuildings(): Promise<Building[]>;
@@ -78,4 +80,71 @@ export class LocalDataRepository implements DataRepository {
   async getTours() { return guidedTours; }
 }
 
-export const dataService: DataRepository = new LocalDataRepository();
+/**
+ * ---------------------------------------------------------------------------
+ * Data-source switch (Phase 6B)
+ * ---------------------------------------------------------------------------
+ * `VITE_DATA_SOURCE=local` (default) uses the bundled canonical data.
+ * `VITE_DATA_SOURCE=supabase` uses `SupabaseDataRepository` with an automatic
+ * fallback to the local bundle when the network/RLS is unavailable.
+ *
+ * To keep the main bundle free of `@supabase/supabase-js`, the app registers a
+ * client factory once at bootstrap:
+ *
+ *   import { createClient } from '@supabase/supabase-js';
+ *   registerSupabaseClientFactory(createClient);
+ *
+ * Until a factory is registered, Supabase mode logs a warning and serves local
+ * data — it never crashes.
+ */
+export type SupabaseClientFactory = (url: string, anonKey: string) => SupabaseLikeClient;
+
+let supabaseClientFactory: SupabaseClientFactory | null = null;
+
+export function registerSupabaseClientFactory(
+  factory: SupabaseClientFactory | null
+): void {
+  supabaseClientFactory = factory;
+}
+
+export interface DataServiceOptions {
+  dataSource?: string;
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
+  clientFactory?: SupabaseClientFactory | null;
+}
+
+export function createDataRepository(options: DataServiceOptions = {}): DataRepository {
+  const dataSource = options.dataSource ?? import.meta.env.VITE_DATA_SOURCE ?? 'local';
+  const supabaseUrl = options.supabaseUrl ?? import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = options.supabaseAnonKey ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const clientFactory = options.clientFactory ?? supabaseClientFactory;
+
+  if (dataSource === 'supabase') {
+    if (supabaseUrl && supabaseAnonKey && clientFactory) {
+      try {
+        return new SupabaseDataRepository(
+          new SupabaseGateway(clientFactory(supabaseUrl, supabaseAnonKey)),
+          new LocalDataRepository()
+        );
+      } catch (error) {
+        console.warn(
+          'SJEC ATLAS: failed to create the Supabase repository; using local data.',
+          error
+        );
+      }
+    } else {
+      console.warn(
+        'SJEC ATLAS: VITE_DATA_SOURCE=supabase requires VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY and registerSupabaseClientFactory(). Using local data.'
+      );
+    }
+  }
+
+  return new LocalDataRepository();
+}
+
+/**
+ * Default singleton used by every screen. Created after the factory
+ * declarations above so `VITE_DATA_SOURCE=supabase` can take effect.
+ */
+export const dataService: DataRepository = createDataRepository();

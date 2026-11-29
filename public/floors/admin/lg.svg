@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 471 469" role="img" aria-label="Administrative Block Lower Ground Floor Floor Plan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 471 589" role="img" aria-label="Administrative Block Lower Ground Floor Floor Plan">
   <g id="layer-shell">
-    <rect x="0" y="0" width="471" height="469" fill="#F1F5F9" />
+    <rect x="0" y="0" width="471" height="589" fill="#F1F5F9" />
     <polygon points="36.8,392.7 36.8,294.5 50.7,294.5 50.7,261.8 36.8,261.8 36.8,189.4 147.9,189.4 147.9,175.5 182.6,175.5 182.6,179.5 188.1,179.5 202.2,163.2 209.4,169.4 209.4,87.3 177.6,87.3 177.6,46.6 355.2,46.6 355.2,159.9 392.9,159.9 392.9,189.9 388.1,189.9 388.1,258.2 406.8,258.2 406.8,288.2 281.6,288.2 281.6,454.2 272.3,454.2 278.6,461 177.2,554.3 156.9,532.3 251.6,445.1 251.6,392.7" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
     <text x="14" y="18" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#334155">ADMINISTRATIVE BLOCK · LOWER GROUND FLOOR (NORTH UP)</text>
-    <text x="14" y="459" font-family="Inter, sans-serif" font-size="8.5" fill="#64748B">Scale 10px = 1m · SJEC Architect Drawings (verify room names on site)</text>
+    <text x="14" y="579" font-family="Inter, sans-serif" font-size="8.5" fill="#64748B">Scale 10px = 1m · SJEC Architect Drawings (verify room names on site)</text>
   </g>
   <g id="layer-corridors">
     <rect id="corr-admin-G-0" x="299.1" y="163.9" width="91.3" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
@@ -59,7 +59,7 @@
   <g id="layer-facilities">
     <rect id="rm-admin-lg-g-05" data-room-id="rm-admin-lg-g-05" data-facility-type="restroom" data-room-type="restroom" x="352.7" y="191.9" width="32.9" height="35.7" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" cursor="pointer" />
     <rect id="rm-admin-lg-g-06" data-room-id="rm-admin-lg-g-06" data-facility-type="restroom" data-room-type="restroom" x="350.7" y="227.6" width="34.9" height="31.7" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" cursor="pointer" />
-    <rect id="rm-admin-lg-ent" data-room-id="rm-admin-lg-ent" data-facility-type="entrance" data-room-type="utility" x="151.3" y="174.9" width="30" height="30" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-admin-lg-ent" data-room-id="rm-admin-lg-ent" data-facility-type="entrance" data-room-type="utility" x="114.1" y="174.9" width="30" height="30" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />
     <rect id="rm-admin-lg-ent2" data-room-id="rm-admin-lg-ent2" data-facility-type="entrance" data-room-type="utility" x="389.3" y="258.2" width="30" height="30" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />
   </g>
   <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
@@ -93,8 +93,8 @@
     <text x="106.8" y="234.6" font-size="9.5" font-weight="500" fill="#78350F">Office…</text>
     <text x="55.2" y="223.4" font-size="7.5" font-weight="700" fill="#78350F">Office</text>
     <text x="55.2" y="232.9" font-size="7.5" font-weight="500" fill="#78350F">8</text>
-    <text x="166.3" y="187.7" font-size="7.5" font-weight="700" fill="#854D0E">Admin</text>
-    <text x="166.3" y="197.2" font-size="7.5" font-weight="500" fill="#854D0E">Block…</text>
+    <text x="129.1" y="187.7" font-size="7.5" font-weight="700" fill="#854D0E">Admin</text>
+    <text x="129.1" y="197.2" font-size="7.5" font-weight="500" fill="#854D0E">Block…</text>
     <text x="404.3" y="266.3" font-size="7.5" font-weight="700" fill="#854D0E">Admin</text>
     <text x="404.3" y="275.8" font-size="7.5" font-weight="500" fill="#854D0E">Block</text>
     <text x="404.3" y="285.3" font-size="7.5" font-weight="500" fill="#854D0E">entra…</text>

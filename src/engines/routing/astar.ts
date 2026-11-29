@@ -1,129 +1,207 @@
 import type { RouteEdge, RouteNode } from '../../types/atlas';
-import type { ComputedRoute, RoutePreference, RouteStep } from '../../types/navigation';
+import type { ComputedRoute, RoutePreference } from '../../types/navigation';
+import { buildRouteGraph } from './graph';
+import {
+  DEFAULT_WALK_SPEED_MPS,
+  computeRouteQuality,
+  describePreferenceFallback,
+  estimateWalkMinutes,
+  getEdgeCost,
+  getHeuristicCost,
+} from './costModel';
+import { buildRouteSteps } from './instructions';
 
-interface AdjacencyEntry {
-  toNodeId: string;
-  edge: RouteEdge;
+export interface ComputeRouteOptions {
+  walkSpeedMps?: number;
 }
 
-const WALK_SPEED_MPS = 1.2;
+interface SolvedPath {
+  nodeIds: string[];
+  edges: RouteEdge[];
+}
 
-export function buildAdjacencyMap(
+interface QueueItem {
+  nodeId: string;
+  fScore: number;
+  order: number;
+}
+
+/**
+ * Minimal binary min-heap so A* stays O(E log V) even if the surveyed graph
+ * grows to thousands of nodes. Ties break by insertion order for determinism.
+ */
+class MinHeap {
+  private items: QueueItem[] = [];
+
+  get size(): number {
+    return this.items.length;
+  }
+
+  push(item: QueueItem): void {
+    this.items.push(item);
+    this.bubbleUp(this.items.length - 1);
+  }
+
+  pop(): QueueItem | undefined {
+    if (this.items.length === 0) return undefined;
+    const top = this.items[0];
+    const last = this.items.pop()!;
+    if (this.items.length > 0) {
+      this.items[0] = last;
+      this.bubbleDown(0);
+    }
+    return top;
+  }
+
+  private isLess(a: QueueItem, b: QueueItem): boolean {
+    if (a.fScore !== b.fScore) return a.fScore < b.fScore;
+    return a.order < b.order;
+  }
+
+  private bubbleUp(index: number): void {
+    let current = index;
+    while (current > 0) {
+      const parent = Math.floor((current - 1) / 2);
+      if (!this.isLess(this.items[current], this.items[parent])) break;
+      [this.items[current], this.items[parent]] = [this.items[parent], this.items[current]];
+      current = parent;
+    }
+  }
+
+  private bubbleDown(index: number): void {
+    let current = index;
+    for (;;) {
+      const left = current * 2 + 1;
+      const right = current * 2 + 2;
+      let smallest = current;
+
+      if (left < this.items.length && this.isLess(this.items[left], this.items[smallest])) {
+        smallest = left;
+      }
+      if (right < this.items.length && this.isLess(this.items[right], this.items[smallest])) {
+        smallest = right;
+      }
+      if (smallest === current) break;
+
+      [this.items[current], this.items[smallest]] = [this.items[smallest], this.items[current]];
+      current = smallest;
+    }
+  }
+}
+
+function solvePath(
   nodes: RouteNode[],
-  edges: RouteEdge[]
-): { nodeMap: Map<string, RouteNode>; adjacency: Map<string, AdjacencyEntry[]> } {
-  const nodeMap = new Map<string, RouteNode>();
-  const adjacency = new Map<string, AdjacencyEntry[]>();
-
-  for (const node of nodes) {
-    nodeMap.set(node.id, node);
-    adjacency.set(node.id, []);
-  }
-
-  for (const edge of edges) {
-    if (!edge.isAvailable) continue;
-    if (!nodeMap.has(edge.fromNodeId) || !nodeMap.has(edge.toNodeId)) continue;
-
-    adjacency.get(edge.fromNodeId)!.push({ toNodeId: edge.toNodeId, edge });
-    if (edge.bidirectional) {
-      adjacency.get(edge.toNodeId)!.push({ toNodeId: edge.fromNodeId, edge });
-    }
-  }
-
-  return { nodeMap, adjacency };
-}
-
-function getEdgeCost(edge: RouteEdge, preference: RoutePreference): number | null {
-  if (!edge.isAvailable) return null;
-
-  if (preference === 'avoid_stairs' && edge.connectionType === 'stairs') {
-    return null;
-  }
-  if (preference === 'avoid_lifts' && edge.connectionType === 'elevator') {
-    return null;
-  }
-
-  let cost = Math.max(edge.distanceMeters, 1);
-
-  if (edge.connectionType === 'stairs') cost += 12;
-  if (edge.connectionType === 'elevator') cost += 18;
-  if (preference === 'covered' && edge.connectionType === 'outdoor_path' && edge.covered !== true) {
-    cost *= 2.5;
-  }
-
-  return cost;
-}
-
-function heuristic(a: RouteNode, b: RouteNode): number {
-  if (a.environment === 'outdoor' && b.environment === 'outdoor' && a.coordinates && b.coordinates) {
-    const dLat = (b.coordinates.lat - a.coordinates.lat) * 111_320;
-    const dLng = (b.coordinates.lng - a.coordinates.lng) * 111_320 * Math.cos((a.coordinates.lat * Math.PI) / 180);
-    return Math.hypot(dLat, dLng);
-  }
-  if (a.environment === 'indoor' && b.environment === 'indoor' && a.floorId === b.floorId && a.svgPoint && b.svgPoint) {
-    return Math.hypot(b.svgPoint.x - a.svgPoint.x, b.svgPoint.y - a.svgPoint.y) / 10;
-  }
-  return 0;
-}
-
-function buildRouteSteps(
-  nodeIds: string[],
   edges: RouteEdge[],
-  nodeMap: Map<string, RouteNode>
-): RouteStep[] {
-  const steps: RouteStep[] = [];
+  originNodeId: string,
+  destinationNodeId: string,
+  preference: RoutePreference
+): SolvedPath | null {
+  const graph = buildRouteGraph(nodes, edges);
+  const startNode = graph.nodeMap.get(originNodeId);
+  const goalNode = graph.nodeMap.get(destinationNodeId);
+  if (!startNode || !goalNode) return null;
 
-  for (let i = 0; i < edges.length; i++) {
-    const fromNode = nodeMap.get(nodeIds[i])!;
-    const toNode = nodeMap.get(nodeIds[i + 1])!;
-    const edge = edges[i];
+  const openSet = new MinHeap();
+  const cameFrom = new Map<string, { prevNodeId: string; edge: RouteEdge }>();
+  const gScore = new Map<string, number>([[originNodeId, 0]]);
+  const closed = new Set<string>();
+  let order = 0;
 
-    let transitionType: RouteStep['transitionType'];
-    let instruction = `Walk toward ${toNode.label}`;
+  openSet.push({
+    nodeId: originNodeId,
+    fScore: getHeuristicCost(startNode, goalNode),
+    order: order++,
+  });
 
-    if (fromNode.environment === 'outdoor' && toNode.environment === 'indoor') {
-      transitionType = 'enter_building';
-      instruction = `Enter building via ${fromNode.label} into ${toNode.label}`;
-    } else if (fromNode.environment === 'indoor' && toNode.environment === 'outdoor') {
-      transitionType = 'exit_building';
-      instruction = `Exit building toward ${toNode.label}`;
-    } else if (edge.connectionType === 'stairs') {
-      transitionType = 'floor_change';
-      instruction = `Take the stairs from ${fromNode.label} to ${toNode.label}`;
-    } else if (edge.connectionType === 'elevator') {
-      transitionType = 'floor_change';
-      instruction = `Take the lift from ${fromNode.label} to ${toNode.label}`;
-    } else if (edge.connectionType === 'ramp') {
-      instruction = `Follow the ramp toward ${toNode.label}`;
-    } else if (i === edges.length - 1) {
-      transitionType = 'arrive';
-      instruction = `Arrive at ${toNode.label}`;
+  while (openSet.size > 0) {
+    const current = openSet.pop()!;
+    if (closed.has(current.nodeId)) continue;
+    if (current.nodeId === destinationNodeId) {
+      const nodeIds: string[] = [current.nodeId];
+      const pathEdges: RouteEdge[] = [];
+      let cursor = current.nodeId;
+
+      while (cameFrom.has(cursor)) {
+        const entry = cameFrom.get(cursor)!;
+        pathEdges.unshift(entry.edge);
+        nodeIds.unshift(entry.prevNodeId);
+        cursor = entry.prevNodeId;
+      }
+
+      return { nodeIds, edges: pathEdges };
     }
 
-    steps.push({
-      index: i + 1,
-      fromNodeId: fromNode.id,
-      toNodeId: toNode.id,
-      instruction,
-      distanceMeters: edge.distanceMeters,
-      environment: toNode.environment,
-      buildingId: toNode.buildingId,
-      floorId: toNode.floorId,
-      transitionType,
-      landmarkPhotoUrl: toNode.landmarkPhotoUrl,
-    });
+    closed.add(current.nodeId);
+    const currentG = gScore.get(current.nodeId) ?? Infinity;
+
+    for (const neighbor of graph.adjacency.get(current.nodeId) ?? []) {
+      if (closed.has(neighbor.toNodeId)) continue;
+
+      const stepCost = getEdgeCost(neighbor.edge, preference);
+      if (stepCost === null) continue;
+
+      const tentativeG = currentG + stepCost;
+      if (tentativeG >= (gScore.get(neighbor.toNodeId) ?? Infinity)) continue;
+
+      const neighborNode = graph.nodeMap.get(neighbor.toNodeId);
+      if (!neighborNode) continue;
+
+      cameFrom.set(neighbor.toNodeId, { prevNodeId: current.nodeId, edge: neighbor.edge });
+      gScore.set(neighbor.toNodeId, tentativeG);
+      openSet.push({
+        nodeId: neighbor.toNodeId,
+        fScore: tentativeG + getHeuristicCost(neighborNode, goalNode),
+        order: order++,
+      });
+    }
   }
 
-  return steps;
+  return null;
 }
 
+function noPathResult(
+  originNodeId: string,
+  destinationNodeId: string,
+  preference: RoutePreference,
+  warnings: string[]
+): ComputedRoute {
+  return {
+    status: 'no_verified_path',
+    originNodeId,
+    destinationNodeId,
+    preference,
+    nodeIds: [],
+    edges: [],
+    steps: [],
+    totalDistanceMeters: 0,
+    estimatedWalkMinutes: null,
+    isVerifiedStepFree: false,
+    isVerifiedCovered: false,
+    hasUnverifiedSegments: true,
+    warnings,
+    fallbackApplied: false,
+  };
+}
+
+/**
+ * Deterministic A* over the unified outdoor + indoor graph.
+ *
+ * Preference handling:
+ * - `avoid_stairs` / `avoid_lifts` first try the strict graph. If the strict
+ *   constraint disconnects the route, we fall back to `fastest` and attach an
+ *   explicit warning instead of silently pretending the route is accessible.
+ * - `covered` prefers covered outdoor edges but never hides uncovered segments.
+ */
 export function computeRoute(
   nodes: RouteNode[],
   edges: RouteEdge[],
   originNodeId: string,
   destinationNodeId: string,
-  preference: RoutePreference = 'fastest'
+  preference: RoutePreference = 'fastest',
+  options: ComputeRouteOptions = {}
 ): ComputedRoute {
+  const walkSpeedMps = options.walkSpeedMps ?? DEFAULT_WALK_SPEED_MPS;
+
   if (originNodeId === destinationNodeId) {
     return {
       status: 'same_node',
@@ -138,122 +216,70 @@ export function computeRoute(
       isVerifiedStepFree: true,
       isVerifiedCovered: true,
       hasUnverifiedSegments: false,
+      warnings: [],
+      fallbackApplied: false,
     };
   }
 
-  const { nodeMap, adjacency } = buildAdjacencyMap(nodes, edges);
-  const startNode = nodeMap.get(originNodeId);
-  const goalNode = nodeMap.get(destinationNodeId);
-
-  if (!startNode || !goalNode) {
-    return {
-      status: 'no_verified_path',
-      originNodeId,
-      destinationNodeId,
-      preference,
-      nodeIds: [],
-      edges: [],
-      steps: [],
-      totalDistanceMeters: 0,
-      estimatedWalkMinutes: null,
-      isVerifiedStepFree: false,
-      isVerifiedCovered: false,
-      hasUnverifiedSegments: true,
-    };
+  const graph = buildRouteGraph(nodes, edges);
+  if (!graph.nodeMap.has(originNodeId) || !graph.nodeMap.has(destinationNodeId)) {
+    return noPathResult(originNodeId, destinationNodeId, preference, [
+      'Origin or destination is not part of the surveyed route graph.',
+    ]);
   }
 
-  const openSet = new Set<string>([originNodeId]);
-  const cameFrom = new Map<string, { prevNodeId: string; edge: RouteEdge }>();
-  const gScore = new Map<string, number>([[originNodeId, 0]]);
-  const fScore = new Map<string, number>([[originNodeId, heuristic(startNode, goalNode)]]);
+  const warnings: string[] = [];
+  let fallbackApplied = false;
+  let solved = solvePath(nodes, edges, originNodeId, destinationNodeId, preference);
 
-  while (openSet.size > 0) {
-    let currentId = '';
-    let lowestF = Infinity;
-    for (const candidate of openSet) {
-      const score = fScore.get(candidate) ?? Infinity;
-      if (score < lowestF) {
-        lowestF = score;
-        currentId = candidate;
-      }
-    }
-
-    if (currentId === destinationNodeId) {
-      const pathNodeIds: string[] = [currentId];
-      const pathEdges: RouteEdge[] = [];
-      let cursor = currentId;
-
-      while (cameFrom.has(cursor)) {
-        const entry = cameFrom.get(cursor)!;
-        pathEdges.unshift(entry.edge);
-        pathNodeIds.unshift(entry.prevNodeId);
-        cursor = entry.prevNodeId;
-      }
-
-      const totalDistanceMeters = Math.round(
-        pathEdges.reduce((sum, e) => sum + e.distanceMeters, 0)
-      );
-      const hasUnverifiedSegments = pathEdges.some(
-        (e) => e.verification.status !== 'verified'
-      );
-      const isVerifiedStepFree = pathEdges.every((e) => e.stepFree === true);
-      const outdoorEdges = pathEdges.filter((e) => e.connectionType === 'outdoor_path');
-      const isVerifiedCovered =
-        outdoorEdges.length === 0 || outdoorEdges.every((e) => e.covered === true);
-
-      const estimatedWalkMinutes =
-        totalDistanceMeters > 0
-          ? Math.max(1, Math.ceil(totalDistanceMeters / (WALK_SPEED_MPS * 60)))
-          : null;
-
-      return {
-        status: 'ok',
-        originNodeId,
-        destinationNodeId,
-        preference,
-        nodeIds: pathNodeIds,
-        edges: pathEdges,
-        steps: buildRouteSteps(pathNodeIds, pathEdges, nodeMap),
-        totalDistanceMeters,
-        estimatedWalkMinutes,
-        isVerifiedStepFree,
-        isVerifiedCovered,
-        hasUnverifiedSegments,
-      };
-    }
-
-    openSet.delete(currentId);
-    const currentG = gScore.get(currentId) ?? Infinity;
-
-    for (const neighbor of adjacency.get(currentId) ?? []) {
-      const edgeCost = getEdgeCost(neighbor.edge, preference);
-      if (edgeCost === null) continue;
-
-      const tentativeG = currentG + edgeCost;
-      if (tentativeG < (gScore.get(neighbor.toNodeId) ?? Infinity)) {
-        cameFrom.set(neighbor.toNodeId, { prevNodeId: currentId, edge: neighbor.edge });
-        gScore.set(neighbor.toNodeId, tentativeG);
-        fScore.set(
-          neighbor.toNodeId,
-          tentativeG + heuristic(nodeMap.get(neighbor.toNodeId)!, goalNode)
-        );
-        openSet.add(neighbor.toNodeId);
-      }
+  if (!solved && (preference === 'avoid_stairs' || preference === 'avoid_lifts')) {
+    solved = solvePath(nodes, edges, originNodeId, destinationNodeId, 'fastest');
+    if (solved) {
+      fallbackApplied = true;
+      const warning = describePreferenceFallback(preference, solved.edges);
+      if (warning) warnings.push(warning);
     }
   }
+
+  if (!solved) {
+    return noPathResult(originNodeId, destinationNodeId, preference, [
+      ...warnings,
+      'No connected route exists between these points with the selected preference.',
+    ]);
+  }
+
+  const quality = computeRouteQuality(solved.edges);
+  const totalDistanceMeters = Math.round(
+    solved.edges.reduce((sum, edge) => sum + edge.distanceMeters, 0)
+  );
+
+  if (preference === 'avoid_stairs' && !fallbackApplied && !quality.isVerifiedStepFree) {
+    warnings.push(
+      'This route avoids stairs, but some segments are not yet surveyed as verified step-free.'
+    );
+  }
+
+  if (preference === 'covered') {
+    const uncoveredWarning = describePreferenceFallback('covered', solved.edges);
+    if (uncoveredWarning) warnings.push(uncoveredWarning);
+  }
+
+  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
 
   return {
-    status: 'no_verified_path',
+    status: 'ok',
     originNodeId,
     destinationNodeId,
     preference,
-    nodeIds: [],
-    edges: [],
-    steps: [],
-    totalDistanceMeters: 0,
-    estimatedWalkMinutes: null,
-    isVerifiedStepFree: false,
-    isVerifiedCovered: false,
-    hasUnverifiedSegments: true,
+    nodeIds: solved.nodeIds,
+    edges: solved.edges,
+    steps: buildRouteSteps(solved.nodeIds, solved.edges, nodeMap),
+    totalDistanceMeters,
+    estimatedWalkMinutes: estimateWalkMinutes(solved.edges, walkSpeedMps),
+    isVerifiedStepFree: quality.isVerifiedStepFree,
+    isVerifiedCovered: quality.isVerifiedCovered,
+    hasUnverifiedSegments: quality.hasUnverifiedSegments,
+    warnings,
+    fallbackApplied,
   };
 }

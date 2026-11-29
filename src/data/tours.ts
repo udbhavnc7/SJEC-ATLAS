@@ -15,4 +15,30 @@ export const guidedTours: GuidedTour[] = [
     ],
     verification: SAMPLE_PLACEHOLDER_META,
   },
+  {
+    id: 'tour-academic-halls',
+    title: 'Academic Blocks & Auditoriums',
+    subtitle: 'Halls and auditoriums across AB-I, AB-II and AB-III (sample sequence — pending survey).',
+    estimatedMinutes: 25,
+    stops: [
+      { order: 1, placeId: 'plc-prerana-hall', highlightNote: 'Start at Prerana Hall on the ground floor of Academic Block III.' },
+      { order: 2, placeId: 'plc-kalam-auditorium', highlightNote: 'Cross to Academic Block II to see Kalam Auditorium on Floor 5.' },
+      { order: 3, placeId: 'plc-spoorthi-hall', highlightNote: 'Return to AB-III and head up to the Spoorthi Conference Hall on Floor 7.' },
+      { order: 4, placeId: 'plc-frfred-hall', highlightNote: 'Finish at Fr Fred Memorial Hall in the Academic Block I basement.' },
+    ],
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: 'tour-food-and-services',
+    title: 'Food & Student Services',
+    subtitle: 'Campus refreshments, stationery and the Central Library (sample sequence — pending survey).',
+    estimatedMinutes: 15,
+    stops: [
+      { order: 1, placeId: 'plc-lassi-cafe', highlightNote: 'Begin at the Lassi Cafe counter in the Central Canteen Food Court.' },
+      { order: 2, placeId: 'plc-canteen', highlightNote: 'Walk over to the main SJEC Canteen dining area.' },
+      { order: 3, placeId: 'plc-stationery', highlightNote: 'Pick up notebooks and printing supplies at the Campus Stationery Shop.' },
+      { order: 4, placeId: 'plc-central-library', highlightNote: 'End at the Central Library on Academic Block II Ground Floor.' },
+    ],
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
 ];

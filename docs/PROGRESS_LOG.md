@@ -247,5 +247,24 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Campus Layout Correction & 20-Building / 70-Floor Full Coverage ✅
+
+**Completed:** 2026-11-29
+- **True Google Maps / OSM Positioning (`scripts/generate-campus-floors.mjs`, `public/data/sjec-campus-3d-scene.json`):** Replaced the older approximate Overpass scene (which had missed the E-shaped `AB-I` complex and shifted `Admin`/`AB-II`/`Main Gate`) with exact WGS84 GeoJSON coordinates (`sjec_real_buildings.json`, `sjec_real_roof_parts.json`, `sjec_real_grounds.json`, `sjec_real_highways.json`, `sjec_real_court_markings.json`).
+  - Added **Josarena Amphitheatre** (8 concentric terraced tiers + stage), **Running Track & Football Ground**, **Basketball & Volleyball Courts** (marked key boxes, circles & lines), **Central Covered Parking Pavilion**, **St. Joseph Statue & Roundabout**, **Staff Residence A & B**, **Substation**, and **Maintenance Depot** (`20` buildings, `19` landscaped grounds, `52` roads/footpaths, `23` roof parts / solar arrays).
+- **Fixed Indoor & Perimeter Layouts (`public/floors/`, `src/data/floors.ts`, `src/data/rooms.ts`):**
+  - Fixed `AB-III` Floor 2 Library T-wing (`extra` wing), de-overlapped `AB-II` (`Mezzanine`, `1`, `3`, `4`) `Staff`/`Toilets` rects, separated `Admin` `LG` entrance from Storage Room, and applied per-floor outlines from `sjec_plans.json`.
+  - Generated **48 additional OSM Perimeter & Entrance SVG floor plans** for **all remaining floors** of `AB-IV`, `Mech Complex`, `Civil Labs`, `Workshops`, `Chapel`, `Canteen`, `Boys Hostel`, `Girls Hostel`, `Bethania`, `Guest House`, `Parking Pavilion`, `Main Gate`, `Residence A/B`, `Substation`, and `Maint Depot` (**70 total SVG floor plans across all 20 campus buildings**), honestly tagged as OSM building shells pending physical interior room survey.
+- **Blender 3D GLB Rebuild (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 2.18 MB):** Rebuilt full 3D campus including `AB-I` at `[74.898518, 12.910202]`, `Josarena Amphitheatre`, `Running Track`, `Courts`, `Parking Canopy`, `Solar Panels`, and `200+` tropical trees/palms.
+- **Places & Route Graph (`src/data/places.ts`, `src/data/routeGraph.ts`):** Added searchable places & route nodes (`33` nodes, `34` edges) for `Josarena Amphitheatre`, `Parking Pavilion`, `Sports Ground`, `Basketball & Volleyball Courts`, and `SJEC Main Gate`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (138/138 tests across 16 files)
+- `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms/floorplates, 16 places, 33 route nodes, 34 route edges)
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
 ## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
 Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.

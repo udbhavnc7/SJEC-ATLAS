@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 301 327" role="img" aria-label="SJEC Guest House &amp; VIP Suites Ground Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="301" height="327" fill="#F1F5F9" />
+    <polygon points="35,193.1 188.2,35 266.2,110.7 189.9,189.4 213.7,212.6 136.8,291.9" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">GUEST HOUSE · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="317" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-guesthouse-g-shell" data-room-id="rm-guesthouse-g-shell" data-room-type="utility" x="85.8" y="91.5" width="129.4" height="143.9" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-guesthouse-g-ent" data-facility-type="entrance" x="134.5" y="237.4" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="150.5" y="159.5" font-size="10.5" font-weight="700" fill="#334155">Guest House · Ground Floor</text>
+    <text x="150.5" y="174.5" font-size="8.5" fill="#64748B">OSM Footprint (23.1×25.7m · Interior Pending)</text>
+  </g>
+</svg>

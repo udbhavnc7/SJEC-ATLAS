@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
@@ -49,7 +49,8 @@ describe('Phase 2 Outdoor Map & Manual Starting Point Verification', () => {
       expect(screen.getByText('Set Your Starting Point')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /SJEC Main Gate/i }));
+    const pickerModal = screen.getByText('Set Your Starting Point').closest('div')!.parentElement!;
+    fireEvent.click(within(pickerModal).getByRole('button', { name: /SJEC Main Gate/i }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Start: SJEC Main Gate/i })).toBeInTheDocument();
     });

@@ -1,29 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373 540" role="img" aria-label="Academic Block II Fifth Floor Floor Plan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 540" role="img" aria-label="Academic Block II Fifth Floor Floor Plan">
   <g id="layer-shell">
-    <rect x="0" y="0" width="373" height="540" fill="#F1F5F9" />
-    <polygon points="133.2,124.5 133.2,102.9 120.1,102.9 120.1,47.9 175.1,47.9 175.1,96.2 215.4,96.2 215.4,47.9 298.2,47.9 298.2,102.9 281.1,102.9 281.1,124.5 340.6,124.5 340.6,502.6 73.7,502.6 73.7,124.5" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <rect x="0" y="0" width="390" height="540" fill="#F1F5F9" />
+    <polygon points="143.3,124.5 143.3,102.9 130.2,102.9 130.2,47.9 185.2,47.9 185.2,96.2 225.5,96.2 225.5,47.9 308.3,47.9 308.3,102.9 291.2,102.9 291.2,124.5 350.7,124.5 350.7,502.6 83.8,502.6 83.8,124.5" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
     <text x="14" y="18" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#334155">ACADEMIC BLOCK II · FIFTH FLOOR (NORTH UP)</text>
     <text x="14" y="530" font-family="Inter, sans-serif" font-size="8.5" fill="#64748B">Scale 10px = 1m · SJEC Architect Drawings (verify room names on site)</text>
   </g>
   <g id="layer-corridors">
-    <rect id="corr-ab2-6-0" x="135.7" y="100.2" width="71.5" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
-    <rect id="corr-ab2-6-1" x="207.2" y="100.2" width="71.4" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
-    <rect id="corr-ab2-6-2" x="196.2" y="111.2" width="22" height="23.8" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-6-0" x="145.8" y="100.2" width="71.5" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-6-1" x="217.3" y="100.2" width="71.4" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-6-2" x="206.3" y="111.2" width="22" height="23.8" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
   </g>
   <g id="layer-rooms">
-    <rect id="rm-ab2-kalam" data-room-id="rm-ab2-kalam" data-room-type="auditorium" x="76.2" y="127" width="261.9" height="373.1" rx="5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-kalam" data-room-id="rm-ab2-kalam" data-room-type="auditorium" x="86.3" y="127" width="261.9" height="373.1" rx="5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.8" cursor="pointer" />
   </g>
   <g id="layer-vertical-access">
-    <rect id="conn-ab2-5-ab2-st1" data-connector-type="stairs" x="132.6" y="60.4" width="30" height="30" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
-    <rect id="conn-ab2-5-ab2-l1" data-connector-type="elevator" x="227.9" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
-    <rect id="conn-ab2-5-ab2-l2" data-connector-type="elevator" x="255.7" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+    <rect id="conn-ab2-5-ab2-st1" data-connector-type="stairs" x="142.7" y="60.4" width="30" height="30" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+    <rect id="conn-ab2-5-ab2-l1" data-connector-type="elevator" x="238" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+    <rect id="conn-ab2-5-ab2-l2" data-connector-type="elevator" x="265.8" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
   </g>
   <g id="layer-facilities">
   </g>
   <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
-    <text x="207.1" y="317.5" font-size="11.5" font-weight="700" fill="#881337">Kalam Auditorium</text>
-    <text x="147.6" y="78.4" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
-    <text x="242.9" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
-    <text x="270.7" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+    <text x="217.3" y="317.5" font-size="11.5" font-weight="700" fill="#881337">Kalam Auditorium</text>
+    <text x="157.7" y="78.4" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
+    <text x="253" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+    <text x="280.8" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
   </g>
 </svg>

@@ -20,12 +20,19 @@ const AB3_FLOOR7_SVG = fs.readFileSync(
   'utf-8'
 );
 
+const AB4_GROUND_SVG = fs.readFileSync(
+  path.resolve(process.cwd(), 'public/floors/ab4/ground.svg'),
+  'utf-8'
+);
+
 beforeEach(() => {
   window.localStorage.clear();
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
-      const text = url.includes('floor-5.svg')
+      const text = url.includes('ab4/ground.svg')
+        ? AB4_GROUND_SVG
+        : url.includes('floor-5.svg')
         ? AB3_FLOOR5_SVG
         : url.includes('floor-7.svg')
         ? AB3_FLOOR7_SVG
@@ -96,7 +103,8 @@ describe('Explore 3D Building, Floor Buttons & Room Space Breakdown', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Building Academic Block IV — Civil Engineering' }));
     await waitFor(() => {
-      expect(scoped.getByText(/Floor layout & room space pending physical campus survey/i)).toBeInTheDocument();
+      expect(scoped.getByText(/AB-IV Open Floorplate \(Pending Survey\)/i)).toBeInTheDocument();
+      expect(scoped.getByText(/Schematic space proportions/i)).toBeInTheDocument();
     });
   });
 });

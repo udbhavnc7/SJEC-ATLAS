@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287 314" role="img" aria-label="Mechanical Engineering Complex First Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="287" height="314" fill="#F1F5F9" />
+    <polygon points="251.9,35.1 251.7,278.9 35,278.6 35.1,148.3 105.7,148.3 105.8,35" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">MECH BLOCK · FIRST FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="304" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-mech-complex-1-shell" data-room-id="rm-mech-complex-1-shell" data-room-type="utility" x="82.8" y="88.7" width="121.5" height="136.6" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-mech-complex-1-ent" data-facility-type="entrance" x="127.5" y="227.3" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="143.5" y="153" font-size="10.5" font-weight="700" fill="#334155">Mech Block · First Floor</text>
+    <text x="143.5" y="168" font-size="8.5" fill="#64748B">OSM Footprint (21.7×24.4m · Interior Pending)</text>
+  </g>
+</svg>

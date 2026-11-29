@@ -75,7 +75,9 @@ describe('Phase 1 Sprint 1C UI Verification', () => {
       expect(screen.getByRole('heading', { name: 'Saint Pio Chapel' })).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Indoor SVG floor plan pending physical campus survey')).toBeInTheDocument();
+    expect(
+      screen.getByText('Showing OpenStreetMap building outline & entrance — interior partitions pending campus survey')
+    ).toBeInTheDocument();
   });
 
   it('computes outdoor-to-indoor route, swaps endpoints, and supports Active Navigation + Lost recovery', async () => {

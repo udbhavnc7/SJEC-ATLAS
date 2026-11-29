@@ -199,6 +199,10 @@ export default function BuildingPage() {
               onSelectFloor={handleSelectFloor}
             />
 
+            {!building.hasIndoorMap && (
+              <HonestFallback message="Showing OpenStreetMap building outline & entrance — interior partitions pending campus survey" />
+            )}
+
             {selectedRoom && (
               <RoomPopover
                 room={selectedRoom}

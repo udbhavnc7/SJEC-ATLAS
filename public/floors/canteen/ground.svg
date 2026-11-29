@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 294 197" role="img" aria-label="Central Canteen &amp; Food Court Ground Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="294" height="197" fill="#F1F5F9" />
+    <polygon points="38.9,35 35,154.5 255,161.6 258.8,42.2" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">CANTEEN · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="187" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-canteen-g-shell" data-room-id="rm-canteen-g-shell" data-room-type="utility" x="84.3" y="63" width="125.4" height="71.1" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-canteen-g-ent" data-facility-type="entrance" x="131" y="136.1" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="147" y="94.5" font-size="10.5" font-weight="700" fill="#334155">Canteen · Ground Floor</text>
+    <text x="147" y="109.5" font-size="8.5" fill="#64748B">OSM Footprint (22.4×12.7m · Interior Pending)</text>
+  </g>
+</svg>

@@ -18,6 +18,8 @@ export interface UserPositionState {
   accuracyMeters?: number;
   headingDegrees?: number;
   updatedAt: number;
+  /** Estimated movement since the last confirmed anchor (step estimation only). */
+  unconfirmedDistanceMeters?: number;
 }
 
 export interface RouteStep {
@@ -46,4 +48,8 @@ export interface ComputedRoute {
   isVerifiedStepFree: boolean;
   isVerifiedCovered: boolean;
   hasUnverifiedSegments: boolean;
+  /** Honest, user-facing notes (e.g. preference fallback, unsurveyed step-free access). */
+  warnings?: string[];
+  /** True when a strict preference (avoid stairs/lifts) had to relax to fastest. */
+  fallbackApplied?: boolean;
 }

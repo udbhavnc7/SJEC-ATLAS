@@ -4,103 +4,207 @@ import vm from 'node:vm';
 
 const ROOT = process.cwd();
 const SCRATCH = 'C:/Users/LENOVO/.gemini/antigravity/brain/c2e5983c-56ba-4042-a969-3669d58eb8f4/scratch';
-const CAMPUS_JS = path.join(SCRATCH, 'sjec_campus.js');
-const OUTDOOR_JS = path.join(SCRATCH, 'sjec_outdoor.js');
-const SCENE_JSON = path.join(ROOT, 'public/data/sjec-campus-3d-scene.json');
+const ATHITHI = path.join(SCRATCH, 'athithi');
 
-const ctx = { window: {} };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(CAMPUS_JS, 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(OUTDOOR_JS, 'utf8'), ctx);
+const campusCtx = { window: {} };
+vm.createContext(campusCtx);
+vm.runInContext(fs.readFileSync(path.join(SCRATCH, 'sjec_campus.js'), 'utf8'), campusCtx);
+vm.runInContext(fs.readFileSync(path.join(SCRATCH, 'sjec_outdoor.js'), 'utf8'), campusCtx);
 
-const B = ctx.window.BUILDING;
-const O = ctx.window.SJEC_OUTDOOR;
-const SCENE = JSON.parse(fs.readFileSync(SCENE_JSON, 'utf8'));
+const B = campusCtx.window.BUILDING;
+const O = campusCtx.window.SJEC_OUTDOOR;
 
-const ORIGIN_LNG = SCENE.origin.lng; // 74.8991
-const ORIGIN_LAT = SCENE.origin.lat; // 12.9106
+const realBuildings = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_buildings.json'), 'utf8')).features;
+const realRoofs = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_roof_parts.json'), 'utf8')).features;
+const realGrounds = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_grounds.json'), 'utf8')).features;
+const realHighways = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_highways.json'), 'utf8')).features;
+const realMarks = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_court_markings.json'), 'utf8')).features;
+const realBoundary = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_real_boundary.json'), 'utf8')).features[0];
+const plansJson = JSON.parse(fs.readFileSync(path.join(ATHITHI, 'sjec_plans.json'), 'utf8'));
+
+// Read raw BLOCK3 so we preserve multi-rect rooms like 2-LIB.extra
+const b3Ctx = { window: {} };
+vm.createContext(b3Ctx);
+vm.runInContext(fs.readFileSync(path.join(ATHITHI, 'block3.js'), 'utf8'), b3Ctx);
+const BLOCK3_RAW = b3Ctx.window.BLOCK3;
+
+// Unified scene metric frame anchored at (ORIGIN_LNG, ORIGIN_LAT)
+const ORIGIN_LNG = 74.8991;
+const ORIGIN_LAT = 12.9106;
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
 
-// Fit exact linear transform from O meters (x, y) to SCENE meters (mx, mn)
-// using matched OSM buildings so WGS84 coordinates match Blender 3D + OSM exactly.
-const PAIRS = [
-  ['bldg-ab3', '1537942437'],
-  ['bldg-ab2', '1537949013'],
-  ['bldg-admin', '1537952351'],
-  ['bldg-chapel', '1537941341'],
-  ['bldg-bethania', '1537925229'],
-  ['bldg-guesthouse', '1537925232'],
-  ['bldg-canteen', '1538919048'],
-  ['bldg-civil-south', '1537949097'],
-  ['bldg-ab4', '1537951217'],
-  ['bldg-ab1', '1538919037'],
-];
-
-function bboxCenter(pts) {
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+function toSceneM([lng, lat]) {
+  return [+((lng - ORIGIN_LNG) * M_PER_LNG).toFixed(2), +((lat - ORIGIN_LAT) * M_PER_LAT).toFixed(2)];
 }
 
-// Least-squares fit for mx = a*ox + b*oy + c, mz = d*ox + e*oy + f
-function solveAffine() {
-  const rows = [];
-  for (const [oid, osm] of PAIRS) {
-    const ob = O.buildings.find((b) => b.id === oid);
-    const sb = SCENE.buildings.find((b) => String(b.osmId) === osm);
-    if (!ob || !sb) continue;
-    const [ox, oy] = bboxCenter(ob.poly);
-    const [sx, sz] = bboxCenter(sb.polygonM);
-    rows.push({ ox, oy, sx, sz });
-  }
-  // Simple 3x3 normal equations
-  let sXX = 0, sXY = 0, sYY = 0, sX = 0, sY = 0, n = rows.length;
-  let r1x = 0, r2x = 0, r3x = 0, r1z = 0, r2z = 0, r3z = 0;
-  for (const r of rows) {
-    sXX += r.ox * r.ox;
-    sXY += r.ox * r.oy;
-    sYY += r.oy * r.oy;
-    sX += r.ox;
-    sY += r.oy;
-    r1x += r.ox * r.sx; r2x += r.oy * r.sx; r3x += r.sx;
-    r1z += r.ox * r.sz; r2z += r.oy * r.sz; r3z += r.sz;
-  }
-  const solve3 = (A, b) => {
-    const M = A.map((row, i) => [...row, b[i]]);
-    for (let i = 0; i < 3; i++) {
-      let piv = i;
-      for (let r = i + 1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
-      [M[i], M[piv]] = [M[piv], M[i]];
-      const div = M[i][i];
-      for (let c = i; c < 4; c++) M[i][c] /= div;
-      for (let r = 0; r < 3; r++) {
-        if (r === i) continue;
-        const f = M[r][i];
-        for (let c = i; c < 4; c++) M[r][c] -= f * M[i][c];
-      }
-    }
-    return [M[0][3], M[1][3], M[2][3]];
+function getRing(geom) {
+  const c = geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0];
+  return c.length > 3 && c[0][0] === c[c.length - 1][0] && c[0][1] === c[c.length - 1][1] ? c.slice(0, -1) : c;
+}
+
+function ringCenterLngLat(ring) {
+  const lng = +(ring.reduce((s, p) => s + p[0], 0) / ring.length).toFixed(6);
+  const lat = +(ring.reduce((s, p) => s + p[1], 0) / ring.length).toFixed(6);
+  return { lng, lat };
+}
+
+function ringCenterM(polyM) {
+  const xs = polyM.map((p) => p[0]);
+  const ys = polyM.map((p) => p[1]);
+  return [+((Math.min(...xs) + Math.max(...xs)) / 2).toFixed(2), +((Math.min(...ys) + Math.max(...ys)) / 2).toFixed(2)];
+}
+
+// Inverse O-frame -> exact WGS84 (calibrated against AB-III + O.fit.rotateDeg = 0.3)
+const bndRing = realBoundary.geometry.coordinates[0];
+const lon0 = bndRing.reduce((s, p) => s + p[0], 0) / bndRing.length;
+const lat0 = bndRing.reduce((s, p) => s + p[1], 0) / bndRing.length;
+const KX_O = 111320 * Math.cos((lat0 * Math.PI) / 180);
+const KY_O = 110540;
+const toOMRaw = ([lng, lat]) => [(lng - lon0) * KX_O, (lat - lat0) * KY_O];
+
+const ab3Geo = realBuildings.find((f) => f.properties.id === 'bldg-ab3');
+const ab3Raw = getRing(ab3Geo.geometry).map(toOMRaw);
+const cxRaw = ab3Raw.reduce((s, q) => s + q[0], 0) / ab3Raw.length;
+const cyRaw = ab3Raw.reduce((s, q) => s + q[1], 0) / ab3Raw.length;
+
+const ab3O = O.buildings.find((b) => b.id === 'bldg-ab3').poly;
+const cxO = ab3O.reduce((s, q) => s + q[0], 0) / ab3O.length;
+const cyO = ab3O.reduce((s, q) => s + q[1], 0) / ab3O.length;
+
+const rad = (O.fit.rotateDeg * Math.PI) / 180;
+const cs = Math.cos(rad);
+const sn = Math.sin(rad);
+
+function oFrameToLngLat([ox, oy]) {
+  const dx = ox - cxO;
+  const dy = oy - cyO;
+  const rx = dx * cs + dy * sn + cxRaw;
+  const ry = -dx * sn + dy * cs + cyRaw;
+  return [+(lon0 + rx / KX_O).toFixed(6), +(lat0 + ry / KY_O).toFixed(6)];
+}
+
+// ---------------------------------------------------------------------------
+// 1. Export public/data/sjec-campus-3d-scene.json from exact WGS84 OSM datasets
+// ---------------------------------------------------------------------------
+const LEVEL_OVERRIDES = {
+  'bldg-ab1': 4,
+  'bldg-admin': 3,
+  'bldg-ab2': 7,
+  'bldg-ab3': 8,
+  'bldg-ab4': 5,
+  'bldg-mech-complex': 5,
+  'bldg-civil-south': 3,
+  'bldg-mech-workshop': 2,
+  'bldg-chapel': 3,
+  'bldg-gents-hostel': 8,
+  'bldg-girls-hostel': 5,
+  'bldg-canteen': 2,
+  'bldg-bethania': 3,
+  'bldg-guesthouse': 3,
+  'bldg-main-gate': 1,
+  'bldg-parking-pavilion': 1,
+  'bldg-scholars-a': 3,
+  'bldg-scholars-b': 3,
+  'bldg-substation': 1,
+  'bldg-depot': 1,
+};
+
+const sceneBuildings = realBuildings.map((f) => {
+  const p = f.properties;
+  const ring = getRing(f.geometry);
+  const polygonM = ring.map(toSceneM);
+  const levels = LEVEL_OVERRIDES[p.id] ?? p.levels ?? 2;
+  return {
+    id: p.id,
+    osmId: p.id,
+    name: p.name,
+    short: p.short_code,
+    category: p.category,
+    levels,
+    height: p.height || levels * 3.8,
+    roofShape: p.roof_shape,
+    wallColor: p.wall_color,
+    roofColor: p.roof_color,
+    centerM: ringCenterM(polygonM),
+    polygonM,
   };
-  const A = [
-    [sXX, sXY, sX],
-    [sXY, sYY, sY],
-    [sX, sY, n],
-  ];
-  const cx = solve3(A, [r1x, r2x, r3x]);
-  const cz = solve3(A, [r1z, r2z, r3z]);
-  return (ox, oy) => {
-    const mx = cx[0] * ox + cx[1] * oy + cx[2];
-    const mn = cz[0] * ox + cz[1] * oy + cz[2];
+});
+
+const sceneRoofs = realRoofs.map((f) => {
+  const p = f.properties;
+  return {
+    buildingId: p.building_id,
+    name: p.name,
+    baseHeight: p.base_height ?? 0,
+    height: p.height ?? 1.5,
+    roofColor: p.roof_color ?? '#0f172a',
+    polygonM: getRing(f.geometry).map(toSceneM),
+  };
+});
+
+const sceneAreas = realGrounds
+  .filter((f) => !f.properties.id.startsWith('josarena'))
+  .map((f) => {
+    const p = f.properties;
     return {
-      lng: +(ORIGIN_LNG + mx / M_PER_LNG).toFixed(6),
-      lat: +(ORIGIN_LAT + mn / M_PER_LAT).toFixed(6),
+      id: p.id,
+      name: p.id.replace(/[-_]+/g, ' '),
+      kind: p.type,
+      color: p.color,
+      polygonM: getRing(f.geometry).map(toSceneM),
     };
+  });
+
+const sceneMarks = realMarks.map((f) => {
+  const p = f.properties;
+  return {
+    color: p.color ?? '#ffffff',
+    width: p.width ?? 1.2,
+    pointsM: (f.geometry.coordinates || []).map(toSceneM),
   };
-}
+});
 
-const oMetersToLatLng = solveAffine();
+const sceneRoads = realHighways.map((f) => {
+  const p = f.properties;
+  const hw = p.highway ?? 'footway';
+  const isPed = Boolean(p.is_pedestrian || ['footway', 'path', 'pedestrian', 'steps'].includes(hw));
+  const widthMap = { primary: 8, secondary: 7, tertiary: 7, residential: 6.5, unclassified: 6, service: 4.5, footway: 2.4, pedestrian: 4, path: 2.2, steps: 2.4, track: 3 };
+  return {
+    name: p.name ?? '',
+    highway: hw,
+    isPedestrian: isPed,
+    width: widthMap[hw] ?? (isPed ? 2.6 : 5.5),
+    pointsM: (f.geometry.coordinates || []).map(toSceneM),
+  };
+});
 
+const amphiLL = oFrameToLngLat([O.amphi.x, O.amphi.y]);
+const amphiCenterM = toSceneM(amphiLL);
+
+const sceneOut = {
+  origin: { lng: ORIGIN_LNG, lat: ORIGIN_LAT },
+  boundaryM: getRing(realBoundary.geometry).map(toSceneM),
+  buildings: sceneBuildings,
+  roofParts: sceneRoofs,
+  areas: sceneAreas,
+  marks: sceneMarks,
+  roads: sceneRoads,
+  amphi: {
+    name: 'Josarena Amphitheatre',
+    centerM: amphiCenterM,
+    lngLat: { lng: amphiLL[0], lat: amphiLL[1] },
+    radius: O.amphi.r,
+    stageDirDeg: O.amphi.stageDir,
+  },
+};
+
+fs.writeFileSync(path.join(ROOT, 'public/data/sjec-campus-3d-scene.json'), JSON.stringify(sceneOut, null, 2), 'utf8');
+console.log(`Updated public/data/sjec-campus-3d-scene.json (${sceneBuildings.length} buildings, ${sceneRoofs.length} roofParts, ${sceneAreas.length} grounds, ${sceneRoads.length} roads, ${sceneMarks.length} court marks + Josarena Amphi)`);
+
+// ---------------------------------------------------------------------------
+// 2. Build 70 SVG Floor Plans (22 detailed architect + 48 honest OSM shell plans)
+// ---------------------------------------------------------------------------
 function escXml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -110,10 +214,7 @@ function escXml(str) {
 }
 
 function slug(s) {
-  return String(s)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 function mapRoomType(t, name = '') {
@@ -136,7 +237,6 @@ const TYPE_STYLE = {
   utility: { fill: '#F1F5F9', stroke: '#64748B', text: '#334155' },
 };
 
-// Block specs for indoor-mapped blocks
 const INDOOR_BLOCKS = [
   {
     srcId: 'AB3',
@@ -194,15 +294,13 @@ const INDOOR_BLOCKS = [
   },
 ];
 
-// Canonical room overrides matching SJEC official PRD Section 19 & places.ts
 function applyCanonicalRoomOverride(srcId, code, r) {
   if (srcId === 'AB3' && code === 'G' && r.id === 'G-HE') {
     return {
       roomId: 'rm-ab3-prerana',
-      roomNumber: undefined,
       name: 'Prerana Hall',
       type: 'seminar_hall',
-      description: 'Ground floor seminar & presentation hall in Academic Block III (architect plan labels wing as Physics Lab 02 — verify wing on site).',
+      description: 'Ground floor seminar & presentation hall in Academic Block III (verify wing vs Physics Lab 02 on site).',
       isOfficialSeed: true,
     };
   }
@@ -212,14 +310,13 @@ function applyCanonicalRoomOverride(srcId, code, r) {
       roomNumber: '3502',
       name: 'CS01 / NoSQL / SSCD Lab',
       type: 'lab',
-      description: 'Fifth floor Computer Science laboratory wing in Academic Block III (architect plan labels wing as Seminar Hall West — verify room split on site).',
+      description: 'Fifth floor Computer Science laboratory wing in Academic Block III.',
       isOfficialSeed: true,
     };
   }
   if (srcId === 'AB3' && code === '7' && r.id === '7-HW') {
     return {
       roomId: 'rm-ab3-spoorthi',
-      roomNumber: undefined,
       name: 'Spoorthi Conference Hall',
       type: 'seminar_hall',
       description: 'Seventh floor conference hall in Academic Block III.',
@@ -229,7 +326,6 @@ function applyCanonicalRoomOverride(srcId, code, r) {
   if (srcId === 'AB2' && code === '6' && r.id === 'AB2-6-01') {
     return {
       roomId: 'rm-ab2-kalam',
-      roomNumber: undefined,
       name: 'Kalam Auditorium',
       type: 'auditorium',
       description: 'Fifth floor auditorium in Academic Block II.',
@@ -239,7 +335,6 @@ function applyCanonicalRoomOverride(srcId, code, r) {
   if (srcId === 'AB1' && code === 'G' && r.id === 'AB1-G-06') {
     return {
       roomId: 'rm-ab1-frfred',
-      roomNumber: undefined,
       name: 'Fr Fred Memorial Hall',
       type: 'auditorium',
       description: 'Lower ground auditorium / seminar hall in Academic Block I.',
@@ -249,20 +344,14 @@ function applyCanonicalRoomOverride(srcId, code, r) {
   return null;
 }
 
-const generatedFloors = [];
-const generatedRooms = [];
-const usedRoomIds = new Set();
-
 function wrapLabel(text, maxCharsPerLine, maxLines = 2) {
   const words = String(text).split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = '';
   for (const w of words) {
-    if (!cur) {
-      cur = w;
-    } else if ((cur + ' ' + w).length <= maxCharsPerLine) {
-      cur += ' ' + w;
-    } else {
+    if (!cur) cur = w;
+    else if ((cur + ' ' + w).length <= maxCharsPerLine) cur += ' ' + w;
+    else {
       lines.push(cur);
       cur = w;
       if (lines.length === maxLines - 1) break;
@@ -275,17 +364,60 @@ function wrapLabel(text, maxCharsPerLine, maxLines = 2) {
   return lines;
 }
 
+const generatedFloors = [];
+const generatedRooms = [];
+const usedRoomIds = new Set();
+
+// Fix overlapping PDF-traced rects cleanly (AB2 Toilets vs Staff, Admin Entrance)
+function resolveRoomRects(srcId, code, roomsRaw) {
+  const rooms = roomsRaw.map((r) => ({ ...r, rect: [...r.rect] }));
+  const toilets = rooms.filter((r) => r.type === 'toilet');
+  if (srcId === 'AB2') {
+    for (const r of rooms) {
+      if (r.type === 'toilet' || r.type === 'lobby') continue;
+      for (const t of toilets) {
+        const [ax, ay, aw, ah] = r.rect;
+        const [bx, by, bw, bh] = t.rect;
+        const ox = Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx));
+        const oy = Math.max(0, Math.min(ay + ah, by + bh) - Math.max(ay, by));
+        if (ox * oy > 2.0) {
+          // Trim the overlapping bottom/top edge cleanly against toilet rect
+          if (by <= ay && by + bh < ay + ah) {
+            const newAy = by + bh + 0.25;
+            r.rect[3] = Math.max(1.5, ay + ah - newAy);
+            r.rect[1] = newAy;
+          } else if (ay < by && ay + ah <= by + bh) {
+            r.rect[3] = Math.max(1.5, by - 0.25 - ay);
+          } else if (bx > ax && ax + aw > bx) {
+            r.rect[2] = Math.max(1.5, bx - 0.25 - ax);
+          }
+        }
+      }
+    }
+  }
+  if (srcId === 'ADMIN' && code === 'G') {
+    const ent = rooms.find((r) => r.id === 'ADMIN-ENT');
+    if (ent) {
+      // Shift entrance threshold badge slightly west outside the wall edge so it doesn't collide with Storage Room
+      ent.rect = [-81.2, 62.45, 3.0, 3.0];
+    }
+  }
+  return rooms;
+}
+
 for (const blkCfg of INDOOR_BLOCKS) {
   const srcBlk = B.blocks.find((b) => b.id === blkCfg.srcId);
   if (!srcBlk) throw new Error(`Missing block ${blkCfg.srcId}`);
 
-  // Compute unified building metric bounds across outline, rooms & connectors so all floors share consistent scale & alignment
   const allPts = [];
   for (const [ox, oy] of srcBlk.outline || []) allPts.push([ox, oy]);
   for (const flCfg of blkCfg.floors) {
     const srcFl = B.floors.find((f) => f.code === flCfg.code);
     for (const r of (srcFl?.rooms || []).filter((x) => x.block === blkCfg.srcId)) {
       allPts.push([r.rect[0], r.rect[1]], [r.rect[0] + r.rect[2], r.rect[1] + r.rect[3]]);
+    }
+    for (const [ox, oy] of plansJson[blkCfg.srcId]?.floors?.find((x) => x.code === flCfg.code)?.outline || []) {
+      allPts.push([ox, oy]);
     }
   }
   for (const c of (B.connectors || []).filter((x) => x.block === blkCfg.srcId)) {
@@ -296,13 +428,12 @@ for (const blkCfg of INDOOR_BLOCKS) {
   const maxX = Math.max(...allPts.map((p) => p[0]));
   const minY = Math.min(...allPts.map((p) => p[1]));
   const maxY = Math.max(...allPts.map((p) => p[1]));
-  const PAD = 3.5; // meters border margin
-  const PX = 10; // strictly 10px = 1m for floorSvgTo3D
+  const PAD = 3.5;
+  const PX = 10;
   const vbWidth = Math.round((maxX - minX + PAD * 2) * PX);
   const vbHeight = Math.round((maxY - minY + PAD * 2) * PX);
 
   const toX = (mx) => +((mx - minX + PAD) * PX).toFixed(1);
-  // Flip Y so North (+Y in O/B) points UP (-Y in SVG)
   const toYTop = (my, h) => +((maxY - (my + h) + PAD) * PX).toFixed(1);
   const toYPoint = (my) => +((maxY - my + PAD) * PX).toFixed(1);
 
@@ -310,18 +441,19 @@ for (const blkCfg of INDOOR_BLOCKS) {
 
   for (const flCfg of blkCfg.floors) {
     const srcFl = B.floors.find((f) => f.code === flCfg.code);
-    const flRooms = (srcFl?.rooms || []).filter((x) => x.block === blkCfg.srcId);
+    const flRooms = resolveRoomRects(
+      blkCfg.srcId,
+      flCfg.code,
+      (srcFl?.rooms || []).filter((x) => x.block === blkCfg.srcId)
+    );
     const flCorridors = (srcFl?.corridors || []).filter((c) => c.zone === blkCfg.srcId);
     const flConnectors = (B.connectors || []).filter(
       (c) => c.block === blkCfg.srcId && (!c.floors || c.floors.includes(flCfg.code))
     );
 
-    // Building shell polygon
-    const outlinePoly = (srcBlk.floorOutlines?.[flCfg.code] ?? srcBlk.outline ?? [])
-      .map(([px, py]) => `${toX(px)},${toYPoint(py)}`)
-      .join(' ');
+    const floorOutline = plansJson[blkCfg.srcId]?.floors?.find((x) => x.code === flCfg.code)?.outline ?? srcBlk.floorOutlines?.[flCfg.code] ?? srcBlk.outline ?? [];
+    const outlinePoly = floorOutline.map(([px, py]) => `${toX(px)},${toYPoint(py)}`).join(' ');
 
-    // Corridors SVG
     const corridorEls = [];
     let corrIdx = 0;
     for (const c of flCorridors) {
@@ -330,38 +462,28 @@ for (const blkCfg of INDOOR_BLOCKS) {
       const dx = Math.abs(bx - ax);
       const dy = Math.abs(by - ay);
       if (dx <= 0.35) {
-        // Vertical corridor segment
         const yMin = Math.min(ay, by);
         const cx = (ax + bx) / 2;
         const w = 22;
         const h = Math.max(dy * PX, 22);
-        corridorEls.push(
-          `<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${+(toX(cx) - w / 2).toFixed(1)}" y="${toYTop(yMin, dy)}" width="${w}" height="${+h.toFixed(1)}" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />`
-        );
+        corridorEls.push(`<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${+(toX(cx) - w / 2).toFixed(1)}" y="${toYTop(yMin, dy)}" width="${w}" height="${+h.toFixed(1)}" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />`);
       } else if (dy <= 0.35) {
-        // Horizontal corridor segment
         const xMin = Math.min(ax, bx);
         const cy = (ay + by) / 2;
         const w = Math.max(dx * PX, 22);
         const h = 22;
-        corridorEls.push(
-          `<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${toX(xMin)}" y="${+(toYPoint(cy) - h / 2).toFixed(1)}" width="${+w.toFixed(1)}" height="${h}" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />`
-        );
+        corridorEls.push(`<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${toX(xMin)}" y="${+(toYPoint(cy) - h / 2).toFixed(1)}" width="${+w.toFixed(1)}" height="${h}" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />`);
       } else {
-        // Angled wing corridor: emit small stepping pads so both 2D SVG & 3D cutaway look clean
         const steps = Math.max(2, Math.ceil(Math.hypot(dx, dy) / 2.2));
         for (let s = 0; s <= steps; s++) {
           const t = s / steps;
           const mx = ax + (bx - ax) * t;
           const my = ay + (by - ay) * t;
-          corridorEls.push(
-            `<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${+(toX(mx) - 10).toFixed(1)}" y="${+(toYPoint(my) - 10).toFixed(1)}" width="20" height="20" rx="5" fill="#CBD5E1" />`
-          );
+          corridorEls.push(`<rect id="corr-${blkCfg.dir}-${flCfg.code}-${corrIdx++}" x="${+(toX(mx) - 10).toFixed(1)}" y="${+(toYPoint(my) - 10).toFixed(1)}" width="20" height="20" rx="5" fill="#CBD5E1" />`);
         }
       }
     }
 
-    // Separate entrance lobbies vs rooms vs toilets cleanly
     const roomEls = [];
     const facilityEls = [];
     const labelEls = [];
@@ -380,9 +502,7 @@ for (const blkCfg of INDOOR_BLOCKS) {
       const rawId = override?.roomId ?? `rm-${slug(blkCfg.dir)}-${slug(flCfg.shortLabel)}-${slug(r.id.replace(new RegExp('^' + blkCfg.srcId + '-', 'i'), ''))}`;
       let roomId = rawId;
       let suffix = 2;
-      while (usedRoomIds.has(roomId)) {
-        roomId = `${rawId}-${suffix++}`;
-      }
+      while (usedRoomIds.has(roomId)) roomId = `${rawId}-${suffix++}`;
       usedRoomIds.add(roomId);
 
       const roomName = override?.name ?? r.name;
@@ -393,20 +513,23 @@ for (const blkCfg of INDOOR_BLOCKS) {
 
       if (isEntranceLobby) {
         hasEntrance = true;
-        facilityEls.push(
-          `<rect id="${roomId}" data-room-id="${roomId}" data-facility-type="entrance" data-room-type="${roomType}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />`
-        );
+        facilityEls.push(`<rect id="${roomId}" data-room-id="${roomId}" data-facility-type="entrance" data-room-type="${roomType}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />`);
       } else if (roomType === 'restroom') {
-        facilityEls.push(
-          `<rect id="${roomId}" data-room-id="${roomId}" data-facility-type="restroom" data-room-type="restroom" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="4" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5" cursor="pointer" />`
-        );
+        facilityEls.push(`<rect id="${roomId}" data-room-id="${roomId}" data-facility-type="restroom" data-room-type="restroom" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="4" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5" cursor="pointer" />`);
       } else {
-        roomEls.push(
-          `<rect id="${roomId}" data-room-id="${roomId}" data-room-type="${roomType}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.8" cursor="pointer" />`
-        );
+        roomEls.push(`<rect id="${roomId}" data-room-id="${roomId}" data-room-type="${roomType}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.8" cursor="pointer" />`);
+        // Include extra T-wing rect (e.g. AB-III Floor 2 Library) without double roomId
+        if (blkCfg.srcId === 'AB3') {
+          const b3Fl = BLOCK3_RAW.floors.find((x) => x.code === flCfg.code);
+          const b3Rm = b3Fl?.rooms?.find((x) => x.id === r.id);
+          if (b3Rm?.extra) {
+            for (const [ex, ey, ew, eh] of b3Rm.extra) {
+              roomEls.push(`<rect id="${roomId}-ext" data-room-type="${roomType}" x="${toX(ex)}" y="${toYTop(ey, eh)}" width="${+(ew * PX).toFixed(1)}" height="${+(eh * PX).toFixed(1)}" rx="4" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5" />`);
+            }
+          }
+        }
       }
 
-      // Label inside box scaled to room size
       const minDim = Math.min(sw, sh);
       if (sw >= 22 && sh >= 20) {
         const displayTitle = roomNumber ? `${roomNumber} · ${roomName}` : roomName;
@@ -415,9 +538,7 @@ for (const blkCfg of INDOOR_BLOCKS) {
         const lines = wrapLabel(displayTitle, maxChars, sh >= 42 ? 2 : 1);
         const startY = cy - ((lines.length - 1) * (fontSize + 2)) / 2 + fontSize * 0.34;
         lines.forEach((ln, idx) => {
-          labelEls.push(
-            `<text x="${cx}" y="${+(startY + idx * (fontSize + 2)).toFixed(1)}" font-size="${fontSize}" font-weight="${idx === 0 ? 700 : 500}" fill="${isEntranceLobby ? '#854D0E' : style.text}">${escXml(ln)}</text>`
-          );
+          labelEls.push(`<text x="${cx}" y="${+(startY + idx * (fontSize + 2)).toFixed(1)}" font-size="${fontSize}" font-weight="${idx === 0 ? 700 : 500}" fill="${isEntranceLobby ? '#854D0E' : style.text}">${escXml(ln)}</text>`);
         });
       }
 
@@ -435,22 +556,14 @@ for (const blkCfg of INDOOR_BLOCKS) {
           : {}),
         svgElementId: roomId,
         svgCenter: { x: cx, y: cy },
-        isOfficialSeed: Boolean(override?.isOfficialSeed),
+        verificationKind: override?.isOfficialSeed ? 'official' : 'architect',
       });
     }
 
-    // Ensure AB3 Ground explicitly has an entrance facility marker
     if (!hasEntrance && flCfg.code === 'G') {
-      const entW = 36, entH = 26;
-      const sx = +(vbWidth / 2 - entW / 2).toFixed(1);
-      const sy = +(vbHeight - 36).toFixed(1);
-      facilityEls.push(
-        `<rect id="fac-${blkCfg.dir}-${flCfg.code}-entrance" data-facility-type="entrance" x="${sx}" y="${sy}" width="${entW}" height="${entH}" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.5" />`
-      );
-      hasEntrance = true;
+      facilityEls.push(`<rect id="fac-${blkCfg.dir}-${flCfg.code}-entrance" data-facility-type="entrance" x="${+(vbWidth / 2 - 18).toFixed(1)}" y="${+(vbHeight - 36).toFixed(1)}" width="36" height="26" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.5" />`);
     }
 
-    // Vertical access (stairs & lifts)
     const connEls = [];
     for (const c of flConnectors) {
       const [rx, ry, rw, rh] = c.rect;
@@ -462,12 +575,8 @@ for (const blkCfg of INDOOR_BLOCKS) {
       const cy = +(sy + sh / 2).toFixed(1);
       const isLift = c.kind === 'lift';
       const cid = `conn-${slug(blkCfg.dir)}-${slug(flCfg.shortLabel)}-${slug(c.id)}`;
-      connEls.push(
-        `<rect id="${cid}" data-connector-type="${isLift ? 'elevator' : 'stairs'}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="4" fill="${isLift ? '#F3E8FF' : '#DBEAFE'}" stroke="${isLift ? '#9333EA' : '#2563EB'}" stroke-width="1.6" />`
-      );
-      labelEls.push(
-        `<text x="${cx}" y="${+(cy + 3).toFixed(1)}" font-size="7.5" font-weight="700" fill="${isLift ? '#6B21A8' : '#1E40AF'}">${isLift ? 'LIFT' : 'STAIRS'}</text>`
-      );
+      connEls.push(`<rect id="${cid}" data-connector-type="${isLift ? 'elevator' : 'stairs'}" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="4" fill="${isLift ? '#F3E8FF' : '#DBEAFE'}" stroke="${isLift ? '#9333EA' : '#2563EB'}" stroke-width="1.6" />`);
+      labelEls.push(`<text x="${cx}" y="${+(cy + 3).toFixed(1)}" font-size="7.5" font-weight="700" fill="${isLift ? '#6B21A8' : '#1E40AF'}">${isLift ? 'LIFT' : 'STAIRS'}</text>`);
     }
 
     const svg = [
@@ -510,25 +619,29 @@ for (const blkCfg of INDOOR_BLOCKS) {
       levelOrder: flCfg.levelOrder,
       svgAssetPath,
       svgViewBox: { width: vbWidth, height: vbHeight },
-      source: srcBlk.id === 'AB3' ? 'architect_or_official' : 'architect',
+      verificationKind: blkCfg.srcId === 'AB3' ? 'official' : 'architect',
     });
   }
 }
 
-// Secondary campus buildings with complete floor listings (without indoor room SVGs yet)
+// Remaining 16 campus buildings: generate honest OSM perimeter shell + entrance SVGs for EVERY floor!
 const EXTRA_BUILDINGS = [
-  { oId: 'bldg-ab4', id: 'bld-ab4', name: 'Academic Block IV — Civil Engineering', abbr: 'AB-IV', desc: 'Department of Civil Engineering & Civil Laboratories.', entNode: 'node-ab4-main-ent', floors: ['G', '1', '2', '3', '4'] },
-  { oId: 'bldg-mech-complex', id: 'bld-mech-complex', name: 'Mechanical Engineering Complex', abbr: 'Mech Block', desc: 'Department of Mechanical Engineering, faculty offices & classrooms.', entNode: 'node-mech-complex-main-ent', floors: ['G', '1', '2', '3', '4'] },
-  { oId: 'bldg-civil-south', id: 'bld-civil-south', name: 'Civil Block & Environmental Labs', abbr: 'Civil Labs', desc: 'South Civil Engineering testing & environmental laboratories.', entNode: 'node-civil-south-main-ent', floors: ['G', '1', '2'] },
-  { oId: 'bldg-mech-workshop', id: 'bld-mech-workshop', name: 'Central Mechanical Workshops (Green Bay)', abbr: 'Workshops', desc: 'Mechanical manufacturing, foundry, machining & workshop bays.', entNode: 'node-mech-workshop-main-ent', floors: ['G', '1'] },
-  { oId: 'bldg-chapel', id: 'bld-chapel', name: 'Saint Pio Chapel', abbr: 'Chapel', desc: 'Campus chapel in front of Academic Block II.', entNode: 'node-chapel-main-ent', floors: ['G', '1'] },
-  { oId: 'bldg-canteen', id: 'bld-canteen', name: 'Central Canteen & Food Court', abbr: 'Canteen', desc: 'Campus canteen, dining area and Lassi Corner food stalls.', entNode: 'node-canteen-main-ent', floors: ['G', '1'] },
-  { oId: 'bldg-gents-hostel', id: 'bld-gents-hostel', name: 'Saint Joseph Boys Hostel', abbr: 'Boys Hostel', desc: 'On-campus boys residence hall in the northeast sector.', entNode: 'node-gents-hostel-main-ent', floors: ['G', '1', '2', '3', '4', '5', '6', '7'] },
-  { oId: 'bldg-girls-hostel', id: 'bld-girls-hostel', name: 'Saint Joseph Girls Hostel', abbr: 'Girls Hostel', desc: 'On-campus ladies residence hall in the south sector.', entNode: 'node-girls-hostel-main-ent', floors: ['G', '1', '2', '3', '4'] },
-  { oId: 'bldg-bethania', id: 'bld-bethania', name: 'Bethania House', abbr: 'Bethania', desc: 'Campus residence and pastoral administrative building north of Chapel.', entNode: 'node-bethania-main-ent', floors: ['G', '1', '2'] },
-  { oId: 'bldg-guesthouse', id: 'bld-guesthouse', name: 'SJEC Guest House & VIP Suites', abbr: 'Guest House', desc: 'Official campus guest accommodation north of Bethania House.', entNode: 'node-guesthouse-main-ent', floors: ['G', '1', '2'] },
-  { oId: 'bldg-parking-pavilion', id: 'bld-parking-pavilion', name: 'Central Covered Parking Pavilion', abbr: 'Parking', desc: 'Covered two-wheeler and four-wheeler campus parking shelter.', entNode: 'node-parking-pavilion-main-ent', floors: ['G'] },
-  { oId: 'bldg-main-gate', id: 'bld-main-gate', name: 'Main Entrance Security Gatehouse', abbr: 'Main Gate', desc: 'Primary campus security gate & visitor check-in point.', entNode: 'node-main-gate', floors: ['G'] },
+  { oId: 'bldg-ab4', id: 'bld-ab4', dir: 'ab4', name: 'Academic Block IV — Civil Engineering', abbr: 'AB-IV', desc: 'Department of Civil Engineering & Civil Laboratories.', entNode: 'node-ab4-main-ent', floors: ['G', '1', '2', '3', '4'] },
+  { oId: 'bldg-mech-complex', id: 'bld-mech-complex', dir: 'mech-complex', name: 'Mechanical Engineering Complex', abbr: 'Mech Block', desc: 'Department of Mechanical Engineering, faculty offices & classrooms.', entNode: 'node-mech-complex-main-ent', floors: ['G', '1', '2', '3', '4'] },
+  { oId: 'bldg-civil-south', id: 'bld-civil-south', dir: 'civil-south', name: 'Civil Block & Environmental Labs', abbr: 'Civil Labs', desc: 'South Civil Engineering testing & environmental laboratories.', entNode: 'node-civil-south-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-mech-workshop', id: 'bld-mech-workshop', dir: 'mech-workshop', name: 'Central Mechanical Workshops (Green Bay)', abbr: 'Workshops', desc: 'Mechanical manufacturing, foundry, machining & workshop bays.', entNode: 'node-mech-workshop-main-ent', floors: ['G', '1'] },
+  { oId: 'bldg-chapel', id: 'bld-chapel', dir: 'chapel', name: 'Saint Pio Chapel', abbr: 'Chapel', desc: 'Campus chapel in front of Academic Block II.', entNode: 'node-chapel-main-ent', floors: ['G', '1'] },
+  { oId: 'bldg-canteen', id: 'bld-canteen', dir: 'canteen', name: 'Central Canteen & Food Court', abbr: 'Canteen', desc: 'Campus canteen, dining hall and Lassi Corner food stalls.', entNode: 'node-canteen-main-ent', floors: ['G', '1'] },
+  { oId: 'bldg-gents-hostel', id: 'bld-gents-hostel', dir: 'gents-hostel', name: 'Saint Joseph Boys Hostel', abbr: 'Boys Hostel', desc: 'On-campus boys residence hall in the northeast sector.', entNode: 'node-gents-hostel-main-ent', floors: ['G', '1', '2', '3', '4', '5', '6', '7'] },
+  { oId: 'bldg-girls-hostel', id: 'bld-girls-hostel', dir: 'girls-hostel', name: 'Saint Joseph Girls Hostel', abbr: 'Girls Hostel', desc: 'On-campus ladies residence hall in the south sector.', entNode: 'node-girls-hostel-main-ent', floors: ['G', '1', '2', '3', '4'] },
+  { oId: 'bldg-bethania', id: 'bld-bethania', dir: 'bethania', name: 'Bethania House', abbr: 'Bethania', desc: 'Campus residence and pastoral building north of Chapel.', entNode: 'node-bethania-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-guesthouse', id: 'bld-guesthouse', dir: 'guesthouse', name: 'SJEC Guest House & VIP Suites', abbr: 'Guest House', desc: 'Official campus guest accommodation north of Bethania House.', entNode: 'node-guesthouse-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-parking-pavilion', id: 'bld-parking-pavilion', dir: 'parking-pavilion', name: 'Central Covered Parking Pavilion', abbr: 'Parking', desc: 'Covered two-wheeler and four-wheeler campus parking shelter beside Chapel.', entNode: 'node-parking-pavilion-main-ent', floors: ['G'] },
+  { oId: 'bldg-main-gate', id: 'bld-main-gate', dir: 'main-gate', name: 'Main Entrance Security Gatehouse', abbr: 'Main Gate', desc: 'Primary campus security gate & visitor check-in point.', entNode: 'node-main-gate', floors: ['G'] },
+  { oId: 'bldg-scholars-a', id: 'bld-scholars-a', dir: 'scholars-a', name: 'Faculty & Staff Residence A', abbr: 'Residence A', desc: 'On-campus faculty and staff residential quarters (Block A).', entNode: 'node-scholars-a-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-scholars-b', id: 'bld-scholars-b', dir: 'scholars-b', name: 'Faculty & Staff Residence B', abbr: 'Residence B', desc: 'On-campus faculty and staff residential quarters (Block B).', entNode: 'node-scholars-b-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-substation', id: 'bld-substation', dir: 'substation', name: 'North Campus Electrical Substation', abbr: 'Substation', desc: 'Campus power distribution & backup generator facility.', entNode: 'node-substation-main-ent', floors: ['G'] },
+  { oId: 'bldg-depot', id: 'bld-depot', dir: 'depot', name: 'North Campus Maintenance Depot', abbr: 'Maint Depot', desc: 'Campus estates & maintenance yard north of campus.', entNode: 'node-depot-main-ent', floors: ['G'] },
 ];
 
 const LEVEL_NAMES = {
@@ -555,7 +668,7 @@ const INDOOR_BUILDING_META = {
     oId: 'bldg-ab1',
     name: 'Academic Block I',
     abbr: 'AB-I',
-    desc: '4-floor academic block (LG, UG, 1, 2) housing Fr Fred Memorial Hall (LG), labs, and classrooms.',
+    desc: '4-floor academic block (LG, UG, 1, 2) south of Admin & Student Square housing Fr Fred Memorial Hall (LG), labs, and classrooms.',
     entNode: 'node-ab1-main-ent',
   },
   'bld-ab2': {
@@ -569,20 +682,20 @@ const INDOOR_BUILDING_META = {
     oId: 'bldg-admin',
     name: 'Administrative Block',
     abbr: 'Admin',
-    desc: '3-floor administrative headquarters (LG, UG, 1) housing offices, Board Room, Director, and Principal offices.',
+    desc: '3-floor administrative headquarters (LG, UG, 1) north of the St Joseph Statue roundabout.',
     entNode: 'node-admin-main-ent',
   },
 };
 
 const buildingsOut = [];
 
-// 1. Mapped indoor buildings first
+// Add exact OSM polygon & centers for all 4 detailed indoor buildings
 for (const blkCfg of INDOOR_BLOCKS) {
   const meta = INDOOR_BUILDING_META[blkCfg.bldId];
-  const ob = O.buildings.find((b) => b.id === meta.oId);
-  const footprint = ob.poly.map(([px, py]) => oMetersToLatLng(px, py));
-  const [ocx, ocy] = bboxCenter(ob.poly);
-  const center = oMetersToLatLng(ocx, ocy);
+  const feat = realBuildings.find((f) => f.properties.id === meta.oId);
+  const ring = getRing(feat.geometry);
+  const footprint = ring.map(([lng, lat]) => ({ lng: +lng.toFixed(6), lat: +lat.toFixed(6) }));
+  const center = ringCenterLngLat(ring);
   buildingsOut.push({
     id: blkCfg.bldId,
     name: meta.name,
@@ -598,29 +711,99 @@ for (const blkCfg of INDOOR_BLOCKS) {
   });
 }
 
-// 2. Remaining campus buildings (with complete floor lists)
+// Add all remaining 16 OSM buildings with true OSM floorplate perimeter + entrance SVG per floor
 for (const eb of EXTRA_BUILDINGS) {
-  const ob = O.buildings.find((b) => b.id === eb.oId);
-  if (!ob) throw new Error(`Missing O building ${eb.oId}`);
-  const footprint = ob.poly.map(([px, py]) => oMetersToLatLng(px, py));
-  const [ocx, ocy] = bboxCenter(ob.poly);
-  const center = oMetersToLatLng(ocx, ocy);
+  const feat = realBuildings.find((f) => f.properties.id === eb.oId);
+  const ring = getRing(feat.geometry);
+  const footprint = ring.map(([lng, lat]) => ({ lng: +lng.toFixed(6), lat: +lat.toFixed(6) }));
+  const center = ringCenterLngLat(ring);
+
+  // Convert exact OSM footprint into North-up local meters for SVG shell (10px = 1m)
+  const polyM = ring.map(toSceneM);
+  const minX = Math.min(...polyM.map((p) => p[0]));
+  const maxX = Math.max(...polyM.map((p) => p[0]));
+  const minY = Math.min(...polyM.map((p) => p[1]));
+  const maxY = Math.max(...polyM.map((p) => p[1]));
+  const PAD = 3.5;
+  const PX = 10;
+  const vbWidth = Math.max(180, Math.round((maxX - minX + PAD * 2) * PX));
+  const vbHeight = Math.max(180, Math.round((maxY - minY + PAD * 2) * PX));
+  const toX = (mx) => +((mx - minX + PAD) * PX).toFixed(1);
+  const toY = (my) => +((maxY - my + PAD) * PX).toFixed(1);
+  const outlinePoly = polyM.map(([px, py]) => `${toX(px)},${toY(py)}`).join(' ');
+
+  // Inscribed safe central floorplate rectangle (~58% width/depth of bbox centered on polygon centroid)
+  const wM = +(maxX - minX).toFixed(1);
+  const hM = +(maxY - minY).toFixed(1);
+  const boxW = +(Math.max(4, wM * 0.56) * PX).toFixed(1);
+  const boxH = +(Math.max(4, hM * 0.56) * PX).toFixed(1);
+  const boxX = +((vbWidth - boxW) / 2).toFixed(1);
+  const boxY = +((vbHeight - boxH) / 2).toFixed(1);
+  const boxCx = +(vbWidth / 2).toFixed(1);
+  const boxCy = +(vbHeight / 2).toFixed(1);
+
+  fs.mkdirSync(path.join(ROOT, 'public/floors', eb.dir), { recursive: true });
   const flrIds = [];
+
   for (let i = 0; i < eb.floors.length; i++) {
     const code = eb.floors[i];
-    const fid = `flr-${eb.id.replace(/^bld-/, '')}-${code.toLowerCase()}`;
+    const slugCode = code === 'G' ? 'ground' : `floor-${code}`;
+    const fid = `flr-${eb.dir}-${code.toLowerCase()}`;
     flrIds.push(fid);
+    const label = LEVEL_NAMES[code] ?? `Floor ${code}`;
+    const shellRoomId = `rm-${eb.dir}-${code.toLowerCase()}-shell`;
+
+    const svg = [
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vbWidth} ${vbHeight}" role="img" aria-label="${escXml(eb.name)} ${escXml(label)} Footprint">`,
+      `  <g id="layer-shell">`,
+      `    <rect x="0" y="0" width="${vbWidth}" height="${vbHeight}" fill="#F1F5F9" />`,
+      `    <polygon points="${outlinePoly}" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />`,
+      `    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">${escXml(eb.abbr.toUpperCase())} · ${escXml(label.toUpperCase())} (OSM SHELL · NORTH UP)</text>`,
+      `    <text x="12" y="${vbHeight - 10}" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>`,
+      `  </g>`,
+      `  <g id="layer-corridors"></g>`,
+      `  <g id="layer-rooms">`,
+      `    <rect id="${shellRoomId}" data-room-id="${shellRoomId}" data-room-type="utility" x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />`,
+      `  </g>`,
+      `  <g id="layer-vertical-access"></g>`,
+      `  <g id="layer-facilities">`,
+      `    <rect id="fac-${eb.dir}-${code.toLowerCase()}-ent" data-facility-type="entrance" x="${+(boxCx - 16).toFixed(1)}" y="${+(boxY + boxH + 2).toFixed(1)}" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />`,
+      `  </g>`,
+      `  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">`,
+      `    <text x="${boxCx}" y="${boxCy - 4}" font-size="10.5" font-weight="700" fill="#334155">${escXml(eb.abbr)} · ${escXml(label)}</text>`,
+      `    <text x="${boxCx}" y="${boxCy + 11}" font-size="8.5" fill="#64748B">OSM Footprint (${wM}×${hM}m · Interior Pending)</text>`,
+      `  </g>`,
+      `</svg>`,
+      '',
+    ].join('\n');
+
+    const svgAssetPath = `floors/${eb.dir}/${slugCode}.svg`;
+    fs.writeFileSync(path.join(ROOT, 'public', svgAssetPath), svg, 'utf8');
+
     generatedFloors.push({
       id: fid,
       buildingId: eb.id,
-      label: LEVEL_NAMES[code] ?? `Floor ${code}`,
+      label,
       shortLabel: code,
       levelOrder: i,
-      svgAssetPath: undefined,
-      svgViewBox: undefined,
-      source: 'osm',
+      svgAssetPath,
+      svgViewBox: { width: vbWidth, height: vbHeight },
+      verificationKind: 'sample',
+    });
+
+    generatedRooms.push({
+      id: shellRoomId,
+      buildingId: eb.id,
+      floorId: fid,
+      name: `${eb.abbr} Open Floorplate (Pending Survey)`,
+      type: 'utility',
+      description: `OSM building footprint (~${wM}×${hM}m) for ${eb.name}, ${label}. Individual interior rooms pending physical campus survey.`,
+      svgElementId: shellRoomId,
+      svgCenter: { x: boxCx, y: boxCy },
+      verificationKind: 'sample',
     });
   }
+
   buildingsOut.push({
     id: eb.id,
     name: eb.name,
@@ -640,7 +823,7 @@ const buildingsTs = [
   `import type { Building } from '../types/atlas';`,
   `import { ARCHITECT_DRAWING_META, SAMPLE_PLACEHOLDER_META } from './seedMeta';`,
   ``,
-  `// Generated from OpenStreetMap campus footprints & SJEC Architect Floor Drawings (via sjec-navigator reference).`,
+  `// Exact OpenStreetMap (ODbL) WGS84 building footprints & SJEC Architect Floor Drawings.`,
   `export const buildings: Building[] = [`,
   ...buildingsOut.map((b) => {
     const ver = b.verificationKind === 'architect' ? 'ARCHITECT_DRAWING_META' : 'SAMPLE_PLACEHOLDER_META';
@@ -670,9 +853,9 @@ const floorsTs = [
   `export const floors: Floor[] = [`,
   ...generatedFloors.map((f) => {
     const ver =
-      f.source === 'architect_or_official'
+      f.verificationKind === 'official'
         ? 'OFFICIAL_SEED_META'
-        : f.source === 'architect'
+        : f.verificationKind === 'architect'
         ? 'ARCHITECT_DRAWING_META'
         : 'SAMPLE_PLACEHOLDER_META';
     return `  {
@@ -680,7 +863,9 @@ const floorsTs = [
     buildingId: ${JSON.stringify(f.buildingId)},
     label: ${JSON.stringify(f.label)},
     shortLabel: ${JSON.stringify(f.shortLabel)},
-    levelOrder: ${f.levelOrder},${f.svgAssetPath ? `\n    svgAssetPath: ${JSON.stringify(f.svgAssetPath)},` : ''}${f.svgViewBox ? `\n    svgViewBox: ${JSON.stringify(f.svgViewBox)},` : ''}
+    levelOrder: ${f.levelOrder},
+    svgAssetPath: ${JSON.stringify(f.svgAssetPath)},
+    svgViewBox: ${JSON.stringify(f.svgViewBox)},
     verification: ${ver},
   },`;
   }),
@@ -692,11 +877,16 @@ fs.writeFileSync(path.join(ROOT, 'src/data/floors.ts'), floorsTs, 'utf8');
 // Write src/data/rooms.ts
 const roomsTs = [
   `import type { Room } from '../types/atlas';`,
-  `import { ARCHITECT_DRAWING_META, OFFICIAL_SEED_META } from './seedMeta';`,
+  `import { ARCHITECT_DRAWING_META, OFFICIAL_SEED_META, SAMPLE_PLACEHOLDER_META } from './seedMeta';`,
   ``,
   `export const rooms: Room[] = [`,
   ...generatedRooms.map((r) => {
-    const ver = r.isOfficialSeed ? 'OFFICIAL_SEED_META' : 'ARCHITECT_DRAWING_META';
+    const ver =
+      r.verificationKind === 'official'
+        ? 'OFFICIAL_SEED_META'
+        : r.verificationKind === 'architect'
+        ? 'ARCHITECT_DRAWING_META'
+        : 'SAMPLE_PLACEHOLDER_META';
     return `  {
     id: ${JSON.stringify(r.id)},
     buildingId: ${JSON.stringify(r.buildingId)},
@@ -713,9 +903,7 @@ const roomsTs = [
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, 'src/data/rooms.ts'), roomsTs, 'utf8');
 
-console.log(`Generated ${generatedFloors.filter((f) => f.svgAssetPath).length} SVG floor plans, ${generatedFloors.length} total floor listings across ${buildingsOut.length} buildings, and ${generatedRooms.length} indoor rooms.`);
-// Print entrance node coordinates for routeGraph & places alignment
-console.log('--- Building WGS84 centers ---');
+console.log(`Generated ${generatedFloors.length} SVG floor plans across ${buildingsOut.length} buildings and ${generatedRooms.length} room/floorplate entries.`);
 for (const b of buildingsOut) {
-  console.log(`  ${b.id.padEnd(22)} center=${JSON.stringify(b.center)} ent=${b.entranceNodeIds[0]}`);
+  console.log(`  ${b.id.padEnd(22)} center=${JSON.stringify(b.center)}`);
 }

@@ -89,7 +89,7 @@ export const floors: Floor[] = [
     shortLabel: "LG",
     levelOrder: -1,
     svgAssetPath: "floors/ab1/lg.svg",
-    svgViewBox: {"width":598,"height":658},
+    svgViewBox: {"width":600,"height":658},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -99,7 +99,7 @@ export const floors: Floor[] = [
     shortLabel: "UG",
     levelOrder: 0,
     svgAssetPath: "floors/ab1/ug.svg",
-    svgViewBox: {"width":598,"height":658},
+    svgViewBox: {"width":600,"height":658},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -109,7 +109,7 @@ export const floors: Floor[] = [
     shortLabel: "1",
     levelOrder: 1,
     svgAssetPath: "floors/ab1/floor-1.svg",
-    svgViewBox: {"width":598,"height":658},
+    svgViewBox: {"width":600,"height":658},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -119,7 +119,7 @@ export const floors: Floor[] = [
     shortLabel: "2",
     levelOrder: 2,
     svgAssetPath: "floors/ab1/floor-2.svg",
-    svgViewBox: {"width":598,"height":658},
+    svgViewBox: {"width":600,"height":658},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -129,7 +129,7 @@ export const floors: Floor[] = [
     shortLabel: "G",
     levelOrder: 0,
     svgAssetPath: "floors/ab2/ground.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -139,7 +139,7 @@ export const floors: Floor[] = [
     shortLabel: "M",
     levelOrder: 1,
     svgAssetPath: "floors/ab2/mezzanine.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -149,7 +149,7 @@ export const floors: Floor[] = [
     shortLabel: "1",
     levelOrder: 2,
     svgAssetPath: "floors/ab2/floor-1.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -159,7 +159,7 @@ export const floors: Floor[] = [
     shortLabel: "2",
     levelOrder: 3,
     svgAssetPath: "floors/ab2/floor-2.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -169,7 +169,7 @@ export const floors: Floor[] = [
     shortLabel: "3",
     levelOrder: 4,
     svgAssetPath: "floors/ab2/floor-3.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -179,7 +179,7 @@ export const floors: Floor[] = [
     shortLabel: "4",
     levelOrder: 5,
     svgAssetPath: "floors/ab2/floor-4.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -189,7 +189,7 @@ export const floors: Floor[] = [
     shortLabel: "5",
     levelOrder: 6,
     svgAssetPath: "floors/ab2/floor-5.svg",
-    svgViewBox: {"width":373,"height":540},
+    svgViewBox: {"width":390,"height":540},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -199,7 +199,7 @@ export const floors: Floor[] = [
     shortLabel: "LG",
     levelOrder: -1,
     svgAssetPath: "floors/admin/lg.svg",
-    svgViewBox: {"width":471,"height":469},
+    svgViewBox: {"width":471,"height":589},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -209,7 +209,7 @@ export const floors: Floor[] = [
     shortLabel: "UG",
     levelOrder: 0,
     svgAssetPath: "floors/admin/ug.svg",
-    svgViewBox: {"width":471,"height":469},
+    svgViewBox: {"width":471,"height":589},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -219,7 +219,7 @@ export const floors: Floor[] = [
     shortLabel: "1",
     levelOrder: 1,
     svgAssetPath: "floors/admin/floor-1.svg",
-    svgViewBox: {"width":471,"height":469},
+    svgViewBox: {"width":471,"height":589},
     verification: ARCHITECT_DRAWING_META,
   },
   {
@@ -228,6 +228,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/ab4/ground.svg",
+    svgViewBox: {"width":352,"height":456},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -236,6 +238,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/ab4/floor-1.svg",
+    svgViewBox: {"width":352,"height":456},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -244,6 +248,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/ab4/floor-2.svg",
+    svgViewBox: {"width":352,"height":456},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -252,6 +258,8 @@ export const floors: Floor[] = [
     label: "Third Floor",
     shortLabel: "3",
     levelOrder: 3,
+    svgAssetPath: "floors/ab4/floor-3.svg",
+    svgViewBox: {"width":352,"height":456},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -260,6 +268,8 @@ export const floors: Floor[] = [
     label: "Fourth Floor",
     shortLabel: "4",
     levelOrder: 4,
+    svgAssetPath: "floors/ab4/floor-4.svg",
+    svgViewBox: {"width":352,"height":456},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -268,6 +278,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/mech-complex/ground.svg",
+    svgViewBox: {"width":287,"height":314},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -276,6 +288,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/mech-complex/floor-1.svg",
+    svgViewBox: {"width":287,"height":314},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -284,6 +298,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/mech-complex/floor-2.svg",
+    svgViewBox: {"width":287,"height":314},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -292,6 +308,8 @@ export const floors: Floor[] = [
     label: "Third Floor",
     shortLabel: "3",
     levelOrder: 3,
+    svgAssetPath: "floors/mech-complex/floor-3.svg",
+    svgViewBox: {"width":287,"height":314},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -300,6 +318,8 @@ export const floors: Floor[] = [
     label: "Fourth Floor",
     shortLabel: "4",
     levelOrder: 4,
+    svgAssetPath: "floors/mech-complex/floor-4.svg",
+    svgViewBox: {"width":287,"height":314},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -308,6 +328,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/civil-south/ground.svg",
+    svgViewBox: {"width":359,"height":359},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -316,6 +338,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/civil-south/floor-1.svg",
+    svgViewBox: {"width":359,"height":359},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -324,6 +348,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/civil-south/floor-2.svg",
+    svgViewBox: {"width":359,"height":359},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -332,6 +358,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/mech-workshop/ground.svg",
+    svgViewBox: {"width":388,"height":368},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -340,6 +368,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/mech-workshop/floor-1.svg",
+    svgViewBox: {"width":388,"height":368},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -348,6 +378,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/chapel/ground.svg",
+    svgViewBox: {"width":306,"height":414},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -356,6 +388,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/chapel/floor-1.svg",
+    svgViewBox: {"width":306,"height":414},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -364,6 +398,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/canteen/ground.svg",
+    svgViewBox: {"width":294,"height":197},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -372,6 +408,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/canteen/floor-1.svg",
+    svgViewBox: {"width":294,"height":197},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -380,6 +418,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/gents-hostel/ground.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -388,6 +428,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/gents-hostel/floor-1.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -396,6 +438,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/gents-hostel/floor-2.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -404,6 +448,8 @@ export const floors: Floor[] = [
     label: "Third Floor",
     shortLabel: "3",
     levelOrder: 3,
+    svgAssetPath: "floors/gents-hostel/floor-3.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -412,6 +458,8 @@ export const floors: Floor[] = [
     label: "Fourth Floor",
     shortLabel: "4",
     levelOrder: 4,
+    svgAssetPath: "floors/gents-hostel/floor-4.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -420,6 +468,8 @@ export const floors: Floor[] = [
     label: "Fifth Floor",
     shortLabel: "5",
     levelOrder: 5,
+    svgAssetPath: "floors/gents-hostel/floor-5.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -428,6 +478,8 @@ export const floors: Floor[] = [
     label: "Sixth Floor",
     shortLabel: "6",
     levelOrder: 6,
+    svgAssetPath: "floors/gents-hostel/floor-6.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -436,6 +488,8 @@ export const floors: Floor[] = [
     label: "Seventh Floor",
     shortLabel: "7",
     levelOrder: 7,
+    svgAssetPath: "floors/gents-hostel/floor-7.svg",
+    svgViewBox: {"width":630,"height":839},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -444,6 +498,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/girls-hostel/ground.svg",
+    svgViewBox: {"width":896,"height":358},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -452,6 +508,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/girls-hostel/floor-1.svg",
+    svgViewBox: {"width":896,"height":358},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -460,6 +518,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/girls-hostel/floor-2.svg",
+    svgViewBox: {"width":896,"height":358},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -468,6 +528,8 @@ export const floors: Floor[] = [
     label: "Third Floor",
     shortLabel: "3",
     levelOrder: 3,
+    svgAssetPath: "floors/girls-hostel/floor-3.svg",
+    svgViewBox: {"width":896,"height":358},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -476,6 +538,8 @@ export const floors: Floor[] = [
     label: "Fourth Floor",
     shortLabel: "4",
     levelOrder: 4,
+    svgAssetPath: "floors/girls-hostel/floor-4.svg",
+    svgViewBox: {"width":896,"height":358},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -484,6 +548,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/bethania/ground.svg",
+    svgViewBox: {"width":335,"height":344},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -492,6 +558,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/bethania/floor-1.svg",
+    svgViewBox: {"width":335,"height":344},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -500,6 +568,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/bethania/floor-2.svg",
+    svgViewBox: {"width":335,"height":344},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -508,6 +578,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/guesthouse/ground.svg",
+    svgViewBox: {"width":301,"height":327},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -516,6 +588,8 @@ export const floors: Floor[] = [
     label: "First Floor",
     shortLabel: "1",
     levelOrder: 1,
+    svgAssetPath: "floors/guesthouse/floor-1.svg",
+    svgViewBox: {"width":301,"height":327},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -524,6 +598,8 @@ export const floors: Floor[] = [
     label: "Second Floor",
     shortLabel: "2",
     levelOrder: 2,
+    svgAssetPath: "floors/guesthouse/floor-2.svg",
+    svgViewBox: {"width":301,"height":327},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -532,6 +608,8 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/parking-pavilion/ground.svg",
+    svgViewBox: {"width":180,"height":180},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -540,6 +618,88 @@ export const floors: Floor[] = [
     label: "Ground Floor",
     shortLabel: "G",
     levelOrder: 0,
+    svgAssetPath: "floors/main-gate/ground.svg",
+    svgViewBox: {"width":366,"height":326},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-a-g",
+    buildingId: "bld-scholars-a",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/scholars-a/ground.svg",
+    svgViewBox: {"width":291,"height":239},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-a-1",
+    buildingId: "bld-scholars-a",
+    label: "First Floor",
+    shortLabel: "1",
+    levelOrder: 1,
+    svgAssetPath: "floors/scholars-a/floor-1.svg",
+    svgViewBox: {"width":291,"height":239},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-a-2",
+    buildingId: "bld-scholars-a",
+    label: "Second Floor",
+    shortLabel: "2",
+    levelOrder: 2,
+    svgAssetPath: "floors/scholars-a/floor-2.svg",
+    svgViewBox: {"width":291,"height":239},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-b-g",
+    buildingId: "bld-scholars-b",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/scholars-b/ground.svg",
+    svgViewBox: {"width":180,"height":180},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-b-1",
+    buildingId: "bld-scholars-b",
+    label: "First Floor",
+    shortLabel: "1",
+    levelOrder: 1,
+    svgAssetPath: "floors/scholars-b/floor-1.svg",
+    svgViewBox: {"width":180,"height":180},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-scholars-b-2",
+    buildingId: "bld-scholars-b",
+    label: "Second Floor",
+    shortLabel: "2",
+    levelOrder: 2,
+    svgAssetPath: "floors/scholars-b/floor-2.svg",
+    svgViewBox: {"width":180,"height":180},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-substation-g",
+    buildingId: "bld-substation",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/substation/ground.svg",
+    svgViewBox: {"width":521,"height":474},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-depot-g",
+    buildingId: "bld-depot",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/depot/ground.svg",
+    svgViewBox: {"width":620,"height":613},
     verification: SAMPLE_PLACEHOLDER_META,
   },
 ];

@@ -35,9 +35,9 @@ interface OsmLandmark {
 }
 
 const SECONDARY_LANDMARKS: OsmLandmark[] = [
-  { name: 'SJEC Ground', centerM: [-75, 45], height: 2 },
-  { name: 'Student Square', centerM: [-25, 10], height: 2 },
-  { name: 'Josarena Amphitheatre', centerM: [45, -75], height: 3 },
+  { name: 'Student Square', centerM: [-11, 20], height: 2 },
+  { name: 'St Joseph Statue', centerM: [-44, 5], height: 5.5 },
+  { name: 'Volleyball Court', centerM: [-38, 30], height: 2 },
 ];
 
 interface ProjectedLabel {
@@ -411,9 +411,14 @@ export function Campus3DCanvas({
           'bld-ab4',
           'bld-canteen',
           'bld-chapel',
+          'bld-parking-pavilion',
           'bld-mech-complex',
+          'bld-mech-workshop',
+          'bld-civil-south',
           'bld-gents-hostel',
           'bld-girls-hostel',
+          'bld-bethania',
+          'bld-guesthouse',
           'bld-main-gate',
         ]);
 

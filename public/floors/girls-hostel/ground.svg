@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 358" role="img" aria-label="Saint Joseph Girls Hostel Ground Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="896" height="358" fill="#F1F5F9" />
+    <polygon points="35,159.4 335.3,155.9 331,35 570.6,35.2 570.6,102.6 571.9,142.6 858.5,137.8 861.4,309.7 37.8,323.2" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">GIRLS HOSTEL · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="348" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-girls-hostel-g-shell" data-room-id="rm-girls-hostel-g-shell" data-room-type="utility" x="216.7" y="98.3" width="462.6" height="161.3" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-girls-hostel-g-ent" data-facility-type="entrance" x="432" y="261.6" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="448" y="175" font-size="10.5" font-weight="700" fill="#334155">Girls Hostel · Ground Floor</text>
+    <text x="448" y="190" font-size="8.5" fill="#64748B">OSM Footprint (82.6×28.8m · Interior Pending)</text>
+  </g>
+</svg>

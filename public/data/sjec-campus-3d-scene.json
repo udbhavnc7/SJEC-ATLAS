@@ -1,260 +1,379 @@
 {
-  "attribution": "© OpenStreetMap contributors, ODbL",
   "origin": {
     "lng": 74.8991,
     "lat": 12.9106
   },
+  "boundaryM": [
+    [
+      -150.71,
+      -33.07
+    ],
+    [
+      -122.63,
+      -63.92
+    ],
+    [
+      -97.43,
+      -99.87
+    ],
+    [
+      -87.36,
+      -96.23
+    ],
+    [
+      -79.82,
+      -118.14
+    ],
+    [
+      -69.73,
+      -216.52
+    ],
+    [
+      -49.17,
+      -226.81
+    ],
+    [
+      0.22,
+      -216.26
+    ],
+    [
+      12.67,
+      -197.58
+    ],
+    [
+      27,
+      -175.76
+    ],
+    [
+      166.34,
+      -202.25
+    ],
+    [
+      223.73,
+      -192.06
+    ],
+    [
+      288.92,
+      -176.92
+    ],
+    [
+      293.23,
+      -112.6
+    ],
+    [
+      280.77,
+      -55.85
+    ],
+    [
+      422.45,
+      42.22
+    ],
+    [
+      375.89,
+      77.16
+    ],
+    [
+      323.5,
+      98.11
+    ],
+    [
+      229.21,
+      58.52
+    ],
+    [
+      164.36,
+      174.65
+    ],
+    [
+      115.46,
+      266.61
+    ],
+    [
+      126.76,
+      286.69
+    ],
+    [
+      1.38,
+      359.74
+    ],
+    [
+      -109.18,
+      202.54
+    ],
+    [
+      -158.16,
+      106.7
+    ],
+    [
+      -177.81,
+      71.99
+    ],
+    [
+      -222.21,
+      8.87
+    ]
+  ],
   "buildings": [
     {
-      "osmId": 1533207274,
-      "name": "",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
+      "id": "bldg-ab1",
+      "osmId": "bldg-ab1",
+      "name": "Academic Block I (AB-I)",
+      "short": "AB-I",
+      "category": "academic",
+      "levels": 4,
+      "height": 16.5,
+      "roofShape": "gabled",
+      "wallColor": "#889983",
+      "roofColor": "#852b1b",
       "centerM": [
-        45.57,
-        217.3
+        -60.99,
+        -41.36
       ],
       "polygonM": [
         [
-          22.96,
-          223.89
+          -79.33,
+          -51.22
         ],
         [
-          33.5,
-          237.52
+          -79.33,
+          -39.42
         ],
         [
-          68.08,
-          210.8
+          -79.34,
+          -29.77
         ],
         [
-          57.54,
-          197.16
+          -87.04,
+          -29.74
         ],
         [
-          22.96,
-          223.89
+          -87.15,
+          -19.18
+        ],
+        [
+          -80.22,
+          -19.16
+        ],
+        [
+          -80.33,
+          -11.72
+        ],
+        [
+          -68.87,
+          -11.73
+        ],
+        [
+          -68.85,
+          -19.12
+        ],
+        [
+          -54.29,
+          -18.87
+        ],
+        [
+          -47.54,
+          -18.8
+        ],
+        [
+          -47.44,
+          -29.47
+        ],
+        [
+          -41.18,
+          -29.54
+        ],
+        [
+          -41.23,
+          -33.89
+        ],
+        [
+          -41.1,
+          -51.52
+        ],
+        [
+          -34.58,
+          -51.57
+        ],
+        [
+          -34.68,
+          -63.05
+        ],
+        [
+          -41.21,
+          -63
+        ],
+        [
+          -41.04,
+          -70.94
+        ],
+        [
+          -53.02,
+          -71
+        ],
+        [
+          -53.06,
+          -63.31
+        ],
+        [
+          -54.71,
+          -63.26
+        ],
+        [
+          -68.76,
+          -63.1
+        ],
+        [
+          -68.68,
+          -70.52
+        ],
+        [
+          -79.98,
+          -70.63
+        ],
+        [
+          -80.04,
+          -63.21
+        ],
+        [
+          -87.41,
+          -63.2
+        ],
+        [
+          -87.4,
+          -51.21
         ]
       ]
     },
     {
-      "osmId": 1537925229,
-      "name": "Bethania House",
-      "building": "yes",
+      "id": "bldg-admin",
+      "osmId": "bldg-admin",
+      "name": "Administrative Block",
+      "short": "ADMIN",
+      "category": "administrative",
       "levels": 3,
-      "height": 7.6,
+      "height": 16,
+      "roofShape": "pyramidal",
+      "wallColor": "#9aa893",
+      "roofColor": "#852b1b",
       "centerM": [
-        -9.87,
-        101.52
+        -42.89,
+        15.3
       ],
       "polygonM": [
         [
-          -23.18,
-          98.01
+          -62.98,
+          -2.01
         ],
         [
-          -10.93,
-          87.86
+          -62.75,
+          23.93
         ],
         [
-          3.33,
-          105.09
+          -62.72,
+          27.89
         ],
         [
-          -8.93,
-          115.24
+          -53.81,
+          35.47
         ],
         [
-          -23.18,
-          98.01
+          -50.42,
+          35.41
+        ],
+        [
+          -24.22,
+          35.01
+        ],
+        [
+          -24.51,
+          16.21
+        ],
+        [
+          -22.81,
+          16.2
+        ],
+        [
+          -22.93,
+          3.73
+        ],
+        [
+          -32.28,
+          -4.86
+        ],
+        [
+          -45.34,
+          -4.48
+        ],
+        [
+          -45.28,
+          -2.17
         ]
       ]
     },
     {
-      "osmId": 1537925232,
-      "name": "Guest House",
-      "building": "residential",
-      "levels": 3,
-      "height": 7.6,
+      "id": "bldg-ab2",
+      "osmId": "bldg-ab2",
+      "name": "Academic Block II (AB-II)",
+      "short": "AB-II",
+      "category": "academic",
+      "levels": 7,
+      "height": 24.5,
+      "roofShape": "gabled",
+      "wallColor": "#889983",
+      "roofColor": "#852b1b",
       "centerM": [
-        4.67,
-        121.12
+        25.76,
+        12.72
       ],
       "polygonM": [
         [
-          -9.03,
-          119.07
+          13.4,
+          29.76
         ],
         [
-          6.29,
-          134.88
+          16.19,
+          29.72
         ],
         [
-          14.09,
-          127.31
+          16.25,
+          34.88
         ],
         [
-          6.46,
-          119.44
+          33.95,
+          34.67
         ],
         [
-          8.84,
-          117.12
+          33.94,
+          29.4
         ],
         [
-          1.15,
-          109.19
+          38.6,
+          29.33
         ],
         [
-          -9.03,
-          119.07
+          38.1,
+          -9.45
+        ],
+        [
+          12.92,
+          -9.13
         ]
       ]
     },
     {
-      "osmId": 1537940526,
-      "name": "Saint Joseph Gents Hostel",
-      "building": "terrace",
+      "id": "bldg-ab3",
+      "osmId": "bldg-ab3",
+      "name": "Academic Block III (AB-III)",
+      "short": "AB-III",
+      "category": "academic",
       "levels": 8,
-      "height": 7.6,
+      "height": 34,
+      "roofShape": "flat_solar",
+      "wallColor": "#f8fafc",
+      "roofColor": "#0f172a",
       "centerM": [
-        158.31,
-        100.63
-      ],
-      "polygonM": [
-        [
-          164.45,
-          147.37
-        ],
-        [
-          167.42,
-          139.22
-        ],
-        [
-          175.12,
-          118.19
-        ],
-        [
-          180.75,
-          102.82
-        ],
-        [
-          183.29,
-          97.76
-        ],
-        [
-          178.61,
-          95.99
-        ],
-        [
-          183.42,
-          83.35
-        ],
-        [
-          169.78,
-          78.34
-        ],
-        [
-          148.4,
-          70.47
-        ],
-        [
-          145.06,
-          79.56
-        ],
-        [
-          136.7,
-          76.64
-        ],
-        [
-          132.4,
-          88.99
-        ],
-        [
-          142.93,
-          92.66
-        ],
-        [
-          138.58,
-          104.01
-        ],
-        [
-          127.45,
-          133.32
-        ],
-        [
-          164.45,
-          147.37
-        ]
-      ]
-    },
-    {
-      "osmId": 1537941341,
-      "name": "Saint Pio Chapel",
-      "building": "yes",
-      "levels": 3,
-      "height": 11.4,
-      "centerM": [
-        2.82,
-        53.66
-      ],
-      "polygonM": [
-        [
-          9.28,
-          71.03
-        ],
-        [
-          13.8,
-          67.18
-        ],
-        [
-          15.52,
-          53.36
-        ],
-        [
-          10.38,
-          44.98
-        ],
-        [
-          2.13,
-          36.6
-        ],
-        [
-          0.36,
-          40.28
-        ],
-        [
-          -6.43,
-          46.81
-        ],
-        [
-          -8.03,
-          52.01
-        ],
-        [
-          -4.79,
-          57.03
-        ],
-        [
-          -3.81,
-          66.75
-        ],
-        [
-          9.28,
-          71.03
-        ]
-      ]
-    },
-    {
-      "osmId": 1537942437,
-      "name": "Academic Block 3",
-      "building": "college",
-      "levels": 8,
-      "height": 34.2,
-      "centerM": [
-        46.55,
-        -26.05
+        53.88,
+        -26.09
       ],
       "polygonM": [
         [
@@ -336,276 +455,23 @@
         [
           26.39,
           -39.63
-        ],
-        [
-          26.41,
-          -35.04
         ]
       ]
     },
     {
-      "osmId": 1537942615,
-      "name": "Saint Joseph Girls Hostel",
-      "building": "yes",
+      "id": "bldg-ab4",
+      "osmId": "bldg-ab4",
+      "name": "Academic Block IV — Department of Civil Engineering",
+      "short": "AB-IV",
+      "category": "academic",
       "levels": 5,
-      "height": 7.6,
+      "height": 20,
+      "roofShape": "gabled",
+      "wallColor": "#e2e8f0",
+      "roofColor": "#852b1b",
       "centerM": [
-        53.49,
-        -142.82
-      ],
-      "polygonM": [
-        [
-          10.69,
-          -143.17
-        ],
-        [
-          40.72,
-          -142.82
-        ],
-        [
-          40.29,
-          -130.73
-        ],
-        [
-          64.25,
-          -130.75
-        ],
-        [
-          64.25,
-          -137.49
-        ],
-        [
-          64.38,
-          -141.49
-        ],
-        [
-          93.04,
-          -141.01
-        ],
-        [
-          93.33,
-          -158.2
-        ],
-        [
-          10.97,
-          -159.55
-        ],
-        [
-          10.69,
-          -143.17
-        ]
-      ]
-    },
-    {
-      "osmId": 1537948656,
-      "name": "Mechanical Engineering Complex",
-      "building": "yes",
-      "levels": 5,
-      "height": 19,
-      "centerM": [
-        116.75,
-        23.15
-      ],
-      "polygonM": [
-        [
-          128.83,
-          35.03
-        ],
-        [
-          128.81,
-          10.65
-        ],
-        [
-          107.14,
-          10.68
-        ],
-        [
-          107.15,
-          23.71
-        ],
-        [
-          114.21,
-          23.71
-        ],
-        [
-          114.22,
-          35.04
-        ],
-        [
-          128.83,
-          35.03
-        ]
-      ]
-    },
-    {
-      "osmId": 1537948657,
-      "name": "",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
-      "centerM": [
-        -181.1,
-        -5.12
-      ],
-      "polygonM": [
-        [
-          -188.52,
-          7.68
-        ],
-        [
-          -166.24,
-          -5.17
-        ],
-        [
-          -173.62,
-          -17.94
-        ],
-        [
-          -195.89,
-          -5.1
-        ],
-        [
-          -188.52,
-          7.68
-        ]
-      ]
-    },
-    {
-      "osmId": 1537949013,
-      "name": "Academic Block 2",
-      "building": "yes",
-      "levels": 7,
-      "height": 19,
-      "centerM": [
-        25.39,
-        21.15
-      ],
-      "polygonM": [
-        [
-          13.4,
-          29.76
-        ],
-        [
-          16.19,
-          29.72
-        ],
-        [
-          16.25,
-          34.88
-        ],
-        [
-          33.95,
-          34.67
-        ],
-        [
-          33.94,
-          29.4
-        ],
-        [
-          38.6,
-          29.33
-        ],
-        [
-          38.1,
-          -9.45
-        ],
-        [
-          12.92,
-          -9.13
-        ],
-        [
-          13.4,
-          29.76
-        ]
-      ]
-    },
-    {
-      "osmId": 1537949097,
-      "name": "Civil Block",
-      "building": "yes",
-      "levels": 3,
-      "height": 7.6,
-      "centerM": [
-        -33.96,
-        -96.74
-      ],
-      "polygonM": [
-        [
-          -17.09,
-          -108.6
-        ],
-        [
-          -42.97,
-          -112.46
-        ],
-        [
-          -46.01,
-          -95.59
-        ],
-        [
-          -37.38,
-          -94.34
-        ],
-        [
-          -39.29,
-          -86.09
-        ],
-        [
-          -20.9,
-          -83.56
-        ],
-        [
-          -17.09,
-          -108.6
-        ]
-      ]
-    },
-    {
-      "osmId": 1537950633,
-      "name": "Sehna bazzar",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
-      "centerM": [
-        -176.32,
-        165.09
-      ],
-      "polygonM": [
-        [
-          -181.98,
-          163.82
-        ],
-        [
-          -177.08,
-          173.59
-        ],
-        [
-          -169.4,
-          168.52
-        ],
-        [
-          -174.14,
-          158.79
-        ],
-        [
-          -178.89,
-          160.68
-        ],
-        [
-          -181.98,
-          163.82
-        ]
-      ]
-    },
-    {
-      "osmId": 1537951217,
-      "name": "Department of Civil Engineering",
-      "building": "yes",
-      "levels": 5,
-      "height": 19,
-      "centerM": [
-        56.75,
-        27.72
+        57.36,
+        29.59
       ],
       "polygonM": [
         [
@@ -671,120 +537,65 @@
         [
           52.6,
           38.84
-        ],
-        [
-          52.69,
-          48.9
         ]
       ]
     },
     {
-      "osmId": 1537952351,
-      "name": "Administrative Block",
-      "building": "college",
+      "id": "bldg-civil-south",
+      "osmId": "bldg-civil-south",
+      "name": "Civil Block & Environmental Labs",
+      "short": "CIVIL-S",
+      "category": "academic",
       "levels": 3,
-      "height": 7.6,
+      "height": 12,
+      "roofShape": "gabled",
+      "wallColor": "#cbd5e1",
+      "roofColor": "#852b1b",
       "centerM": [
-        -42.53,
-        15.03
+        -31.55,
+        -98.01
       ],
       "polygonM": [
         [
-          -62.98,
-          -2.01
+          -17.09,
+          -108.6
         ],
         [
-          -62.75,
-          23.93
+          -42.97,
+          -112.46
         ],
         [
-          -62.72,
-          27.89
+          -46.01,
+          -95.59
         ],
         [
-          -53.81,
-          35.47
+          -37.38,
+          -94.34
         ],
         [
-          -50.42,
-          35.41
+          -39.29,
+          -86.09
         ],
         [
-          -24.22,
-          35.01
-        ],
-        [
-          -24.51,
-          16.21
-        ],
-        [
-          -22.81,
-          16.2
-        ],
-        [
-          -22.93,
-          3.73
-        ],
-        [
-          -32.28,
-          -4.86
-        ],
-        [
-          -45.34,
-          -4.48
-        ],
-        [
-          -45.28,
-          -2.17
-        ],
-        [
-          -62.98,
-          -2.01
+          -20.9,
+          -83.56
         ]
       ]
     },
     {
-      "osmId": 1538919028,
-      "name": "Amrutheshwara Complex",
-      "building": "yes",
-      "levels": 3,
-      "height": 11.4,
+      "id": "bldg-mech-workshop",
+      "osmId": "bldg-mech-workshop",
+      "name": "Central Mechanical Workshops (Green Bay)",
+      "short": "MECH-W",
+      "category": "academic",
+      "levels": 2,
+      "height": 9.5,
+      "roofShape": "gabled_metal",
+      "wallColor": "#475569",
+      "roofColor": "#14532d",
       "centerM": [
-        -220.7,
-        119.89
-      ],
-      "polygonM": [
-        [
-          -233.66,
-          117.35
-        ],
-        [
-          -225.48,
-          132.14
-        ],
-        [
-          -207.85,
-          122.37
-        ],
-        [
-          -216.04,
-          107.59
-        ],
-        [
-          -233.66,
-          117.35
-        ]
-      ]
-    },
-    {
-      "osmId": 1538919037,
-      "name": "Academic Block 1",
-      "building": "yes",
-      "levels": 4,
-      "height": 7.6,
-      "centerM": [
-        -82.9,
-        2.89
+        -82.92,
+        2.87
       ],
       "polygonM": [
         [
@@ -802,55 +613,255 @@
         [
           -98.82,
           -4.39
-        ],
-        [
-          -73.82,
-          17.78
         ]
       ]
     },
     {
-      "osmId": 1538919044,
-      "name": "",
-      "building": "roof",
-      "levels": 2,
-      "height": 7.6,
+      "id": "bldg-mech-complex",
+      "osmId": "bldg-mech-complex",
+      "name": "Mechanical Engineering Department & Faculty Complex",
+      "short": "MECH-ENG",
+      "category": "academic",
+      "levels": 5,
+      "height": 18.5,
+      "roofShape": "hipped",
+      "wallColor": "#f1f5f9",
+      "roofColor": "#852b1b",
       "centerM": [
-        24.63,
-        57
+        117.99,
+        22.84
       ],
       "polygonM": [
         [
-          21.4,
-          52.39
+          128.83,
+          35.03
         ],
         [
-          29.47,
-          54.88
+          128.81,
+          10.65
         ],
         [
-          26.95,
-          61.89
+          107.14,
+          10.68
         ],
         [
-          20.92,
-          58.87
+          107.15,
+          23.71
         ],
         [
-          21.4,
-          52.39
+          114.21,
+          23.71
+        ],
+        [
+          114.22,
+          35.04
         ]
       ]
     },
     {
-      "osmId": 1538919048,
-      "name": "Central Canteen & Food Court",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
+      "id": "bldg-chapel",
+      "osmId": "bldg-chapel",
+      "name": "Saint Pio Chapel",
+      "short": "CHAPEL",
+      "category": "landmark",
+      "levels": 3,
+      "height": 16,
+      "roofShape": "cruciform",
+      "wallColor": "#ffffff",
+      "roofColor": "#852b1b",
       "centerM": [
-        90.39,
-        1.78
+        3.75,
+        53.81
+      ],
+      "polygonM": [
+        [
+          9.28,
+          71.03
+        ],
+        [
+          13.8,
+          67.18
+        ],
+        [
+          15.52,
+          53.36
+        ],
+        [
+          10.38,
+          44.98
+        ],
+        [
+          2.13,
+          36.6
+        ],
+        [
+          0.36,
+          40.28
+        ],
+        [
+          -6.43,
+          46.81
+        ],
+        [
+          -8.03,
+          52.01
+        ],
+        [
+          -4.79,
+          57.03
+        ],
+        [
+          -3.81,
+          66.75
+        ]
+      ]
+    },
+    {
+      "id": "bldg-gents-hostel",
+      "osmId": "bldg-gents-hostel",
+      "name": "Saint Joseph Gents Hostel",
+      "short": "BOYS-HOSTEL",
+      "category": "hostel",
+      "levels": 8,
+      "height": 28,
+      "roofShape": "terraced",
+      "wallColor": "#80917a",
+      "roofColor": "#852b1b",
+      "centerM": [
+        155.44,
+        108.92
+      ],
+      "polygonM": [
+        [
+          164.45,
+          147.37
+        ],
+        [
+          167.42,
+          139.22
+        ],
+        [
+          175.12,
+          118.19
+        ],
+        [
+          180.75,
+          102.82
+        ],
+        [
+          183.29,
+          97.76
+        ],
+        [
+          178.61,
+          95.99
+        ],
+        [
+          183.42,
+          83.35
+        ],
+        [
+          169.78,
+          78.34
+        ],
+        [
+          148.4,
+          70.47
+        ],
+        [
+          145.06,
+          79.56
+        ],
+        [
+          136.7,
+          76.64
+        ],
+        [
+          132.4,
+          88.99
+        ],
+        [
+          142.93,
+          92.66
+        ],
+        [
+          138.58,
+          104.01
+        ],
+        [
+          127.45,
+          133.32
+        ]
+      ]
+    },
+    {
+      "id": "bldg-girls-hostel",
+      "osmId": "bldg-girls-hostel",
+      "name": "Saint Joseph Girls Hostel (Ladies Residence)",
+      "short": "GIRLS-HOSTEL",
+      "category": "hostel",
+      "levels": 5,
+      "height": 18,
+      "roofShape": "gabled",
+      "wallColor": "#9aa893",
+      "roofColor": "#852b1b",
+      "centerM": [
+        52.01,
+        -145.14
+      ],
+      "polygonM": [
+        [
+          10.69,
+          -143.17
+        ],
+        [
+          40.72,
+          -142.82
+        ],
+        [
+          40.29,
+          -130.73
+        ],
+        [
+          64.25,
+          -130.75
+        ],
+        [
+          64.25,
+          -137.49
+        ],
+        [
+          64.38,
+          -141.49
+        ],
+        [
+          93.04,
+          -141.01
+        ],
+        [
+          93.33,
+          -158.2
+        ],
+        [
+          10.97,
+          -159.55
+        ]
+      ]
+    },
+    {
+      "id": "bldg-canteen",
+      "osmId": "bldg-canteen",
+      "name": "Central Canteen & Food Court (The Lassi Corner)",
+      "short": "CANTEEN",
+      "category": "amenity",
+      "levels": 2,
+      "height": 9,
+      "roofShape": "gabled",
+      "wallColor": "#889983",
+      "roofColor": "#852b1b",
+      "centerM": [
+        90.38,
+        1.79
       ],
       "polygonM": [
         [
@@ -868,22 +879,167 @@
         [
           101.57,
           7.4
-        ],
-        [
-          79.58,
-          8.12
         ]
       ]
     },
     {
-      "osmId": 1538919056,
-      "name": "",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
+      "id": "bldg-bethania",
+      "osmId": "bldg-bethania",
+      "name": "Bethania House",
+      "short": "BETHANIA",
+      "category": "administrative",
+      "levels": 3,
+      "height": 12,
+      "roofShape": "flat",
+      "wallColor": "#f8fafc",
+      "roofColor": "#852b1b",
       "centerM": [
-        -25.72,
-        75.7
+        -9.93,
+        101.55
+      ],
+      "polygonM": [
+        [
+          -23.18,
+          98.01
+        ],
+        [
+          -10.93,
+          87.86
+        ],
+        [
+          3.33,
+          105.09
+        ],
+        [
+          -8.93,
+          115.24
+        ]
+      ]
+    },
+    {
+      "id": "bldg-guesthouse",
+      "osmId": "bldg-guesthouse",
+      "name": "SJEC Guest House & VIP Suites",
+      "short": "GUEST",
+      "category": "amenity",
+      "levels": 3,
+      "height": 11,
+      "roofShape": "hipped",
+      "wallColor": "#f1f5f9",
+      "roofColor": "#852b1b",
+      "centerM": [
+        2.53,
+        122.03
+      ],
+      "polygonM": [
+        [
+          -9.03,
+          119.07
+        ],
+        [
+          6.29,
+          134.88
+        ],
+        [
+          14.09,
+          127.31
+        ],
+        [
+          6.46,
+          119.44
+        ],
+        [
+          8.84,
+          117.12
+        ],
+        [
+          1.15,
+          109.19
+        ]
+      ]
+    },
+    {
+      "id": "bldg-main-gate",
+      "osmId": "bldg-main-gate",
+      "name": "Main Entrance Security Gatehouse",
+      "short": "GATE-1",
+      "category": "administrative",
+      "levels": 1,
+      "height": 5,
+      "roofShape": "flat",
+      "wallColor": "#64748b",
+      "roofColor": "#852b1b",
+      "centerM": [
+        -181.06,
+        -5.13
+      ],
+      "polygonM": [
+        [
+          -188.52,
+          7.68
+        ],
+        [
+          -166.24,
+          -5.17
+        ],
+        [
+          -173.62,
+          -17.94
+        ],
+        [
+          -195.89,
+          -5.1
+        ]
+      ]
+    },
+    {
+      "id": "bldg-parking-pavilion",
+      "osmId": "bldg-parking-pavilion",
+      "name": "Central Covered Parking Pavilion",
+      "short": "PARK-PAV",
+      "category": "amenity",
+      "levels": 1,
+      "height": 4,
+      "roofShape": "sloped",
+      "wallColor": "#334155",
+      "roofColor": "#852b1b",
+      "centerM": [
+        25.2,
+        57.14
+      ],
+      "polygonM": [
+        [
+          21.4,
+          52.39
+        ],
+        [
+          29.47,
+          54.88
+        ],
+        [
+          26.95,
+          61.89
+        ],
+        [
+          20.92,
+          58.87
+        ]
+      ]
+    },
+    {
+      "id": "bldg-scholars-a",
+      "osmId": "bldg-scholars-a",
+      "name": "Faculty & Staff Residence A",
+      "short": "RES-A",
+      "category": "hostel",
+      "levels": 3,
+      "height": 12,
+      "roofShape": "gabled",
+      "wallColor": "#e2e8f0",
+      "roofColor": "#852b1b",
+      "centerM": [
+        -25.7,
+        75.69
       ],
       "polygonM": [
         [
@@ -901,21 +1057,22 @@
         [
           -18.28,
           84.12
-        ],
-        [
-          -36.77,
-          73.76
         ]
       ]
     },
     {
-      "osmId": 1538919066,
-      "name": "",
-      "building": "yes",
-      "levels": 2,
-      "height": 7.6,
+      "id": "bldg-scholars-b",
+      "osmId": "bldg-scholars-b",
+      "name": "Faculty & Staff Residence B",
+      "short": "RES-B",
+      "category": "hostel",
+      "levels": 3,
+      "height": 12,
+      "roofShape": "hipped",
+      "wallColor": "#e2e8f0",
+      "roofColor": "#852b1b",
       "centerM": [
-        -44.7,
+        -44.66,
         62.45
       ],
       "polygonM": [
@@ -934,20 +1091,5221 @@
         [
           -50.14,
           61.37
+        ]
+      ]
+    },
+    {
+      "id": "bldg-substation",
+      "osmId": "bldg-substation",
+      "name": "North Campus Electrical Substation & Backup Power",
+      "short": "POWER",
+      "category": "administrative",
+      "levels": 1,
+      "height": 5,
+      "roofShape": "flat",
+      "wallColor": "#475569",
+      "roofColor": "#1e293b",
+      "centerM": [
+        45.52,
+        217.34
+      ],
+      "polygonM": [
+        [
+          22.96,
+          223.89
         ],
         [
-          -41.95,
-          67.34
+          33.5,
+          237.52
+        ],
+        [
+          68.08,
+          210.8
+        ],
+        [
+          57.54,
+          197.16
+        ]
+      ]
+    },
+    {
+      "id": "bldg-depot",
+      "osmId": "bldg-depot",
+      "name": "North Campus Maintenance Depot",
+      "short": "MAINT",
+      "category": "administrative",
+      "levels": 1,
+      "height": 5,
+      "roofShape": "flat",
+      "wallColor": "#475569",
+      "roofColor": "#1e293b",
+      "centerM": [
+        27.6,
+        301.26
+      ],
+      "polygonM": [
+        [
+          0.1,
+          296.34
+        ],
+        [
+          21.04,
+          328.42
+        ],
+        [
+          55.09,
+          306.19
+        ],
+        [
+          34.15,
+          274.11
+        ]
+      ]
+    }
+  ],
+  "roofParts": [
+    {
+      "buildingId": "bldg-ab1",
+      "name": "Academic Block I (AB-I) — Roof Pitch Wing",
+      "baseHeight": 15.9,
+      "height": 17.9,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -76.9,
+          -50.18
+        ],
+        [
+          -76.9,
+          -40.15
+        ],
+        [
+          -76.91,
+          -31.95
+        ],
+        [
+          -83.45,
+          -31.93
+        ],
+        [
+          -83.55,
+          -22.95
+        ],
+        [
+          -77.66,
+          -22.93
+        ],
+        [
+          -77.74,
+          -16.61
+        ],
+        [
+          -68.01,
+          -16.62
+        ],
+        [
+          -67.99,
+          -22.91
+        ],
+        [
+          -55.61,
+          -22.69
+        ],
+        [
+          -49.88,
+          -22.63
+        ],
+        [
+          -49.79,
+          -31.69
+        ],
+        [
+          -44.48,
+          -31.76
+        ],
+        [
+          -44.52,
+          -35.46
+        ],
+        [
+          -44.41,
+          -50.44
+        ],
+        [
+          -38.87,
+          -50.48
+        ],
+        [
+          -38.94,
+          -60.25
+        ],
+        [
+          -44.5,
+          -60.19
+        ],
+        [
+          -44.35,
+          -66.95
+        ],
+        [
+          -54.54,
+          -67
+        ],
+        [
+          -54.57,
+          -60.46
+        ],
+        [
+          -55.97,
+          -60.42
+        ],
+        [
+          -67.91,
+          -60.28
+        ],
+        [
+          -67.85,
+          -66.59
+        ],
+        [
+          -77.45,
+          -66.69
+        ],
+        [
+          -77.51,
+          -60.38
+        ],
+        [
+          -83.77,
+          -60.37
+        ],
+        [
+          -83.77,
+          -50.17
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-admin",
+      "name": "Administrative Block — Lower Hipped Roof Eaves",
+      "baseHeight": 15.2,
+      "height": 17.2,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -60.93,
+          -0.31
+        ],
+        [
+          -60.72,
+          23.04
+        ],
+        [
+          -60.7,
+          26.59
+        ],
+        [
+          -52.68,
+          33.42
+        ],
+        [
+          -49.63,
+          33.37
+        ],
+        [
+          -26.05,
+          33.01
+        ],
+        [
+          -26.31,
+          16.09
+        ],
+        [
+          -24.78,
+          16.07
+        ],
+        [
+          -24.88,
+          4.85
+        ],
+        [
+          -33.3,
+          -2.87
+        ],
+        [
+          -45.06,
+          -2.53
+        ],
+        [
+          -45,
+          -0.46
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-admin",
+      "name": "Administrative Block — Upper Clerestory Lantern Pagoda",
+      "baseHeight": 17.2,
+      "height": 19,
+      "roofColor": "#78350f",
+      "polygonM": [
+        [
+          -51.71,
+          7.36
+        ],
+        [
+          -51.62,
+          19.04
+        ],
+        [
+          -51.59,
+          20.82
+        ],
+        [
+          -47.59,
+          24.22
+        ],
+        [
+          -46.07,
+          24.2
+        ],
+        [
+          -34.28,
+          24.02
+        ],
+        [
+          -34.41,
+          15.56
+        ],
+        [
+          -33.64,
+          15.55
+        ],
+        [
+          -33.69,
+          9.94
+        ],
+        [
+          -37.9,
+          6.08
+        ],
+        [
+          -43.78,
+          6.26
+        ],
+        [
+          -43.75,
+          7.29
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-ab2",
+      "name": "Academic Block II (AB-II) — Roof Pitch Wing",
+      "baseHeight": 23.9,
+      "height": 25.9,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          15.2,
+          28.46
+        ],
+        [
+          17.58,
+          28.43
+        ],
+        [
+          17.63,
+          32.82
+        ],
+        [
+          32.67,
+          32.64
+        ],
+        [
+          32.66,
+          28.16
+        ],
+        [
+          36.62,
+          28.11
+        ],
+        [
+          36.2,
+          -4.86
+        ],
+        [
+          14.8,
+          -4.59
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-ab3",
+      "name": "AB-III 300 kWp Rooftop Solar Grid Array",
+      "baseHeight": 33.8,
+      "height": 34.8,
+      "roofColor": "#0f172a",
+      "polygonM": [
+        [
+          30.05,
+          -33.42
+        ],
+        [
+          28.43,
+          -33.41
+        ],
+        [
+          28.47,
+          -24.66
+        ],
+        [
+          31.68,
+          -24.67
+        ],
+        [
+          31.69,
+          -22.75
+        ],
+        [
+          38.13,
+          -22.79
+        ],
+        [
+          38.14,
+          -21.71
+        ],
+        [
+          44.99,
+          -21.74
+        ],
+        [
+          45.03,
+          -14.86
+        ],
+        [
+          42.53,
+          -14.85
+        ],
+        [
+          42.56,
+          -9.83
+        ],
+        [
+          66.62,
+          -9.95
+        ],
+        [
+          66.56,
+          -22.22
+        ],
+        [
+          74.54,
+          -22.26
+        ],
+        [
+          74.5,
+          -31.09
+        ],
+        [
+          76.71,
+          -31.1
+        ],
+        [
+          76.65,
+          -42.32
+        ],
+        [
+          32.17,
+          -42.09
+        ],
+        [
+          32.19,
+          -37.18
+        ],
+        [
+          30.02,
+          -37.18
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-ab4",
+      "name": "Academic Block IV — Department of Civil Engineering — Roof Pitch Wing",
+      "baseHeight": 19.4,
+      "height": 21.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          53.31,
+          45.73
+        ],
+        [
+          57.51,
+          45.61
+        ],
+        [
+          69.24,
+          45.52
+        ],
+        [
+          69.15,
+          27.34
+        ],
+        [
+          69.03,
+          21.22
+        ],
+        [
+          69.18,
+          13.9
+        ],
+        [
+          60.42,
+          13.85
+        ],
+        [
+          60.41,
+          15.37
+        ],
+        [
+          49.14,
+          15.31
+        ],
+        [
+          45.31,
+          12.91
+        ],
+        [
+          45.45,
+          30.32
+        ],
+        [
+          49.02,
+          30.3
+        ],
+        [
+          48.98,
+          26.3
+        ],
+        [
+          54.67,
+          26.25
+        ],
+        [
+          54.75,
+          37.17
+        ],
+        [
+          53.23,
+          37.18
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-civil-south",
+      "name": "Civil Block & Environmental Labs — Roof Pitch Wing",
+      "baseHeight": 11.4,
+      "height": 13.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -19.62,
+          -106.83
+        ],
+        [
+          -41.61,
+          -110.11
+        ],
+        [
+          -44.19,
+          -95.77
+        ],
+        [
+          -36.86,
+          -94.71
+        ],
+        [
+          -38.49,
+          -87.7
+        ],
+        [
+          -22.85,
+          -85.54
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-mech-workshop",
+      "name": "Central Mechanical Workshops (Green Bay) — Roof Pitch Wing",
+      "baseHeight": 8.9,
+      "height": 10.9,
+      "roofColor": "#14532d",
+      "polygonM": [
+        [
+          -75.18,
+          15.54
+        ],
+        [
+          -69.42,
+          9.03
+        ],
+        [
+          -90.66,
+          -9.81
+        ],
+        [
+          -96.43,
+          -3.3
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-mech-complex",
+      "name": "Mechanical Engineering Department & Faculty Complex — Roof Pitch Wing",
+      "baseHeight": 17.9,
+      "height": 19.9,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          127.02,
+          33.25
+        ],
+        [
+          127,
+          12.52
+        ],
+        [
+          108.58,
+          12.55
+        ],
+        [
+          108.58,
+          23.62
+        ],
+        [
+          114.59,
+          23.62
+        ],
+        [
+          114.6,
+          33.26
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-chapel",
+      "name": "Saint Pio Chapel — Octagonal Terracotta Roof",
+      "baseHeight": 15.4,
+      "height": 18.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          8.51,
+          68.94
+        ],
+        [
+          12.49,
+          65.56
+        ],
+        [
+          14,
+          53.39
+        ],
+        [
+          9.48,
+          46.02
+        ],
+        [
+          2.21,
+          38.64
+        ],
+        [
+          0.65,
+          41.88
+        ],
+        [
+          -5.32,
+          47.62
+        ],
+        [
+          -6.73,
+          52.2
+        ],
+        [
+          -3.87,
+          56.62
+        ],
+        [
+          -3.01,
+          65.17
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-chapel",
+      "name": "Saint Pio Chapel — Concrete Cross Tower",
+      "baseHeight": 18.4,
+      "height": 21.5,
+      "roofColor": "#ffffff",
+      "polygonM": [
+        [
+          4.25,
+          57.44
+        ],
+        [
+          5.25,
+          56.6
+        ],
+        [
+          5.63,
+          53.54
+        ],
+        [
+          4.5,
+          51.71
+        ],
+        [
+          2.68,
+          49.86
+        ],
+        [
+          2.29,
+          50.67
+        ],
+        [
+          0.8,
+          52.11
+        ],
+        [
+          0.44,
+          53.26
+        ],
+        [
+          1.16,
+          54.36
+        ],
+        [
+          1.38,
+          56.49
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-gents-hostel",
+      "name": "Boys Hostel Rooftop Elevator Core & Tank",
+      "baseHeight": 28,
+      "height": 31.2,
+      "roofColor": "#80917a",
+      "polygonM": [
+        [
+          160.45,
+          116.95
+        ],
+        [
+          161.49,
+          114.1
+        ],
+        [
+          164.18,
+          106.74
+        ],
+        [
+          166.15,
+          101.36
+        ],
+        [
+          167.04,
+          99.59
+        ],
+        [
+          165.41,
+          98.97
+        ],
+        [
+          167.09,
+          94.54
+        ],
+        [
+          162.31,
+          92.8
+        ],
+        [
+          154.83,
+          90.04
+        ],
+        [
+          153.67,
+          93.22
+        ],
+        [
+          150.74,
+          92.21
+        ],
+        [
+          149.23,
+          96.53
+        ],
+        [
+          152.92,
+          97.81
+        ],
+        [
+          151.4,
+          101.78
+        ],
+        [
+          147.49,
+          112.03
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-gents-hostel",
+      "name": "Saint Joseph Gents Hostel — Roof Pitch Wing",
+      "baseHeight": 27.4,
+      "height": 29.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          163.53,
+          140.35
+        ],
+        [
+          166.06,
+          133.42
+        ],
+        [
+          172.59,
+          115.55
+        ],
+        [
+          177.39,
+          102.48
+        ],
+        [
+          179.53,
+          98.18
+        ],
+        [
+          175.56,
+          96.68
+        ],
+        [
+          179.65,
+          85.93
+        ],
+        [
+          168.05,
+          81.68
+        ],
+        [
+          149.89,
+          74.99
+        ],
+        [
+          147.05,
+          82.71
+        ],
+        [
+          139.94,
+          80.23
+        ],
+        [
+          136.28,
+          90.73
+        ],
+        [
+          145.24,
+          93.85
+        ],
+        [
+          141.53,
+          103.49
+        ],
+        [
+          132.07,
+          128.41
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-girls-hostel",
+      "name": "Saint Joseph Girls Hostel (Ladies Residence) — Roof Pitch Wing",
+      "baseHeight": 17.4,
+      "height": 19.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          17.11,
+          -143.11
+        ],
+        [
+          42.64,
+          -142.82
+        ],
+        [
+          42.27,
+          -132.55
+        ],
+        [
+          62.64,
+          -132.55
+        ],
+        [
+          62.64,
+          -138.29
+        ],
+        [
+          62.75,
+          -141.69
+        ],
+        [
+          87.12,
+          -141.28
+        ],
+        [
+          87.36,
+          -155.89
+        ],
+        [
+          17.36,
+          -157.04
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-canteen",
+      "name": "Central Canteen & Food Court (The Lassi Corner) — Roof Pitch Wing",
+      "baseHeight": 8.4,
+      "height": 10.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          81.19,
+          7.17
+        ],
+        [
+          80.87,
+          -2.98
+        ],
+        [
+          99.58,
+          -3.6
+        ],
+        [
+          99.89,
+          6.56
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-bethania",
+      "name": "Bethania House — Roof Pitch Wing",
+      "baseHeight": 11.4,
+      "height": 13.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -21.19,
+          98.54
+        ],
+        [
+          -10.77,
+          89.91
+        ],
+        [
+          1.35,
+          104.55
+        ],
+        [
+          -9.08,
+          113.19
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-guesthouse",
+      "name": "SJEC Guest House & VIP Suites — Roof Pitch Wing",
+      "baseHeight": 10.4,
+      "height": 12.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -6.98,
+          119.38
+        ],
+        [
+          6.04,
+          132.82
+        ],
+        [
+          12.67,
+          126.38
+        ],
+        [
+          6.18,
+          119.69
+        ],
+        [
+          8.21,
+          117.73
+        ],
+        [
+          1.67,
+          110.99
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-main-gate",
+      "name": "Main Entrance Security Gatehouse — Roof Pitch Wing",
+      "baseHeight": 4.4,
+      "height": 6.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -187.4,
+          5.76
+        ],
+        [
+          -168.47,
+          -5.17
+        ],
+        [
+          -174.74,
+          -16.02
+        ],
+        [
+          -193.66,
+          -5.1
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-parking-pavilion",
+      "name": "Central Covered Parking Pavilion — Roof Pitch Wing",
+      "baseHeight": 3.4,
+      "height": 5.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          21.89,
+          53.08
+        ],
+        [
+          28.75,
+          55.2
+        ],
+        [
+          26.62,
+          61.16
+        ],
+        [
+          21.48,
+          58.59
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-scholars-a",
+      "name": "Faculty & Staff Residence A — Roof Pitch Wing",
+      "baseHeight": 11.4,
+      "height": 13.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -35.11,
+          74.05
+        ],
+        [
+          -32.01,
+          68.52
+        ],
+        [
+          -16.29,
+          77.31
+        ],
+        [
+          -19.4,
+          82.86
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-scholars-b",
+      "name": "Faculty & Staff Residence B — Roof Pitch Wing",
+      "baseHeight": 11.4,
+      "height": 13.4,
+      "roofColor": "#852b1b",
+      "polygonM": [
+        [
+          -42.35,
+          66.6
+        ],
+        [
+          -40.01,
+          63.37
+        ],
+        [
+          -46.96,
+          58.31
+        ],
+        [
+          -49.32,
+          61.54
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-substation",
+      "name": "North Campus Electrical Substation & Backup Power — Roof Pitch Wing",
+      "baseHeight": 4.4,
+      "height": 6.4,
+      "roofColor": "#1e293b",
+      "polygonM": [
+        [
+          26.35,
+          222.91
+        ],
+        [
+          35.3,
+          234.5
+        ],
+        [
+          64.69,
+          211.78
+        ],
+        [
+          55.74,
+          200.19
+        ]
+      ]
+    },
+    {
+      "buildingId": "bldg-depot",
+      "name": "North Campus Maintenance Depot — Roof Pitch Wing",
+      "baseHeight": 4.4,
+      "height": 6.4,
+      "roofColor": "#1e293b",
+      "polygonM": [
+        [
+          4.22,
+          297.08
+        ],
+        [
+          22.03,
+          324.34
+        ],
+        [
+          50.97,
+          305.45
+        ],
+        [
+          33.16,
+          278.19
+        ]
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "id": "ground-running-track",
+      "name": "ground running track",
+      "kind": "running_track",
+      "color": "#c2410c",
+      "polygonM": [
+        [
+          300.56,
+          -27.83
+        ],
+        [
+          300.08,
+          -21.06
+        ],
+        [
+          298.64,
+          -14.36
+        ],
+        [
+          296.26,
+          -7.79
+        ],
+        [
+          292.97,
+          -1.41
+        ],
+        [
+          288.78,
+          4.71
+        ],
+        [
+          283.74,
+          10.52
+        ],
+        [
+          277.91,
+          15.95
+        ],
+        [
+          271.32,
+          20.97
+        ],
+        [
+          264.06,
+          25.53
+        ],
+        [
+          256.19,
+          29.56
+        ],
+        [
+          247.79,
+          33.04
+        ],
+        [
+          238.94,
+          35.93
+        ],
+        [
+          229.72,
+          38.22
+        ],
+        [
+          220.21,
+          39.86
+        ],
+        [
+          210.52,
+          40.85
+        ],
+        [
+          200.74,
+          41.19
+        ],
+        [
+          190.95,
+          40.85
+        ],
+        [
+          181.26,
+          39.86
+        ],
+        [
+          171.75,
+          38.22
+        ],
+        [
+          162.53,
+          35.93
+        ],
+        [
+          153.68,
+          33.04
+        ],
+        [
+          145.28,
+          29.56
+        ],
+        [
+          137.41,
+          25.53
+        ],
+        [
+          130.15,
+          20.97
+        ],
+        [
+          123.57,
+          15.95
+        ],
+        [
+          117.73,
+          10.52
+        ],
+        [
+          112.69,
+          4.71
+        ],
+        [
+          108.51,
+          -1.41
+        ],
+        [
+          105.21,
+          -7.79
+        ],
+        [
+          102.83,
+          -14.36
+        ],
+        [
+          101.39,
+          -21.06
+        ],
+        [
+          100.91,
+          -27.83
+        ],
+        [
+          101.39,
+          -34.6
+        ],
+        [
+          102.83,
+          -41.3
+        ],
+        [
+          105.21,
+          -47.87
+        ],
+        [
+          108.51,
+          -54.25
+        ],
+        [
+          112.69,
+          -60.37
+        ],
+        [
+          117.73,
+          -66.18
+        ],
+        [
+          123.57,
+          -71.61
+        ],
+        [
+          130.15,
+          -76.63
+        ],
+        [
+          137.41,
+          -81.19
+        ],
+        [
+          145.28,
+          -85.22
+        ],
+        [
+          153.68,
+          -88.7
+        ],
+        [
+          162.53,
+          -91.59
+        ],
+        [
+          171.75,
+          -93.88
+        ],
+        [
+          181.26,
+          -95.52
+        ],
+        [
+          190.95,
+          -96.51
+        ],
+        [
+          200.74,
+          -96.85
+        ],
+        [
+          210.52,
+          -96.51
+        ],
+        [
+          220.21,
+          -95.52
+        ],
+        [
+          229.72,
+          -93.88
+        ],
+        [
+          238.94,
+          -91.59
+        ],
+        [
+          247.79,
+          -88.7
+        ],
+        [
+          256.19,
+          -85.22
+        ],
+        [
+          264.06,
+          -81.19
+        ],
+        [
+          271.32,
+          -76.63
+        ],
+        [
+          277.91,
+          -71.61
+        ],
+        [
+          283.74,
+          -66.18
+        ],
+        [
+          288.78,
+          -60.37
+        ],
+        [
+          292.97,
+          -54.25
+        ],
+        [
+          296.26,
+          -47.87
+        ],
+        [
+          298.64,
+          -41.3
+        ],
+        [
+          300.08,
+          -34.6
+        ]
+      ]
+    },
+    {
+      "id": "ground-football-pitch",
+      "name": "ground football pitch",
+      "kind": "football_pitch",
+      "color": "#22c55e",
+      "polygonM": [
+        [
+          278.86,
+          -27.83
+        ],
+        [
+          278.48,
+          -23.24
+        ],
+        [
+          277.36,
+          -18.71
+        ],
+        [
+          275.5,
+          -14.26
+        ],
+        [
+          272.91,
+          -9.94
+        ],
+        [
+          269.64,
+          -5.79
+        ],
+        [
+          265.7,
+          -1.86
+        ],
+        [
+          261.13,
+          1.83
+        ],
+        [
+          255.98,
+          5.23
+        ],
+        [
+          250.3,
+          8.32
+        ],
+        [
+          244.14,
+          11.04
+        ],
+        [
+          237.56,
+          13.4
+        ],
+        [
+          230.63,
+          15.36
+        ],
+        [
+          223.41,
+          16.91
+        ],
+        [
+          215.98,
+          18.02
+        ],
+        [
+          208.4,
+          18.7
+        ],
+        [
+          200.74,
+          18.92
+        ],
+        [
+          193.08,
+          18.7
+        ],
+        [
+          185.49,
+          18.02
+        ],
+        [
+          178.06,
+          16.91
+        ],
+        [
+          170.84,
+          15.36
+        ],
+        [
+          163.91,
+          13.4
+        ],
+        [
+          157.33,
+          11.04
+        ],
+        [
+          151.17,
+          8.32
+        ],
+        [
+          145.5,
+          5.23
+        ],
+        [
+          140.34,
+          1.83
+        ],
+        [
+          135.77,
+          -1.86
+        ],
+        [
+          131.83,
+          -5.79
+        ],
+        [
+          128.56,
+          -9.94
+        ],
+        [
+          125.98,
+          -14.26
+        ],
+        [
+          124.11,
+          -18.71
+        ],
+        [
+          122.99,
+          -23.24
+        ],
+        [
+          122.61,
+          -27.83
+        ],
+        [
+          122.99,
+          -32.42
+        ],
+        [
+          124.11,
+          -36.95
+        ],
+        [
+          125.98,
+          -41.4
+        ],
+        [
+          128.56,
+          -45.72
+        ],
+        [
+          131.83,
+          -49.87
+        ],
+        [
+          135.77,
+          -53.8
+        ],
+        [
+          140.34,
+          -57.49
+        ],
+        [
+          145.5,
+          -60.89
+        ],
+        [
+          151.17,
+          -63.98
+        ],
+        [
+          157.33,
+          -66.7
+        ],
+        [
+          163.91,
+          -69.06
+        ],
+        [
+          170.84,
+          -71.02
+        ],
+        [
+          178.06,
+          -72.57
+        ],
+        [
+          185.49,
+          -73.68
+        ],
+        [
+          193.08,
+          -74.36
+        ],
+        [
+          200.74,
+          -74.58
+        ],
+        [
+          208.4,
+          -74.36
+        ],
+        [
+          215.98,
+          -73.68
+        ],
+        [
+          223.41,
+          -72.57
+        ],
+        [
+          230.63,
+          -71.02
+        ],
+        [
+          237.56,
+          -69.06
+        ],
+        [
+          244.14,
+          -66.7
+        ],
+        [
+          250.3,
+          -63.98
+        ],
+        [
+          255.98,
+          -60.89
+        ],
+        [
+          261.13,
+          -57.49
+        ],
+        [
+          265.7,
+          -53.8
+        ],
+        [
+          269.64,
+          -49.87
+        ],
+        [
+          272.91,
+          -45.72
+        ],
+        [
+          275.5,
+          -41.4
+        ],
+        [
+          277.36,
+          -36.95
+        ],
+        [
+          278.48,
+          -32.42
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-apron",
+      "name": "court bb apron",
+      "kind": "sports_court_apron",
+      "color": "#cbd5e1",
+      "polygonM": [
+        [
+          -27.67,
+          -48.42
+        ],
+        [
+          3.8,
+          -48.42
+        ],
+        [
+          3.8,
+          6.12
+        ],
+        [
+          -27.67,
+          6.12
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-inbounds",
+      "name": "court bb inbounds",
+      "kind": "basketball_court",
+      "color": "#e2e8f0",
+      "polygonM": [
+        [
+          -24.96,
+          -45.64
+        ],
+        [
+          1.09,
+          -45.64
+        ],
+        [
+          1.09,
+          3.34
+        ],
+        [
+          -24.96,
+          3.34
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-yellow-apron--1",
+      "name": "court bb yellow apron 1",
+      "kind": "court_marking_zone",
+      "color": "#eab308",
+      "polygonM": [
+        [
+          -4.88,
+          -37.85
+        ],
+        [
+          -5.01,
+          -36.66
+        ],
+        [
+          -5.41,
+          -35.51
+        ],
+        [
+          -6.08,
+          -34.44
+        ],
+        [
+          -6.94,
+          -33.52
+        ],
+        [
+          -8.02,
+          -32.76
+        ],
+        [
+          -9.23,
+          -32.19
+        ],
+        [
+          -10.56,
+          -31.85
+        ],
+        [
+          -11.94,
+          -31.73
+        ],
+        [
+          -13.31,
+          -31.85
+        ],
+        [
+          -14.64,
+          -32.19
+        ],
+        [
+          -15.85,
+          -32.76
+        ],
+        [
+          -16.93,
+          -33.52
+        ],
+        [
+          -17.79,
+          -34.44
+        ],
+        [
+          -18.46,
+          -35.51
+        ],
+        [
+          -18.86,
+          -36.66
+        ],
+        [
+          -18.99,
+          -37.85
+        ],
+        [
+          -18.86,
+          -39.04
+        ],
+        [
+          -18.46,
+          -40.19
+        ],
+        [
+          -17.79,
+          -41.26
+        ],
+        [
+          -16.93,
+          -42.18
+        ],
+        [
+          -15.85,
+          -42.94
+        ],
+        [
+          -14.64,
+          -43.5
+        ],
+        [
+          -13.31,
+          -43.85
+        ],
+        [
+          -11.94,
+          -43.97
+        ],
+        [
+          -10.56,
+          -43.85
+        ],
+        [
+          -9.23,
+          -43.5
+        ],
+        [
+          -8.02,
+          -42.94
+        ],
+        [
+          -6.94,
+          -42.18
+        ],
+        [
+          -6.08,
+          -41.26
+        ],
+        [
+          -5.41,
+          -40.19
+        ],
+        [
+          -5.01,
+          -39.04
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-yellow-apron-1",
+      "name": "court bb yellow apron 1",
+      "kind": "court_marking_zone",
+      "color": "#eab308",
+      "polygonM": [
+        [
+          -4.88,
+          -4.45
+        ],
+        [
+          -5.01,
+          -3.26
+        ],
+        [
+          -5.41,
+          -2.12
+        ],
+        [
+          -6.08,
+          -1.05
+        ],
+        [
+          -6.94,
+          -0.12
+        ],
+        [
+          -8.02,
+          0.63
+        ],
+        [
+          -9.23,
+          1.2
+        ],
+        [
+          -10.56,
+          1.55
+        ],
+        [
+          -11.94,
+          1.67
+        ],
+        [
+          -13.31,
+          1.55
+        ],
+        [
+          -14.64,
+          1.2
+        ],
+        [
+          -15.85,
+          0.63
+        ],
+        [
+          -16.93,
+          -0.12
+        ],
+        [
+          -17.79,
+          -1.05
+        ],
+        [
+          -18.46,
+          -2.12
+        ],
+        [
+          -18.86,
+          -3.26
+        ],
+        [
+          -18.99,
+          -4.45
+        ],
+        [
+          -18.86,
+          -5.64
+        ],
+        [
+          -18.46,
+          -6.79
+        ],
+        [
+          -17.79,
+          -7.86
+        ],
+        [
+          -16.93,
+          -8.78
+        ],
+        [
+          -15.85,
+          -9.54
+        ],
+        [
+          -14.64,
+          -10.11
+        ],
+        [
+          -13.31,
+          -10.45
+        ],
+        [
+          -11.94,
+          -10.58
+        ],
+        [
+          -10.56,
+          -10.45
+        ],
+        [
+          -9.23,
+          -10.11
+        ],
+        [
+          -8.02,
+          -9.54
+        ],
+        [
+          -6.94,
+          -8.78
+        ],
+        [
+          -6.08,
+          -7.86
+        ],
+        [
+          -5.41,
+          -6.79
+        ],
+        [
+          -5.01,
+          -5.64
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-red-key--1",
+      "name": "court bb red key 1",
+      "kind": "court_key_box",
+      "color": "#ea580c",
+      "polygonM": [
+        [
+          -15.73,
+          -45.64
+        ],
+        [
+          -8.14,
+          -45.64
+        ],
+        [
+          -8.14,
+          -35.62
+        ],
+        [
+          -15.73,
+          -35.62
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-red-key-1",
+      "name": "court bb red key 1",
+      "kind": "court_key_box",
+      "color": "#ea580c",
+      "polygonM": [
+        [
+          -15.73,
+          -6.68
+        ],
+        [
+          -8.14,
+          -6.68
+        ],
+        [
+          -8.14,
+          3.34
+        ],
+        [
+          -15.73,
+          3.34
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-blue-center-circle",
+      "name": "court bb blue center circle",
+      "kind": "court_center_circle",
+      "color": "#0284c7",
+      "polygonM": [
+        [
+          -8.68,
+          -21.15
+        ],
+        [
+          -8.75,
+          -20.52
+        ],
+        [
+          -8.93,
+          -19.89
+        ],
+        [
+          -9.23,
+          -19.34
+        ],
+        [
+          -9.64,
+          -18.84
+        ],
+        [
+          -10.12,
+          -18.43
+        ],
+        [
+          -10.69,
+          -18.12
+        ],
+        [
+          -11.3,
+          -17.94
+        ],
+        [
+          -11.94,
+          -17.88
+        ],
+        [
+          -12.58,
+          -17.94
+        ],
+        [
+          -13.18,
+          -18.12
+        ],
+        [
+          -13.75,
+          -18.43
+        ],
+        [
+          -14.24,
+          -18.84
+        ],
+        [
+          -14.64,
+          -19.34
+        ],
+        [
+          -14.94,
+          -19.89
+        ],
+        [
+          -15.13,
+          -20.52
+        ],
+        [
+          -15.19,
+          -21.15
+        ],
+        [
+          -15.13,
+          -21.79
+        ],
+        [
+          -14.94,
+          -22.41
+        ],
+        [
+          -14.64,
+          -22.97
+        ],
+        [
+          -14.24,
+          -23.47
+        ],
+        [
+          -13.75,
+          -23.87
+        ],
+        [
+          -13.18,
+          -24.18
+        ],
+        [
+          -12.58,
+          -24.36
+        ],
+        [
+          -11.94,
+          -24.42
+        ],
+        [
+          -11.3,
+          -24.36
+        ],
+        [
+          -10.69,
+          -24.18
+        ],
+        [
+          -10.12,
+          -23.87
+        ],
+        [
+          -9.64,
+          -23.47
+        ],
+        [
+          -9.23,
+          -22.97
+        ],
+        [
+          -8.93,
+          -22.41
+        ],
+        [
+          -8.75,
+          -21.79
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-blue-freethrow--1",
+      "name": "court bb blue freethrow 1",
+      "kind": "court_circle",
+      "color": "#0284c7",
+      "polygonM": [
+        [
+          -9.22,
+          -35.62
+        ],
+        [
+          -9.28,
+          -35.09
+        ],
+        [
+          -9.43,
+          -34.58
+        ],
+        [
+          -9.68,
+          -34.11
+        ],
+        [
+          -10.02,
+          -33.7
+        ],
+        [
+          -10.43,
+          -33.35
+        ],
+        [
+          -10.89,
+          -33.11
+        ],
+        [
+          -11.4,
+          -32.95
+        ],
+        [
+          -11.94,
+          -32.9
+        ],
+        [
+          -12.47,
+          -32.95
+        ],
+        [
+          -12.98,
+          -33.11
+        ],
+        [
+          -13.44,
+          -33.35
+        ],
+        [
+          -13.86,
+          -33.7
+        ],
+        [
+          -14.19,
+          -34.11
+        ],
+        [
+          -14.44,
+          -34.58
+        ],
+        [
+          -14.59,
+          -35.09
+        ],
+        [
+          -14.65,
+          -35.62
+        ],
+        [
+          -14.59,
+          -36.16
+        ],
+        [
+          -14.44,
+          -36.67
+        ],
+        [
+          -14.19,
+          -37.14
+        ],
+        [
+          -13.86,
+          -37.55
+        ],
+        [
+          -13.44,
+          -37.89
+        ],
+        [
+          -12.98,
+          -38.14
+        ],
+        [
+          -12.47,
+          -38.29
+        ],
+        [
+          -11.94,
+          -38.35
+        ],
+        [
+          -11.4,
+          -38.29
+        ],
+        [
+          -10.89,
+          -38.14
+        ],
+        [
+          -10.43,
+          -37.89
+        ],
+        [
+          -10.02,
+          -37.55
+        ],
+        [
+          -9.68,
+          -37.14
+        ],
+        [
+          -9.43,
+          -36.67
+        ],
+        [
+          -9.28,
+          -36.16
+        ]
+      ]
+    },
+    {
+      "id": "court-bb-blue-freethrow-1",
+      "name": "court bb blue freethrow 1",
+      "kind": "court_circle",
+      "color": "#0284c7",
+      "polygonM": [
+        [
+          -9.22,
+          -6.68
+        ],
+        [
+          -9.28,
+          -6.14
+        ],
+        [
+          -9.43,
+          -5.63
+        ],
+        [
+          -9.68,
+          -5.17
+        ],
+        [
+          -10.02,
+          -4.75
+        ],
+        [
+          -10.43,
+          -4.41
+        ],
+        [
+          -10.89,
+          -4.16
+        ],
+        [
+          -11.4,
+          -4.01
+        ],
+        [
+          -11.94,
+          -3.95
+        ],
+        [
+          -12.47,
+          -4.01
+        ],
+        [
+          -12.98,
+          -4.16
+        ],
+        [
+          -13.44,
+          -4.41
+        ],
+        [
+          -13.86,
+          -4.75
+        ],
+        [
+          -14.19,
+          -5.17
+        ],
+        [
+          -14.44,
+          -5.63
+        ],
+        [
+          -14.59,
+          -6.14
+        ],
+        [
+          -14.65,
+          -6.68
+        ],
+        [
+          -14.59,
+          -7.21
+        ],
+        [
+          -14.44,
+          -7.73
+        ],
+        [
+          -14.19,
+          -8.19
+        ],
+        [
+          -13.86,
+          -8.61
+        ],
+        [
+          -13.44,
+          -8.95
+        ],
+        [
+          -12.98,
+          -9.2
+        ],
+        [
+          -12.47,
+          -9.35
+        ],
+        [
+          -11.94,
+          -9.41
+        ],
+        [
+          -11.4,
+          -9.35
+        ],
+        [
+          -10.89,
+          -9.2
+        ],
+        [
+          -10.43,
+          -8.95
+        ],
+        [
+          -10.02,
+          -8.61
+        ],
+        [
+          -9.68,
+          -8.19
+        ],
+        [
+          -9.43,
+          -7.73
+        ],
+        [
+          -9.28,
+          -7.21
+        ]
+      ]
+    },
+    {
+      "id": "court-volleyball-surface",
+      "name": "court volleyball surface",
+      "kind": "volleyball_court",
+      "color": "#94a3b8",
+      "polygonM": [
+        [
+          -41.23,
+          -46.75
+        ],
+        [
+          -23.87,
+          -46.75
+        ],
+        [
+          -23.87,
+          -24.49
+        ],
+        [
+          -41.23,
+          -24.49
+        ]
+      ]
+    },
+    {
+      "id": "plaza-student-square",
+      "name": "plaza student square",
+      "kind": "plaza_pavement",
+      "color": "#ded8ce",
+      "polygonM": [
+        [
+          -32.55,
+          -22.26
+        ],
+        [
+          10.85,
+          -22.26
+        ],
+        [
+          16.28,
+          22.26
+        ],
+        [
+          -21.7,
+          22.26
+        ],
+        [
+          -32.55,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "plaza-admin-forecourt",
+      "name": "plaza admin forecourt",
+      "kind": "plaza_pavement",
+      "color": "#e5e0d8",
+      "polygonM": [
+        [
+          -65.1,
+          -11.13
+        ],
+        [
+          -19.53,
+          -11.13
+        ],
+        [
+          -19.53,
+          0
+        ],
+        [
+          -65.1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "lawn-admin-roundabout",
+      "name": "lawn admin roundabout",
+      "kind": "manicured_lawn",
+      "color": "#16a34a",
+      "polygonM": [
+        [
+          -41.77,
+          -6.68
+        ],
+        [
+          -41.85,
+          -5.93
+        ],
+        [
+          -42.07,
+          -5.22
+        ],
+        [
+          -42.41,
+          -4.55
+        ],
+        [
+          -42.89,
+          -3.97
+        ],
+        [
+          -43.47,
+          -3.51
+        ],
+        [
+          -44.12,
+          -3.15
+        ],
+        [
+          -44.83,
+          -2.94
+        ],
+        [
+          -45.57,
+          -2.86
+        ],
+        [
+          -46.31,
+          -2.94
+        ],
+        [
+          -47.03,
+          -3.15
+        ],
+        [
+          -47.68,
+          -3.51
+        ],
+        [
+          -48.25,
+          -3.97
+        ],
+        [
+          -48.73,
+          -4.55
+        ],
+        [
+          -49.08,
+          -5.22
+        ],
+        [
+          -49.29,
+          -5.93
+        ],
+        [
+          -49.37,
+          -6.68
+        ],
+        [
+          -49.29,
+          -7.43
+        ],
+        [
+          -49.08,
+          -8.14
+        ],
+        [
+          -48.73,
+          -8.81
+        ],
+        [
+          -48.25,
+          -9.38
+        ],
+        [
+          -47.68,
+          -9.85
+        ],
+        [
+          -47.03,
+          -10.21
+        ],
+        [
+          -46.31,
+          -10.42
+        ],
+        [
+          -45.57,
+          -10.5
+        ],
+        [
+          -44.83,
+          -10.42
+        ],
+        [
+          -44.12,
+          -10.21
+        ],
+        [
+          -43.47,
+          -9.85
+        ],
+        [
+          -42.89,
+          -9.38
+        ],
+        [
+          -42.41,
+          -8.81
+        ],
+        [
+          -42.07,
+          -8.14
+        ],
+        [
+          -41.85,
+          -7.43
+        ]
+      ]
+    },
+    {
+      "id": "statue-st-joseph-pedestal",
+      "name": "statue st joseph pedestal",
+      "kind": "architectural_monument",
+      "color": "#ffffff",
+      "polygonM": [
+        [
+          -44.7,
+          -6.68
+        ],
+        [
+          -44.73,
+          -6.51
+        ],
+        [
+          -44.77,
+          -6.35
+        ],
+        [
+          -44.85,
+          -6.19
+        ],
+        [
+          -44.95,
+          -6.07
+        ],
+        [
+          -45.1,
+          -5.96
+        ],
+        [
+          -45.24,
+          -5.88
+        ],
+        [
+          -45.4,
+          -5.82
+        ],
+        [
+          -45.57,
+          -5.81
+        ],
+        [
+          -45.75,
+          -5.82
+        ],
+        [
+          -45.91,
+          -5.88
+        ],
+        [
+          -46.05,
+          -5.96
+        ],
+        [
+          -46.19,
+          -6.07
+        ],
+        [
+          -46.3,
+          -6.19
+        ],
+        [
+          -46.38,
+          -6.35
+        ],
+        [
+          -46.42,
+          -6.51
+        ],
+        [
+          -46.44,
+          -6.68
+        ],
+        [
+          -46.42,
+          -6.85
+        ],
+        [
+          -46.38,
+          -7.01
+        ],
+        [
+          -46.3,
+          -7.17
+        ],
+        [
+          -46.19,
+          -7.29
+        ],
+        [
+          -46.05,
+          -7.4
+        ],
+        [
+          -45.91,
+          -7.48
+        ],
+        [
+          -45.75,
+          -7.54
+        ],
+        [
+          -45.57,
+          -7.55
+        ],
+        [
+          -45.4,
+          -7.54
+        ],
+        [
+          -45.24,
+          -7.48
+        ],
+        [
+          -45.1,
+          -7.4
+        ],
+        [
+          -44.95,
+          -7.29
+        ],
+        [
+          -44.85,
+          -7.17
+        ],
+        [
+          -44.77,
+          -7.01
+        ],
+        [
+          -44.73,
+          -6.85
+        ]
+      ]
+    },
+    {
+      "id": "plaza-ab3-entrance",
+      "name": "plaza ab3 entrance",
+      "kind": "plaza_pavement",
+      "color": "#cbd5e1",
+      "polygonM": [
+        [
+          19.53,
+          -50.09
+        ],
+        [
+          84.63,
+          -50.09
+        ],
+        [
+          84.63,
+          -42.3
+        ],
+        [
+          19.53,
+          -42.3
+        ]
+      ]
+    },
+    {
+      "id": "plaza-chapel-steps",
+      "name": "plaza chapel steps",
+      "kind": "plaza_pavement",
+      "color": "#ded8ce",
+      "polygonM": [
+        [
+          7.05,
+          33.4
+        ],
+        [
+          6.98,
+          34.14
+        ],
+        [
+          6.76,
+          34.85
+        ],
+        [
+          6.41,
+          35.52
+        ],
+        [
+          5.94,
+          36.1
+        ],
+        [
+          5.36,
+          36.57
+        ],
+        [
+          4.71,
+          36.92
+        ],
+        [
+          3.99,
+          37.14
+        ],
+        [
+          3.26,
+          37.21
+        ],
+        [
+          2.52,
+          37.14
+        ],
+        [
+          1.8,
+          36.92
+        ],
+        [
+          1.15,
+          36.57
+        ],
+        [
+          0.58,
+          36.1
+        ],
+        [
+          0.1,
+          35.52
+        ],
+        [
+          -0.25,
+          34.85
+        ],
+        [
+          -0.47,
+          34.14
+        ],
+        [
+          -0.54,
+          33.4
+        ],
+        [
+          -0.47,
+          32.65
+        ],
+        [
+          -0.25,
+          31.94
+        ],
+        [
+          0.1,
+          31.27
+        ],
+        [
+          0.58,
+          30.69
+        ],
+        [
+          1.15,
+          30.22
+        ],
+        [
+          1.8,
+          29.87
+        ],
+        [
+          2.52,
+          29.66
+        ],
+        [
+          3.26,
+          29.58
+        ],
+        [
+          3.99,
+          29.66
+        ],
+        [
+          4.71,
+          29.87
+        ],
+        [
+          5.36,
+          30.22
+        ],
+        [
+          5.94,
+          30.69
+        ],
+        [
+          6.41,
+          31.27
+        ],
+        [
+          6.76,
+          31.94
+        ],
+        [
+          6.98,
+          32.65
+        ]
+      ]
+    },
+    {
+      "id": "plaza-main-gate",
+      "name": "plaza main gate",
+      "kind": "plaza_pavement",
+      "color": "#475569",
+      "polygonM": [
+        [
+          -200.74,
+          -22.26
+        ],
+        [
+          -162.76,
+          -22.26
+        ],
+        [
+          -162.76,
+          11.13
+        ],
+        [
+          -200.74,
+          11.13
+        ]
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          278.86,
+          -27.83
+        ],
+        [
+          278.48,
+          -23.24
+        ],
+        [
+          277.36,
+          -18.71
+        ],
+        [
+          275.5,
+          -14.26
+        ],
+        [
+          272.91,
+          -9.94
+        ],
+        [
+          269.64,
+          -5.79
+        ],
+        [
+          265.7,
+          -1.86
+        ],
+        [
+          261.13,
+          1.83
+        ],
+        [
+          255.98,
+          5.23
+        ],
+        [
+          250.3,
+          8.32
+        ],
+        [
+          244.14,
+          11.04
+        ],
+        [
+          237.56,
+          13.4
+        ],
+        [
+          230.63,
+          15.36
+        ],
+        [
+          223.41,
+          16.91
+        ],
+        [
+          215.98,
+          18.02
+        ],
+        [
+          208.4,
+          18.7
+        ],
+        [
+          200.74,
+          18.92
+        ],
+        [
+          193.08,
+          18.7
+        ],
+        [
+          185.49,
+          18.02
+        ],
+        [
+          178.06,
+          16.91
+        ],
+        [
+          170.84,
+          15.36
+        ],
+        [
+          163.91,
+          13.4
+        ],
+        [
+          157.33,
+          11.04
+        ],
+        [
+          151.17,
+          8.32
+        ],
+        [
+          145.5,
+          5.23
+        ],
+        [
+          140.34,
+          1.83
+        ],
+        [
+          135.77,
+          -1.86
+        ],
+        [
+          131.83,
+          -5.79
+        ],
+        [
+          128.56,
+          -9.94
+        ],
+        [
+          125.98,
+          -14.26
+        ],
+        [
+          124.11,
+          -18.71
+        ],
+        [
+          122.99,
+          -23.24
+        ],
+        [
+          122.61,
+          -27.83
+        ],
+        [
+          122.99,
+          -32.42
+        ],
+        [
+          124.11,
+          -36.95
+        ],
+        [
+          125.98,
+          -41.4
+        ],
+        [
+          128.56,
+          -45.72
+        ],
+        [
+          131.83,
+          -49.87
+        ],
+        [
+          135.77,
+          -53.8
+        ],
+        [
+          140.34,
+          -57.49
+        ],
+        [
+          145.5,
+          -60.89
+        ],
+        [
+          151.17,
+          -63.98
+        ],
+        [
+          157.33,
+          -66.7
+        ],
+        [
+          163.91,
+          -69.06
+        ],
+        [
+          170.84,
+          -71.02
+        ],
+        [
+          178.06,
+          -72.57
+        ],
+        [
+          185.49,
+          -73.68
+        ],
+        [
+          193.08,
+          -74.36
+        ],
+        [
+          200.74,
+          -74.58
+        ],
+        [
+          208.4,
+          -74.36
+        ],
+        [
+          215.98,
+          -73.68
+        ],
+        [
+          223.41,
+          -72.57
+        ],
+        [
+          230.63,
+          -71.02
+        ],
+        [
+          237.56,
+          -69.06
+        ],
+        [
+          244.14,
+          -66.7
+        ],
+        [
+          250.3,
+          -63.98
+        ],
+        [
+          255.98,
+          -60.89
+        ],
+        [
+          261.13,
+          -57.49
+        ],
+        [
+          265.7,
+          -53.8
+        ],
+        [
+          269.64,
+          -49.87
+        ],
+        [
+          272.91,
+          -45.72
+        ],
+        [
+          275.5,
+          -41.4
+        ],
+        [
+          277.36,
+          -36.95
+        ],
+        [
+          278.48,
+          -32.42
+        ],
+        [
+          278.86,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          282.47,
+          -27.83
+        ],
+        [
+          282.08,
+          -22.89
+        ],
+        [
+          280.91,
+          -17.99
+        ],
+        [
+          278.96,
+          -13.18
+        ],
+        [
+          276.26,
+          -8.52
+        ],
+        [
+          272.83,
+          -4.04
+        ],
+        [
+          268.7,
+          0.21
+        ],
+        [
+          263.92,
+          4.19
+        ],
+        [
+          258.54,
+          7.86
+        ],
+        [
+          252.59,
+          11.18
+        ],
+        [
+          246.15,
+          14.13
+        ],
+        [
+          239.27,
+          16.68
+        ],
+        [
+          232.02,
+          18.79
+        ],
+        [
+          224.47,
+          20.46
+        ],
+        [
+          216.69,
+          21.66
+        ],
+        [
+          208.74,
+          22.4
+        ],
+        [
+          200.74,
+          22.63
+        ],
+        [
+          192.73,
+          22.4
+        ],
+        [
+          184.79,
+          21.66
+        ],
+        [
+          177.01,
+          20.46
+        ],
+        [
+          169.45,
+          18.79
+        ],
+        [
+          162.21,
+          16.68
+        ],
+        [
+          155.33,
+          14.13
+        ],
+        [
+          148.88,
+          11.18
+        ],
+        [
+          142.93,
+          7.86
+        ],
+        [
+          137.55,
+          4.19
+        ],
+        [
+          132.77,
+          0.21
+        ],
+        [
+          128.64,
+          -4.04
+        ],
+        [
+          125.22,
+          -8.52
+        ],
+        [
+          122.51,
+          -13.18
+        ],
+        [
+          120.56,
+          -17.99
+        ],
+        [
+          119.39,
+          -22.89
+        ],
+        [
+          119,
+          -27.83
+        ],
+        [
+          119.39,
+          -32.77
+        ],
+        [
+          120.56,
+          -37.67
+        ],
+        [
+          122.51,
+          -42.48
+        ],
+        [
+          125.22,
+          -47.14
+        ],
+        [
+          128.64,
+          -51.62
+        ],
+        [
+          132.77,
+          -55.87
+        ],
+        [
+          137.55,
+          -59.85
+        ],
+        [
+          142.93,
+          -63.52
+        ],
+        [
+          148.88,
+          -66.84
+        ],
+        [
+          155.33,
+          -69.79
+        ],
+        [
+          162.21,
+          -72.34
+        ],
+        [
+          169.45,
+          -74.45
+        ],
+        [
+          177.01,
+          -76.12
+        ],
+        [
+          184.79,
+          -77.32
+        ],
+        [
+          192.73,
+          -78.06
+        ],
+        [
+          200.74,
+          -78.29
+        ],
+        [
+          208.74,
+          -78.06
+        ],
+        [
+          216.69,
+          -77.32
+        ],
+        [
+          224.47,
+          -76.12
+        ],
+        [
+          232.02,
+          -74.45
+        ],
+        [
+          239.27,
+          -72.34
+        ],
+        [
+          246.15,
+          -69.79
+        ],
+        [
+          252.59,
+          -66.84
+        ],
+        [
+          258.54,
+          -63.52
+        ],
+        [
+          263.92,
+          -59.85
+        ],
+        [
+          268.7,
+          -55.87
+        ],
+        [
+          272.83,
+          -51.62
+        ],
+        [
+          276.26,
+          -47.14
+        ],
+        [
+          278.96,
+          -42.48
+        ],
+        [
+          280.91,
+          -37.67
+        ],
+        [
+          282.08,
+          -32.77
+        ],
+        [
+          282.47,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          286.1,
+          -27.83
+        ],
+        [
+          285.68,
+          -22.52
+        ],
+        [
+          284.46,
+          -17.27
+        ],
+        [
+          282.42,
+          -12.1
+        ],
+        [
+          279.6,
+          -7.1
+        ],
+        [
+          276.02,
+          -2.29
+        ],
+        [
+          271.71,
+          2.27
+        ],
+        [
+          266.72,
+          6.53
+        ],
+        [
+          261.1,
+          10.48
+        ],
+        [
+          254.89,
+          14.05
+        ],
+        [
+          248.15,
+          17.21
+        ],
+        [
+          240.97,
+          19.95
+        ],
+        [
+          233.4,
+          22.22
+        ],
+        [
+          225.52,
+          24.01
+        ],
+        [
+          217.39,
+          25.3
+        ],
+        [
+          209.1,
+          26.08
+        ],
+        [
+          200.74,
+          26.35
+        ],
+        [
+          192.37,
+          26.08
+        ],
+        [
+          184.08,
+          25.3
+        ],
+        [
+          175.95,
+          24.01
+        ],
+        [
+          168.08,
+          22.22
+        ],
+        [
+          160.5,
+          19.95
+        ],
+        [
+          153.32,
+          17.21
+        ],
+        [
+          146.58,
+          14.05
+        ],
+        [
+          140.37,
+          10.48
+        ],
+        [
+          134.75,
+          6.53
+        ],
+        [
+          129.76,
+          2.27
+        ],
+        [
+          125.45,
+          -2.29
+        ],
+        [
+          121.87,
+          -7.1
+        ],
+        [
+          119.05,
+          -12.1
+        ],
+        [
+          117.01,
+          -17.27
+        ],
+        [
+          115.79,
+          -22.52
+        ],
+        [
+          115.37,
+          -27.83
+        ],
+        [
+          115.79,
+          -33.14
+        ],
+        [
+          117.01,
+          -38.39
+        ],
+        [
+          119.05,
+          -43.56
+        ],
+        [
+          121.87,
+          -48.56
+        ],
+        [
+          125.45,
+          -53.37
+        ],
+        [
+          129.76,
+          -57.93
+        ],
+        [
+          134.75,
+          -62.19
+        ],
+        [
+          140.37,
+          -66.14
+        ],
+        [
+          146.58,
+          -69.71
+        ],
+        [
+          153.32,
+          -72.87
+        ],
+        [
+          160.5,
+          -75.61
+        ],
+        [
+          168.08,
+          -77.88
+        ],
+        [
+          175.95,
+          -79.67
+        ],
+        [
+          184.08,
+          -80.96
+        ],
+        [
+          192.37,
+          -81.74
+        ],
+        [
+          200.74,
+          -82.01
+        ],
+        [
+          209.1,
+          -81.74
+        ],
+        [
+          217.39,
+          -80.96
+        ],
+        [
+          225.52,
+          -79.67
+        ],
+        [
+          233.4,
+          -77.88
+        ],
+        [
+          240.97,
+          -75.61
+        ],
+        [
+          248.15,
+          -72.87
+        ],
+        [
+          254.89,
+          -69.71
+        ],
+        [
+          261.1,
+          -66.14
+        ],
+        [
+          266.72,
+          -62.19
+        ],
+        [
+          271.71,
+          -57.93
+        ],
+        [
+          276.02,
+          -53.37
+        ],
+        [
+          279.6,
+          -48.56
+        ],
+        [
+          282.42,
+          -43.56
+        ],
+        [
+          284.46,
+          -38.39
+        ],
+        [
+          285.68,
+          -33.14
+        ],
+        [
+          286.1,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          289.71,
+          -27.83
+        ],
+        [
+          289.29,
+          -22.15
+        ],
+        [
+          288,
+          -16.54
+        ],
+        [
+          285.88,
+          -11.03
+        ],
+        [
+          282.94,
+          -5.68
+        ],
+        [
+          279.21,
+          -0.55
+        ],
+        [
+          274.72,
+          4.33
+        ],
+        [
+          269.52,
+          8.89
+        ],
+        [
+          263.65,
+          13.1
+        ],
+        [
+          257.18,
+          16.92
+        ],
+        [
+          250.17,
+          20.3
+        ],
+        [
+          242.67,
+          23.22
+        ],
+        [
+          234.78,
+          25.65
+        ],
+        [
+          226.56,
+          27.56
+        ],
+        [
+          218.1,
+          28.94
+        ],
+        [
+          209.46,
+          29.78
+        ],
+        [
+          200.74,
+          30.06
+        ],
+        [
+          192.01,
+          29.78
+        ],
+        [
+          183.37,
+          28.94
+        ],
+        [
+          174.91,
+          27.56
+        ],
+        [
+          166.69,
+          25.65
+        ],
+        [
+          158.8,
+          23.22
+        ],
+        [
+          151.3,
+          20.3
+        ],
+        [
+          144.29,
+          16.92
+        ],
+        [
+          137.82,
+          13.1
+        ],
+        [
+          131.95,
+          8.89
+        ],
+        [
+          126.76,
+          4.33
+        ],
+        [
+          122.26,
+          -0.55
+        ],
+        [
+          118.53,
+          -5.68
+        ],
+        [
+          115.59,
+          -11.03
+        ],
+        [
+          113.48,
+          -16.54
+        ],
+        [
+          112.18,
+          -22.15
+        ],
+        [
+          111.76,
+          -27.83
+        ],
+        [
+          112.18,
+          -33.51
+        ],
+        [
+          113.48,
+          -39.12
+        ],
+        [
+          115.59,
+          -44.63
+        ],
+        [
+          118.53,
+          -49.98
+        ],
+        [
+          122.26,
+          -55.11
+        ],
+        [
+          126.76,
+          -59.99
+        ],
+        [
+          131.95,
+          -64.55
+        ],
+        [
+          137.82,
+          -68.76
+        ],
+        [
+          144.29,
+          -72.58
+        ],
+        [
+          151.3,
+          -75.96
+        ],
+        [
+          158.8,
+          -78.88
+        ],
+        [
+          166.69,
+          -81.31
+        ],
+        [
+          174.91,
+          -83.22
+        ],
+        [
+          183.37,
+          -84.6
+        ],
+        [
+          192.01,
+          -85.44
+        ],
+        [
+          200.74,
+          -85.72
+        ],
+        [
+          209.46,
+          -85.44
+        ],
+        [
+          218.1,
+          -84.6
+        ],
+        [
+          226.56,
+          -83.22
+        ],
+        [
+          234.78,
+          -81.31
+        ],
+        [
+          242.67,
+          -78.88
+        ],
+        [
+          250.17,
+          -75.96
+        ],
+        [
+          257.18,
+          -72.58
+        ],
+        [
+          263.65,
+          -68.76
+        ],
+        [
+          269.52,
+          -64.55
+        ],
+        [
+          274.72,
+          -59.99
+        ],
+        [
+          279.21,
+          -55.11
+        ],
+        [
+          282.94,
+          -49.98
+        ],
+        [
+          285.88,
+          -44.63
+        ],
+        [
+          288,
+          -39.12
+        ],
+        [
+          289.29,
+          -33.51
+        ],
+        [
+          289.71,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          293.32,
+          -27.83
+        ],
+        [
+          292.88,
+          -21.8
+        ],
+        [
+          291.54,
+          -15.82
+        ],
+        [
+          289.34,
+          -9.95
+        ],
+        [
+          286.28,
+          -4.25
+        ],
+        [
+          282.4,
+          1.2
+        ],
+        [
+          277.72,
+          6.39
+        ],
+        [
+          272.31,
+          11.24
+        ],
+        [
+          266.21,
+          15.73
+        ],
+        [
+          259.47,
+          19.78
+        ],
+        [
+          252.18,
+          23.39
+        ],
+        [
+          244.39,
+          26.49
+        ],
+        [
+          236.17,
+          29.08
+        ],
+        [
+          227.61,
+          31.11
+        ],
+        [
+          218.8,
+          32.58
+        ],
+        [
+          209.81,
+          33.47
+        ],
+        [
+          200.74,
+          33.76
+        ],
+        [
+          191.66,
+          33.47
+        ],
+        [
+          182.67,
+          32.58
+        ],
+        [
+          173.86,
+          31.11
+        ],
+        [
+          165.3,
+          29.08
+        ],
+        [
+          157.08,
+          26.49
+        ],
+        [
+          149.29,
+          23.39
+        ],
+        [
+          142,
+          19.78
+        ],
+        [
+          135.26,
+          15.73
+        ],
+        [
+          129.17,
+          11.24
+        ],
+        [
+          123.75,
+          6.39
+        ],
+        [
+          119.07,
+          1.2
+        ],
+        [
+          115.19,
+          -4.25
+        ],
+        [
+          112.13,
+          -9.95
+        ],
+        [
+          109.93,
+          -15.82
+        ],
+        [
+          108.59,
+          -21.8
+        ],
+        [
+          108.15,
+          -27.83
+        ],
+        [
+          108.59,
+          -33.86
+        ],
+        [
+          109.93,
+          -39.84
+        ],
+        [
+          112.13,
+          -45.71
+        ],
+        [
+          115.19,
+          -51.41
+        ],
+        [
+          119.07,
+          -56.86
+        ],
+        [
+          123.75,
+          -62.05
+        ],
+        [
+          129.17,
+          -66.9
+        ],
+        [
+          135.26,
+          -71.39
+        ],
+        [
+          142,
+          -75.44
+        ],
+        [
+          149.29,
+          -79.05
+        ],
+        [
+          157.08,
+          -82.15
+        ],
+        [
+          165.3,
+          -84.74
+        ],
+        [
+          173.86,
+          -86.77
+        ],
+        [
+          182.67,
+          -88.24
+        ],
+        [
+          191.66,
+          -89.13
+        ],
+        [
+          200.74,
+          -89.42
+        ],
+        [
+          209.81,
+          -89.13
+        ],
+        [
+          218.8,
+          -88.24
+        ],
+        [
+          227.61,
+          -86.77
+        ],
+        [
+          236.17,
+          -84.74
+        ],
+        [
+          244.39,
+          -82.15
+        ],
+        [
+          252.18,
+          -79.05
+        ],
+        [
+          259.47,
+          -75.44
+        ],
+        [
+          266.21,
+          -71.39
+        ],
+        [
+          272.31,
+          -66.9
+        ],
+        [
+          277.72,
+          -62.05
+        ],
+        [
+          282.4,
+          -56.86
+        ],
+        [
+          286.28,
+          -51.41
+        ],
+        [
+          289.34,
+          -45.71
+        ],
+        [
+          291.54,
+          -39.84
+        ],
+        [
+          292.88,
+          -33.86
+        ],
+        [
+          293.32,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          296.95,
+          -27.83
+        ],
+        [
+          296.48,
+          -21.43
+        ],
+        [
+          295.09,
+          -15.08
+        ],
+        [
+          292.8,
+          -8.87
+        ],
+        [
+          289.62,
+          -2.84
+        ],
+        [
+          285.59,
+          2.96
+        ],
+        [
+          280.73,
+          8.45
+        ],
+        [
+          275.11,
+          13.6
+        ],
+        [
+          268.77,
+          18.35
+        ],
+        [
+          261.77,
+          22.65
+        ],
+        [
+          254.19,
+          26.47
+        ],
+        [
+          246.09,
+          29.77
+        ],
+        [
+          237.55,
+          32.51
+        ],
+        [
+          228.67,
+          34.67
+        ],
+        [
+          219.51,
+          36.22
+        ],
+        [
+          210.16,
+          37.16
+        ],
+        [
+          200.74,
+          37.48
+        ],
+        [
+          191.31,
+          37.16
+        ],
+        [
+          181.96,
+          36.22
+        ],
+        [
+          172.81,
+          34.67
+        ],
+        [
+          163.92,
+          32.51
+        ],
+        [
+          155.38,
+          29.77
+        ],
+        [
+          147.29,
+          26.47
+        ],
+        [
+          139.7,
+          22.65
+        ],
+        [
+          132.7,
+          18.35
+        ],
+        [
+          126.37,
+          13.6
+        ],
+        [
+          120.75,
+          8.45
+        ],
+        [
+          115.88,
+          2.96
+        ],
+        [
+          111.85,
+          -2.84
+        ],
+        [
+          108.67,
+          -8.87
+        ],
+        [
+          106.38,
+          -15.08
+        ],
+        [
+          104.99,
+          -21.43
+        ],
+        [
+          104.52,
+          -27.83
+        ],
+        [
+          104.99,
+          -34.23
+        ],
+        [
+          106.38,
+          -40.58
+        ],
+        [
+          108.67,
+          -46.79
+        ],
+        [
+          111.85,
+          -52.82
+        ],
+        [
+          115.88,
+          -58.62
+        ],
+        [
+          120.75,
+          -64.11
+        ],
+        [
+          126.37,
+          -69.26
+        ],
+        [
+          132.7,
+          -74.01
+        ],
+        [
+          139.7,
+          -78.31
+        ],
+        [
+          147.29,
+          -82.13
+        ],
+        [
+          155.38,
+          -85.43
+        ],
+        [
+          163.92,
+          -88.17
+        ],
+        [
+          172.81,
+          -90.33
+        ],
+        [
+          181.96,
+          -91.88
+        ],
+        [
+          191.31,
+          -92.82
+        ],
+        [
+          200.74,
+          -93.14
+        ],
+        [
+          210.16,
+          -92.82
+        ],
+        [
+          219.51,
+          -91.88
+        ],
+        [
+          228.67,
+          -90.33
+        ],
+        [
+          237.55,
+          -88.17
+        ],
+        [
+          246.09,
+          -85.43
+        ],
+        [
+          254.19,
+          -82.13
+        ],
+        [
+          261.77,
+          -78.31
+        ],
+        [
+          268.77,
+          -74.01
+        ],
+        [
+          275.11,
+          -69.26
+        ],
+        [
+          280.73,
+          -64.11
+        ],
+        [
+          285.59,
+          -58.62
+        ],
+        [
+          289.62,
+          -52.82
+        ],
+        [
+          292.8,
+          -46.79
+        ],
+        [
+          295.09,
+          -40.58
+        ],
+        [
+          296.48,
+          -34.23
+        ],
+        [
+          296.95,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.2,
+      "pointsM": [
+        [
+          300.56,
+          -27.83
+        ],
+        [
+          300.08,
+          -21.06
+        ],
+        [
+          298.64,
+          -14.36
+        ],
+        [
+          296.26,
+          -7.79
+        ],
+        [
+          292.97,
+          -1.41
+        ],
+        [
+          288.78,
+          4.71
+        ],
+        [
+          283.74,
+          10.52
+        ],
+        [
+          277.91,
+          15.95
+        ],
+        [
+          271.32,
+          20.97
+        ],
+        [
+          264.06,
+          25.53
+        ],
+        [
+          256.19,
+          29.56
+        ],
+        [
+          247.79,
+          33.04
+        ],
+        [
+          238.94,
+          35.93
+        ],
+        [
+          229.72,
+          38.22
+        ],
+        [
+          220.21,
+          39.86
+        ],
+        [
+          210.52,
+          40.85
+        ],
+        [
+          200.74,
+          41.19
+        ],
+        [
+          190.95,
+          40.85
+        ],
+        [
+          181.26,
+          39.86
+        ],
+        [
+          171.75,
+          38.22
+        ],
+        [
+          162.53,
+          35.93
+        ],
+        [
+          153.68,
+          33.04
+        ],
+        [
+          145.28,
+          29.56
+        ],
+        [
+          137.41,
+          25.53
+        ],
+        [
+          130.15,
+          20.97
+        ],
+        [
+          123.57,
+          15.95
+        ],
+        [
+          117.73,
+          10.52
+        ],
+        [
+          112.69,
+          4.71
+        ],
+        [
+          108.51,
+          -1.41
+        ],
+        [
+          105.21,
+          -7.79
+        ],
+        [
+          102.83,
+          -14.36
+        ],
+        [
+          101.39,
+          -21.06
+        ],
+        [
+          100.91,
+          -27.83
+        ],
+        [
+          101.39,
+          -34.6
+        ],
+        [
+          102.83,
+          -41.3
+        ],
+        [
+          105.21,
+          -47.87
+        ],
+        [
+          108.51,
+          -54.25
+        ],
+        [
+          112.69,
+          -60.37
+        ],
+        [
+          117.73,
+          -66.18
+        ],
+        [
+          123.57,
+          -71.61
+        ],
+        [
+          130.15,
+          -76.63
+        ],
+        [
+          137.41,
+          -81.19
+        ],
+        [
+          145.28,
+          -85.22
+        ],
+        [
+          153.68,
+          -88.7
+        ],
+        [
+          162.53,
+          -91.59
+        ],
+        [
+          171.75,
+          -93.88
+        ],
+        [
+          181.26,
+          -95.52
+        ],
+        [
+          190.95,
+          -96.51
+        ],
+        [
+          200.74,
+          -96.85
+        ],
+        [
+          210.52,
+          -96.51
+        ],
+        [
+          220.21,
+          -95.52
+        ],
+        [
+          229.72,
+          -93.88
+        ],
+        [
+          238.94,
+          -91.59
+        ],
+        [
+          247.79,
+          -88.7
+        ],
+        [
+          256.19,
+          -85.22
+        ],
+        [
+          264.06,
+          -81.19
+        ],
+        [
+          271.32,
+          -76.63
+        ],
+        [
+          277.91,
+          -71.61
+        ],
+        [
+          283.74,
+          -66.18
+        ],
+        [
+          288.78,
+          -60.37
+        ],
+        [
+          292.97,
+          -54.25
+        ],
+        [
+          296.26,
+          -47.87
+        ],
+        [
+          298.64,
+          -41.3
+        ],
+        [
+          300.08,
+          -34.6
+        ],
+        [
+          300.56,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.6,
+      "pointsM": [
+        [
+          142.14,
+          -61.23
+        ],
+        [
+          259.33,
+          -61.23
+        ],
+        [
+          259.33,
+          5.57
+        ],
+        [
+          142.14,
+          5.57
+        ],
+        [
+          142.14,
+          -61.23
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.6,
+      "pointsM": [
+        [
+          200.74,
+          -61.23
+        ],
+        [
+          200.74,
+          5.57
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.6,
+      "pointsM": [
+        [
+          209.96,
+          -27.83
+        ],
+        [
+          209.79,
+          -26.02
+        ],
+        [
+          209.25,
+          -24.28
+        ],
+        [
+          208.41,
+          -22.68
+        ],
+        [
+          207.26,
+          -21.27
+        ],
+        [
+          205.86,
+          -20.12
+        ],
+        [
+          204.26,
+          -19.26
+        ],
+        [
+          202.54,
+          -18.74
+        ],
+        [
+          200.74,
+          -18.56
+        ],
+        [
+          198.93,
+          -18.74
+        ],
+        [
+          197.21,
+          -19.26
+        ],
+        [
+          195.61,
+          -20.12
+        ],
+        [
+          194.21,
+          -21.27
+        ],
+        [
+          193.06,
+          -22.68
+        ],
+        [
+          192.22,
+          -24.28
+        ],
+        [
+          191.69,
+          -26.02
+        ],
+        [
+          191.51,
+          -27.83
+        ],
+        [
+          191.69,
+          -29.64
+        ],
+        [
+          192.22,
+          -31.38
+        ],
+        [
+          193.06,
+          -32.98
+        ],
+        [
+          194.21,
+          -34.39
+        ],
+        [
+          195.61,
+          -35.54
+        ],
+        [
+          197.21,
+          -36.4
+        ],
+        [
+          198.93,
+          -36.92
+        ],
+        [
+          200.74,
+          -37.1
+        ],
+        [
+          202.54,
+          -36.92
+        ],
+        [
+          204.26,
+          -36.4
+        ],
+        [
+          205.86,
+          -35.54
+        ],
+        [
+          207.26,
+          -34.39
+        ],
+        [
+          208.41,
+          -32.98
+        ],
+        [
+          209.25,
+          -31.38
+        ],
+        [
+          209.79,
+          -29.64
+        ],
+        [
+          209.96,
+          -27.83
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.6,
+      "pointsM": [
+        [
+          -24.96,
+          -45.64
+        ],
+        [
+          1.09,
+          -45.64
+        ],
+        [
+          1.09,
+          3.34
+        ],
+        [
+          -24.96,
+          3.34
+        ],
+        [
+          -24.96,
+          -45.64
+        ]
+      ]
+    },
+    {
+      "color": "#ffffff",
+      "width": 1.6,
+      "pointsM": [
+        [
+          -24.96,
+          -21.15
+        ],
+        [
+          1.09,
+          -21.15
         ]
       ]
     }
   ],
   "roads": [
     {
-      "osmId": 378248687,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          -43.4,
+          339.6
+        ],
+        [
+          -88.03,
+          370.6
+        ],
+        [
+          -91.44,
+          378.01
+        ],
+        [
+          -85.61,
+          385.58
+        ],
+        [
+          -83.95,
+          394.45
+        ],
+        [
+          -89.78,
+          404.94
+        ],
+        [
+          -168.93,
+          473.03
+        ],
+        [
+          -213.67,
+          513.63
+        ],
+        [
+          -218.91,
+          522.95
+        ],
+        [
+          -195.85,
+          569.85
+        ],
+        [
+          -193.38,
+          574.89
+        ],
+        [
+          -197.37,
+          581.16
+        ],
+        [
+          -206.77,
+          590.61
+        ],
+        [
+          -222.42,
+          600.18
+        ],
+        [
+          -228.14,
+          603.7
+        ],
+        [
+          -236.96,
+          609.09
+        ],
+        [
+          -239.28,
+          618.98
+        ],
+        [
+          -238.12,
+          627.13
+        ],
+        [
+          -246.85,
+          632.95
+        ],
+        [
+          -349.96,
+          699.46
+        ],
+        [
+          -495.74,
+          770.2
+        ],
+        [
+          -492.56,
+          814.12
+        ],
+        [
+          -498.88,
+          844.82
+        ],
+        [
+          -507.7,
+          858.36
+        ],
+        [
+          -510,
+          872.01
+        ],
+        [
+          -511.69,
+          882.08
+        ],
+        [
+          -511.11,
+          911.18
+        ],
+        [
+          -501.88,
+          917.14
+        ],
+        [
+          -471.52,
+          931.55
+        ],
+        [
+          -408.17,
+          964.87
+        ],
+        [
+          -375.57,
+          983.5
+        ],
+        [
+          -364.19,
+          992.15
+        ],
+        [
+          -352.29,
+          1010.8
+        ],
+        [
+          -325.3,
+          1053.72
+        ],
+        [
+          -307.62,
+          1086.75
+        ],
+        [
+          -290.86,
+          1081.08
+        ],
+        [
+          -216.31,
+          1047.28
+        ],
+        [
+          -153.89,
+          1015.43
+        ],
+        [
+          -126.69,
+          1003.75
+        ],
+        [
+          -103.83,
+          1004.26
+        ],
+        [
+          -91.17,
+          1009.81
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -326.33,
@@ -968,10 +6326,46 @@
       ]
     },
     {
-      "osmId": 569604656,
-      "name": "",
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          -407.14,
+          459.85
+        ],
+        [
+          -354.38,
+          436.8
+        ],
+        [
+          -348.25,
+          446.52
+        ],
+        [
+          -325.85,
+          437.99
+        ],
+        [
+          -310.99,
+          431.15
+        ],
+        [
+          -289.12,
+          415.82
+        ],
+        [
+          -100.32,
+          268.31
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
       "highway": "unclassified",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 6,
       "pointsM": [
         [
           -123.07,
@@ -1036,10 +6430,374 @@
       ]
     },
     {
-      "osmId": 1376961165,
-      "name": "",
+      "name": "Solapur-Mangalore Highway",
+      "highway": "trunk",
+      "isPedestrian": false,
+      "width": 5.5,
+      "pointsM": [
+        [
+          -71.24,
+          303.36
+        ],
+        [
+          -43.4,
+          339.6
+        ],
+        [
+          -6.42,
+          381.6
+        ],
+        [
+          0.37,
+          389.33
+        ],
+        [
+          74.96,
+          473.6
+        ],
+        [
+          95.64,
+          496.36
+        ],
+        [
+          138.74,
+          543.8
+        ],
+        [
+          169.93,
+          578.13
+        ],
+        [
+          221.19,
+          636.53
+        ],
+        [
+          227.3,
+          642.98
+        ],
+        [
+          236.21,
+          652.38
+        ],
+        [
+          264.31,
+          679.43
+        ],
+        [
+          275.21,
+          689.83
+        ],
+        [
+          283.49,
+          697.71
+        ],
+        [
+          314.7,
+          727.45
+        ],
+        [
+          334.58,
+          748.34
+        ],
+        [
+          346.94,
+          764.2
+        ],
+        [
+          365.07,
+          791.25
+        ],
+        [
+          383.85,
+          819.87
+        ],
+        [
+          399.23,
+          840.73
+        ],
+        [
+          409.91,
+          850.11
+        ],
+        [
+          411.49,
+          851.3
+        ],
+        [
+          428.55,
+          864.3
+        ],
+        [
+          469.74,
+          892.44
+        ],
+        [
+          487.1,
+          905.52
+        ],
+        [
+          499,
+          914.48
+        ],
+        [
+          546.15,
+          955.99
+        ],
+        [
+          581.49,
+          986.41
+        ],
+        [
+          603.34,
+          1003.1
+        ],
+        [
+          633.8,
+          1021.26
+        ],
+        [
+          681.44,
+          1046.66
+        ],
+        [
+          707.91,
+          1058.35
+        ],
+        [
+          727.52,
+          1063.84
+        ],
+        [
+          763.16,
+          1068.44
+        ],
+        [
+          787.1,
+          1068.07
+        ],
+        [
+          808.7,
+          1066.26
+        ],
+        [
+          833.38,
+          1059.21
+        ],
+        [
+          857.33,
+          1048.62
+        ],
+        [
+          881.82,
+          1032.18
+        ],
+        [
+          907.34,
+          1016.02
+        ],
+        [
+          928.95,
+          1004.93
+        ],
+        [
+          951.1,
+          997.19
+        ],
+        [
+          972.55,
+          993.65
+        ],
+        [
+          997.43,
+          992.62
+        ],
+        [
+          1014.54,
+          994.77
+        ],
+        [
+          1038.96,
+          1001.07
+        ],
+        [
+          1066.33,
+          1012.57
+        ],
+        [
+          1088.8,
+          1026.5
+        ],
+        [
+          1095.66,
+          1030.76
+        ],
+        [
+          1127.09,
+          1056.15
+        ],
+        [
+          1155.68,
+          1080.85
+        ],
+        [
+          1179.34,
+          1110.63
+        ],
+        [
+          1201.02,
+          1142.02
+        ],
+        [
+          1211.78,
+          1146.6
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          535.38,
+          -53.76
+        ],
+        [
+          531.98,
+          -79.73
+        ],
+        [
+          527.82,
+          -88.89
+        ],
+        [
+          521.86,
+          -92.96
+        ],
+        [
+          466.72,
+          -124.78
+        ],
+        [
+          408.99,
+          -160.82
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          408.99,
+          -160.82
+        ],
+        [
+          397.6,
+          -170.7
+        ],
+        [
+          395.48,
+          -171.92
+        ],
+        [
+          392.4,
+          -172.79
+        ],
+        [
+          375.98,
+          -167.01
+        ],
+        [
+          371.08,
+          -167.4
+        ],
+        [
+          367.95,
+          -169.65
+        ],
+        [
+          365.81,
+          -173.02
+        ],
+        [
+          364.23,
+          -177.27
+        ],
+        [
+          364.12,
+          -181.35
+        ],
+        [
+          366.04,
+          -184.51
+        ],
+        [
+          370.24,
+          -186.49
+        ],
+        [
+          380.44,
+          -188.25
+        ],
+        [
+          402.18,
+          -192.06
+        ],
+        [
+          408.26,
+          -193.02
+        ],
+        [
+          413.64,
+          -194.34
+        ],
+        [
+          427.71,
+          -202.24
+        ],
+        [
+          455.41,
+          -225.22
+        ],
+        [
+          460.39,
+          -229
+        ],
+        [
+          465.4,
+          -230.78
+        ],
+        [
+          474.26,
+          -230.88
+        ],
+        [
+          483.14,
+          -230.83
+        ],
+        [
+          506.78,
+          -223.34
+        ],
+        [
+          513.63,
+          -223.01
+        ],
+        [
+          596.58,
+          -240.97
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
       "highway": "tertiary",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 7,
       "pointsM": [
         [
           1141.36,
@@ -1340,10 +7098,10 @@
       ]
     },
     {
-      "osmId": 1376961166,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "tertiary",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 7,
       "pointsM": [
         [
           -244.47,
@@ -1544,10 +7302,10 @@
       ]
     },
     {
-      "osmId": 1376961167,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -345.91,
@@ -1592,10 +7350,102 @@
       ]
     },
     {
-      "osmId": 1381930629,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          408.99,
+          -160.82
+        ],
+        [
+          404.84,
+          -155.88
+        ],
+        [
+          398.22,
+          -148.52
+        ],
+        [
+          393.05,
+          -142.57
+        ],
+        [
+          383.09,
+          -133.12
+        ],
+        [
+          370.76,
+          -121.07
+        ],
+        [
+          361.69,
+          -113.75
+        ],
+        [
+          356.24,
+          -109.12
+        ],
+        [
+          352.56,
+          -105.49
+        ],
+        [
+          350.82,
+          -102.85
+        ],
+        [
+          350.27,
+          -100.17
+        ],
+        [
+          350.95,
+          -97.12
+        ],
+        [
+          353.87,
+          -94.73
+        ],
+        [
+          368.43,
+          -86.72
+        ],
+        [
+          391.14,
+          -73.75
+        ],
+        [
+          415.38,
+          -61.82
+        ],
+        [
+          432.47,
+          -51.93
+        ],
+        [
+          449.55,
+          -41.99
+        ],
+        [
+          467.53,
+          -32.81
+        ],
+        [
+          482.3,
+          -24.02
+        ],
+        [
+          487.35,
+          -21.03
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -276.54,
@@ -1700,10 +7550,10 @@
       ]
     },
     {
-      "osmId": 1383686361,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -120.76,
@@ -1720,10 +7570,46 @@
       ]
     },
     {
-      "osmId": 1384522922,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          -71.24,
+          303.36
+        ],
+        [
+          -252.05,
+          450.13
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          -6.42,
+          381.6
+        ],
+        [
+          -94.55,
+          464.46
+        ],
+        [
+          -174.47,
+          548.54
+        ]
+      ]
+    },
+    {
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           364.23,
@@ -1760,10 +7646,10 @@
       ]
     },
     {
-      "osmId": 1387195496,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           -95.86,
@@ -1784,10 +7670,362 @@
       ]
     },
     {
-      "osmId": 1393453466,
+      "name": "Campus Access Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 6.5,
+      "pointsM": [
+        [
+          376.73,
+          787.12
+        ],
+        [
+          391.08,
+          779.84
+        ],
+        [
+          423.7,
+          772.95
+        ],
+        [
+          429.35,
+          770.89
+        ],
+        [
+          432.16,
+          766.96
+        ],
+        [
+          426.72,
+          737.81
+        ],
+        [
+          425.89,
+          715.69
+        ],
+        [
+          426.13,
+          695.77
+        ],
+        [
+          427.59,
+          691.7
+        ],
+        [
+          439.43,
+          678.14
+        ],
+        [
+          442.26,
+          668.59
+        ],
+        [
+          444.01,
+          643.84
+        ],
+        [
+          447.73,
+          635.66
+        ],
+        [
+          455.97,
+          625.63
+        ],
+        [
+          463.36,
+          610.43
+        ],
+        [
+          471.49,
+          604.28
+        ],
+        [
+          486.4,
+          602.26
+        ],
+        [
+          511.39,
+          604.28
+        ],
+        [
+          521.04,
+          601.9
+        ],
+        [
+          558.37,
+          587.29
+        ],
+        [
+          578.37,
+          582.14
+        ],
+        [
+          625.59,
+          571.06
+        ],
+        [
+          635.37,
+          566.07
+        ],
+        [
+          646.55,
+          554.33
+        ],
+        [
+          671.17,
+          520.28
+        ],
+        [
+          682.86,
+          499.9
+        ],
+        [
+          682.45,
+          479.09
+        ],
+        [
+          675.08,
+          461.97
+        ],
+        [
+          650.58,
+          451.45
+        ],
+        [
+          634.22,
+          444.07
+        ],
+        [
+          626.62,
+          439.9
+        ],
+        [
+          617.51,
+          435.42
+        ],
+        [
+          598.32,
+          430.95
+        ],
+        [
+          552.63,
+          431.67
+        ],
+        [
+          539.99,
+          430.1
+        ],
+        [
+          535.11,
+          428.07
+        ],
+        [
+          526.71,
+          424.57
+        ],
+        [
+          517.69,
+          414.99
+        ],
+        [
+          498.96,
+          393.22
+        ],
+        [
+          481.7,
+          377.96
+        ],
+        [
+          466.42,
+          371.58
+        ],
+        [
+          454.42,
+          368.6
+        ]
+      ]
+    },
+    {
       "name": "Solapur-Mangalore Highway",
       "highway": "trunk",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 5.5,
+      "pointsM": [
+        [
+          1211.78,
+          1146.6
+        ],
+        [
+          1211.12,
+          1134.55
+        ],
+        [
+          1199.81,
+          1113.63
+        ],
+        [
+          1169.94,
+          1075.57
+        ],
+        [
+          1107.02,
+          1024.26
+        ],
+        [
+          1094.32,
+          1016.91
+        ],
+        [
+          1068.38,
+          1001.91
+        ],
+        [
+          1035.91,
+          987.78
+        ],
+        [
+          999.86,
+          981.56
+        ],
+        [
+          966.88,
+          983.41
+        ],
+        [
+          938.45,
+          990.39
+        ],
+        [
+          894.55,
+          1011.78
+        ],
+        [
+          853.6,
+          1039.84
+        ],
+        [
+          830.19,
+          1051.55
+        ],
+        [
+          807.6,
+          1056.46
+        ],
+        [
+          771.87,
+          1058.33
+        ],
+        [
+          741.41,
+          1057.25
+        ],
+        [
+          708.36,
+          1047.58
+        ],
+        [
+          654.92,
+          1020.11
+        ],
+        [
+          638.39,
+          1011.3
+        ],
+        [
+          599.31,
+          985.66
+        ],
+        [
+          566.12,
+          957.93
+        ],
+        [
+          538.99,
+          933.75
+        ],
+        [
+          509.55,
+          907.58
+        ],
+        [
+          490.5,
+          892.98
+        ],
+        [
+          469.42,
+          878.7
+        ],
+        [
+          456.64,
+          870.05
+        ],
+        [
+          428.12,
+          849.44
+        ],
+        [
+          409.08,
+          832.64
+        ],
+        [
+          390.62,
+          808.25
+        ],
+        [
+          376.73,
+          787.12
+        ],
+        [
+          368.75,
+          774.99
+        ],
+        [
+          341.63,
+          738.65
+        ],
+        [
+          309.71,
+          706.02
+        ],
+        [
+          292.71,
+          690.24
+        ],
+        [
+          283.5,
+          681.7
+        ],
+        [
+          266.63,
+          666.02
+        ],
+        [
+          240.13,
+          639.67
+        ],
+        [
+          216.94,
+          610.29
+        ],
+        [
+          150.96,
+          533.27
+        ],
+        [
+          -4.69,
+          361.93
+        ],
+        [
+          -67.85,
+          287.86
+        ]
+      ]
+    },
+    {
+      "name": "Solapur-Mangalore Highway",
+      "highway": "trunk",
+      "isPedestrian": false,
+      "width": 5.5,
       "pointsM": [
         [
           -606.74,
@@ -1924,10 +8162,10 @@
       ]
     },
     {
-      "osmId": 1537925233,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -70.71,
@@ -1960,10 +8198,10 @@
       ]
     },
     {
-      "osmId": 1537925235,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -157.68,
@@ -2004,10 +8242,10 @@
       ]
     },
     {
-      "osmId": 1537942245,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -50.42,
@@ -2032,10 +8270,10 @@
       ]
     },
     {
-      "osmId": 1537942329,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           18.98,
@@ -2088,10 +8326,10 @@
       ]
     },
     {
-      "osmId": 1537950130,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": true,
+      "width": 6.5,
       "pointsM": [
         [
           -28.11,
@@ -2124,10 +8362,10 @@
       ]
     },
     {
-      "osmId": 1537950813,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": true,
+      "width": 6.5,
       "pointsM": [
         [
           -29,
@@ -2160,10 +8398,10 @@
       ]
     },
     {
-      "osmId": 1537956050,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           121.53,
@@ -2176,10 +8414,10 @@
       ]
     },
     {
-      "osmId": 1538919031,
       "name": "Saint Mary's Street",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           140.59,
@@ -2192,10 +8430,10 @@
       ]
     },
     {
-      "osmId": 1538919033,
       "name": "Saint Mary's Street",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           149.56,
@@ -2216,10 +8454,10 @@
       ]
     },
     {
-      "osmId": 1538919034,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -62.75,
@@ -2284,9 +8522,9 @@
       ]
     },
     {
-      "osmId": 1538919036,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "footway",
+      "isPedestrian": true,
       "width": 2.4,
       "pointsM": [
         [
@@ -2300,10 +8538,10 @@
       ]
     },
     {
-      "osmId": 1538919038,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": true,
+      "width": 6.5,
       "pointsM": [
         [
           74.13,
@@ -2332,10 +8570,10 @@
       ]
     },
     {
-      "osmId": 1538919039,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           89.34,
@@ -2364,10 +8602,10 @@
       ]
     },
     {
-      "osmId": 1538919040,
       "name": "Saint Mary's Street",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           162,
@@ -2380,10 +8618,10 @@
       ]
     },
     {
-      "osmId": 1538919041,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -157.68,
@@ -2412,9 +8650,9 @@
       ]
     },
     {
-      "osmId": 1538919042,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "footway",
+      "isPedestrian": true,
       "width": 2.4,
       "pointsM": [
         [
@@ -2428,10 +8666,10 @@
       ]
     },
     {
-      "osmId": 1538919045,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": true,
+      "width": 4.5,
       "pointsM": [
         [
           140.59,
@@ -2444,9 +8682,9 @@
       ]
     },
     {
-      "osmId": 1538919047,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "footway",
+      "isPedestrian": true,
       "width": 2.4,
       "pointsM": [
         [
@@ -2460,10 +8698,10 @@
       ]
     },
     {
-      "osmId": 1538919049,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -106.74,
@@ -2480,10 +8718,10 @@
       ]
     },
     {
-      "osmId": 1538919051,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           -135.8,
@@ -2516,10 +8754,10 @@
       ]
     },
     {
-      "osmId": 1538919053,
       "name": "Solapur-Mangalore Highway",
       "highway": "trunk",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 5.5,
       "pointsM": [
         [
           -67.85,
@@ -2548,10 +8786,10 @@
       ]
     },
     {
-      "osmId": 1538919054,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           29.92,
@@ -2564,9 +8802,9 @@
       ]
     },
     {
-      "osmId": 1538919058,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "footway",
+      "isPedestrian": true,
       "width": 2.4,
       "pointsM": [
         [
@@ -2584,10 +8822,10 @@
       ]
     },
     {
-      "osmId": 1538919059,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": true,
+      "width": 4.5,
       "pointsM": [
         [
           29.92,
@@ -2608,10 +8846,10 @@
       ]
     },
     {
-      "osmId": 1538919061,
       "name": "Solapur-Mangalore Highway",
       "highway": "trunk",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 5.5,
       "pointsM": [
         [
           -219.78,
@@ -2640,10 +8878,10 @@
       ]
     },
     {
-      "osmId": 1538919062,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           -55.51,
@@ -2688,10 +8926,10 @@
       ]
     },
     {
-      "osmId": 1538919069,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           107.76,
@@ -2704,10 +8942,10 @@
       ]
     },
     {
-      "osmId": 1538919071,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           133.73,
@@ -2724,10 +8962,10 @@
       ]
     },
     {
-      "osmId": 1538919072,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "service",
-      "width": 5,
+      "isPedestrian": false,
+      "width": 4.5,
       "pointsM": [
         [
           35.17,
@@ -2740,10 +8978,10 @@
       ]
     },
     {
-      "osmId": 1538919074,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": true,
+      "width": 6.5,
       "pointsM": [
         [
           133.93,
@@ -2760,10 +8998,10 @@
       ]
     },
     {
-      "osmId": 1538919075,
       "name": "Saint Mary's Street",
       "highway": "residential",
-      "width": 2.4,
+      "isPedestrian": false,
+      "width": 6.5,
       "pointsM": [
         [
           149.27,
@@ -2784,9 +9022,9 @@
       ]
     },
     {
-      "osmId": 1538919076,
-      "name": "",
+      "name": "Campus Access Road",
       "highway": "footway",
+      "isPedestrian": true,
       "width": 2.4,
       "pointsM": [
         [
@@ -2800,322 +9038,17 @@
       ]
     }
   ],
-  "areas": [
-    {
-      "osmId": 1537945385,
-      "name": "SJEC Vollyball court",
-      "kind": "pitch",
-      "polygonM": [
-        [
-          40.73,
-          -57.73
-        ],
-        [
-          49.39,
-          -82.84
-        ],
-        [
-          86.79,
-          -74.57
-        ],
-        [
-          79.19,
-          -51.32
-        ],
-        [
-          40.73,
-          -57.73
-        ]
-      ]
+  "amphi": {
+    "name": "Josarena Amphitheatre",
+    "centerM": [
+      72.81,
+      120
+    ],
+    "lngLat": {
+      "lng": 74.899771,
+      "lat": 12.911678
     },
-    {
-      "osmId": 1537946636,
-      "name": "Saint Joseph College Ground",
-      "kind": "playground",
-      "polygonM": [
-        [
-          124.84,
-          -51.35
-        ],
-        [
-          170.48,
-          -23.32
-        ],
-        [
-          183.6,
-          -27.84
-        ],
-        [
-          201.68,
-          -10.66
-        ],
-        [
-          219.16,
-          -10.66
-        ],
-        [
-          228.35,
-          -12.91
-        ],
-        [
-          232.4,
-          -19.01
-        ],
-        [
-          250.5,
-          -38.24
-        ],
-        [
-          258.19,
-          -93.84
-        ],
-        [
-          251.85,
-          -102.88
-        ],
-        [
-          243.68,
-          -109.71
-        ],
-        [
-          224.4,
-          -120.04
-        ],
-        [
-          210.08,
-          -132.4
-        ],
-        [
-          202.56,
-          -139.51
-        ],
-        [
-          200.56,
-          -148.46
-        ],
-        [
-          205.66,
-          -159.34
-        ],
-        [
-          203.49,
-          -172.49
-        ],
-        [
-          191.13,
-          -185.67
-        ],
-        [
-          186.89,
-          -191.34
-        ],
-        [
-          176.76,
-          -194.43
-        ],
-        [
-          161.55,
-          -194.61
-        ],
-        [
-          110.82,
-          -184.7
-        ],
-        [
-          95.91,
-          -169.79
-        ],
-        [
-          95.21,
-          -146.04
-        ],
-        [
-          93.3,
-          -119.86
-        ],
-        [
-          99.98,
-          -76.67
-        ],
-        [
-          111.59,
-          -63.4
-        ],
-        [
-          124.84,
-          -51.35
-        ]
-      ]
-    },
-    {
-      "osmId": 1537946637,
-      "name": "",
-      "kind": "playground",
-      "polygonM": [
-        [
-          -98.05,
-          215.15
-        ],
-        [
-          -67.22,
-          267.72
-        ],
-        [
-          -46.72,
-          266.56
-        ],
-        [
-          -17.44,
-          244.58
-        ],
-        [
-          -9.53,
-          222.92
-        ],
-        [
-          -35.57,
-          178.51
-        ],
-        [
-          -98.05,
-          215.15
-        ]
-      ]
-    },
-    {
-      "osmId": 1537952627,
-      "name": "",
-      "kind": "pitch",
-      "polygonM": [
-        [
-          -21.5,
-          -7.09
-        ],
-        [
-          -17.05,
-          -36.03
-        ],
-        [
-          0.09,
-          -33.4
-        ],
-        [
-          -4.37,
-          -4.45
-        ],
-        [
-          -21.5,
-          -7.09
-        ]
-      ]
-    },
-    {
-      "osmId": 1538919029,
-      "name": "Mary's Garden",
-      "kind": "grass",
-      "polygonM": [
-        [
-          -63.06,
-          53.58
-        ],
-        [
-          -56.64,
-          50.22
-        ],
-        [
-          -47.46,
-          56.71
-        ],
-        [
-          -54.85,
-          60.29
-        ],
-        [
-          -63.06,
-          53.58
-        ]
-      ]
-    },
-    {
-      "osmId": 1538919065,
-      "name": "",
-      "kind": "pitch",
-      "polygonM": [
-        [
-          -23.9,
-          -36.84
-        ],
-        [
-          -23.16,
-          -43.44
-        ],
-        [
-          -38.9,
-          -45.23
-        ],
-        [
-          -39.66,
-          -38.63
-        ],
-        [
-          -23.9,
-          -36.84
-        ]
-      ]
-    },
-    {
-      "osmId": 1538919073,
-      "name": "",
-      "kind": "pitch",
-      "polygonM": [
-        [
-          -23.75,
-          -28.4
-        ],
-        [
-          -23,
-          -35
-        ],
-        [
-          -38.75,
-          -36.79
-        ],
-        [
-          -39.51,
-          -30.19
-        ],
-        [
-          -23.75,
-          -28.4
-        ]
-      ]
-    },
-    {
-      "osmId": 1538932918,
-      "name": "Student Square",
-      "kind": "outdoor_seating",
-      "polygonM": [
-        [
-          -19.81,
-          15.21
-        ],
-        [
-          -19.44,
-          4.24
-        ],
-        [
-          -12.55,
-          4.91
-        ],
-        [
-          -6.98,
-          16.05
-        ],
-        [
-          -19.81,
-          15.21
-        ]
-      ]
-    }
-  ]
+    "radius": 25,
+    "stageDirDeg": 225
+  }
 }

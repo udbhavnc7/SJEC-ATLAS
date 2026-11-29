@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 368" role="img" aria-label="Central Mechanical Workshops (Green Bay) Ground Floor Footprint">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="388" height="368" fill="#F1F5F9" />
+    <polygon points="285,35 352.9,111.6 103,333.2 35,256.7" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">WORKSHOPS · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="358" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+  </g>
+  <g id="layer-corridors"></g>
+  <g id="layer-rooms">
+    <rect id="rm-mech-workshop-g-shell" data-room-id="rm-mech-workshop-g-shell" data-room-type="utility" x="105" y="100.5" width="178.1" height="166.9" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 4" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access"></g>
+  <g id="layer-facilities">
+    <rect id="fac-mech-workshop-g-ent" data-facility-type="entrance" x="178" y="269.4" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="194" y="180" font-size="10.5" font-weight="700" fill="#334155">Workshops · Ground Floor</text>
+    <text x="194" y="195" font-size="8.5" fill="#64748B">OSM Footprint (31.8×29.8m · Interior Pending)</text>
+  </g>
+</svg>
