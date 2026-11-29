@@ -215,6 +215,37 @@ export function Campus3DCanvas({
       scene.add(rimFill);
 
       if (nightMode) {
+        // A single static point cloud adds a quiet night-sky cue without
+        // per-frame animation or extra lighting cost.
+        const starPositions: number[] = [];
+        const starRadius = 820;
+        for (let index = 0; index < 144; index++) {
+          const azimuth = index * 2.399963;
+          const elevation = 0.12 + ((index * 37) % 79) / 100;
+          const horizontalRadius = Math.sqrt(1 - elevation * elevation) * starRadius;
+          starPositions.push(
+            Math.cos(azimuth) * horizontalRadius,
+            elevation * starRadius,
+            Math.sin(azimuth) * horizontalRadius
+          );
+        }
+        const starGeometry = new THREE.BufferGeometry();
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+        const stars = new THREE.Points(
+          starGeometry,
+          new THREE.PointsMaterial({
+            color: '#D8E5FF',
+            size: 1.35,
+            sizeAttenuation: false,
+            transparent: true,
+            opacity: 0.58,
+            depthWrite: false,
+            fog: false,
+          })
+        );
+        stars.frustumCulled = false;
+        scene.add(stars);
+
         const glowPoints = [
           { lng: 74.89899, lat: 12.91046, height: 11, intensity: 62, distance: 78 },
           { lng: 74.899334, lat: 12.91079, height: 14, intensity: 38, distance: 48 },
