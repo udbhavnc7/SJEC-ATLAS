@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 301 327" role="img" aria-label="SJEC Guest House &amp; VIP Suites First Floor Footprint">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 301 327" role="img" aria-label="Bethania &amp; Guest House · Guest House Wing First Floor Footprint">
   <g id="layer-shell">
     <rect x="0" y="0" width="301" height="327" fill="#F1F5F9" />
     <polygon points="35,193.1 188.2,35 266.2,110.7 189.9,189.4 213.7,212.6 136.8,291.9" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">GUEST HOUSE · FIRST FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">GUEST HOUSE WING · FIRST FLOOR (OSM SHELL · NORTH UP)</text>
     <text x="12" y="317" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
   </g>
   <g id="layer-corridors"></g>

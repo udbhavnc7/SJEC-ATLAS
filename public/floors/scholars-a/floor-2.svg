@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 291 239" role="img" aria-label="Faculty &amp; Staff Residence A Second Floor Footprint">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 291 239" role="img" aria-label="Club Department Second Floor Footprint">
   <g id="layer-shell">
     <rect x="0" y="0" width="291" height="239" fill="#F1F5F9" />
     <polygon points="35,138.6 71.4,203.7 256.4,100.2 219.9,35" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">RESIDENCE A · SECOND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">CLUB DEPARTMENT · SECOND FLOOR (OSM SHELL · NORTH UP)</text>
     <text x="12" y="229" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
   </g>
   <g id="layer-corridors"></g>
@@ -14,7 +14,7 @@
     <rect id="fac-scholars-a-2-ent" data-facility-type="entrance" x="129.5" y="168.8" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
   </g>
   <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
-    <text x="145.5" y="115.5" font-size="10.5" font-weight="700" fill="#334155">Residence A · Second Floor</text>
+    <text x="145.5" y="115.5" font-size="10.5" font-weight="700" fill="#334155">Club Department · Second Floor</text>
     <text x="145.5" y="130.5" font-size="8.5" fill="#64748B">OSM Footprint (22.1×16.9m · Interior Pending)</text>
   </g>
 </svg>

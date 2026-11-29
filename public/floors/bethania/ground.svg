@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 335 344" role="img" aria-label="Bethania House Ground Floor Footprint">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 335 344" role="img" aria-label="Bethania &amp; Guest House · Bethania Wing Ground Floor Footprint">
   <g id="layer-shell">
     <rect x="0" y="0" width="335" height="344" fill="#F1F5F9" />
     <polygon points="35,207.3 157.5,308.8 300.1,136.5 177.5,35" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">BETHANIA · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">BETHANIA WING · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
     <text x="12" y="334" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
   </g>
   <g id="layer-corridors"></g>

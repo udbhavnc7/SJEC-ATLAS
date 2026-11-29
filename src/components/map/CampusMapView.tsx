@@ -86,6 +86,7 @@ export function CampusMapView({
   className,
 }: CampusMapViewProps) {
   const [zoom, setZoom] = useState(1);
+  const visibleBuildings = useMemo(() => buildings.filter((b) => b.id !== 'bld-depot'), [buildings]);
 
   const filteredPlaces = useMemo(() => {
     if (selectedCategories.length === 0) return places;
@@ -104,7 +105,7 @@ export function CampusMapView({
 
   const markers = useMemo<MarkerData[]>(() => {
     const result: MarkerData[] = [];
-    for (const b of buildings) {
+    for (const b of visibleBuildings) {
       const { x, y } = projectToSvg(b.center.lat, b.center.lng);
       result.push({ id: b.id, label: b.name, shortLabel: b.abbreviation, x, y, type: 'building' });
     }
@@ -114,10 +115,34 @@ export function CampusMapView({
       result.push({ id: p.id, label: p.name, x, y, type: 'place', category: p.category });
     }
     return result;
-  }, [buildings, filteredPlaces]);
+  }, [visibleBuildings, filteredPlaces]);
 
   const gatePos = projectToSvg(12.9112, 74.8984);
   const plazaPos = projectToSvg(12.9104, 74.8986);
+  const stationeryGatePos = projectToSvg(12.91054, 74.89746);
+  const substationPos = projectToSvg(12.912552, 74.89952);
+  const labelPositions = useMemo(() => {
+    const placed: Array<{ id: string; x: number; y: number; width: number }> = [];
+    const candidates = [[0,-30],[42,0],[-42,0],[0,31],[40,-27],[-40,-27],[40,27],[-40,27],[0,-51],[0,52]];
+    const sorted = [...visibleBuildings]
+      .sort((a,b) => Number(b.id === selectedBuildingId) - Number(a.id === selectedBuildingId));
+    for (const b of sorted) {
+      const center = projectToSvg(b.center.lat, b.center.lng);
+      const width = Math.max(46, b.abbreviation.length * 6.2);
+      let best = { x: center.x, y: center.y + 21 };
+      let bestCollisions = Number.POSITIVE_INFINITY;
+      for (const [dx,dy] of candidates) {
+        const x = center.x + dx;
+        const y = center.y + dy;
+        const outside = x - width / 2 < 36 || x + width / 2 > VIEW_W - 36 || y < 34 || y > VIEW_H - 32;
+        const collisions = placed.filter((p) => Math.abs(x-p.x) < (width+p.width)/2+5 && Math.abs(y-p.y) < 22).length + (outside ? 50 : 0);
+        if (collisions < bestCollisions) { best = { x, y }; bestCollisions = collisions; }
+        if (collisions === 0) break;
+      }
+      placed.push({ id: b.id, ...best, width });
+    }
+    return new Map(placed.map((p) => [p.id, p]));
+  }, [visibleBuildings, selectedBuildingId]);
 
   const vbW = VIEW_W / zoom;
   const vbH = VIEW_H / zoom;
@@ -174,35 +199,19 @@ export function CampusMapView({
           );
         })()}
 
-        {/* Schematic campus walkways */}
-        <path
-          d={`M ${gatePos.x} ${gatePos.y} L ${plazaPos.x} ${plazaPos.y}`}
-          stroke="var(--border-subtle)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        {buildings.map((b) => {
-          const bp = projectToSvg(b.center.lat, b.center.lng);
-          return (
-            <line
-              key={`path-${b.id}`}
-              x1={plazaPos.x}
-              y1={plazaPos.y}
-              x2={bp.x}
-              y2={bp.y}
-              stroke="var(--border-subtle)"
-              strokeWidth="2.5"
-              strokeDasharray="4 4"
-            />
-          );
-        })}
+        {/* Clean access spine and small gate markers */}
+        <path d={`M ${gatePos.x} ${gatePos.y} L ${plazaPos.x} ${plazaPos.y}`} stroke="var(--border-subtle)" strokeWidth="3" strokeLinecap="round" />
 
         {/* Main Gate & Central Plaza landmarks */}
         <g>
           <circle cx={gatePos.x} cy={gatePos.y} r="6" className="fill-atlas-confirmed/20 stroke-atlas-confirmed" strokeWidth="1.5" />
-          <text x={gatePos.x} y={gatePos.y - 12} textAnchor="middle" className="fill-ink-secondary text-[10px] font-medium">
-            SJEC Main Gate
-          </text>
+          <path d={`M ${gatePos.x - 12} ${gatePos.y - 2} v-9 q0-5 5-5 h14 q5 0 5 5 v9`} fill="none" stroke="#9a5527" strokeWidth="3" strokeLinecap="round" />
+          <rect x={gatePos.x - 37} y={gatePos.y - 31} width="74" height="15" rx="7" className="fill-surface stroke-subtle" />
+          <text x={gatePos.x} y={gatePos.y - 20} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold">MAIN GATE</text>
+        </g>
+        <g aria-label="Campus Stationery Shop gate">
+          <path d={`M ${stationeryGatePos.x - 9} ${stationeryGatePos.y - 8} v16 M ${stationeryGatePos.x + 9} ${stationeryGatePos.y - 8} v16 M ${stationeryGatePos.x - 9} ${stationeryGatePos.y - 4} h18`} fill="none" stroke="#52655a" strokeWidth="2" strokeLinecap="round" />
+          <circle cx={stationeryGatePos.x} cy={stationeryGatePos.y + 12} r="2.5" className="fill-atlas-confirmed" />
         </g>
         <g>
           <circle cx={plazaPos.x} cy={plazaPos.y} r="5" className="fill-ink-muted/20 stroke-ink-muted" strokeWidth="1" />
@@ -212,7 +221,7 @@ export function CampusMapView({
         </g>
 
         {/* Building footprints (exact OSM polygons when present) */}
-        {buildings.map((b) => {
+        {visibleBuildings.map((b) => {
           const isSelected = b.id === selectedBuildingId;
           const matchCount = buildingCounts.get(b.id) ?? 0;
           const dimmed = selectedCategories.length > 0 && matchCount === 0;
@@ -223,6 +232,7 @@ export function CampusMapView({
                 return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
               }).join(' ')
             : null;
+          const labelPos = labelPositions.get(b.id) ?? { x: ctr.x, y: ctr.y + 21, width: Math.max(46, b.abbreviation.length * 6.2) };
           return (
             <g
               key={b.id}
@@ -267,14 +277,20 @@ export function CampusMapView({
                   strokeWidth={isSelected ? 2.5 : 1.5}
                 />
               )}
-              <text
-                x={ctr.x}
-                y={ctr.y + 3}
-                textAnchor="middle"
-                className="fill-ink-primary text-[9.5px] font-bold pointer-events-none"
-              >
-                {b.abbreviation}
-              </text>
+              {(
+                <g className="pointer-events-none">
+                  {(Math.abs(labelPos.x - ctr.x) > 8 || Math.abs(labelPos.y - ctr.y - 21) > 8) && <line x1={ctr.x} y1={ctr.y + 6} x2={labelPos.x} y2={labelPos.y - 9} stroke="#64748b" strokeWidth="1" opacity="0.65" />}
+                  {b.id === 'bld-main-gate' ? (
+                    <path d={`M ${ctr.x - 13} ${ctr.y + 8} v-11 q0-6 6-6 h14 q6 0 6 6 v11`} fill="none" stroke="#9a5527" strokeWidth="3" strokeLinecap="round" />
+                  ) : null}
+                  {b.id === 'bld-scholars-a' || b.id === 'bld-scholars-b' ? (
+                    <rect x={labelPos.x - labelPos.width / 2} y={labelPos.y - 9} width={labelPos.width} height="17" rx="8" className="fill-surface stroke-subtle" strokeWidth="1" />
+                  ) : (
+                    <rect x={labelPos.x - labelPos.width / 2} y={labelPos.y - 9} width={labelPos.width} height="17" rx="8" className="fill-surface stroke-subtle" strokeWidth="1" />
+                  )}
+                  <text x={labelPos.x} y={labelPos.y + 2} textAnchor="middle" className="fill-ink-primary text-[8.5px] font-bold">{b.abbreviation}</text>
+                </g>
+              )}
               {matchCount > 0 && (
                 <g transform={`translate(${ctr.x + 18}, ${ctr.y - 12})`}>
                   <circle r="8" className="fill-atlas-accent" />
@@ -286,6 +302,14 @@ export function CampusMapView({
             </g>
           );
         })}
+
+        {/* Nearby open parking is drawn at twice the substation footprint. */}
+        <g className="pointer-events-none">
+          <rect x={substationPos.x + 70} y={substationPos.y - 17.5} width="52" height="35" rx="3" className="fill-slate-300/60 stroke-slate-500 dark:fill-slate-700/50" strokeWidth="1.5" />
+          <path d={`M ${substationPos.x + 79} ${substationPos.y - 13} v27 M ${substationPos.x + 88} ${substationPos.y - 13} v27 M ${substationPos.x + 97} ${substationPos.y - 13} v27 M ${substationPos.x + 106} ${substationPos.y - 13} v27 M ${substationPos.x + 115} ${substationPos.y - 13} v27`} stroke="#64748b" strokeWidth="1" strokeDasharray="3 3" />
+          <rect x={substationPos.x + 65} y={substationPos.y + 20} width="62" height="15" rx="7" className="fill-surface stroke-subtle" />
+          <text x={substationPos.x + 96} y={substationPos.y + 31} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold">PARKING · 2×</text>
+        </g>
 
         {/* Outdoor place markers */}
         {markers
@@ -326,14 +350,7 @@ export function CampusMapView({
                     <Icon className={cn('h-4 w-4', color)} />
                   </div>
                 </foreignObject>
-                <text
-                  x={m.x}
-                  y={m.y + 26}
-                  textAnchor="middle"
-                  className="fill-ink-primary text-[10px] font-medium pointer-events-none"
-                >
-                  {m.label}
-                </text>
+                {isSelected && <text x={m.x} y={m.y + 27} textAnchor="middle" className="fill-ink-primary text-[9px] font-semibold pointer-events-none">{m.label}</text>}
               </g>
             );
           })}

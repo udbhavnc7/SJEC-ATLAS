@@ -31,7 +31,10 @@ export function getEdgeCost(edge: RouteEdge, preference: RoutePreference): numbe
   if (edge.connectionType === 'elevator') cost += 18;
   if (edge.connectionType === 'ramp') cost += 4;
 
-  if (preference === 'covered' && edge.connectionType === 'outdoor_path' && edge.covered !== true) {
+  if (
+    preference === 'covered' && edge.connectionType === 'outdoor_path' &&
+    (edge.covered !== true || edge.verification.status !== 'verified')
+  ) {
     // Strong but finite preference: a covered detour is worth a moderate walk,
     // yet an absurd detour still loses to the direct uncovered path.
     cost *= 2.5;
@@ -91,7 +94,7 @@ export function computeRouteQuality(edges: RouteEdge[]): RouteQuality {
 
   return {
     isVerifiedStepFree: edges.every((edge) => edge.stepFree === true),
-    isVerifiedCovered: outdoorEdges.every((edge) => edge.covered === true),
+    isVerifiedCovered: outdoorEdges.every((edge) => edge.covered === true && edge.verification.status === 'verified'),
     hasUnverifiedSegments: edges.some((edge) => edge.verification.status !== 'verified'),
   };
 }
@@ -137,7 +140,7 @@ export function describePreferenceFallback(
   if (preference === 'avoid_lifts' && edges.some((e) => e.connectionType === 'elevator')) {
     return 'No lift-free route was found. Showing the fastest route, which includes a lift.';
   }
-  if (preference === 'covered' && edges.some((e) => e.connectionType === 'outdoor_path' && e.covered !== true)) {
+  if (preference === 'covered' && edges.some((e) => e.connectionType === 'outdoor_path' && (e.covered !== true || e.verification.status !== 'verified'))) {
     return 'No fully covered route is surveyed yet. Showing the fastest available route with uncovered outdoor segments.';
   }
   return null;

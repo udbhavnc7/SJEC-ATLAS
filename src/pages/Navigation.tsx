@@ -58,7 +58,7 @@ export default function NavigationPage() {
   };
 
   const hasCoveredEdges = useMemo(
-    () => edges.some((e) => e.connectionType === 'outdoor_path' && e.covered === true),
+    () => edges.some((e) => e.connectionType === 'outdoor_path' && e.covered === true && e.verification.status === 'verified'),
     [edges]
   );
 

@@ -51,6 +51,8 @@ export interface Building {
   entranceNodeIds: string[];
   accessibleEntranceNodeIds?: string[];
   floorIds: string[];
+  /** Physical above-ground storey count; mapped levels may also include a ground or mezzanine plan. */
+  storeyCount?: number;
   imageUrl?: string;
   hasIndoorMap: boolean;
   verification: VerificationMeta;

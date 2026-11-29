@@ -238,7 +238,7 @@ export default function Explore() {
         {/* Floor Buttons */}
         <div className="space-y-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-            Select Floor ({buildingFloors.length})
+            Mapped levels ({buildingFloors.length})
           </span>
           {buildingFloors.length > 0 ? (
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Building floors">

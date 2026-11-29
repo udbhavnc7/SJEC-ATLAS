@@ -50,14 +50,15 @@ export interface DataRepository {
 }
 
 export class LocalDataRepository implements DataRepository {
-  async getBuildings() { return buildings; }
-  async getBuildingById(id: string) { return buildings.find((b) => b.id === id); }
+  async getBuildings() { return buildings.filter((b) => b.id !== 'bld-depot'); }
+  async getBuildingById(id: string) { return id === 'bld-depot' ? undefined : buildings.find((b) => b.id === id); }
   async getFloorsByBuilding(buildingId: string) {
+    if (buildingId === 'bld-depot') return [];
     return floors.filter((f) => f.buildingId === buildingId).sort((a, b) => a.levelOrder - b.levelOrder);
   }
-  async getAllFloors() { return floors; }
-  async getRoomsByFloor(floorId: string) { return rooms.filter((r) => r.floorId === floorId); }
-  async getAllRooms() { return rooms; }
+  async getAllFloors() { return floors.filter((f) => f.buildingId !== 'bld-depot'); }
+  async getRoomsByFloor(floorId: string) { return rooms.filter((r) => r.floorId === floorId && r.buildingId !== 'bld-depot'); }
+  async getAllRooms() { return rooms.filter((r) => r.buildingId !== 'bld-depot'); }
   async getPlaces() { return places; }
   async getPlaceById(id: string) { return places.find((p) => p.id === id); }
   async getMenuByPlaceId(placeId: string) {
@@ -75,7 +76,11 @@ export class LocalDataRepository implements DataRepository {
   async getStaffById(id: string) {
     return staff.find((s) => s.id === id && s.visibilityStatus === 'public');
   }
-  async getRouteGraph() { return { nodes: routeNodes, edges: routeEdges }; }
+  async getRouteGraph() {
+    const nodes = routeNodes.filter((n) => n.buildingId !== 'bld-depot');
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    return { nodes, edges: routeEdges.filter((e) => nodeIds.has(e.fromNodeId) && nodeIds.has(e.toNodeId)) };
+  }
   async getSearchAliases() { return searchAliases; }
   async getTours() { return guidedTours; }
 }

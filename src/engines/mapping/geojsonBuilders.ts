@@ -69,11 +69,12 @@ export function buildBuildingsGeoJson(
 > {
   return {
     type: 'FeatureCollection',
-    features: buildings.map((b) => {
+    features: buildings.filter((b) => b.id !== 'bld-depot').map((b) => {
       const ring = b.footprintPolygon?.length
         ? b.footprintPolygon.map((p) => [p.lng, p.lat])
         : fallbackBoxAround(b.center);
-      const estimatedLevels = Math.max(1, b.floorIds.length);
+      // Ground/mezzanine records are selectable indoor levels, not extra storeys.
+      const estimatedLevels = b.storeyCount ?? Math.max(1, b.floorIds.length);
       return {
         type: 'Feature',
         id: b.id,
@@ -85,7 +86,7 @@ export function buildBuildingsGeoJson(
           id: b.id,
           name: b.name,
           abbreviation: b.abbreviation,
-          label: b.hasIndoorMap ? `${b.abbreviation} · ${b.floorIds.length}F` : b.abbreviation,
+          label: b.hasIndoorMap ? `${b.abbreviation} · ${estimatedLevels}F` : b.abbreviation,
           hasIndoorMap: b.hasIndoorMap,
           selected: b.id === selectedBuildingId,
           verificationStatus: b.verification.status,

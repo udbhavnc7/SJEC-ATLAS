@@ -130,6 +130,8 @@ export function Campus3DCanvas({
       .sort((a, b) => b.levelOrder - a.levelOrder);
   }, [floors, selectedBuildingId]);
 
+  const displayedBuildings = useMemo(() => buildings.filter((b) => b.id !== 'bld-depot'), [buildings]);
+
   const filteredPlaces = useMemo(() => {
     if (selectedCategories.length === 0) return places;
     return places.filter((p) => selectedCategories.includes(p.category));
@@ -245,6 +247,12 @@ export function Campus3DCanvas({
         (gltf) => {
           if (disposed) return;
           gltf.scene.traverse((obj) => {
+            if (
+              obj.name.startsWith('ADMIN_') || obj.name.startsWith('MAINT_') ||
+              obj.name.includes('Administrative Block') || obj.name.includes('Maintenance Depot') ||
+              obj.name.startsWith('AB_II_') || obj.name.startsWith('AB_III_') ||
+              obj.name.includes('AB-II') || obj.name.includes('AB-III')
+            ) obj.visible = false;
             if ((obj as THREE_NS.Mesh).isMesh) {
               obj.castShadow = true;
               obj.receiveShadow = true;
@@ -399,10 +407,10 @@ export function Campus3DCanvas({
     campusGroup.visible = !inFloorCutaway;
 
     if (!inFloorCutaway) {
-      for (const b of buildings) {
+      for (const b of displayedBuildings) {
         const ring = b.footprintPolygon ?? [];
         const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
-        const levels = Math.max(b.floorIds.length, 1);
+        const levels = b.storeyCount ?? Math.max(b.floorIds.length, 1);
         const h = levels * 3.8 + 1.8;
 
         if (ring.length >= 3) {
@@ -425,6 +433,41 @@ export function Campus3DCanvas({
           mesh.userData = { kind: 'building', id: b.id };
           markerGroup.add(mesh);
           st.interactiveMeshes.push(mesh);
+
+          if (b.id === 'bld-ab2' || b.id === 'bld-ab3') {
+            const storyCount = b.storeyCount ?? b.floorIds.length;
+            const height = storyCount * 3.8;
+            const buildingShape = new THREE.Shape(ring.map((pt, i) => {
+              const [x, z] = toCampusMeters(pt.lng, pt.lat);
+              return i === 0 ? new THREE.Vector2(x, -z) : new THREE.Vector2(x, -z);
+            }));
+            const shell = new THREE.Mesh(
+              new THREE.ExtrudeGeometry(buildingShape, { depth: height, bevelEnabled: false }),
+              new THREE.MeshStandardMaterial({ color: b.id === 'bld-ab2' ? '#D7CCB7' : '#D8D8CF', roughness: 0.78 })
+            );
+            shell.rotation.x = -Math.PI / 2;
+            shell.userData = { kind: 'building', id: b.id };
+            shell.castShadow = true;
+            shell.receiveShadow = true;
+            markerGroup.add(shell);
+            st.interactiveMeshes.push(shell);
+            for (let floor = 1; floor < storyCount; floor++) {
+              const band = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(buildingShape, { depth: 0.16, bevelEnabled: false }),
+                new THREE.MeshStandardMaterial({ color: '#AAB3AD', roughness: 0.68 })
+              );
+              band.rotation.x = -Math.PI / 2;
+              band.position.y = floor * 3.8;
+              markerGroup.add(band);
+            }
+            const roof = new THREE.Mesh(
+              new THREE.ExtrudeGeometry(buildingShape, { depth: 0.8, bevelEnabled: false }),
+              new THREE.MeshStandardMaterial({ color: b.id === 'bld-ab2' ? '#78513E' : '#737D74', roughness: 0.66 })
+            );
+            roof.rotation.x = -Math.PI / 2;
+            roof.position.y = height;
+            markerGroup.add(roof);
+          }
         }
 
         const primaryBldIds = new Set([
@@ -444,8 +487,10 @@ export function Campus3DCanvas({
           'bld-gents-hostel',
           'bld-girls-hostel',
           'bld-bethania',
-          'bld-guesthouse',
           'bld-main-gate',
+          'bld-scholars-a',
+          'bld-scholars-b',
+          'bld-substation',
         ]);
 
         if (primaryBldIds.has(b.id) || b.id === selectedBuildingId) {
@@ -453,7 +498,7 @@ export function Campus3DCanvas({
             id: b.id,
             title: b.abbreviation,
             subtitle: b.hasIndoorMap
-              ? `${b.floorIds.length} floors · Indoor`
+              ? `${levels} floors · Indoor`
               : `${b.floorIds.length} floor${b.floorIds.length === 1 ? '' : 's'}`,
             kind: 'building',
             pos: new THREE.Vector3(cx, h + 3.2, cz),
@@ -467,6 +512,83 @@ export function Campus3DCanvas({
             pos: new THREE.Vector3(cx, h + 2.5, cz),
           });
         }
+      }
+
+      // Open parking beside the substation: a 40 × 38 m pad, twice the
+      // roughly 753 m² substation footprint, with clear individual bays.
+      const substation = buildings.find((b) => b.id === 'bld-substation');
+      if (substation) {
+        const [sx, sz] = toCampusMeters(substation.center.lng, substation.center.lat);
+        const lotX = sx + 51;
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(39.45, 0.2, 38.18), new THREE.MeshStandardMaterial({ color: '#68736D', roughness: 0.9 }));
+        pad.position.set(lotX, 0.18, sz);
+        markerGroup.add(pad);
+        for (let bay = -3; bay <= 3; bay++) {
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 35), new THREE.MeshBasicMaterial({ color: '#F3EEE1' }));
+          stripe.position.set(lotX + bay * 5.35, 0.33, sz);
+          markerGroup.add(stripe);
+        }
+      }
+
+      const admin = buildings.find((b) => b.id === 'bld-admin');
+      if (admin) {
+        const [ax, az] = toCampusMeters(admin.center.lng, admin.center.lat);
+        const domeHeight = 2 * 3.8 + 1.8;
+        const adminShape = new THREE.Shape((admin.footprintPolygon ?? []).map((pt, i) => {
+          const [x, z] = toCampusMeters(pt.lng, pt.lat);
+          return i === 0 ? new THREE.Vector2(x, -z) : new THREE.Vector2(x, -z);
+        }));
+        const walls = new THREE.Mesh(new THREE.ExtrudeGeometry(adminShape, { depth: domeHeight, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#C8C7B9', roughness: 0.82 }));
+        walls.rotation.x = -Math.PI / 2;
+        walls.userData = { kind: 'building', id: admin.id };
+        markerGroup.add(walls);
+        st.interactiveMeshes.push(walls);
+        const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(adminShape, { depth: 0.7, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: '#596A68', roughness: 0.7 }));
+        roof.rotation.x = -Math.PI / 2;
+        roof.position.y = domeHeight;
+        markerGroup.add(roof);
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(7.4, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshPhysicalMaterial({ color: '#A9D7E5', roughness: 0.18, metalness: 0.18, transmission: 0.45, transparent: true, opacity: 0.82 })
+        );
+        dome.position.set(ax, domeHeight + 0.8, az);
+        dome.userData = { kind: 'building', id: admin.id };
+        markerGroup.add(dome);
+        st.interactiveMeshes.push(dome);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(7.4, 0.28, 8, 36), new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.45, metalness: 0.35 }));
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(ax, domeHeight + 0.8, az);
+        markerGroup.add(rim);
+      }
+
+      const stationery = places.find((p) => p.id === 'plc-stationery')?.coordinates;
+      if (stationery) {
+        const [gx, gz] = toCampusMeters(stationery.lng, stationery.lat);
+        for (const side of [-1, 1]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.8, 0.65), new THREE.MeshStandardMaterial({ color: '#E8E0D2', roughness: 0.65 }));
+          post.position.set(gx + side * 5.5, 1.4, gz);
+          markerGroup.add(post);
+        }
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(11, 0.18, 0.2), new THREE.MeshStandardMaterial({ color: '#8E9B90', metalness: 0.35, roughness: 0.5 }));
+        bar.position.set(gx, 1.5, gz);
+        markerGroup.add(bar);
+      }
+
+      const chapel = buildings.find((b) => b.id === 'bld-chapel');
+      if (chapel) {
+        const [cx, cz] = toCampusMeters(chapel.center.lng, chapel.center.lat);
+        const columnMaterial = new THREE.MeshStandardMaterial({ color: '#E7DED0', roughness: 0.74 });
+        for (const dx of [-3.4, 0, 3.4]) {
+          const column = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.5, 0.5), columnMaterial);
+          column.position.set(cx + dx, 2.55, cz + 14.5);
+          markerGroup.add(column);
+        }
+        const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.55, 3.4), new THREE.MeshStandardMaterial({ color: '#8B4334', roughness: 0.72 }));
+        porchRoof.position.set(cx, 4.55, cz + 14.5);
+        markerGroup.add(porchRoof);
+        const step = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 2.2), new THREE.MeshStandardMaterial({ color: '#C8C1B4', roughness: 0.84 }));
+        step.position.set(cx, 0.42, cz + 16.8);
+        markerGroup.add(step);
       }
 
       for (const lm of SECONDARY_LANDMARKS) {
@@ -678,6 +800,21 @@ export function Campus3DCanvas({
     theme,
   ]);
 
+  const cleanLabels = (() => {
+    const labelPriority = (l: ProjectedLabel) => l.selected ? 0 : l.kind === 'building' ? 1 : l.kind === 'landmark' ? 2 : 3;
+    const ordered = [...labels].filter((l) => l.visible).sort((a, b) => labelPriority(a) - labelPriority(b));
+    const accepted: ProjectedLabel[] = [];
+    for (const label of ordered) {
+      const width = Math.max(72, label.title.length * 7 + 18);
+      const collides = accepted.some((other) => {
+        const otherWidth = Math.max(72, other.title.length * 7 + 18);
+        return Math.abs(label.x - other.x) < (width + otherWidth) / 2 && Math.abs(label.y - other.y) < 35;
+      });
+      if (!collides || label.selected) accepted.push(label);
+    }
+    return new Set(accepted.map((label) => label.id));
+  })();
+
   if (!webgl) {
     return (
       <div className={cn('relative w-full h-full', className)}>
@@ -710,7 +847,7 @@ export function Campus3DCanvas({
       {/* Projected 3D Labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
-          if (!lbl.visible) return null;
+          if (!lbl.visible || !cleanLabels.has(lbl.id)) return null;
           if (lbl.kind === 'landmark') {
             return (
               <div
@@ -879,7 +1016,7 @@ export function Campus3DCanvas({
         <span className="glass rounded-xl border border-subtle/80 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm">
           {selectedBuilding
             ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
-            : 'Tap any building (AB-I, AB-II, AB-III, Admin…) to inspect floors'}
+          : 'Tap a building to inspect it · labels stay clear as you explore'}
         </span>
         <span className="hidden md:inline-flex items-center gap-2 rounded-xl border border-subtle bg-surface/88 px-2.5 py-1.5 text-[10px] text-ink-secondary backdrop-blur-md">
           {floorLayout ? (

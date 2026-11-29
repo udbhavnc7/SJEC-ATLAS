@@ -250,9 +250,9 @@
       "name": "Administrative Block",
       "short": "ADMIN",
       "category": "administrative",
-      "levels": 3,
-      "height": 16,
-      "roofShape": "pyramidal",
+      "levels": 2,
+      "height": 12,
+      "roofShape": "flat",
       "wallColor": "#9aa893",
       "roofColor": "#852b1b",
       "centerM": [
@@ -316,8 +316,8 @@
       "name": "Academic Block II (AB-II)",
       "short": "AB-II",
       "category": "academic",
-      "levels": 7,
-      "height": 24.5,
+      "levels": 5,
+      "height": 20,
       "roofShape": "gabled",
       "wallColor": "#889983",
       "roofColor": "#852b1b",
@@ -366,8 +366,8 @@
       "name": "Academic Block III (AB-III)",
       "short": "AB-III",
       "category": "academic",
-      "levels": 8,
-      "height": 34,
+      "levels": 7,
+      "height": 27,
       "roofShape": "flat_solar",
       "wallColor": "#f8fafc",
       "roofColor": "#0f172a",
@@ -461,7 +461,7 @@
     {
       "id": "bldg-ab4",
       "osmId": "bldg-ab4",
-      "name": "Academic Block IV — Department of Civil Engineering",
+      "name": "Academic Block IV \u2014 Department of Civil Engineering",
       "short": "AB-IV",
       "category": "academic",
       "levels": 5,
@@ -585,8 +585,8 @@
     {
       "id": "bldg-mech-workshop",
       "osmId": "bldg-mech-workshop",
-      "name": "Central Mechanical Workshops (Green Bay)",
-      "short": "MECH-W",
+      "name": "IDEA-Lab",
+      "short": "IDEA-Lab",
       "category": "academic",
       "levels": 2,
       "height": 9.5,
@@ -885,8 +885,8 @@
     {
       "id": "bldg-bethania",
       "osmId": "bldg-bethania",
-      "name": "Bethania House",
-      "short": "BETHANIA",
+      "name": "Bethania & Guest House",
+      "short": "BETHANIA / GUEST",
       "category": "administrative",
       "levels": 3,
       "height": 12,
@@ -919,8 +919,8 @@
     {
       "id": "bldg-guesthouse",
       "osmId": "bldg-guesthouse",
-      "name": "SJEC Guest House & VIP Suites",
-      "short": "GUEST",
+      "name": "Bethania & Guest House",
+      "short": "BETHANIA / GUEST",
       "category": "amenity",
       "levels": 3,
       "height": 11,
@@ -1029,8 +1029,8 @@
     {
       "id": "bldg-scholars-a",
       "osmId": "bldg-scholars-a",
-      "name": "Faculty & Staff Residence A",
-      "short": "RES-A",
+      "name": "Club Department",
+      "short": "CLUB DEPT",
       "category": "hostel",
       "levels": 3,
       "height": 12,
@@ -1063,8 +1063,8 @@
     {
       "id": "bldg-scholars-b",
       "osmId": "bldg-scholars-b",
-      "name": "Faculty & Staff Residence B",
-      "short": "RES-B",
+      "name": "Bus Department",
+      "short": "BUS DEPT",
       "category": "hostel",
       "levels": 3,
       "height": 12,
@@ -1125,40 +1125,6 @@
         [
           57.54,
           197.16
-        ]
-      ]
-    },
-    {
-      "id": "bldg-depot",
-      "osmId": "bldg-depot",
-      "name": "North Campus Maintenance Depot",
-      "short": "MAINT",
-      "category": "administrative",
-      "levels": 1,
-      "height": 5,
-      "roofShape": "flat",
-      "wallColor": "#475569",
-      "roofColor": "#1e293b",
-      "centerM": [
-        27.6,
-        301.26
-      ],
-      "polygonM": [
-        [
-          0.1,
-          296.34
-        ],
-        [
-          21.04,
-          328.42
-        ],
-        [
-          55.09,
-          306.19
-        ],
-        [
-          34.15,
-          274.11
         ]
       ]
     },
@@ -1234,7 +1200,7 @@
   "roofParts": [
     {
       "buildingId": "bldg-ab1",
-      "name": "Academic Block I (AB-I) — Roof Pitch Wing",
+      "name": "Academic Block I (AB-I) \u2014 Roof Pitch Wing",
       "baseHeight": 15.9,
       "height": 17.9,
       "roofColor": "#852b1b",
@@ -1354,122 +1320,8 @@
       ]
     },
     {
-      "buildingId": "bldg-admin",
-      "name": "Administrative Block — Lower Hipped Roof Eaves",
-      "baseHeight": 15.2,
-      "height": 17.2,
-      "roofColor": "#852b1b",
-      "polygonM": [
-        [
-          -60.93,
-          -0.31
-        ],
-        [
-          -60.72,
-          23.04
-        ],
-        [
-          -60.7,
-          26.59
-        ],
-        [
-          -52.68,
-          33.42
-        ],
-        [
-          -49.63,
-          33.37
-        ],
-        [
-          -26.05,
-          33.01
-        ],
-        [
-          -26.31,
-          16.09
-        ],
-        [
-          -24.78,
-          16.07
-        ],
-        [
-          -24.88,
-          4.85
-        ],
-        [
-          -33.3,
-          -2.87
-        ],
-        [
-          -45.06,
-          -2.53
-        ],
-        [
-          -45,
-          -0.46
-        ]
-      ]
-    },
-    {
-      "buildingId": "bldg-admin",
-      "name": "Administrative Block — Upper Clerestory Lantern Pagoda",
-      "baseHeight": 17.2,
-      "height": 19,
-      "roofColor": "#78350f",
-      "polygonM": [
-        [
-          -51.71,
-          7.36
-        ],
-        [
-          -51.62,
-          19.04
-        ],
-        [
-          -51.59,
-          20.82
-        ],
-        [
-          -47.59,
-          24.22
-        ],
-        [
-          -46.07,
-          24.2
-        ],
-        [
-          -34.28,
-          24.02
-        ],
-        [
-          -34.41,
-          15.56
-        ],
-        [
-          -33.64,
-          15.55
-        ],
-        [
-          -33.69,
-          9.94
-        ],
-        [
-          -37.9,
-          6.08
-        ],
-        [
-          -43.78,
-          6.26
-        ],
-        [
-          -43.75,
-          7.29
-        ]
-      ]
-    },
-    {
       "buildingId": "bldg-ab2",
-      "name": "Academic Block II (AB-II) — Roof Pitch Wing",
+      "name": "Academic Block II (AB-II) \u2014 Roof Pitch Wing",
       "baseHeight": 23.9,
       "height": 25.9,
       "roofColor": "#852b1b",
@@ -1599,7 +1451,7 @@
     },
     {
       "buildingId": "bldg-ab4",
-      "name": "Academic Block IV — Department of Civil Engineering — Roof Pitch Wing",
+      "name": "Academic Block IV \u2014 Department of Civil Engineering \u2014 Roof Pitch Wing",
       "baseHeight": 19.4,
       "height": 21.4,
       "roofColor": "#852b1b",
@@ -1672,7 +1524,7 @@
     },
     {
       "buildingId": "bldg-civil-south",
-      "name": "Civil Block & Environmental Labs — Roof Pitch Wing",
+      "name": "Civil Block & Environmental Labs \u2014 Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -1705,7 +1557,7 @@
     },
     {
       "buildingId": "bldg-mech-workshop",
-      "name": "Central Mechanical Workshops (Green Bay) — Roof Pitch Wing",
+      "name": "Central Mechanical Workshops (Green Bay) \u2014 Roof Pitch Wing",
       "baseHeight": 8.9,
       "height": 10.9,
       "roofColor": "#14532d",
@@ -1730,7 +1582,7 @@
     },
     {
       "buildingId": "bldg-mech-complex",
-      "name": "Mechanical Engineering Department & Faculty Complex — Roof Pitch Wing",
+      "name": "Mechanical Engineering Department & Faculty Complex \u2014 Roof Pitch Wing",
       "baseHeight": 17.9,
       "height": 19.9,
       "roofColor": "#852b1b",
@@ -1763,7 +1615,7 @@
     },
     {
       "buildingId": "bldg-chapel",
-      "name": "Saint Pio Chapel — Octagonal Terracotta Roof",
+      "name": "Saint Pio Chapel \u2014 Octagonal Terracotta Roof",
       "baseHeight": 15.4,
       "height": 18.4,
       "roofColor": "#852b1b",
@@ -1812,7 +1664,7 @@
     },
     {
       "buildingId": "bldg-chapel",
-      "name": "Saint Pio Chapel — Concrete Cross Tower",
+      "name": "Saint Pio Chapel \u2014 Concrete Cross Tower",
       "baseHeight": 18.4,
       "height": 21.5,
       "roofColor": "#ffffff",
@@ -1930,7 +1782,7 @@
     },
     {
       "buildingId": "bldg-gents-hostel",
-      "name": "Saint Joseph Gents Hostel — Roof Pitch Wing",
+      "name": "Saint Joseph Gents Hostel \u2014 Roof Pitch Wing",
       "baseHeight": 27.4,
       "height": 29.4,
       "roofColor": "#852b1b",
@@ -1999,7 +1851,7 @@
     },
     {
       "buildingId": "bldg-girls-hostel",
-      "name": "Saint Joseph Girls Hostel (Ladies Residence) — Roof Pitch Wing",
+      "name": "Saint Joseph Girls Hostel (Ladies Residence) \u2014 Roof Pitch Wing",
       "baseHeight": 17.4,
       "height": 19.4,
       "roofColor": "#852b1b",
@@ -2044,7 +1896,7 @@
     },
     {
       "buildingId": "bldg-canteen",
-      "name": "Central Canteen & Food Court (The Lassi Corner) — Roof Pitch Wing",
+      "name": "Central Canteen & Food Court (The Lassi Corner) \u2014 Roof Pitch Wing",
       "baseHeight": 8.4,
       "height": 10.4,
       "roofColor": "#852b1b",
@@ -2069,7 +1921,7 @@
     },
     {
       "buildingId": "bldg-bethania",
-      "name": "Bethania House — Roof Pitch Wing",
+      "name": "Bethania House \u2014 Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -2094,7 +1946,7 @@
     },
     {
       "buildingId": "bldg-guesthouse",
-      "name": "SJEC Guest House & VIP Suites — Roof Pitch Wing",
+      "name": "SJEC Guest House & VIP Suites \u2014 Roof Pitch Wing",
       "baseHeight": 10.4,
       "height": 12.4,
       "roofColor": "#852b1b",
@@ -2127,7 +1979,7 @@
     },
     {
       "buildingId": "bldg-canteen",
-      "name": "SJEC Canteen & Stationery — Gable Roof",
+      "name": "SJEC Canteen & Stationery \u2014 Gable Roof",
       "baseHeight": 4.4,
       "height": 6.4,
       "roofColor": "#852b1b",
@@ -2152,7 +2004,7 @@
     },
     {
       "buildingId": "bldg-parking-pavilion",
-      "name": "Central Covered Parking Pavilion — Roof Pitch Wing",
+      "name": "Central Covered Parking Pavilion \u2014 Roof Pitch Wing",
       "baseHeight": 3.4,
       "height": 5.4,
       "roofColor": "#852b1b",
@@ -2177,7 +2029,7 @@
     },
     {
       "buildingId": "bldg-scholars-a",
-      "name": "Faculty & Staff Residence A — Roof Pitch Wing",
+      "name": "Faculty & Staff Residence A \u2014 Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -2202,7 +2054,7 @@
     },
     {
       "buildingId": "bldg-scholars-b",
-      "name": "Faculty & Staff Residence B — Roof Pitch Wing",
+      "name": "Faculty & Staff Residence B \u2014 Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -2227,7 +2079,7 @@
     },
     {
       "buildingId": "bldg-substation",
-      "name": "North Campus Electrical Substation & Backup Power — Roof Pitch Wing",
+      "name": "North Campus Electrical Substation & Backup Power \u2014 Roof Pitch Wing",
       "baseHeight": 4.4,
       "height": 6.4,
       "roofColor": "#1e293b",
@@ -2247,31 +2099,6 @@
         [
           55.74,
           200.19
-        ]
-      ]
-    },
-    {
-      "buildingId": "bldg-depot",
-      "name": "North Campus Maintenance Depot — Roof Pitch Wing",
-      "baseHeight": 4.4,
-      "height": 6.4,
-      "roofColor": "#1e293b",
-      "polygonM": [
-        [
-          4.22,
-          297.08
-        ],
-        [
-          22.03,
-          324.34
-        ],
-        [
-          50.97,
-          305.45
-        ],
-        [
-          33.16,
-          278.19
         ]
       ]
     }

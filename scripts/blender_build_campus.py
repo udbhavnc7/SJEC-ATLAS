@@ -680,6 +680,7 @@ def main():
         is_parking = b["id"] == "bldg-parking-pavilion"
         is_chapel = b["id"] == "bldg-chapel"
         is_gate = b["id"] == "bldg-main-gate"
+        is_admin = b["id"] == "bldg-admin"
         is_cafe = b["id"] in ("bldg-cafeteria", "bldg-lassi-mech")
         is_flat_solar = b.get("roofShape") in ("flat_solar", "flat", "terraced")
 
@@ -751,14 +752,48 @@ def main():
 
         cx, cy = b["centerM"]
         if is_chapel:
+            # A small classical portico makes the sanctuary read as a chapel at campus scale.
+            for ci, dx in enumerate((-3.2, 0.0, 3.2)):
+                create_prism(f"{name_slug}_EntryColumn_{ci}", [(cx + dx - 0.24, cy - 13.6), (cx + dx + 0.24, cy - 13.6), (cx + dx + 0.24, cy - 13.12), (cx + dx - 0.24, cy - 13.12)], 0.8, 4.2, mat_pylon)
+            create_prism(f"{name_slug}_EntryCanopy", [(cx - 4.2, cy - 14.3), (cx + 4.2, cy - 14.3), (cx + 4.2, cy - 12.7), (cx - 4.2, cy - 12.7)], 4.2, 4.75, mat_roof_terracotta)
             spire_poly = [(cx - 1.6, cy - 1.6), (cx + 1.6, cy - 1.6), (cx + 1.6, cy + 1.6), (cx - 1.6, cy + 1.6)]
             create_prism(f"{name_slug}_Spire", spire_poly, wall_top + 2.5, wall_top + 9.2, mat_chapel_spire, top_inset=0.65)
             # Crisp White Cross atop Saint Pio Chapel bell tower
             create_prism(f"{name_slug}_CrossV", [(cx - 0.25, cy - 0.25), (cx + 0.25, cy - 0.25), (cx + 0.25, cy + 0.25), (cx - 0.25, cy + 0.25)], wall_top + 9.2, wall_top + 13.5, mat_chapel_spire)
             create_prism(f"{name_slug}_CrossH", [(cx - 1.35, cy - 0.22), (cx + 1.35, cy - 0.22), (cx + 1.35, cy + 0.22), (cx - 1.35, cy + 0.22)], wall_top + 11.4, wall_top + 11.9, mat_chapel_spire)
+        elif is_admin:
+            # A glazed two-storey dome crowns the Admin block's new roofline.
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0, location=(cx, cy, wall_top + 1.7))
+            dome = bpy.context.object
+            dome.name = f"{name_slug}_GlassDome"
+            dome.scale = (7.4, 7.4, 3.5)
+            dome.data.materials.append(mat_glass)
+            dome.display_type = 'TEXTURED'
+            bpy.ops.mesh.primitive_torus_add(major_radius=7.1, minor_radius=0.2, major_segments=32, minor_segments=8, location=(cx, cy, wall_top + 0.18))
+            bpy.context.object.name = f"{name_slug}_DomeRim"
+            bpy.context.object.data.materials.append(mat_mullion)
         elif levels >= 5:
             pent_poly = [(cx - 3.6, cy - 2.6), (cx + 3.6, cy - 2.6), (cx + 3.6, cy + 2.6), (cx - 3.6, cy + 2.6)]
             create_prism(f"{name_slug}_Penthouse", pent_poly, wall_top + 0.8, wall_top + 3.6, mat_slab)
+
+    # Open-air parking beside the substation, drawn at exactly twice its footprint area.
+    substation = next((b for b in scene.get("buildings", []) if b["id"] == "bldg-substation"), None)
+    if substation:
+        sx, sy = substation["centerM"]
+        lot = [(sx + 31, sy - 19.09), (sx + 70.45, sy - 19.09), (sx + 70.45, sy + 19.09), (sx + 31, sy + 19.09)]
+        create_prism("SubstationParkingLot", lot, 0.16, 0.28, mat_road)
+        for bay in range(1, 7):
+            x = sx + 31 + bay * (39.45 / 7)
+            create_ribbon(f"SubstationParkingBay_{bay}", [(x, sy - 18.1), (x, sy + 18.1)], 0.12, 0.29, 0.34, mat_mark)
+
+    # A simple two-post pedestrian/vehicle gate beside the stationery shop.
+    stationery = next((b for b in scene.get("buildings", []) if b["id"] == "bldg-canteen"), None)
+    if stationery:
+        gx, gy = stationery["centerM"]
+        for side in (-1, 1):
+            x = gx + side * 5.5
+            create_prism(f"StationeryGatePost_{side}", [(x - 0.32, gy - 0.32), (x + 0.32, gy - 0.32), (x + 0.32, gy + 0.32), (x - 0.32, gy + 0.32)], 0.0, 2.8, mat_pylon)
+        create_ribbon("StationeryGateBar", [(gx - 5.2, gy), (gx + 5.2, gy)], 0.16, 1.35, 1.55, mat_mullion)
 
     for idx, rp in enumerate(scene.get("roofParts", [])):
         poly = rp["polygonM"]

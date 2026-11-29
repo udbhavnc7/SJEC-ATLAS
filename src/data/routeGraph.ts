@@ -176,7 +176,7 @@ export const routeNodes: RouteNode[] = [
   {
     id: 'node-bethania-main-ent',
     type: 'building_entrance',
-    label: 'Bethania House Entrance',
+    label: 'Bethania & Guest House Entrance',
     environment: 'outdoor',
     buildingId: 'bld-bethania',
     coordinates: { lng: 74.899009, lat: 12.911512 },
@@ -186,9 +186,9 @@ export const routeNodes: RouteNode[] = [
   {
     id: 'node-guesthouse-main-ent',
     type: 'building_entrance',
-    label: 'SJEC Guest House Entrance',
+    label: 'Bethania & Guest House Entrance',
     environment: 'outdoor',
-    buildingId: 'bld-guesthouse',
+    buildingId: 'bld-bethania',
     coordinates: { lng: 74.899143, lat: 12.911688 },
     qrCheckpointCode: 'QR-GUEST-ENT',
     verification: SAMPLE_PLACEHOLDER_META,
@@ -206,7 +206,7 @@ export const routeNodes: RouteNode[] = [
   {
     id: 'node-scholars-a-main-ent',
     type: 'building_entrance',
-    label: 'Faculty & Staff Residence A',
+    label: 'Club Department',
     environment: 'outdoor',
     buildingId: 'bld-scholars-a',
     coordinates: { lng: 74.898863, lat: 12.91128 },
@@ -216,7 +216,7 @@ export const routeNodes: RouteNode[] = [
   {
     id: 'node-scholars-b-main-ent',
     type: 'building_entrance',
-    label: 'Faculty & Staff Residence B',
+    label: 'Bus Department',
     environment: 'outdoor',
     buildingId: 'bld-scholars-b',
     coordinates: { lng: 74.898688, lat: 12.911161 },
