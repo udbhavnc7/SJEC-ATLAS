@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import { parseFloorSvgTo3D, type ParsedFloorLayout3D } from '@/engines/mapping/floorSvgTo3D';
-import type { Building, CampusPlace, Floor, PlaceCategory, Room, RouteEdge, RouteNode } from '@/types/atlas';
+import type { Building, CampusPlace, Floor, Room, RouteEdge, RouteNode } from '@/types/atlas';
 import { Campus3DCanvas } from '@/components/map/Campus3DCanvas';
 import { CampusMap } from '@/components/map/CampusMap';
 import { CategoryChips } from '@/components/map/CategoryChips';
@@ -25,6 +25,8 @@ import { FloorSpaceBreakdown } from '@/components/map/FloorSpaceBreakdown';
 import { StartPointPickerModal } from '@/components/map/StartPointPickerModal';
 import { PlacePreviewCard } from '@/components/places/PlacePreviewCard';
 import { PlaceCard } from '@/components/places/PlaceCard';
+import { ThemeModeSwitch } from '@/components/common/ThemeModeSwitch';
+import { useThemeContext } from '@/contexts/ThemeContext';
 import { Sheet } from '@/components/common/Sheet';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -35,17 +37,9 @@ import { cn, resolvePublicAssetUrl } from '@/lib/utils';
 
 type MobileSheetSnap = 'collapsed' | 'half' | 'full';
 
-const SIDEBAR_CATS: Array<{ key: PlaceCategory; label: string }> = [
-  { key: 'food', label: 'Food & Dining' },
-  { key: 'shop', label: 'Shops & Services' },
-  { key: 'department', label: 'Academic Departments' },
-  { key: 'lab', label: 'Labs & Classrooms' },
-  { key: 'hall', label: 'Halls & Venues' },
-  { key: 'facility', label: 'Facilities' },
-];
-
 export default function Explore() {
   const navigate = useNavigate();
+  const { nightMode } = useThemeContext();
   const {
     state: urlState,
     updateState,
@@ -413,7 +407,7 @@ export default function Explore() {
       {/* Full-bleed Edge-to-Edge 3D / 2D Canvas with Floating Glassmorphic Search */}
       <div className="relative flex-1 min-h-0">
         {/* Top Floating Search + Chips */}
-        <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-col gap-2 max-w-xl">
+        <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-col gap-2 lg:top-4">
           <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <h1 className="text-base font-bold text-ink-primary tracking-tight lg:hidden rounded-xl bg-surface/90 px-2.5 py-1 shadow-sm backdrop-blur-md border border-subtle">
@@ -451,12 +445,12 @@ export default function Explore() {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-xl border border-subtle bg-surface/90 p-0.5 shadow-sm backdrop-blur-md">
+              <div className="inline-flex rounded-full border border-subtle/80 bg-surface/90 p-1 shadow-lg backdrop-blur-xl">
                 <button
                   type="button"
                   onClick={() => setViewMode('3d')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors',
                     viewMode === '3d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
@@ -466,13 +460,15 @@ export default function Explore() {
                   type="button"
                   onClick={() => setViewMode('2d')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors',
                     viewMode === '2d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
                   <MapIcon className="h-3.5 w-3.5" /> 2D Map
                 </button>
               </div>
+
+              <ThemeModeSwitch />
 
               {!desktopPanelOpen && (
                 <Button
@@ -491,13 +487,13 @@ export default function Explore() {
           <button
             type="button"
             onClick={() => navigate('/search')}
-            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle/80 glass px-4 min-h-[48px] text-left shadow-lg transition-all hover:shadow-xl hover:border-subtle"
+            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle/80 glass px-4 min-h-[48px] text-left shadow-lg transition-all hover:shadow-xl hover:border-subtle lg:hidden"
           >
             <Search className="h-5 w-5 text-ink-muted shrink-0" />
             <span className="text-sm text-ink-muted">Where do you want to go?</span>
           </button>
 
-          <div className="pointer-events-auto">
+          <div className="pointer-events-auto lg:hidden">
             <CategoryChips
               selected={urlState.categories}
               onToggle={toggleCategory}
@@ -528,6 +524,7 @@ export default function Explore() {
               onSelectRoom={(rid) => setSelectedRoomId(rid)}
               onOpenStartPicker={() => setStartPickerOpen(true)}
               onSwitchTo2DMap={() => setViewMode('2d')}
+              nightMode={nightMode}
             />
           ) : (
             <CampusMap
@@ -551,59 +548,54 @@ export default function Explore() {
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
-          className="hidden lg:flex lg:flex-col lg:w-[365px] xl:w-[390px] lg:shrink-0 lg:border-l lg:border-subtle lg:bg-surface lg:overflow-hidden"
+          className="absolute left-3 top-[5.25rem] bottom-4 z-20 hidden w-[340px] flex-col overflow-hidden rounded-[1.75rem] border border-white/50 bg-surface/90 shadow-2xl backdrop-blur-2xl lg:flex xl:left-4 xl:w-[370px] dark:border-white/10"
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-subtle">
-            <h2 className="text-sm font-semibold text-ink-primary truncate">{listTitle}</h2>
+          <div className="border-b border-subtle/70 px-4 pb-3 pt-4">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-atlas-accent/10 text-atlas-accent">
+                  <Building2 className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="truncate text-[15px] font-bold tracking-tight text-ink-primary">SJEC ATLAS</h1>
+                  <p className="text-[11px] text-ink-muted">Vamanjoor · Campus guide</p>
+                </div>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#22c55e]" /> Live
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/search')}
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl border border-subtle/80 bg-canvas/85 px-3.5 text-left shadow-inner transition-colors hover:border-atlas-accent/40"
+            >
+              <Search className="h-4 w-4 text-ink-muted" />
+              <span className="flex-1 text-xs text-ink-muted">Search campus places</span>
+            </button>
+            {!selectedBuilding && (
+              <div className="mt-3">
+                <CategoryChips selected={urlState.categories} onToggle={toggleCategory} onClearAll={clearCategories} />
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-ink-primary">{listTitle}</h2>
+              <p className="mt-0.5 text-[10px] text-ink-muted">Explore places and campus blocks</p>
+            </div>
             <button
               type="button"
               onClick={() => setDesktopPanelOpen(false)}
               aria-label="Collapse discovery panel"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink-primary"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-elevated hover:text-ink-primary"
             >
               <PanelRightClose className="h-4 w-4" />
             </button>
           </div>
 
-          {!selectedBuilding && (
-            <div className="border-b border-subtle px-4 py-2 space-y-1.5 bg-elevated/35">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Categories
-                </span>
-                {urlState.categories.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearCategories}
-                    className="text-[11px] font-medium text-atlas-accent hover:underline"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1">
-                {SIDEBAR_CATS.map(({ key, label }) => {
-                  const checked = urlState.categories.includes(key);
-                  return (
-                    <label
-                      key={key}
-                      className="inline-flex items-center gap-1.5 text-[11px] text-ink-secondary hover:text-ink-primary cursor-pointer py-0.5"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleCategory(key)}
-                        className="rounded border-subtle accent-atlas-accent h-3.5 w-3.5"
-                      />
-                      <span>{label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="flex-1 overflow-y-auto p-3.5">{renderDiscoveryList(true)}</div>
+          <div className="flex-1 overflow-y-auto px-3.5 pb-4">{renderDiscoveryList(true)}</div>
         </aside>
       )}
 

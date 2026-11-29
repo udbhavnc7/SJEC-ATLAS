@@ -67,6 +67,7 @@ export interface Campus3DCanvasProps {
   onSelectRoom: (roomId: string) => void;
   onOpenStartPicker: () => void;
   onSwitchTo2DMap: () => void;
+  nightMode?: boolean;
   className?: string;
 }
 
@@ -86,6 +87,7 @@ export function Campus3DCanvas({
   onSelectRoom,
   onOpenStartPicker,
   onSwitchTo2DMap,
+  nightMode = false,
   className,
 }: Campus3DCanvasProps) {
   const { resolved: theme } = useThemeContext();
@@ -155,8 +157,9 @@ export function Campus3DCanvas({
 
       const scene = new THREE.Scene();
       const isDark = theme === 'dark';
-      scene.background = new THREE.Color(isDark ? '#0B1120' : '#CEE5F9');
-      scene.fog = new THREE.FogExp2(isDark ? '#0B1120' : '#CEE5F9', 0.0014);
+      const skyColor = nightMode ? '#050913' : isDark ? '#0B1120' : '#CEE5F9';
+      scene.background = new THREE.Color(skyColor);
+      scene.fog = new THREE.FogExp2(skyColor, nightMode ? 0.0018 : 0.0014);
 
       const camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 1200);
       camera.position.set(108, 96, 138);
@@ -167,7 +170,7 @@ export function Campus3DCanvas({
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = isDark ? 0.95 : 1.12;
+      renderer.toneMappingExposure = nightMode ? 0.96 : isDark ? 0.95 : 1.12;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
@@ -182,10 +185,17 @@ export function Campus3DCanvas({
       controls.update();
 
       // Cinematic 3-point outdoor campus lighting
-      const hemi = new THREE.HemisphereLight('#FFFDF7', '#475569', isDark ? 0.75 : 1.15);
+      const hemi = new THREE.HemisphereLight(
+        nightMode ? '#9DB6E3' : '#FFFDF7',
+        nightMode ? '#17233A' : '#475569',
+        nightMode ? 0.58 : isDark ? 0.75 : 1.15
+      );
       scene.add(hemi);
 
-      const sun = new THREE.DirectionalLight('#FFF6E5', isDark ? 1.15 : 1.65);
+      const sun = new THREE.DirectionalLight(
+        nightMode ? '#9BB9F5' : '#FFF6E5',
+        nightMode ? 0.4 : isDark ? 1.15 : 1.65
+      );
       sun.position.set(115, 180, 95);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
@@ -199,9 +209,24 @@ export function Campus3DCanvas({
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
 
-      const rimFill = new THREE.DirectionalLight('#D6E6F2', isDark ? 0.35 : 0.45);
+      const rimFill = new THREE.DirectionalLight('#D6E6F2', nightMode ? 0.42 : isDark ? 0.35 : 0.45);
       rimFill.position.set(-120, 80, -100);
       scene.add(rimFill);
+
+      if (nightMode) {
+        const glowPoints = [
+          { lng: 74.89899, lat: 12.91046, height: 11, intensity: 62, distance: 78 },
+          { lng: 74.898708, lat: 12.910735, height: 15, intensity: 42, distance: 50 },
+          { lng: 74.899334, lat: 12.91079, height: 14, intensity: 38, distance: 48 },
+          { lng: 74.899529, lat: 12.910366, height: 18, intensity: 34, distance: 48 },
+        ];
+        for (const point of glowPoints) {
+          const [x, z] = toCampusMeters(point.lng, point.lat);
+          const lantern = new THREE.PointLight('#FFB86B', point.intensity, point.distance, 2);
+          lantern.position.set(x, point.height, z);
+          scene.add(lantern);
+        }
+      }
 
       // Coastal horizon-to-zenith gradient sky dome
       const skyGeo = new THREE.SphereGeometry(900, 28, 16);
@@ -210,8 +235,8 @@ export function Campus3DCanvas({
         depthWrite: false,
         fog: false,
         uniforms: {
-          uTop: { value: new THREE.Color(isDark ? '#0B121A' : '#6FA4D6') },
-          uHorizon: { value: new THREE.Color(isDark ? '#1A242D' : '#EFECE4') },
+          uTop: { value: new THREE.Color(nightMode ? '#050913' : isDark ? '#0B121A' : '#6FA4D6') },
+          uHorizon: { value: new THREE.Color(nightMode ? '#16233A' : isDark ? '#1A242D' : '#EFECE4') },
         },
         vertexShader:
           'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -383,20 +408,20 @@ export function Campus3DCanvas({
       cancelAnimationFrame(frameId);
       sceneStateRef.current = null;
     };
-  }, [webgl]);
+  }, [webgl, nightMode]);
 
   useEffect(() => {
     const st = sceneStateRef.current;
     if (!st) return;
     const isDark = theme === 'dark';
-    const bg = new st.THREE.Color(isDark ? '#0B121A' : '#EFECE4');
+    const bg = new st.THREE.Color(nightMode ? '#050913' : isDark ? '#0B121A' : '#EFECE4');
     st.scene.background = bg;
     if (st.scene.fog) st.scene.fog.color = bg;
     if (st.skyMat) {
-      st.skyMat.uniforms.uTop.value.set(isDark ? '#0B121A' : '#6FA4D6');
-      st.skyMat.uniforms.uHorizon.value.set(isDark ? '#1A242D' : '#EFECE4');
+      st.skyMat.uniforms.uTop.value.set(nightMode ? '#050913' : isDark ? '#0B121A' : '#6FA4D6');
+      st.skyMat.uniforms.uHorizon.value.set(nightMode ? '#16233A' : isDark ? '#1A242D' : '#EFECE4');
     }
-  }, [theme]);
+  }, [theme, nightMode]);
 
   useEffect(() => {
     const st = sceneStateRef.current;
@@ -439,11 +464,11 @@ export function Campus3DCanvas({
         return area + point.x * next.z - next.x * point.z;
       }, 0);
       const glassMaterial = new THREE.MeshStandardMaterial({
-        color: '#365765',
-        roughness: 0.24,
-        metalness: 0.18,
-        emissive: '#172D38',
-        emissiveIntensity: 0.14,
+        color: nightMode ? '#D99255' : '#365765',
+        roughness: nightMode ? 0.38 : 0.24,
+        metalness: nightMode ? 0.04 : 0.18,
+        emissive: nightMode ? '#FFAA55' : '#172D38',
+        emissiveIntensity: nightMode ? 0.72 : 0.14,
       });
 
       for (let i = 0; i < points.length; i++) {
@@ -976,6 +1001,7 @@ export function Campus3DCanvas({
     selectedRoomId,
     floorLayout,
     theme,
+    nightMode,
   ]);
 
   const cleanLabels = (() => {

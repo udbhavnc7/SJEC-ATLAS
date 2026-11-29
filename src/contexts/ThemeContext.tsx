@@ -4,6 +4,7 @@ import { useTheme, type ThemeMode, type ThemePalette } from '@/hooks/useTheme';
 interface ThemeContextValue {
   mode: ThemeMode;
   resolved: 'light' | 'dark';
+  nightMode: boolean;
   palette: ThemePalette;
   setMode: (m: ThemeMode) => void;
   setPalette: (p: ThemePalette) => void;

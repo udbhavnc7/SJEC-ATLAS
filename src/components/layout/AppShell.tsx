@@ -21,7 +21,7 @@ function isExact(to: string, pathname: string) {
 
 export function AppShell() {
   const { pathname } = useLocation();
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [railCollapsed, setRailCollapsed] = useState(true);
   const [replaySplash, setReplaySplash] = useState(false);
   const { palette, setPalette } = useThemeContext();
 

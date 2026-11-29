@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type ThemeMode = 'light' | 'dark' | 'night' | 'system';
 export type ThemePalette = 'laterite' | 'emerald' | 'sandstone' | 'midnight' | 'forest-dark';
 
 export interface AtlasThemeMeta {
@@ -61,7 +61,7 @@ function getSystemTheme(): 'light' | 'dark' {
 
 function getStoredTheme(): ThemeMode {
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+  if (stored === 'light' || stored === 'dark' || stored === 'night' || stored === 'system') return stored;
   return 'light';
 }
 
@@ -72,10 +72,13 @@ function getStoredPalette(resolved: 'light' | 'dark'): ThemePalette {
 }
 
 function applyTheme(mode: ThemeMode, palette: ThemePalette) {
-  const resolved = mode === 'system' ? getSystemTheme() : mode;
+  const resolved = mode === 'system' ? getSystemTheme() : mode === 'light' ? 'light' : 'dark';
   document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.setAttribute('data-mode', mode);
   const activePalette =
-    resolved === 'dark'
+    mode === 'night'
+      ? 'midnight'
+      : resolved === 'dark'
       ? DARK_PALETTES.has(palette)
         ? palette
         : 'midnight'
@@ -87,17 +90,19 @@ function applyTheme(mode: ThemeMode, palette: ThemePalette) {
 
 export function useTheme() {
   const [mode, setModeState] = useState<ThemeMode>(getStoredTheme);
-  const initialResolved: 'light' | 'dark' = mode === 'system' ? getSystemTheme() : mode;
+  const initialResolved: 'light' | 'dark' = mode === 'system' ? getSystemTheme() : mode === 'light' ? 'light' : 'dark';
   const [palette, setPaletteState] = useState<ThemePalette>(() => getStoredPalette(initialResolved));
 
   const setMode = useCallback(
     (m: ThemeMode) => {
-      const nextResolved = m === 'system' ? getSystemTheme() : m;
+      const nextResolved: 'light' | 'dark' = m === 'system' ? getSystemTheme() : m === 'light' ? 'light' : 'dark';
       const nextPalette: ThemePalette =
-        nextResolved === 'dark'
-          ? DARK_PALETTES.has(palette)
+        m === 'night'
+          ? 'midnight'
+          : nextResolved === 'dark'
+          ? DARK_PALETTES.has(palette) && palette !== 'midnight'
             ? palette
-            : 'midnight'
+            : 'forest-dark'
           : LIGHT_PALETTES.has(palette)
           ? palette
           : 'laterite';
@@ -112,7 +117,7 @@ export function useTheme() {
 
   const setPalette = useCallback((p: ThemePalette) => {
     const isDark = DARK_PALETTES.has(p);
-    const nextMode: ThemeMode = isDark ? 'dark' : 'light';
+    const nextMode: ThemeMode = isDark ? (p === 'midnight' ? 'night' : 'dark') : 'light';
     setPaletteState(p);
     setModeState(nextMode);
     localStorage.setItem(PALETTE_KEY, p);
@@ -130,7 +135,7 @@ export function useTheme() {
     return () => mq.removeEventListener('change', handler);
   }, [mode, palette]);
 
-  const resolved: 'light' | 'dark' = mode === 'system' ? getSystemTheme() : mode;
+  const resolved: 'light' | 'dark' = mode === 'system' ? getSystemTheme() : mode === 'light' ? 'light' : 'dark';
 
-  return { mode, resolved, palette, setMode, setPalette };
+  return { mode, resolved, nightMode: mode === 'night', palette, setMode, setPalette };
 }

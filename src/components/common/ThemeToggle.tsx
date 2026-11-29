@@ -1,4 +1,4 @@
-import { Sun, Moon, Monitor, Check } from 'lucide-react';
+import { Sun, Moon, Sparkles, Monitor, Check } from 'lucide-react';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import { ATLAS_THEMES, type ThemeMode } from '@/hooks/useTheme';
@@ -6,6 +6,7 @@ import { ATLAS_THEMES, type ThemeMode } from '@/hooks/useTheme';
 const modes: { value: ThemeMode; icon: typeof Sun; label: string }[] = [
   { value: 'light', icon: Sun, label: 'Light' },
   { value: 'dark', icon: Moon, label: 'Dark' },
+  { value: 'night', icon: Sparkles, label: 'Night' },
   { value: 'system', icon: Monitor, label: 'System' },
 ];
 
