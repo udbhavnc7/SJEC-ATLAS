@@ -2,8 +2,8 @@
   <g id="layer-shell">
     <rect x="0" y="0" width="230" height="268" fill="#F1F5F9" />
     <polygon points="35,192.9 108.7,233.2 195,75.3 121.3,35" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">MAIN GATE · GROUND FLOOR (OSM SHELL · NORTH UP)</text>
-    <text x="12" y="258" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">MAIN GATE Â· GROUND FLOOR (OSM SHELL Â· NORTH UP)</text>
+    <text x="12" y="258" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m Â· Interior room survey pending</text>
   </g>
   <g id="layer-corridors"></g>
   <g id="layer-rooms">
@@ -14,7 +14,7 @@
     <rect id="fac-main-gate-g-ent" data-facility-type="entrance" x="99" y="191.4" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
   </g>
   <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
-    <text x="115" y="130" font-size="10.5" font-weight="700" fill="#334155">Main Gate · Ground Floor</text>
-    <text x="115" y="145" font-size="8.5" fill="#64748B">OSM Footprint (16×19.8m · Interior Pending)</text>
+    <text x="115" y="130" font-size="10.5" font-weight="700" fill="#334155">Main Gate Â· Ground Floor</text>
+    <text x="115" y="145" font-size="8.5" fill="#64748B">OSM Footprint (16Ã—19.8m Â· Interior Pending)</text>
   </g>
 </svg>

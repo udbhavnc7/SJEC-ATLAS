@@ -434,6 +434,8 @@ export function Campus3DCanvas({
           'bld-admin',
           'bld-ab4',
           'bld-canteen',
+          'bld-cafeteria',
+          'bld-lassi-mech',
           'bld-chapel',
           'bld-parking-pavilion',
           'bld-mech-complex',

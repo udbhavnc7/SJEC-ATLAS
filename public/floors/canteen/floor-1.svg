@@ -2,8 +2,8 @@
   <g id="layer-shell">
     <rect x="0" y="0" width="366" height="326" fill="#F1F5F9" />
     <polygon points="108.7,35 331.5,163.5 257.7,291.2 35,162.8" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">CANTEEN & STATIONERY · FIRST FLOOR (OSM SHELL · NORTH UP)</text>
-    <text x="12" y="316" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m · Interior room survey pending</text>
+    <text x="12" y="16" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#334155">CANTEEN &amp; STATIONERY Â· FIRST FLOOR (OSM SHELL Â· NORTH UP)</text>
+    <text x="12" y="316" font-family="Inter, sans-serif" font-size="8" fill="#64748B">Scale 10px = 1m Â· Interior room survey pending</text>
   </g>
   <g id="layer-corridors"></g>
   <g id="layer-rooms">
@@ -14,7 +14,7 @@
     <rect id="fac-canteen-1-ent" data-facility-type="entrance" x="167" y="236.7" width="32" height="18" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" />
   </g>
   <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
-    <text x="183" y="159" font-size="10.5" font-weight="700" fill="#334155">Canteen & Stationery · First Floor</text>
-    <text x="183" y="174" font-size="8.5" fill="#64748B">OSM Footprint (29.6×25.6m · Interior Pending)</text>
+    <text x="183" y="159" font-size="10.5" font-weight="700" fill="#334155">Canteen &amp; Stationery Â· First Floor</text>
+    <text x="183" y="174" font-size="8.5" fill="#64748B">OSM Footprint (29.6Ã—25.6m Â· Interior Pending)</text>
   </g>
 </svg>

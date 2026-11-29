@@ -399,7 +399,7 @@ export const floors: Floor[] = [
     shortLabel: "G",
     levelOrder: 0,
     svgAssetPath: "floors/canteen/ground.svg",
-    svgViewBox: {"width":294,"height":197},
+    svgViewBox: {"width":366,"height":326},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -409,7 +409,7 @@ export const floors: Floor[] = [
     shortLabel: "1",
     levelOrder: 1,
     svgAssetPath: "floors/canteen/floor-1.svg",
-    svgViewBox: {"width":294,"height":197},
+    svgViewBox: {"width":366,"height":326},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -619,7 +619,7 @@ export const floors: Floor[] = [
     shortLabel: "G",
     levelOrder: 0,
     svgAssetPath: "floors/main-gate/ground.svg",
-    svgViewBox: {"width":366,"height":326},
+    svgViewBox: {"width":230,"height":268},
     verification: SAMPLE_PLACEHOLDER_META,
   },
   {
@@ -700,6 +700,26 @@ export const floors: Floor[] = [
     levelOrder: 0,
     svgAssetPath: "floors/depot/ground.svg",
     svgViewBox: {"width":620,"height":613},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-cafeteria-g",
+    buildingId: "bld-cafeteria",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/cafeteria/ground.svg",
+    svgViewBox: {"width":231,"height":188},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
+    id: "flr-lassi-mech-g",
+    buildingId: "bld-lassi-mech",
+    label: "Ground Floor",
+    shortLabel: "G",
+    levelOrder: 0,
+    svgAssetPath: "floors/lassi-mech/ground.svg",
+    svgViewBox: {"width":180,"height":180},
     verification: SAMPLE_PLACEHOLDER_META,
   },
 ];

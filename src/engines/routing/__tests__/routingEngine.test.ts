@@ -157,7 +157,7 @@ describe('Phase 4 — unified outdoor/indoor A* routing engine', () => {
 
     expect(route.status).toBe('ok');
     expect(route.steps.some((step) => step.transitionType === 'exit_building')).toBe(true);
-    expect(route.steps.at(-1)?.instruction).toBe('Arrive at Lassi Cafe & Canteen Food Court');
+    expect(route.steps.at(-1)?.instruction).toBe('Arrive at Lassi Cafe & Cafeteria (Josarena)');
   });
 
   it('handles same-node requests without crashing', () => {

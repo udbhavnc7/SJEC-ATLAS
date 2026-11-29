@@ -34,9 +34,9 @@ export const guidedTours: GuidedTour[] = [
     subtitle: 'Campus refreshments, stationery and the Central Library (sample sequence — pending survey).',
     estimatedMinutes: 15,
     stops: [
-      { order: 1, placeId: 'plc-lassi-cafe', highlightNote: 'Begin at the Lassi Cafe counter in the Central Canteen Food Court.' },
-      { order: 2, placeId: 'plc-canteen', highlightNote: 'Walk over to the main SJEC Canteen dining area.' },
-      { order: 3, placeId: 'plc-stationery', highlightNote: 'Pick up notebooks and printing supplies at the Campus Stationery Shop.' },
+      { order: 1, placeId: 'plc-lassi-cafe', highlightNote: 'Begin at Lassi Cafe & Cafeteria near the Josarena junction.' },
+      { order: 2, placeId: 'plc-canteen', highlightNote: 'Visit the SJEC Canteen in the west campus block.' },
+      { order: 3, placeId: 'plc-stationery', highlightNote: 'Pick up notebooks and printing supplies next door at Campus Stationery Shop.' },
       { order: 4, placeId: 'plc-central-library', highlightNote: 'End at the Central Library on Academic Block II Ground Floor.' },
     ],
     verification: SAMPLE_PLACEHOLDER_META,
