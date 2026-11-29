@@ -2,9 +2,11 @@
   <title id="title">Administrative Block Second Floor</title>
   <desc id="desc">Sanjosh Hall occupying the second floor, with stair access at both ends.</desc>
   <rect x="20" y="20" width="431" height="549" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
-  <rect x="48" y="78" width="375" height="433" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="3"/>
-  <text x="235.5" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#713f12">SANJOSH HALL</text>
-  <text x="235.5" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#854d0e">Administrative Block · Second Floor</text>
+  <g id="layer-rooms">
+    <rect id="rm-admin-2-sanjosh" x="48" y="78" width="375" height="433" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="3"/>
+    <text x="235.5" y="275" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#713f12">SANJOSH HALL</text>
+    <text x="235.5" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#854d0e">Administrative Block · Second Floor</text>
+  </g>
   <g fill="#e2e8f0" stroke="#475569" stroke-width="2">
     <rect x="48" y="34" width="74" height="36" rx="3"/><rect x="349" y="34" width="74" height="36" rx="3"/>
     <rect x="48" y="519" width="74" height="36" rx="3"/><rect x="349" y="519" width="74" height="36" rx="3"/>

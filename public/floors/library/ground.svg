@@ -2,9 +2,11 @@
   <title id="title">Central Library Ground Floor</title>
   <desc id="desc">Ground floor of the separate Central Library building.</desc>
   <rect x="18" y="18" width="354" height="504" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
-  <rect x="42" y="50" width="306" height="440" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="3"/>
-  <text x="195" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#065f46">CENTRAL LIBRARY</text>
-  <text x="195" y="267" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#047857">Standalone ground floor</text>
+  <g id="layer-rooms">
+    <rect id="rm-library-main" x="42" y="50" width="306" height="440" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="3"/>
+    <text x="195" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#065f46">CENTRAL LIBRARY</text>
+    <text x="195" y="267" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#047857">Standalone ground floor</text>
+  </g>
   <rect x="155" y="475" width="80" height="15" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
   <text x="195" y="462" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#065f46">MAIN ENTRY</text>
 </svg>
