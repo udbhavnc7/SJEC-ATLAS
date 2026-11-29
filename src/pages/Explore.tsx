@@ -547,11 +547,11 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Desktop Contextual Side Panel (Buildings/Floors/Rooms OR Places) */}
+      {/* Desktop Contextual Side Panel (Clean Architectural Inspector) */}
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
-          className="hidden lg:flex lg:flex-col lg:w-[390px] xl:w-[420px] lg:shrink-0 lg:border-l lg:border-subtle lg:bg-surface lg:overflow-hidden"
+          className="hidden lg:flex lg:flex-col lg:w-[365px] xl:w-[390px] lg:shrink-0 lg:border-l lg:border-subtle lg:bg-surface lg:overflow-hidden"
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-subtle">
             <h2 className="text-sm font-semibold text-ink-primary truncate">{listTitle}</h2>
@@ -559,17 +559,17 @@ export default function Explore() {
               type="button"
               onClick={() => setDesktopPanelOpen(false)}
               aria-label="Collapse discovery panel"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink-primary"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink-primary"
             >
               <PanelRightClose className="h-4 w-4" />
             </button>
           </div>
 
           {!selectedBuilding && (
-            <div className="border-b border-subtle px-4 py-2.5 space-y-2">
+            <div className="border-b border-subtle px-4 py-2 space-y-1.5 bg-elevated/35">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                  Map Layers
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Categories
                 </span>
                 {urlState.categories.length > 0 && (
                   <button
@@ -577,25 +577,25 @@ export default function Explore() {
                     onClick={clearCategories}
                     className="text-[11px] font-medium text-atlas-accent hover:underline"
                   >
-                    Clear all
+                    Clear
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
                 {SIDEBAR_CATS.map(({ key, label }) => {
                   const checked = urlState.categories.includes(key);
                   return (
                     <label
                       key={key}
-                      className="flex items-center gap-2 rounded-md px-2 py-1 text-xs text-ink-secondary hover:bg-elevated cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[11px] text-ink-secondary hover:text-ink-primary cursor-pointer py-0.5"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleCategory(key)}
-                        className="rounded border-subtle accent-atlas-accent"
+                        className="rounded border-subtle accent-atlas-accent h-3.5 w-3.5"
                       />
-                      <span className="truncate">{label}</span>
+                      <span>{label}</span>
                     </label>
                   );
                 })}

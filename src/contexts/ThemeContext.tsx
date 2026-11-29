@@ -1,10 +1,12 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { useTheme, type ThemeMode } from '@/hooks/useTheme';
+import { useTheme, type ThemeMode, type ThemePalette } from '@/hooks/useTheme';
 
 interface ThemeContextValue {
   mode: ThemeMode;
   resolved: 'light' | 'dark';
+  palette: ThemePalette;
   setMode: (m: ThemeMode) => void;
+  setPalette: (p: ThemePalette) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);

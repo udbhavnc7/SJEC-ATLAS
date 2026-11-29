@@ -391,9 +391,9 @@ export function Campus3DCanvas({
           const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
           const isSel = b.id === selectedBuildingId;
           const mat = new THREE.MeshBasicMaterial({
-            color: isSel ? '#2563EB' : '#4F46E5',
+            color: isSel ? '#9E331E' : '#166534',
             transparent: true,
-            opacity: isSel ? 0.28 : 0.02,
+            opacity: isSel ? 0.22 : 0.015,
             depthWrite: false,
           });
           const mesh = new THREE.Mesh(geo, mat);
@@ -459,7 +459,7 @@ export function Campus3DCanvas({
 
         // Sleek floating pin + ring base
         const pinMat = new THREE.MeshStandardMaterial({
-          color: isSel ? '#2563EB' : '#EA580C',
+          color: isSel ? '#9E331E' : '#B45309',
           roughness: 0.35,
         });
         const head = new THREE.Mesh(new THREE.SphereGeometry(isSel ? 2.2 : 1.55, 16, 16), pinMat);
@@ -571,7 +571,7 @@ export function Campus3DCanvas({
 
         const isSel = Boolean(s.roomId && s.roomId === selectedRoomId);
         const height = s.kind === 'entrance' ? 0.6 : s.kind === 'elevator' ? 4.4 : 3.4;
-        const color = isSel ? '#2563EB' : getShapeColor(s);
+        const color = isSel ? '#9E331E' : getShapeColor(s);
 
         const geo = new THREE.BoxGeometry(s.widthMeters, height, s.depthMeters);
         const mat = new THREE.MeshStandardMaterial({
@@ -587,7 +587,7 @@ export function Campus3DCanvas({
 
         const edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: isSel ? '#1E40AF' : '#0F172A', transparent: true, opacity: 0.4 })
+          new THREE.LineBasicMaterial({ color: isSel ? '#7C2614' : '#0F172A', transparent: true, opacity: 0.4 })
         );
         mesh.add(edges);
 

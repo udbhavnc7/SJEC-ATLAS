@@ -279,77 +279,81 @@ def build_josarena_amphitheatre(amphi, mat_stone, mat_turf, mat_stage):
 
 
 def build_lush_foliage(positions, mat_trunk, leaf_mats, mat_palm):
-    """Build multi-lobe organic shade trees (4 rich green shades) & graceful coconut palms."""
-    bm_trunks = bmesh.new()
-    bm_canopies = [bmesh.new() for _ in leaf_mats]
-    bm_palms = bmesh.new()
-
+    """Build instanced multi-lobe shade trees & coconut palms sharing mesh datablocks for <2MB GLB."""
+    # Create 4 reusable crown prototypes (shared mesh data -> tiny GLB + fast WebGL)
     lobe_offsets = [
-        (0.0, 0.0, 0.35, 1.95),
-        (1.0, 0.50, -0.10, 1.40),
-        (-0.95, 0.55, -0.05, 1.40),
+        (0.0, 0.0, 0.35, 2.05),
+        (1.05, 0.45, -0.10, 1.48),
+        (-0.95, 0.55, -0.08, 1.42),
     ]
+    crown_meshes = []
+    for vi, lmat in enumerate(leaf_mats):
+        bm = bmesh.new()
+        rot = vi * 0.9
+        ca, sa = math.cos(rot), math.sin(rot)
+        for lx, ly, lz, lr in lobe_offsets:
+            wx = lx * ca - ly * sa
+            wy = lx * sa + ly * ca
+            m = Matrix.Translation((wx, wy, lz)) @ Matrix.Scale(0.76, 4, (0, 0, 1))
+            bmesh.ops.create_icosphere(bm, subdivisions=1, radius=lr, matrix=m)
+        bm.normal_update()
+        mesh = bpy.data.meshes.new(f"Proto_Crown_{vi}")
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.materials.append(lmat)
+        crown_meshes.append(mesh)
 
+    # Trunk prototype (unit height 1m -> Z in 0..1)
+    bm_t = bmesh.new()
+    bmesh.ops.create_cone(
+        bm_t, cap_ends=True, cap_tris=False, segments=6,
+        radius1=0.28, radius2=0.15, depth=1.0, matrix=Matrix.Translation((0, 0, 0.5)),
+    )
+    bm_t.normal_update()
+    trunk_mesh = bpy.data.meshes.new("Proto_Trunk")
+    bm_t.to_mesh(trunk_mesh)
+    bm_t.free()
+    trunk_mesh.materials.append(mat_trunk)
+
+    # Palm crown prototype (7 curved frond blades radiating around origin)
+    bm_p = bmesh.new()
+    for f_idx in range(7):
+        ang = (f_idx / 7.0) * math.tau
+        fx = math.cos(ang) * 1.65
+        fy = math.sin(ang) * 1.65
+        add_box_to_bmesh(bm_p, fx, fy, -0.22, 0.14, 3.1, 0.58, ang)
+    bm_p.normal_update()
+    palm_mesh = bpy.data.meshes.new("Proto_PalmCrown")
+    bm_p.to_mesh(palm_mesh)
+    bm_p.free()
+    palm_mesh.materials.append(mat_palm)
+
+    col = bpy.context.collection
     for idx, (x, y, is_palm, scale, variant) in enumerate(positions):
         if is_palm:
             h = 8.4 * scale
-            lean_x = math.cos(idx * 1.7) * 0.45 * scale
-            lean_y = math.sin(idx * 1.7) * 0.45 * scale
-            bmesh.ops.create_cone(
-                bm_trunks, cap_ends=True, cap_tris=False, segments=6,
-                radius1=0.24, radius2=0.12, depth=h,
-                matrix=Matrix.Translation((x + lean_x * 0.3, y + lean_y * 0.3, h * 0.5)),
-            )
-            crown_x, crown_y = x + lean_x * 0.5, y + lean_y * 0.5
-            for f_idx in range(8):
-                ang = (f_idx / 8.0) * math.tau + (idx * 0.35)
-                fx = crown_x + math.cos(ang) * 1.65 * scale
-                fy = crown_y + math.sin(ang) * 1.65 * scale
-                add_box_to_bmesh(bm_palms, fx, fy, h - 0.35, h + 0.12, 3.0 * scale, 0.58 * scale, ang)
+            obj_t = bpy.data.objects.new(f"PalmT_{idx}", trunk_mesh)
+            obj_t.location = (x, y, 0.0)
+            obj_t.scale = (scale * 0.85, scale * 0.85, h)
+            col.objects.link(obj_t)
+
+            obj_p = bpy.data.objects.new(f"PalmC_{idx}", palm_mesh)
+            obj_p.location = (x, y, h)
+            obj_p.rotation_euler = (0.0, 0.0, (idx * 0.41) % math.tau)
+            obj_p.scale = (scale, scale, scale)
+            col.objects.link(obj_p)
         else:
             h = 3.1 * scale
-            bmesh.ops.create_cone(
-                bm_trunks, cap_ends=True, cap_tris=False, segments=6,
-                radius1=0.28 * scale, radius2=0.16 * scale, depth=h,
-                matrix=Matrix.Translation((x, y, h * 0.5)),
-            )
-            bm_target = bm_canopies[variant % len(bm_canopies)]
-            rot_ang = (idx * 1.17) % math.tau
-            ca, sa = math.cos(rot_ang), math.sin(rot_ang)
-            for li, (lx, ly, lz, lr) in enumerate(lobe_offsets):
-                wx = x + (lx * ca - ly * sa) * scale
-                wy = y + (lx * sa + ly * ca) * scale
-                wz = h + 1.05 * scale + lz * scale
-                mat_c = Matrix.Translation((wx, wy, wz)) @ Matrix.Scale(0.76, 4, (0, 0, 1))
-                bmesh.ops.create_icosphere(bm_target, subdivisions=0, radius=lr * scale, matrix=mat_c)
+            obj_t = bpy.data.objects.new(f"TreeT_{idx}", trunk_mesh)
+            obj_t.location = (x, y, 0.0)
+            obj_t.scale = (scale, scale, h)
+            col.objects.link(obj_t)
 
-    if len(bm_trunks.verts) > 0:
-        bm_trunks.normal_update()
-        mesh_t = bpy.data.meshes.new("Campus_TreeTrunks")
-        bm_trunks.to_mesh(mesh_t)
-        obj_t = bpy.data.objects.new("Campus_TreeTrunks", mesh_t)
-        obj_t.data.materials.append(mat_trunk)
-        bpy.context.collection.objects.link(obj_t)
-    bm_trunks.free()
-
-    for vi, bm in enumerate(bm_canopies):
-        if len(bm.verts) > 0:
-            bm.normal_update()
-            mesh_c = bpy.data.meshes.new(f"Campus_LeafCanopy_{vi}")
-            bm.to_mesh(mesh_c)
-            obj_c = bpy.data.objects.new(f"Campus_LeafCanopy_{vi}", mesh_c)
-            obj_c.data.materials.append(leaf_mats[vi])
-            bpy.context.collection.objects.link(obj_c)
-        bm.free()
-
-    if len(bm_palms.verts) > 0:
-        bm_palms.normal_update()
-        mesh_p = bpy.data.meshes.new("Campus_PalmCrowns")
-        bm_palms.to_mesh(mesh_p)
-        obj_p = bpy.data.objects.new("Campus_PalmCrowns", mesh_p)
-        obj_p.data.materials.append(mat_palm)
-        bpy.context.collection.objects.link(obj_p)
-    bm_palms.free()
+            obj_c = bpy.data.objects.new(f"TreeC_{idx}", crown_meshes[variant % len(crown_meshes)])
+            obj_c.location = (x, y, h + 1.15 * scale)
+            obj_c.rotation_euler = (0.0, 0.0, (idx * 1.17) % math.tau)
+            obj_c.scale = (scale, scale, scale)
+            col.objects.link(obj_c)
 
 
 def main():
@@ -546,28 +550,28 @@ def main():
         for x1, y1, x2, y2, clearance in road_segments:
             if dist_point_to_seg(tx, ty, x1, y1, x2, y2) < clearance:
                 return True
-        # Keep existing placed foliage spaced >= 5.2m apart
+        # Keep existing placed foliage spaced >= 4.2m apart
         for fx, fy, *_ in foliage:
-            if math.hypot(tx - fx, ty - fy) < 5.0:
+            if math.hypot(tx - fx, ty - fy) < 4.2:
                 return True
         return False
 
-    # Grid jittered scattering so campus edges, hostels, chapel gardens & sports perimeter are lush without blocking views
-    y_cur = -180.0
-    while y_cur <= 340.0:
-        x_cur = -225.0 + rng.uniform(0.0, 5.5)
-        while x_cur <= 300.0:
-            tx = x_cur + rng.uniform(-2.2, 2.2)
-            ty = y_cur + rng.uniform(-2.2, 2.2)
-            # Keep central academic quadrangle extra open so building facades stay clearly visible
-            in_core_quad = -70 <= tx <= 95 and -55 <= ty <= 90
-            keep_prob = 0.38 if in_core_quad else 0.78
+    # Dense lush planting filling every open unpaved area with zero overlap on walkable roads/paths/courts
+    y_cur = -195.0
+    while y_cur <= 360.0:
+        x_cur = -238.0 + rng.uniform(0.0, 4.0)
+        while x_cur <= 318.0:
+            tx = x_cur + rng.uniform(-2.1, 2.1)
+            ty = y_cur + rng.uniform(-2.1, 2.1)
+            # Keep building facade aprons & Student Square clear while filling open lawns/hillsides richly
+            in_core_quad = -65 <= tx <= 95 and -50 <= ty <= 88
+            keep_prob = 0.55 if in_core_quad else 0.92
             if rng.random() < keep_prob and not is_blocked(tx, ty):
-                is_palm = rng.random() < (0.30 if in_core_quad else 0.20)
-                scale = rng.uniform(0.85, 1.25) if in_core_quad else rng.uniform(0.95, 1.45)
+                is_palm = rng.random() < (0.34 if in_core_quad else 0.22)
+                scale = rng.uniform(0.85, 1.25) if in_core_quad else rng.uniform(0.95, 1.50)
                 foliage.append((tx, ty, is_palm, scale, rng.randint(0, 3)))
-            x_cur += 14.0
-        y_cur += 12.5
+            x_cur += 7.8
+        y_cur += 7.2
 
     build_lush_foliage(foliage, mat_trunk, leaf_mats, mat_palm)
 
@@ -576,7 +580,7 @@ def main():
         filepath=OUT_GLB,
         export_format="GLB",
         export_yup=True,
-        export_apply=True,
+        export_apply=False,
     )
     print(f"Exported bright greenery-filled Blender 3D campus ({len(scene.get('buildings', []))} buildings, {len(foliage)} trees/palms) to {OUT_GLB}")
 

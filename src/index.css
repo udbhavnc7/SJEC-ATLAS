@@ -3,46 +3,104 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --bg-canvas: #FAF9F6;
+  /* Default Light Theme: SJEC Laterite Terracotta & Botanical Canopy */
+  :root,
+  :root[data-theme='laterite'] {
+    --bg-canvas: #FAF8F3;
     --bg-surface: #FFFFFF;
-    --bg-elevated: #F8FAFC;
-    --border-subtle: #E2E8F0;
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
+    --bg-elevated: #F2EDE3;
+    --border-subtle: #E2DBD0;
+    --text-primary: #1C1917;
+    --text-secondary: #57534E;
+    --text-muted: #78716C;
 
-    --accent-primary: #2563EB;
-    --accent-primary-hover: #1D4ED8;
+    --accent-primary: #9E331E;
+    --accent-primary-hover: #7C2614;
 
-    --status-confirmed: #16A34A;
-    --status-estimated: #D97706;
-    --status-unavailable: #64748B;
+    --status-confirmed: #166534;
+    --status-estimated: #B45309;
+    --status-unavailable: #78716C;
 
     /* Semantic Category Accents */
-    --cat-food: #EA580C;
-    --cat-shop: #0D9488;
-    --cat-department: #4F46E5;
-    --cat-lab: #7C3AED;
-    --cat-hall: #E11D48;
-    --cat-facility: #059669;
+    --cat-food: #C2410C;
+    --cat-shop: #0F766E;
+    --cat-department: #9E331E;
+    --cat-lab: #6D28D9;
+    --cat-hall: #BE123C;
+    --cat-facility: #15803D;
   }
 
-  .dark {
-    --bg-canvas: #0B1120;
-    --bg-surface: #111827;
-    --bg-elevated: #1E293B;
-    --border-subtle: #334155;
-    --text-primary: #F8FAFC;
-    --text-secondary: #CBD5E1;
-    --text-muted: #94A3B8;
+  /* Theme 2: Campus Grove (Botanical Sage & Emerald) */
+  :root[data-theme='emerald'] {
+    --bg-canvas: #F3F7F2;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #E5EFE3;
+    --border-subtle: #CEE0CC;
+    --text-primary: #112416;
+    --text-secondary: #3B5440;
+    --text-muted: #5F7764;
 
-    --accent-primary: #60A5FA;
-    --accent-primary-hover: #3B82F6;
+    --accent-primary: #166534;
+    --accent-primary-hover: #14532D;
+
+    --status-confirmed: #15803D;
+    --status-estimated: #B45309;
+    --status-unavailable: #5F7764;
+  }
+
+  /* Theme 3: Architectural Drafting Paper (Crisp Minimal Ink) */
+  :root[data-theme='sandstone'] {
+    --bg-canvas: #F4F4F0;
+    --bg-surface: #FDFDFB;
+    --bg-elevated: #EAEAE3;
+    --border-subtle: #D6D6CC;
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #71717A;
+
+    --accent-primary: #3F3F46;
+    --accent-primary-hover: #27272A;
+
+    --status-confirmed: #15803D;
+    --status-estimated: #B45309;
+    --status-unavailable: #71717A;
+  }
+
+  /* Default Dark Theme: Night Quad (Warm Lantern Clay on Charcoal) */
+  .dark,
+  .dark[data-theme='midnight'] {
+    --bg-canvas: #0F1412;
+    --bg-surface: #171E1B;
+    --bg-elevated: #202925;
+    --border-subtle: #2D3933;
+    --text-primary: #F2F4F0;
+    --text-secondary: #C6CFC9;
+    --text-muted: #8B9790;
+
+    --accent-primary: #E07A48;
+    --accent-primary-hover: #EB8D5E;
 
     --status-confirmed: #4ADE80;
     --status-estimated: #FBBF24;
-    --status-unavailable: #94A3B8;
+    --status-unavailable: #8B9790;
+  }
+
+  /* Theme 5: Obsidian Grove (Deep Pine Slate & Mint) */
+  .dark[data-theme='forest-dark'] {
+    --bg-canvas: #0B1215;
+    --bg-surface: #121C20;
+    --bg-elevated: #1A282E;
+    --border-subtle: #2A3D45;
+    --text-primary: #EDF5F2;
+    --text-secondary: #BAD0C8;
+    --text-muted: #7FA096;
+
+    --accent-primary: #34D399;
+    --accent-primary-hover: #10B981;
+
+    --status-confirmed: #4ADE80;
+    --status-estimated: #FBBF24;
+    --status-unavailable: #7FA096;
   }
 
   html, body, #root {

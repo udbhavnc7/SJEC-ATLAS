@@ -30,6 +30,7 @@ import {
   SearchAliasSchema,
   StaffMemberSchema,
 } from '../src/types/schemas';
+import { validateTour } from '../src/engines/tours/tourProgress';
 
 const errors: string[] = [];
 
@@ -170,6 +171,19 @@ for (const t of guidedTours) {
   for (const stop of t.stops) {
     if (!plcIds.has(stop.placeId)) errors.push(`GuidedTour ${t.id} stop missing place ${stop.placeId}`);
   }
+  for (const problem of validateTour(t, plcIds)) {
+    errors.push(`GuidedTour ${t.id}: ${problem}`);
+  }
+}
+
+// QR checkpoint code uniqueness
+const seenCheckpointCodes = new Set<string>();
+for (const n of routeNodes) {
+  if (!n.qrCheckpointCode) continue;
+  if (seenCheckpointCodes.has(n.qrCheckpointCode)) {
+    errors.push(`RouteNode ${n.id} reuses qrCheckpointCode "${n.qrCheckpointCode}"`);
+  }
+  seenCheckpointCodes.add(n.qrCheckpointCode);
 }
 
 function summarize(label: string, items: Array<{ verification: VerificationMeta }>) {

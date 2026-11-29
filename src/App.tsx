@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { SplashScreen } from '@/components/common/SplashScreen';
 import { lazy, Suspense } from 'react';
 
 const Explore = lazy(() => import('@/pages/Explore'));
@@ -25,6 +26,7 @@ function Loading() {
 export default function App() {
   return (
     <ThemeProvider>
+      <SplashScreen />
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Suspense fallback={<Loading />}>
           <Routes>

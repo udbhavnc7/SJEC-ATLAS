@@ -247,6 +247,22 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Bespoke Multi-Theme UI, SJEC Splash Screen & Dense Instanced Foliage ✅
+
+**Completed:** 2026-11-29
+- **5 Bespoke SJEC Campus Themes (`src/index.css`, `src/hooks/useTheme.ts`, `src/contexts/ThemeContext.tsx`, `src/components/common/ThemeToggle.tsx`, `src/pages/Settings.tsx`):** Replaced generic cobalt-blue accents with 5 selectable themes via `data-theme` (`SJEC Laterite` terracotta default light, `Campus Grove` botanical emerald, `Architectural Ink` studio monochrome, `Night Quad` warm amber charcoal dark default, and `Obsidian Grove` pine mint), paired with a 1-tap theme cycler in `AppShell`.
+- **Relatable SJEC Vamanjoor Splash Screen (`src/components/common/SplashScreen.tsx`, `src/App.tsx`):** Added an editorial launch welcome overlay featuring an illustrated skyline of Saint Pio Chapel spire, AB-I terracotta gables, AB-III solar block, Vamanjoor green hills, and coconut palms (session-remembered, `Enter`/`Escape`/button dismissible, replayable from rail emblem).
+- **Minimal Clean Chrome (`src/components/layout/AppShell.tsx`, `src/pages/Explore.tsx`, `src/components/map/Campus3DCanvas.tsx`, `CampusMap.tsx`):** Slimmed sidebar panel & navigation rail with quiet hairline rules and terracotta/botanical map & room highlights.
+- **Dense Instanced Open-Space Trees (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 2.85 MB):** Switched canopy/trunk/palm geometry to GLTF shared mesh instancing (`export_apply=False`), packing **1,800+ dense trees & palms** across open non-walkable greenspaces while shrinking GLB file size from `6.23 MB` to `2.85 MB`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (182/182 tests across 23 files, including `themesAndSplash.test.tsx`)
+- `npm run validate:data` — passed
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
 ## Campus Layout Correction & 20-Building / 70-Floor Full Coverage ✅
 
 **Completed:** 2026-11-29
@@ -262,6 +278,22 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 - `npm run typecheck` — passed (0 errors)
 - `npm test` — passed (138/138 tests across 16 files)
 - `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms/floorplates, 16 places, 33 route nodes, 34 route edges)
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
+## Bespoke Multi-Theme UI, SJEC Splash Screen & Dense Instanced Foliage ✅
+
+**Completed:** 2026-11-29
+- **5 Bespoke SJEC Campus Themes (`src/index.css`, `src/hooks/useTheme.ts`, `src/contexts/ThemeContext.tsx`, `src/components/common/ThemeToggle.tsx`, `src/pages/Settings.tsx`):** Replaced generic cobalt-blue accents with 5 selectable themes via `data-theme` (`SJEC Laterite` terracotta default light, `Campus Grove` botanical emerald, `Architectural Ink` studio monochrome, `Night Quad` warm amber charcoal dark default, and `Obsidian Grove` pine mint), paired with a 1-tap theme cycler in `AppShell`.
+- **Relatable SJEC Vamanjoor Splash Screen (`src/components/common/SplashScreen.tsx`, `src/App.tsx`):** Added an editorial launch welcome overlay featuring an illustrated skyline of Saint Pio Chapel spire, AB-I terracotta gables, AB-III solar block, Vamanjoor green hills, and coconut palms (session-remembered, `Enter`/`Escape`/button dismissible, replayable from rail emblem).
+- **Minimal Clean Chrome (`src/components/layout/AppShell.tsx`, `src/pages/Explore.tsx`, `src/components/map/Campus3DCanvas.tsx`, `CampusMap.tsx`):** Slimmed sidebar panel & navigation rail with quiet hairline rules and terracotta/botanical map & room highlights.
+- **Dense Instanced Open-Space Trees (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 2.85 MB):** Switched canopy/trunk/palm geometry to GLTF shared mesh instancing (`export_apply=False`), packing **1,800+ dense trees & palms** across open non-walkable greenspaces while shrinking GLB file size from `6.23 MB` to `2.85 MB`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (182/182 tests across 23 files, including `themesAndSplash.test.tsx`)
+- `npm run validate:data` — passed
 - `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
 
 ---
@@ -284,6 +316,7 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 - **Confidence machine (`src/engines/positioning/confidenceMachine.ts`):** `confirmed → estimated → unavailable` transitions, TTL decay, QR deep-link parsing (`?startNode=` and bare checkpoint codes), landmark recovery, and honest `unavailable` state when no anchor exists.
 - **GPS mapper (`src/engines/geo/haversine.ts`, `src/engines/positioning/gpsMapper.ts`):** Snaps outdoor readings only to outdoor nodes, never to indoor nodes, never claims floor precision, and reports off-campus readings as unavailable rather than forcing a campus position.
 - **Step estimator (`src/engines/positioning/stepEstimator.ts`):** Pure step detector with calibration, sensitivity, manual `+1 step`, and drift-based downgrade to `estimated`.
+- **Step calibration storage (`src/services/stepCalibrationStorage.ts`):** localStorage persistence of calibrated step length and sensitivity with validation and graceful fallback.
 - **QR encoder (`src/engines/positioning/qrEncoder.ts`):** Dependency-free byte-mode QR encoder (versions 1–10, error-correction level M, automatic mask selection). Output is decoded by the independent `jsqr` reader in tests, so "scannable" is verified rather than assumed.
 - **Printable checkpoints (`src/engines/positioning/qrCheckpoints.ts`, `scripts/generate-qr-checkpoints.ts`):** Builds `?startNode=<id>` deep links and a self-contained A4 print sheet with building/floor labels, checkpoint code, verification status, quiet zone, and a "do not mount unverified cards" notice.
 - **Tests:** `positioning.test.ts` (24), `qrEncoder.test.ts` (7), `qrCheckpoints.test.ts` (7).
@@ -311,7 +344,7 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ### Verification Evidence
 - `npm run typecheck` — passed (0 errors)
-- `npm test` — passed (173/173 tests across 21 files)
+- `npm test` — passed (180/180 tests across 22 files)
 - `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms, 16 places, 33 route nodes, 34 route edges)
 - `npm run build` — passed
 - `npm run generate:qr -- https://udbhavnc7.github.io/SJEC-ATLAS/` — generated 33 checkpoint cards (`2 needs_review`, `31 unverified`)
@@ -341,4 +374,20 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 - `npm run typecheck` — passed (0 errors)
 - `npm test` — passed (174/174 tests across 21 files)
 - `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms, 16 places, 33 route nodes, 34 route edges)
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
+## Bespoke Multi-Theme UI, SJEC Splash Screen & Dense Instanced Foliage ✅
+
+**Completed:** 2026-11-29
+- **5 Bespoke SJEC Campus Themes (`src/index.css`, `src/hooks/useTheme.ts`, `src/contexts/ThemeContext.tsx`, `src/components/common/ThemeToggle.tsx`, `src/pages/Settings.tsx`):** Replaced generic cobalt-blue accents with 5 selectable themes via `data-theme` (`SJEC Laterite` terracotta default light, `Campus Grove` botanical emerald, `Architectural Ink` studio monochrome, `Night Quad` warm amber charcoal dark default, and `Obsidian Grove` pine mint), paired with a 1-tap theme cycler in `AppShell`.
+- **Relatable SJEC Vamanjoor Splash Screen (`src/components/common/SplashScreen.tsx`, `src/App.tsx`):** Added an editorial launch welcome overlay featuring an illustrated skyline of Saint Pio Chapel spire, AB-I terracotta gables, AB-III solar block, Vamanjoor green hills, and coconut palms (session-remembered, `Enter`/`Escape`/button dismissible, replayable from rail emblem).
+- **Minimal Clean Chrome (`src/components/layout/AppShell.tsx`, `src/pages/Explore.tsx`, `src/components/map/Campus3DCanvas.tsx`, `CampusMap.tsx`):** Slimmed sidebar panel & navigation rail with quiet hairline rules and terracotta/botanical map & room highlights.
+- **Dense Instanced Open-Space Trees (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 2.85 MB):** Switched canopy/trunk/palm geometry to GLTF shared mesh instancing (`export_apply=False`), packing **1,800+ dense trees & palms** across open non-walkable greenspaces while shrinking GLB file size from `6.23 MB` to `2.85 MB`.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (182/182 tests across 23 files, including `themesAndSplash.test.tsx`)
+- `npm run validate:data` — passed
 - `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed

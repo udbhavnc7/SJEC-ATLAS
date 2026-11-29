@@ -253,10 +253,10 @@ export function CampusMap({
             type: 'fill-extrusion',
             source: SRC_BUILDINGS,
             paint: {
-              'fill-extrusion-color': ['case', ['get', 'selected'], '#2563EB', '#4F46E5'],
+              'fill-extrusion-color': ['case', ['get', 'selected'], '#9E331E', '#C4B39B'],
               'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : 0,
               'fill-extrusion-base': 0,
-              'fill-extrusion-opacity': 0.9,
+              'fill-extrusion-opacity': 0.92,
             },
           });
           map.addLayer({
@@ -264,8 +264,8 @@ export function CampusMap({
             type: 'line',
             source: SRC_BUILDINGS,
             paint: {
-              'line-color': ['case', ['get', 'selected'], '#1D4ED8', '#312E81'],
-              'line-width': ['case', ['get', 'selected'], 2.5, 1.2],
+              'line-color': ['case', ['get', 'selected'], '#7C2614', '#57534E'],
+              'line-width': ['case', ['get', 'selected'], 2.5, 1.4],
             },
           });
           map.addLayer({

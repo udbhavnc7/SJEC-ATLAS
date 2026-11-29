@@ -20,13 +20,13 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-2xl p-4 space-y-5">
       <h1 className="text-xl font-bold text-ink-primary">Settings</h1>
 
-      {/* Appearance */}
+      {/* Appearance & Themes */}
       <Card className="space-y-3">
         <div>
-          <h2 className="text-sm font-semibold text-ink-primary">Appearance</h2>
-          <p className="text-xs text-ink-muted">Choose light, dark, or match your system theme.</p>
+          <h2 className="text-sm font-semibold text-ink-primary">Theme &amp; Appearance</h2>
+          <p className="text-xs text-ink-muted">Pick a campus palette or switch between light, dark, and system mode.</p>
         </div>
-        <ThemeToggle />
+        <ThemeToggle showPalettes />
       </Card>
 
       {/* Default Routing Preference */}
