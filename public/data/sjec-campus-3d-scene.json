@@ -461,7 +461,7 @@
     {
       "id": "bldg-ab4",
       "osmId": "bldg-ab4",
-      "name": "Academic Block IV \u2014 Department of Civil Engineering",
+      "name": "Academic Block IV — Department of Civil Engineering",
       "short": "AB-IV",
       "category": "academic",
       "levels": 5,
@@ -629,32 +629,32 @@
       "roofColor": "#852b1b",
       "centerM": [
         117.99,
-        22.84
+        54.84
       ],
       "polygonM": [
         [
           128.83,
-          35.03
+          67.03
         ],
         [
           128.81,
-          10.65
+          42.65
         ],
         [
           107.14,
-          10.68
+          42.68
         ],
         [
           107.15,
-          23.71
+          55.71
         ],
         [
           114.21,
-          23.71
+          55.71
         ],
         [
           114.22,
-          35.04
+          67.03999999999999
         ]
       ]
     },
@@ -894,67 +894,69 @@
       "wallColor": "#f8fafc",
       "roofColor": "#852b1b",
       "centerM": [
-        -9.93,
-        101.55
+        -4.55,
+        111.38
       ],
       "polygonM": [
         [
-          -23.18,
-          98.01
-        ],
-        [
-          -10.93,
-          87.86
-        ],
-        [
-          3.33,
+          3.36,
           105.09
         ],
         [
-          -8.93,
-          115.24
-        ]
-      ]
-    },
-    {
-      "id": "bldg-guesthouse",
-      "osmId": "bldg-guesthouse",
-      "name": "Bethania & Guest House",
-      "short": "BETHANIA / GUEST",
-      "category": "amenity",
-      "levels": 3,
-      "height": 11,
-      "roofShape": "hipped",
-      "wallColor": "#f1f5f9",
-      "roofColor": "#852b1b",
-      "centerM": [
-        2.53,
-        122.03
-      ],
-      "polygonM": [
+          -10.96,
+          87.83
+        ],
         [
-          -9.03,
-          119.07
+          -23.22,
+          97.96
+        ],
+        [
+          -8.9,
+          115.22
+        ],
+        [
+          -0.98,
+          108.76
+        ],
+        [
+          0.11,
+          110.1
+        ],
+        [
+          0.22,
+          110.21
+        ],
+        [
+          -9.01,
+          119.11
         ],
         [
           6.29,
-          134.88
+          134.92
         ],
         [
-          14.09,
-          127.31
+          14.11,
+          127.35
         ],
         [
-          6.46,
-          119.44
+          6.4,
+          119.45
         ],
         [
-          8.84,
-          117.12
+          8.79,
+          117.11
         ],
         [
-          1.15,
-          109.19
+          2.17,
+          110.21
+        ],
+        [
+          3.15,
+          109.43
+        ],
+        [
+          1.09,
+          106.98
         ]
       ]
     },
@@ -1175,24 +1177,58 @@
       "roofColor": "#852b1b",
       "centerM": [
         100.5,
-        19.5
+        51.5
       ],
       "polygonM": [
         [
           98,
-          17.5
+          49.5
         ],
         [
           103,
-          17.5
+          49.5
         ],
         [
           103,
-          21.5
+          53.5
         ],
         [
           98,
-          21.5
+          53.5
+        ]
+      ]
+    },
+    {
+      "id": "bldg-pnb-bank",
+      "osmId": "bldg-pnb-bank",
+      "name": "Punjab National Bank",
+      "short": "PNB Bank",
+      "category": "commercial",
+      "levels": 1,
+      "height": 4.2,
+      "roofShape": "flat",
+      "wallColor": "#e6dcc5",
+      "roofColor": "#8e523d",
+      "centerM": [
+        -156,
+        -5
+      ],
+      "polygonM": [
+        [
+          -162,
+          -11
+        ],
+        [
+          -150,
+          -11
+        ],
+        [
+          -150,
+          1
+        ],
+        [
+          -162,
+          1
         ]
       ]
     }
@@ -1200,7 +1236,7 @@
   "roofParts": [
     {
       "buildingId": "bldg-ab1",
-      "name": "Academic Block I (AB-I) \u2014 Roof Pitch Wing",
+      "name": "Academic Block I (AB-I) — Roof Pitch Wing",
       "baseHeight": 15.9,
       "height": 17.9,
       "roofColor": "#852b1b",
@@ -1321,7 +1357,7 @@
     },
     {
       "buildingId": "bldg-ab2",
-      "name": "Academic Block II (AB-II) \u2014 Roof Pitch Wing",
+      "name": "Academic Block II (AB-II) — Roof Pitch Wing",
       "baseHeight": 23.9,
       "height": 25.9,
       "roofColor": "#852b1b",
@@ -1451,7 +1487,7 @@
     },
     {
       "buildingId": "bldg-ab4",
-      "name": "Academic Block IV \u2014 Department of Civil Engineering \u2014 Roof Pitch Wing",
+      "name": "Academic Block IV — Department of Civil Engineering — Roof Pitch Wing",
       "baseHeight": 19.4,
       "height": 21.4,
       "roofColor": "#852b1b",
@@ -1524,7 +1560,7 @@
     },
     {
       "buildingId": "bldg-civil-south",
-      "name": "Civil Block & Environmental Labs \u2014 Roof Pitch Wing",
+      "name": "Civil Block & Environmental Labs — Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -1557,7 +1593,7 @@
     },
     {
       "buildingId": "bldg-mech-workshop",
-      "name": "Central Mechanical Workshops (Green Bay) \u2014 Roof Pitch Wing",
+      "name": "Central Mechanical Workshops (Green Bay) — Roof Pitch Wing",
       "baseHeight": 8.9,
       "height": 10.9,
       "roofColor": "#14532d",
@@ -1582,40 +1618,40 @@
     },
     {
       "buildingId": "bldg-mech-complex",
-      "name": "Mechanical Engineering Department & Faculty Complex \u2014 Roof Pitch Wing",
+      "name": "Mechanical Engineering Department & Faculty Complex — Roof Pitch Wing",
       "baseHeight": 17.9,
       "height": 19.9,
       "roofColor": "#852b1b",
       "polygonM": [
         [
           127.02,
-          33.25
+          65.25
         ],
         [
           127,
-          12.52
+          44.519999999999996
         ],
         [
           108.58,
-          12.55
+          44.55
         ],
         [
           108.58,
-          23.62
+          55.620000000000005
         ],
         [
           114.59,
-          23.62
+          55.620000000000005
         ],
         [
           114.6,
-          33.26
+          65.25999999999999
         ]
       ]
     },
     {
       "buildingId": "bldg-chapel",
-      "name": "Saint Pio Chapel \u2014 Octagonal Terracotta Roof",
+      "name": "Saint Pio Chapel — Octagonal Terracotta Roof",
       "baseHeight": 15.4,
       "height": 18.4,
       "roofColor": "#852b1b",
@@ -1664,7 +1700,7 @@
     },
     {
       "buildingId": "bldg-chapel",
-      "name": "Saint Pio Chapel \u2014 Concrete Cross Tower",
+      "name": "Saint Pio Chapel — Concrete Cross Tower",
       "baseHeight": 18.4,
       "height": 21.5,
       "roofColor": "#ffffff",
@@ -1782,7 +1818,7 @@
     },
     {
       "buildingId": "bldg-gents-hostel",
-      "name": "Saint Joseph Gents Hostel \u2014 Roof Pitch Wing",
+      "name": "Saint Joseph Gents Hostel — Roof Pitch Wing",
       "baseHeight": 27.4,
       "height": 29.4,
       "roofColor": "#852b1b",
@@ -1851,7 +1887,7 @@
     },
     {
       "buildingId": "bldg-girls-hostel",
-      "name": "Saint Joseph Girls Hostel (Ladies Residence) \u2014 Roof Pitch Wing",
+      "name": "Saint Joseph Girls Hostel (Ladies Residence) — Roof Pitch Wing",
       "baseHeight": 17.4,
       "height": 19.4,
       "roofColor": "#852b1b",
@@ -1896,7 +1932,7 @@
     },
     {
       "buildingId": "bldg-canteen",
-      "name": "Central Canteen & Food Court (The Lassi Corner) \u2014 Roof Pitch Wing",
+      "name": "Central Canteen & Food Court (The Lassi Corner) — Roof Pitch Wing",
       "baseHeight": 8.4,
       "height": 10.4,
       "roofColor": "#852b1b",
@@ -1921,7 +1957,7 @@
     },
     {
       "buildingId": "bldg-bethania",
-      "name": "Bethania House \u2014 Roof Pitch Wing",
+      "name": "Bethania House — Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -1945,41 +1981,8 @@
       ]
     },
     {
-      "buildingId": "bldg-guesthouse",
-      "name": "SJEC Guest House & VIP Suites \u2014 Roof Pitch Wing",
-      "baseHeight": 10.4,
-      "height": 12.4,
-      "roofColor": "#852b1b",
-      "polygonM": [
-        [
-          -6.98,
-          119.38
-        ],
-        [
-          6.04,
-          132.82
-        ],
-        [
-          12.67,
-          126.38
-        ],
-        [
-          6.18,
-          119.69
-        ],
-        [
-          8.21,
-          117.73
-        ],
-        [
-          1.67,
-          110.99
-        ]
-      ]
-    },
-    {
       "buildingId": "bldg-canteen",
-      "name": "SJEC Canteen & Stationery \u2014 Gable Roof",
+      "name": "SJEC Canteen & Stationery — Gable Roof",
       "baseHeight": 4.4,
       "height": 6.4,
       "roofColor": "#852b1b",
@@ -2004,7 +2007,7 @@
     },
     {
       "buildingId": "bldg-parking-pavilion",
-      "name": "Central Covered Parking Pavilion \u2014 Roof Pitch Wing",
+      "name": "Central Covered Parking Pavilion — Roof Pitch Wing",
       "baseHeight": 3.4,
       "height": 5.4,
       "roofColor": "#852b1b",
@@ -2029,7 +2032,7 @@
     },
     {
       "buildingId": "bldg-scholars-a",
-      "name": "Faculty & Staff Residence A \u2014 Roof Pitch Wing",
+      "name": "Faculty & Staff Residence A — Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -2054,7 +2057,7 @@
     },
     {
       "buildingId": "bldg-scholars-b",
-      "name": "Faculty & Staff Residence B \u2014 Roof Pitch Wing",
+      "name": "Faculty & Staff Residence B — Roof Pitch Wing",
       "baseHeight": 11.4,
       "height": 13.4,
       "roofColor": "#852b1b",
@@ -2079,7 +2082,7 @@
     },
     {
       "buildingId": "bldg-substation",
-      "name": "North Campus Electrical Substation & Backup Power \u2014 Roof Pitch Wing",
+      "name": "North Campus Electrical Substation & Backup Power — Roof Pitch Wing",
       "baseHeight": 4.4,
       "height": 6.4,
       "roofColor": "#1e293b",
@@ -3985,6 +3988,30 @@
         [
           72,
           77.2
+        ]
+      ]
+    },
+    {
+      "id": "substation-parking-lot",
+      "name": "North Campus Parking Lot",
+      "kind": "parking_lot",
+      "color": "#788180",
+      "polygonM": [
+        [
+          76,
+          193
+        ],
+        [
+          122,
+          193
+        ],
+        [
+          122,
+          228
+        ],
+        [
+          76,
+          228
         ]
       ]
     }
@@ -6067,6 +6094,202 @@
         [
           1.09,
           -21.15
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          83,
+          197
+        ],
+        [
+          83,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          83,
+          214
+        ],
+        [
+          83,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          89,
+          197
+        ],
+        [
+          89,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          89,
+          214
+        ],
+        [
+          89,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          95,
+          197
+        ],
+        [
+          95,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          95,
+          214
+        ],
+        [
+          95,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          101,
+          197
+        ],
+        [
+          101,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          101,
+          214
+        ],
+        [
+          101,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          107,
+          197
+        ],
+        [
+          107,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          107,
+          214
+        ],
+        [
+          107,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          113,
+          197
+        ],
+        [
+          113,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          113,
+          214
+        ],
+        [
+          113,
+          225
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          119,
+          197
+        ],
+        [
+          119,
+          208
+        ]
+      ]
+    },
+    {
+      "color": "#F5F0E6",
+      "width": 0.75,
+      "pointsM": [
+        [
+          119,
+          214
+        ],
+        [
+          119,
+          225
         ]
       ]
     }
@@ -8979,19 +9202,139 @@
           112.7
         ]
       ]
+    },
+    {
+      "name": "Bethania to Boys Hostel Road",
+      "highway": "residential",
+      "isPedestrian": false,
+      "width": 5.5,
+      "pointsM": [
+        [
+          9,
+          101
+        ],
+        [
+          30,
+          145
+        ],
+        [
+          100,
+          140
+        ],
+        [
+          120,
+          80
+        ],
+        [
+          158,
+          66
+        ]
+      ]
+    },
+    {
+      "name": "Cafeteria Connector",
+      "highway": "service",
+      "isPedestrian": false,
+      "width": 4.5,
+      "pointsM": [
+        [
+          90,
+          67
+        ],
+        [
+          96,
+          94
+        ],
+        [
+          100,
+          140
+        ]
+      ]
+    },
+    {
+      "name": "Bethania to Substation and Parking",
+      "highway": "service",
+      "isPedestrian": false,
+      "width": 4.5,
+      "pointsM": [
+        [
+          9,
+          101
+        ],
+        [
+          30,
+          145
+        ],
+        [
+          38,
+          185
+        ],
+        [
+          75,
+          192
+        ],
+        [
+          98,
+          210
+        ]
+      ]
+    },
+    {
+      "name": "IDEA-Lab to Canteen Road",
+      "highway": "service",
+      "isPedestrian": false,
+      "width": 4.5,
+      "pointsM": [
+        [
+          -83,
+          22
+        ],
+        [
+          -100,
+          25
+        ],
+        [
+          -100,
+          -35
+        ],
+        [
+          -140,
+          -18
+        ],
+        [
+          -163,
+          -5
+        ]
+      ]
+    },
+    {
+      "name": "AB-I Road Connector",
+      "highway": "service",
+      "isPedestrian": false,
+      "width": 4.5,
+      "pointsM": [
+        [
+          -94,
+          -41
+        ],
+        [
+          -100,
+          -35
+        ]
+      ]
     }
   ],
   "amphi": {
     "name": "Josarena Amphitheatre",
     "centerM": [
-      72.81,
-      120
+      38,
+      84
     ],
     "lngLat": {
-      "lng": 74.899771,
-      "lat": 12.911678
+      "lng": 74.899451,
+      "lat": 12.911355
     },
-    "radius": 25,
-    "stageDirDeg": 225
+    "radius": 20.5,
+    "stageDirDeg": 41.4
   }
 }

@@ -181,7 +181,7 @@ export function CampusMapView({
         />
         {(() => {
           const track = projectToSvg(12.91036, 74.90098);
-          const amphi = projectToSvg(12.911678, 74.899771);
+          const amphi = projectToSvg(12.911355, 74.899450);
           const bb = projectToSvg(12.91032, 74.89897);
           return (
             <g className="pointer-events-none">

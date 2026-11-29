@@ -11,8 +11,8 @@ import { routeEdges as campusRouteEdges, routeNodes as campusRouteNodes } from '
 
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
-// These generated road ribbons overlap the field and track in the campus GLB.
-// Their data lines are filtered from the map source separately.
+// Hide the baked ribbons known to cut across the oval field. New campus roads
+// are drawn from the clipped scene data instead of those imported meshes.
 const roadMeshesCrossingTrack = new Set([
   'Road_26', 'Verge_26',
   'Road_28', 'Verge_28',
@@ -358,8 +358,8 @@ export function Campus3DCanvas({
         }
 
         // Aim paired warm spots toward the amphitheatre stage from its rear corners.
-        const amphiCenter = toCampusMeters(74.899771, 12.911678);
-        const stageAngle = (225 * Math.PI) / 180;
+        const amphiCenter = toCampusMeters(74.899450, 12.911355);
+        const stageAngle = (41.4 * Math.PI) / 180;
         const stageTarget = {
           x: amphiCenter[0] + Math.cos(stageAngle) * 11,
           z: amphiCenter[1] - Math.sin(stageAngle) * 11,
@@ -419,6 +419,7 @@ export function Campus3DCanvas({
             if (
               obj.name.startsWith('ADMIN_') || obj.name.startsWith('MAINT_') ||
               obj.name.includes('Administrative Block') || obj.name.includes('Maintenance Depot') ||
+              obj.name.includes('Bethania') || obj.name.includes('Guest House') ||
               obj.name.startsWith('AB_II_') || obj.name.startsWith('AB_III_') ||
               obj.name.includes('AB-II') || obj.name.includes('AB-III')
             ) obj.visible = false;
@@ -429,6 +430,46 @@ export function Campus3DCanvas({
           });
           for (const mesh of retiredRoofMeshes) mesh.parent?.remove(mesh);
           campusGroup.add(gltf.scene);
+          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json'))
+            .then((response) => response.ok ? response.json() : null)
+            .then((payload: { roads?: Array<{ name?: string; width?: number; isPedestrian?: boolean; pointsM: Array<[number, number]> }> } | null) => {
+              if (disposed || !payload?.roads) return;
+              const addedRoads = payload.roads.filter((road) =>
+                ['Bethania to Boys Hostel Road', 'Cafeteria Connector', 'Bethania to Substation and Parking', 'IDEA-Lab to Canteen Road', 'AB-I Road Connector'].includes(road.name ?? '')
+              );
+              for (const road of addedRoads) {
+                const halfWidth = Math.max(2.2, (road.width ?? 4.5) / 2);
+                const positions: number[] = [];
+                const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
+                for (let index = 1; index < worldPoints.length; index++) {
+                  const [ax, az] = worldPoints[index - 1];
+                  const [bx, bz] = worldPoints[index];
+                  const dx = bx - ax;
+                  const dz = bz - az;
+                  const length = Math.hypot(dx, dz);
+                  if (length < 0.5) continue;
+                  const nx = (-dz / length) * halfWidth;
+                  const nz = (dx / length) * halfWidth;
+                  const y = 0.16;
+                  positions.push(
+                    ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz,
+                    ax - nx, y, az - nz, bx - nx, y, bz - nz, bx + nx, y, bz + nz
+                  );
+                }
+                if (positions.length === 0) continue;
+                const geometry = new THREE.BufferGeometry();
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                geometry.computeVertexNormals();
+                const surface = new THREE.Mesh(
+                  geometry,
+                  new THREE.MeshStandardMaterial({ color: '#59636A', roughness: 0.92, side: THREE.DoubleSide })
+                );
+                surface.name = `CampusConnector_${road.name?.replaceAll(' ', '_') ?? 'Road'}`;
+                surface.receiveShadow = true;
+                campusGroup.add(surface);
+              }
+            })
+            .catch(() => undefined);
           setGlbReady(true);
         },
         undefined,
@@ -795,7 +836,7 @@ export function Campus3DCanvas({
           markerGroup.add(mesh);
           st.interactiveMeshes.push(mesh);
 
-          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin' || b.id === 'bld-library') {
+          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania') {
             const storyCount = b.storeyCount ?? b.floorIds.length;
             const height = storyCount * 3.8;
             const buildingShape = shapeForFootprint(ring);
@@ -803,8 +844,10 @@ export function Campus3DCanvas({
             const isAdmin = b.id === 'bld-admin';
             const isAb2 = b.id === 'bld-ab2';
             const isLibrary = b.id === 'bld-library';
+            const isPnb = b.id === 'bld-pnb-bank';
+            const isBethania = b.id === 'bld-bethania';
             const wallMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : isLibrary ? '#E4DED1' : '#D7D8D0',
+              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : isLibrary ? '#E4DED1' : isPnb ? '#D8E3D8' : isBethania ? '#E8D9C7' : '#D7D8D0',
               roughness: 0.82,
             });
             const trimMaterial = new THREE.MeshStandardMaterial({
@@ -919,6 +962,7 @@ export function Campus3DCanvas({
           'bld-admin',
           'bld-ab4',
           'bld-canteen',
+          'bld-pnb-bank',
           'bld-cafeteria',
           'bld-lassi-mech',
           'bld-chapel',

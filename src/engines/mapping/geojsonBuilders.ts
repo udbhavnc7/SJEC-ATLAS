@@ -331,6 +331,7 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
       manicured_lawn: '#4ADE80',
       plaza_pavement: '#E7E0D3',
       basketball_court: '#E2E8F0',
+      parking_lot: '#788180',
       volleyball_court: '#CBD5E1',
       court_marking_zone: '#FACC15',
       court_key_box: '#EA580C',

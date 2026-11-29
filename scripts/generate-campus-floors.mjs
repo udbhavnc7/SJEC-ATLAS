@@ -38,6 +38,35 @@ function toSceneM([lng, lat]) {
   return [+((lng - ORIGIN_LNG) * M_PER_LNG).toFixed(2), +((lat - ORIGIN_LAT) * M_PER_LAT).toFixed(2)];
 }
 
+const toLngLat = ([x, y]) => [+(ORIGIN_LNG + x / M_PER_LNG).toFixed(6), +(ORIGIN_LAT + y / M_PER_LAT).toFixed(6)];
+// A compact bank annex beside the canteen block. This remains a separate building footprint.
+realBuildings.push({
+  type: 'Feature',
+  geometry: { type: 'Polygon', coordinates: [[[-162, -11], [-150, -11], [-150, 1], [-162, 1], [-162, -11]].map(toLngLat)] },
+  properties: { id: 'bldg-pnb-bank', name: 'Punjab National Bank', short_code: 'PNB Bank', category: 'commercial', levels: 1, height: 4.2, wall_color: '#e6dcc5', roof_color: '#8e523d', roof_shape: 'flat' },
+});
+const combinedBethaniaRing = [
+  [74.899131, 12.911544], [74.898999, 12.911389], [74.898886, 12.91148],
+  [74.899018, 12.911635], [74.899091, 12.911577], [74.899101, 12.911589],
+  [74.899102, 12.91159], [74.899017, 12.91167], [74.899158, 12.911812],
+  [74.89923, 12.911744], [74.899159, 12.911673], [74.899181, 12.911652],
+  [74.89912, 12.91159], [74.899129, 12.911583], [74.89911, 12.911561],
+];
+const shiftNorth = (coordinates, meters) => {
+  if (typeof coordinates[0] === 'number') return [coordinates[0], +(coordinates[1] + meters / M_PER_LAT).toFixed(8)];
+  return coordinates.map((point) => shiftNorth(point, meters));
+};
+for (const feature of realBuildings) {
+  if (['bldg-mech-complex', 'bldg-lassi-mech'].includes(feature.properties.id)) {
+    feature.geometry.coordinates = shiftNorth(feature.geometry.coordinates, 32);
+  }
+}
+for (const feature of realRoofs) {
+  if (['bldg-mech-complex', 'bldg-lassi-mech'].includes(feature.properties.building_id)) {
+    feature.geometry.coordinates = shiftNorth(feature.geometry.coordinates, 32);
+  }
+}
+
 function getRing(geom) {
   const c = geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0];
   return c.length > 3 && c[0][0] === c[c.length - 1][0] && c[0][1] === c[c.length - 1][1] ? c.slice(0, -1) : c;
@@ -99,7 +128,7 @@ const LEVEL_OVERRIDES = {
   'bldg-chapel': 3,
   'bldg-gents-hostel': 8,
   'bldg-girls-hostel': 5,
-  'bldg-canteen': 2,
+  'bldg-canteen': 3,
   'bldg-bethania': 3,
   'bldg-guesthouse': 3,
   'bldg-main-gate': 1,
@@ -110,9 +139,9 @@ const LEVEL_OVERRIDES = {
   'bldg-depot': 1,
 };
 
-const sceneBuildings = realBuildings.map((f) => {
+const sceneBuildings = realBuildings.filter((f) => !['bldg-depot', 'bldg-guesthouse'].includes(f.properties.id)).map((f) => {
   const p = f.properties;
-  const ring = getRing(f.geometry);
+  const ring = p.id === 'bldg-bethania' ? combinedBethaniaRing : getRing(f.geometry);
   const polygonM = ring.map(toSceneM);
   const levels = LEVEL_OVERRIDES[p.id] ?? p.levels ?? 2;
   return {
@@ -131,7 +160,7 @@ const sceneBuildings = realBuildings.map((f) => {
   };
 });
 
-const sceneRoofs = realRoofs.map((f) => {
+const sceneRoofs = realRoofs.filter((f) => !['bldg-depot', 'bldg-guesthouse'].includes(f.properties.building_id)).map((f) => {
   const p = f.properties;
   return {
     buildingId: p.building_id,
@@ -143,7 +172,7 @@ const sceneRoofs = realRoofs.map((f) => {
   };
 });
 
-const sceneAreas = realGrounds
+let sceneAreas = realGrounds
   .filter((f) => !f.properties.id.startsWith('josarena'))
   .map((f) => {
     const p = f.properties;
@@ -155,8 +184,15 @@ const sceneAreas = realGrounds
       polygonM: getRing(f.geometry).map(toSceneM),
     };
   });
+sceneAreas.push({
+  id: 'substation-parking-lot',
+  name: 'North Campus Parking Lot',
+  kind: 'parking_lot',
+  color: '#788180',
+  polygonM: [[76, 193], [122, 193], [122, 228], [76, 228]],
+});
 
-const sceneMarks = realMarks.map((f) => {
+let sceneMarks = realMarks.map((f) => {
   const p = f.properties;
   return {
     color: p.color ?? '#ffffff',
@@ -164,8 +200,14 @@ const sceneMarks = realMarks.map((f) => {
     pointsM: (f.geometry.coordinates || []).map(toSceneM),
   };
 });
+for (const x of [83, 89, 95, 101, 107, 113]) {
+  sceneMarks.push({ color: '#F5F0E6', width: 0.75, pointsM: [[x, 197], [x, 208]] });
+  sceneMarks.push({ color: '#F5F0E6', width: 0.75, pointsM: [[x, 214], [x, 225]] });
+}
 
-const sceneRoads = realHighways.map((f) => {
+let sceneRoads = realHighways.flatMap((f, index) => {
+  // Replace the two straight imported roads that currently cross the new site.
+  if ([23, 49].includes(index)) return [];
   const p = f.properties;
   const hw = p.highway ?? 'footway';
   const isPed = Boolean(p.is_pedestrian || ['footway', 'path', 'pedestrian', 'steps'].includes(hw));
@@ -179,8 +221,95 @@ const sceneRoads = realHighways.map((f) => {
   };
 });
 
-const amphiLL = oFrameToLngLat([O.amphi.x, O.amphi.y]);
-const amphiCenterM = toSceneM(amphiLL);
+const amphiCenterM = [38, 84];
+const amphiLL = [
+  +(ORIGIN_LNG + amphiCenterM[0] / M_PER_LNG).toFixed(6),
+  +(ORIGIN_LAT + amphiCenterM[1] / M_PER_LAT).toFixed(6),
+];
+const amphiSite = { centerM: amphiCenterM, radius: 20.5, stageDirDeg: 41.4 };
+const distanceToSegment = (point, start, end) => {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const lengthSq = dx * dx + dy * dy;
+  const t = lengthSq ? Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / lengthSq)) : 0;
+  return Math.hypot(point[0] - (start[0] + dx * t), point[1] - (start[1] + dy * t));
+};
+const runningTrack = sceneAreas.find((area) => area.kind === 'running_track')?.polygonM;
+const insidePolygon = (point, polygon) => {
+  if (!polygon || polygon.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+const segmentsIntersect = (a, b, c, d) => {
+  const orient = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const o1 = orient(a, b, c);
+  const o2 = orient(a, b, d);
+  const o3 = orient(c, d, a);
+  const o4 = orient(c, d, b);
+  const onSegment = (p, q, r) => q[0] >= Math.min(p[0], r[0]) - 1e-8 && q[0] <= Math.max(p[0], r[0]) + 1e-8 && q[1] >= Math.min(p[1], r[1]) - 1e-8 && q[1] <= Math.max(p[1], r[1]) + 1e-8;
+  if (Math.abs(o1) < 1e-8 && onSegment(a, c, b)) return true;
+  if (Math.abs(o2) < 1e-8 && onSegment(a, d, b)) return true;
+  if (Math.abs(o3) < 1e-8 && onSegment(c, a, d)) return true;
+  if (Math.abs(o4) < 1e-8 && onSegment(c, b, d)) return true;
+  return (o1 > 0) !== (o2 > 0) && (o3 > 0) !== (o4 > 0);
+};
+const crossesTrack = (start, end) => {
+  if (!runningTrack) return false;
+  if (insidePolygon(start, runningTrack) || insidePolygon(end, runningTrack)) return true;
+  for (let i = 0; i < runningTrack.length; i++) {
+    if (segmentsIntersect(start, end, runningTrack[i], runningTrack[(i + 1) % runningTrack.length])) return true;
+  }
+  return false;
+};
+sceneRoads = sceneRoads.flatMap((road) => {
+  const clearance = amphiSite.radius + 2.8 + road.width / 2;
+  const chunks = [];
+  let chunk = [];
+  const flush = () => {
+    if (chunk.length >= 2) chunks.push({ ...road, pointsM: chunk });
+    chunk = [];
+  };
+  for (let i = 1; i < road.pointsM.length; i++) {
+    const from = road.pointsM[i - 1];
+    const to = road.pointsM[i];
+    if (distanceToSegment(amphiCenterM, from, to) < clearance || crossesTrack(from, to)) {
+      flush();
+      if (Math.hypot(to[0] - amphiCenterM[0], to[1] - amphiCenterM[1]) >= clearance) chunk = [to];
+    } else {
+      if (chunk.length === 0) chunk.push(from);
+      chunk.push(to);
+    }
+  }
+  flush();
+  return chunks;
+});
+sceneRoads.push(
+  {
+    name: 'Bethania to Boys Hostel Road', highway: 'residential', isPedestrian: false, width: 5.5,
+    pointsM: [[9, 101], [30, 145], [100, 140], [120, 80], [158, 66]],
+  },
+  {
+    name: 'Cafeteria Connector', highway: 'service', isPedestrian: false, width: 4.5,
+    pointsM: [[90, 67], [100, 140]],
+  },
+  {
+    name: 'Bethania to Substation and Parking', highway: 'service', isPedestrian: false, width: 4.5,
+    pointsM: [[9, 101], [30, 145], [38, 185], [75, 192], [98, 210]],
+  },
+  {
+    name: 'IDEA-Lab to Canteen Road', highway: 'service', isPedestrian: false, width: 4.5,
+    pointsM: [[-83, 22], [-100, 25], [-100, -35], [-140, -18], [-163, -5]],
+  },
+  {
+    name: 'AB-I Road Connector', highway: 'service', isPedestrian: false, width: 4.5,
+    pointsM: [[-94, -41], [-100, -35]],
+  }
+);
 
 const sceneOut = {
   origin: { lng: ORIGIN_LNG, lat: ORIGIN_LAT },
@@ -194,8 +323,8 @@ const sceneOut = {
     name: 'Josarena Amphitheatre',
     centerM: amphiCenterM,
     lngLat: { lng: amphiLL[0], lat: amphiLL[1] },
-    radius: O.amphi.r,
-    stageDirDeg: O.amphi.stageDir,
+    radius: amphiSite.radius,
+    stageDirDeg: amphiSite.stageDirDeg,
   },
 };
 
@@ -631,7 +760,8 @@ const EXTRA_BUILDINGS = [
   { oId: 'bldg-civil-south', id: 'bld-civil-south', dir: 'civil-south', name: 'Civil Block & Environmental Labs', abbr: 'Civil Labs', desc: 'South Civil Engineering testing & environmental laboratories.', entNode: 'node-civil-south-main-ent', floors: ['G', '1', '2'] },
   { oId: 'bldg-mech-workshop', id: 'bld-mech-workshop', dir: 'mech-workshop', name: 'IDEA-Lab', abbr: 'IDEA-Lab', desc: 'Innovation, design, engineering and applied research laboratory.', entNode: 'node-mech-workshop-main-ent', floors: ['G', '1'] },
   { oId: 'bldg-chapel', id: 'bld-chapel', dir: 'chapel', name: 'Saint Pio Chapel', abbr: 'Chapel', desc: 'Campus chapel in front of Academic Block II.', entNode: 'node-chapel-main-ent', floors: ['G', '1'] },
-  { oId: 'bldg-canteen', id: 'bld-canteen', dir: 'canteen', name: 'Central Canteen & Food Court', abbr: 'Canteen', desc: 'Campus canteen, dining hall and Lassi Corner food stalls.', entNode: 'node-canteen-main-ent', floors: ['G', '1'] },
+  { oId: 'bldg-canteen', id: 'bld-canteen', dir: 'canteen', name: 'Central Canteen & Food Court', abbr: 'Canteen', desc: 'Stationery on the ground floor, with dining across the first and second floors.', entNode: 'node-canteen-main-ent', floors: ['G', '1', '2'] },
+  { oId: 'bldg-pnb-bank', id: 'bld-pnb-bank', dir: 'pnb-bank', name: 'Punjab National Bank', abbr: 'PNB Bank', desc: 'Small bank annex beside the canteen block.', entNode: 'node-pnb-bank-main-ent', floors: ['G'] },
   { oId: 'bldg-gents-hostel', id: 'bld-gents-hostel', dir: 'gents-hostel', name: 'Saint Joseph Boys Hostel', abbr: 'Boys Hostel', desc: 'On-campus boys residence hall in the northeast sector.', entNode: 'node-gents-hostel-main-ent', floors: ['G', '1', '2', '3', '4', '5', '6', '7'] },
   { oId: 'bldg-girls-hostel', id: 'bld-girls-hostel', dir: 'girls-hostel', name: 'Saint Joseph Girls Hostel', abbr: 'Girls Hostel', desc: 'On-campus ladies residence hall in the south sector.', entNode: 'node-girls-hostel-main-ent', floors: ['G', '1', '2', '3', '4'] },
   { oId: 'bldg-bethania', id: 'bld-bethania', dir: 'bethania', name: 'Bethania & Guest House', abbr: 'Bethania · Guest', desc: 'Combined Bethania and guest accommodation building north of Chapel.', entNode: 'node-bethania-main-ent', floors: ['G', '1', '2'] },
@@ -640,7 +770,6 @@ const EXTRA_BUILDINGS = [
   { oId: 'bldg-scholars-a', id: 'bld-scholars-a', dir: 'scholars-a', name: 'Club Department', abbr: 'Club Dept', desc: 'Campus Club Department building.', entNode: 'node-scholars-a-main-ent', floors: ['G', '1', '2'] },
   { oId: 'bldg-scholars-b', id: 'bld-scholars-b', dir: 'scholars-b', name: 'Bus Department', abbr: 'Bus Dept', desc: 'Campus Bus Department building.', entNode: 'node-scholars-b-main-ent', floors: ['G', '1', '2'] },
   { oId: 'bldg-substation', id: 'bld-substation', dir: 'substation', name: 'North Campus Electrical Substation', abbr: 'Substation', desc: 'Campus power distribution & backup generator facility.', entNode: 'node-substation-main-ent', floors: ['G'] },
-  { oId: 'bldg-depot', id: 'bld-depot', dir: 'depot', name: 'North Campus Maintenance Depot', abbr: 'Maint Depot', desc: 'Campus estates & maintenance yard north of campus.', entNode: 'node-depot-main-ent', floors: ['G'] },
 ];
 
 const LEVEL_NAMES = {

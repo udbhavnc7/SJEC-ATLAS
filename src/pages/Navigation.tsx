@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import { computeRoute } from '@/engines/routing/astar';
 import {
+  applyOutdoorGpsReading,
   confirmPositionAtNode,
   createUnavailablePosition,
 } from '@/engines/positioning/confidenceMachine';
@@ -14,6 +15,7 @@ import { RoutePreviewCard } from '@/components/navigation/RoutePreviewCard';
 import { ActiveNavHUD } from '@/components/navigation/ActiveNavHUD';
 import { LostRecoveryModal } from '@/components/navigation/LostRecoveryModal';
 import { usePreferences } from '@/hooks/usePreferences';
+import { searchAliases } from '@/data/aliases';
 
 const VALID_MODES = new Set<RoutePreference>(['fastest', 'avoid_stairs', 'avoid_lifts', 'covered']);
 
@@ -25,17 +27,35 @@ export default function NavigationPage() {
   const [nodes, setNodes] = useState<RouteNode[]>([]);
   const [edges, setEdges] = useState<RouteEdge[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
+  const [destinationOptions, setDestinationOptions] = useState<Array<{ id: string; label: string; aliases: string[] }>>([]);
   const [loading, setLoading] = useState(true);
 
   const [isActiveNav, setIsActiveNav] = useState(false);
   const [lostModalOpen, setLostModalOpen] = useState(false);
   const [position, setPosition] = useState<UserPositionState>(() => createUnavailablePosition());
+  const [locationMessage, setLocationMessage] = useState('');
 
   useEffect(() => {
-    Promise.all([dataService.getRouteGraph(), dataService.getAllFloors()]).then(([graph, flrs]) => {
+    Promise.all([dataService.getRouteGraph(), dataService.getAllFloors(), dataService.getPlaces()]).then(([graph, flrs, places]) => {
       setNodes(graph.nodes);
       setEdges(graph.edges);
       setFloors(flrs);
+      const options = new Map(graph.nodes.map((node) => [node.id, { id: node.id, label: node.label, aliases: [] as string[] }]));
+      for (const place of places) {
+        if (place.routeNodeId && options.has(place.routeNodeId)) {
+          const current = options.get(place.routeNodeId)!;
+          options.set(place.routeNodeId, { ...current, label: place.name });
+        }
+      }
+      for (const alias of searchAliases) {
+        const place = places.find((candidate) => candidate.id === alias.entityId || candidate.id === `plc-${alias.entityId}`);
+        const roomNode = alias.entityType === 'room' ? graph.nodes.find((node) => node.id.endsWith(alias.entityId)) : undefined;
+        const routeNodeId = place?.routeNodeId ?? roomNode?.id;
+        if (!routeNodeId || !options.has(routeNodeId)) continue;
+        const current = options.get(routeNodeId)!;
+        options.set(routeNodeId, { ...current, aliases: [...current.aliases, ...alias.aliases, ...alias.needTags] });
+      }
+      setDestinationOptions([...options.values()]);
       setLoading(false);
     });
   }, []);
@@ -72,6 +92,32 @@ export default function NavigationPage() {
     updateRouteParams({ from: node.id });
   };
 
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage('Location is unavailable in this browser. Choose a starting point from the list.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      const reading = applyOutdoorGpsReading({ lat: coords.latitude, lng: coords.longitude }, coords.accuracy);
+      setPosition(reading.state);
+      if (!reading.isOnCampus || reading.state.confidence !== 'estimated') {
+        setLocationMessage('Could not confirm an accurate campus location. Choose a starting point from the list.');
+        return;
+      }
+      const candidates = nodes.filter((node) => node.environment === 'outdoor' && node.coordinates);
+      const nearest = candidates.reduce<RouteNode | null>((best, node) => {
+        if (!node.coordinates) return best;
+        const d = Math.hypot((node.coordinates.lng - coords.longitude) * 108000, (node.coordinates.lat - coords.latitude) * 111320);
+        if (!best?.coordinates) return node;
+        const bd = Math.hypot((best.coordinates.lng - coords.longitude) * 108000, (best.coordinates.lat - coords.latitude) * 111320);
+        return d < bd ? node : best;
+      }, null);
+      if (!nearest) return;
+      updateRouteParams({ from: nearest.id });
+      setLocationMessage(`Location estimated near ${nearest.label}; route starts from the nearest mapped path.`);
+    }, () => setLocationMessage('Location permission was unavailable. Choose a starting point from the list.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+  };
+
   if (loading) {
     return (
       <div className="mx-auto max-w-2xl p-4 space-y-4" aria-label="Loading route planner">
@@ -98,6 +144,7 @@ export default function NavigationPage() {
 
       <RoutePlannerBar
         nodes={nodes}
+        destinationOptions={destinationOptions}
         originId={originId}
         destinationId={destinationId}
         preference={preference}
@@ -106,7 +153,10 @@ export default function NavigationPage() {
         onChangeDestination={(to) => updateRouteParams({ to })}
         onSwap={() => updateRouteParams({ from: destinationId, to: originId })}
         onChangePreference={(mode) => updateRouteParams({ mode })}
+        onUseMyLocation={handleUseMyLocation}
       />
+
+      {locationMessage && <p className="px-1 text-xs text-ink-muted" role="status">{locationMessage}</p>}
 
       {computedRoute && (
         <RoutePreviewCard

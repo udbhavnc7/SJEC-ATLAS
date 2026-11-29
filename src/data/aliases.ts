@@ -16,6 +16,13 @@ export const searchAliases: SearchAlias[] = [
     needTags: ['printing', 'photocopy', 'xerox', 'notebooks', 'pen', 'binding'],
   },
   {
+    id: 'alias-pnb-bank',
+    entityType: 'place',
+    entityId: 'plc-pnb-bank',
+    aliases: ['PNB', 'Punjab National Bank', 'Bank'],
+    needTags: ['cash', 'banking', 'withdrawal'],
+  },
+  {
     id: 'alias-lassi',
     entityType: 'place',
     entityId: 'plc-lassi-cafe',

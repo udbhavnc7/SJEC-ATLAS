@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'night' | 'system';
-export type ThemePalette = 'laterite' | 'emerald' | 'sandstone' | 'midnight' | 'forest-dark';
+export type ThemePalette = 'laterite' | 'emerald' | 'sandstone' | 'midnight' | 'forest-dark' | 'carbon' | 'night-ember' | 'night-aurora' | 'night-cobalt';
 
 export interface AtlasThemeMeta {
   id: ThemePalette;
   label: string;
   subtitle: string;
   isDark: boolean;
+  family: 'light' | 'dark' | 'night';
   swatches: [string, string, string];
 }
 
@@ -17,6 +18,7 @@ export const ATLAS_THEMES: AtlasThemeMeta[] = [
     label: 'SJEC Laterite',
     subtitle: 'Mangalore clay terracotta & warm campus sandstone',
     isDark: false,
+    family: 'light',
     swatches: ['#FAF8F3', '#9E331E', '#166534'],
   },
   {
@@ -24,6 +26,7 @@ export const ATLAS_THEMES: AtlasThemeMeta[] = [
     label: 'Campus Grove',
     subtitle: 'Lush botanical canopy green on crisp meadow paper',
     isDark: false,
+    family: 'light',
     swatches: ['#F3F7F2', '#166534', '#B45309'],
   },
   {
@@ -31,6 +34,7 @@ export const ATLAS_THEMES: AtlasThemeMeta[] = [
     label: 'Architectural Ink',
     subtitle: 'Quiet studio monochrome & clean drafting lines',
     isDark: false,
+    family: 'light',
     swatches: ['#F4F4F0', '#3F3F46', '#15803D'],
   },
   {
@@ -38,6 +42,7 @@ export const ATLAS_THEMES: AtlasThemeMeta[] = [
     label: 'Night Quad',
     subtitle: 'Evening courtyard charcoal & warm lantern clay',
     isDark: true,
+    family: 'dark',
     swatches: ['#0F1412', '#E07A48', '#4ADE80'],
   },
   {
@@ -45,15 +50,21 @@ export const ATLAS_THEMES: AtlasThemeMeta[] = [
     label: 'Obsidian Grove',
     subtitle: 'Deep pine slate with crisp botanical mint',
     isDark: true,
+    family: 'dark',
     swatches: ['#0B1215', '#34D399', '#FBBF24'],
   },
+  { id: 'carbon', label: 'Carbon Studio', subtitle: 'Graphite surfaces with electric blue accents', isDark: true, family: 'dark', swatches: ['#10141E', '#60A5FA', '#A78BFA'] },
+  { id: 'night-ember', label: 'Lantern Walk', subtitle: 'Warm amber campus lighting after dusk', isDark: true, family: 'night', swatches: ['#111016', '#FB923C', '#FDE68A'] },
+  { id: 'night-aurora', label: 'Aurora Grove', subtitle: 'Cool teal paths through a deep green campus', isDark: true, family: 'night', swatches: ['#081719', '#2DD4BF', '#A3E635'] },
+  { id: 'night-cobalt', label: 'Cobalt Evening', subtitle: 'Blue hour with soft violet highlights', isDark: true, family: 'night', swatches: ['#0C1020', '#60A5FA', '#C4B5FD'] },
 ];
 
 const STORAGE_KEY = 'atlas-theme';
 const PALETTE_KEY = 'atlas-palette';
 
 const LIGHT_PALETTES = new Set<ThemePalette>(['laterite', 'emerald', 'sandstone']);
-const DARK_PALETTES = new Set<ThemePalette>(['midnight', 'forest-dark']);
+const DARK_PALETTES = new Set<ThemePalette>(ATLAS_THEMES.filter((t) => t.family === 'dark').map((t) => t.id));
+const NIGHT_PALETTES = new Set<ThemePalette>(ATLAS_THEMES.filter((t) => t.family === 'night').map((t) => t.id));
 
 function getSystemTheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -75,16 +86,11 @@ function applyTheme(mode: ThemeMode, palette: ThemePalette) {
   const resolved = mode === 'system' ? getSystemTheme() : mode === 'light' ? 'light' : 'dark';
   document.documentElement.classList.toggle('dark', resolved === 'dark');
   document.documentElement.setAttribute('data-mode', mode);
-  const activePalette =
-    mode === 'night'
-      ? 'midnight'
-      : resolved === 'dark'
-      ? DARK_PALETTES.has(palette)
-        ? palette
-        : 'midnight'
-      : LIGHT_PALETTES.has(palette)
-      ? palette
-      : 'laterite';
+  const activePalette = mode === 'night'
+    ? NIGHT_PALETTES.has(palette) ? palette : 'night-ember'
+    : resolved === 'dark'
+      ? DARK_PALETTES.has(palette) ? palette : 'forest-dark'
+      : LIGHT_PALETTES.has(palette) ? palette : 'laterite';
   document.documentElement.setAttribute('data-theme', activePalette);
 }
 
@@ -96,16 +102,11 @@ export function useTheme() {
   const setMode = useCallback(
     (m: ThemeMode) => {
       const nextResolved: 'light' | 'dark' = m === 'system' ? getSystemTheme() : m === 'light' ? 'light' : 'dark';
-      const nextPalette: ThemePalette =
-        m === 'night'
-          ? 'midnight'
-          : nextResolved === 'dark'
-          ? DARK_PALETTES.has(palette) && palette !== 'midnight'
-            ? palette
-            : 'forest-dark'
-          : LIGHT_PALETTES.has(palette)
-          ? palette
-          : 'laterite';
+      const nextPalette: ThemePalette = m === 'night'
+        ? NIGHT_PALETTES.has(palette) ? palette : 'night-ember'
+        : nextResolved === 'dark'
+          ? DARK_PALETTES.has(palette) ? palette : 'forest-dark'
+          : LIGHT_PALETTES.has(palette) ? palette : 'laterite';
       setModeState(m);
       setPaletteState(nextPalette);
       localStorage.setItem(STORAGE_KEY, m);
@@ -116,8 +117,8 @@ export function useTheme() {
   );
 
   const setPalette = useCallback((p: ThemePalette) => {
-    const isDark = DARK_PALETTES.has(p);
-    const nextMode: ThemeMode = isDark ? (p === 'midnight' ? 'night' : 'dark') : 'light';
+    const theme = ATLAS_THEMES.find((t) => t.id === p);
+    const nextMode: ThemeMode = theme?.family === 'night' ? 'night' : theme?.family === 'dark' ? 'dark' : 'light';
     setPaletteState(p);
     setModeState(nextMode);
     localStorage.setItem(PALETTE_KEY, p);

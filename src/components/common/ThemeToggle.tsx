@@ -42,12 +42,11 @@ export function ThemeToggle({
       </div>
 
       {showPalettes && (
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-          role="radiogroup"
-          aria-label="Color theme palette"
-        >
-          {ATLAS_THEMES.map((t) => {
+        <div className="space-y-4" role="radiogroup" aria-label="Color theme palette">
+          {(['light', 'dark', 'night'] as const).map((family) => <section key={family} className="space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{family} themes</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {ATLAS_THEMES.filter((theme) => theme.family === family).map((t) => {
             const active = palette === t.id;
             return (
               <button
@@ -82,6 +81,8 @@ export function ThemeToggle({
               </button>
             );
           })}
+          </div>
+          </section>)}
         </div>
       )}
     </div>
