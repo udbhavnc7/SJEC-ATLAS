@@ -362,18 +362,54 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
     });
   }
 
-  const roadFeatures = (scene.roads ?? [])
-    .filter((r) => r.pointsM.length >= 2)
-    .map((r, idx) => ({
+  const trackRing = scene.areas?.find((area) => area.kind === 'running_track')?.polygonM;
+  const isInsideTrack = (point: [number, number]) => {
+    if (!trackRing || trackRing.length < 3) return false;
+    let inside = false;
+    for (let i = 0, j = trackRing.length - 1; i < trackRing.length; j = i++) {
+      const [xi, yi] = trackRing[i];
+      const [xj, yj] = trackRing[j];
+      if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+  const roadFeatures = (scene.roads ?? []).flatMap((road, roadIndex) => {
+    if (road.pointsM.length < 2) return [];
+    const chunks: Array<Array<[number, number]>> = [];
+    let chunk: Array<[number, number]> = [];
+    const flush = () => {
+      if (chunk.length >= 2) chunks.push(chunk);
+      chunk = [];
+    };
+
+    for (let i = 1; i < road.pointsM.length; i++) {
+      const from = road.pointsM[i - 1];
+      const to = road.pointsM[i];
+      const midpoint: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+      const crossesTrack = isInsideTrack(from) || isInsideTrack(to) || isInsideTrack(midpoint);
+      if (crossesTrack) {
+        flush();
+        if (!isInsideTrack(to)) chunk = [to];
+        continue;
+      }
+      if (chunk.length === 0) chunk.push(from);
+      chunk.push(to);
+    }
+    flush();
+
+    return chunks.map((points, chunkIndex) => ({
       type: 'Feature' as const,
-      id: `road-${idx}`,
-      geometry: { type: 'LineString' as const, coordinates: r.pointsM.map(toLL) },
+      id: `road-${roadIndex}-${chunkIndex}`,
+      geometry: { type: 'LineString' as const, coordinates: points.map(toLL) },
       properties: {
-        kind: r.highway,
-        pedestrian: Boolean(r.isPedestrian),
-        width: r.width ?? (r.isPedestrian ? 2.5 : 5.5),
+        kind: road.highway,
+        pedestrian: Boolean(road.isPedestrian),
+        width: road.width ?? (road.isPedestrian ? 2.5 : 5.5),
       },
     }));
+  });
 
   const markFeatures = (scene.marks ?? [])
     .filter((m) => m.pointsM.length >= 2)
