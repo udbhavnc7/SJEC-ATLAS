@@ -72,11 +72,11 @@ export default function DepartmentDetails() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl p-4 space-y-4 animate-pulse" aria-label="Loading department">
-        <div className="h-5 w-16 rounded bg-elevated" />
-        <div className="h-8 w-2/3 rounded bg-elevated" />
-        <div className="h-24 rounded-card bg-elevated" />
-        <div className="h-32 rounded-card bg-elevated" />
+      <div className="mx-auto max-w-2xl p-4 space-y-4" aria-label="Loading department">
+        <div className="h-5 w-16 rounded skeleton-shimmer" />
+        <div className="h-8 w-2/3 rounded skeleton-shimmer" />
+        <div className="h-24 rounded-card skeleton-shimmer" />
+        <div className="h-32 rounded-card skeleton-shimmer" />
       </div>
     );
   }

@@ -74,10 +74,10 @@ export default function NavigationPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl p-4 space-y-4 animate-pulse" aria-label="Loading route planner">
-        <div className="h-5 w-16 rounded bg-elevated" />
-        <div className="h-36 rounded-card bg-elevated" />
-        <div className="h-48 rounded-card bg-elevated" />
+      <div className="mx-auto max-w-2xl p-4 space-y-4" aria-label="Loading route planner">
+        <div className="h-5 w-16 rounded skeleton-shimmer" />
+        <div className="h-36 rounded-card skeleton-shimmer" />
+        <div className="h-48 rounded-card skeleton-shimmer" />
       </div>
     );
   }

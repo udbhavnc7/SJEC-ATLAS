@@ -116,6 +116,21 @@ export function FloorSpaceBreakdown({
         <HonestFallback message="Schematic space proportions — awaiting measured survey" />
       )}
 
+      {spaceItems.length > 0 && (
+        <div className="flex h-2 w-full overflow-hidden rounded-full bg-elevated gap-px" aria-hidden="true">
+          {spaceItems.map((shape) => (
+            <div
+              key={shape.id}
+              title={`${shape.label} (${shape.areaSharePct}%)`}
+              style={{
+                width: `${Math.max(3, shape.areaSharePct)}%`,
+                backgroundColor: getShapeColor(shape),
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       <div className="space-y-2">
         {spaceItems.map((shape) => {
           const color = getShapeColor(shape);

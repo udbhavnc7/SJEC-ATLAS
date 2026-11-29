@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE_NS from 'three';
-import { Box, Layers, LocateFixed, Navigation2 } from 'lucide-react';
+import { Box, Layers, LocateFixed, Navigation2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Building, CampusPlace, Floor, PlaceCategory } from '@/types/atlas';
 import type { ParsedFloorLayout3D } from '@/engines/mapping/floorSvgTo3D';
 import { useThemeContext } from '@/contexts/ThemeContext';
@@ -696,6 +696,15 @@ export function Campus3DCanvas({
     <div className={cn('relative w-full h-full min-h-[360px] overflow-hidden bg-canvas', className)}>
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" aria-label="SJEC Blender 3D Campus" />
 
+      {!glbReady && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+          <div className="glass flex items-center gap-2.5 rounded-2xl border border-subtle/80 px-4 py-2.5 shadow-lg animate-fade-in">
+            <span className="h-4 w-4 rounded-full border-2 border-atlas-accent/30 border-t-atlas-accent animate-spin shrink-0" />
+            <span className="text-xs font-medium text-ink-primary">Loading 3D SJEC Campus…</span>
+          </div>
+        </div>
+      )}
+
       {/* Projected 3D Labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
@@ -747,11 +756,52 @@ export function Campus3DCanvas({
 
       {/* Right-side Floating Map Controls (positioned clear of top floating search) */}
       <div className="absolute right-3 bottom-24 lg:bottom-12 flex flex-col gap-1.5 z-10">
+        <div className="glass inline-flex flex-col rounded-xl border border-subtle/80 shadow-md overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              const st = sceneStateRef.current;
+              if (!st) return;
+              const offset = st.camera.position.clone().sub(st.controls.target);
+              const nextLen = Math.max(18, offset.length() * 0.78);
+              offset.setLength(nextLen);
+              st.cameraGoal = {
+                pos: st.controls.target.clone().add(offset),
+                target: st.controls.target.clone(),
+              };
+            }}
+            aria-label="Zoom in 3D campus"
+            title="Zoom in"
+            className="flex h-10 w-full items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors border-b border-subtle/60"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const st = sceneStateRef.current;
+              if (!st) return;
+              const offset = st.camera.position.clone().sub(st.controls.target);
+              const nextLen = Math.min(320, offset.length() * 1.28);
+              offset.setLength(nextLen);
+              st.cameraGoal = {
+                pos: st.controls.target.clone().add(offset),
+                target: st.controls.target.clone(),
+              };
+            }}
+            aria-label="Zoom out 3D campus"
+            title="Zoom out"
+            className="flex h-10 w-full items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={onSwitchTo2DMap}
           aria-label="Switch to 2D MapLibre map"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-semibold text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-semibold text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <Layers className="h-3.5 w-3.5 text-atlas-accent" /> 2D Map
         </button>
@@ -760,7 +810,7 @@ export function Campus3DCanvas({
           type="button"
           onClick={onOpenStartPicker}
           aria-label="Set starting location manually"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-medium text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <Navigation2 className="h-3.5 w-3.5 text-atlas-confirmed" /> Start
         </button>
@@ -779,7 +829,7 @@ export function Campus3DCanvas({
             }
           }}
           aria-label="Recenter 3D campus"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-surface/90 px-3 min-h-[44px] text-xs font-medium text-ink-primary shadow-md backdrop-blur-md hover:bg-elevated"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <LocateFixed className="h-3.5 w-3.5" /> {selectedBuildingId ? 'Outside' : 'Reset'}
         </button>
@@ -789,7 +839,7 @@ export function Campus3DCanvas({
       {selectedBuilding && (
         <nav
           aria-label={`${selectedBuilding.abbreviation} floor selector`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex max-h-[62vh] overflow-y-auto flex-col gap-1 rounded-2xl border border-subtle bg-surface/92 p-1.5 shadow-xl backdrop-blur-md scrollbar-hide"
+          className="glass absolute right-3 top-1/2 -translate-y-1/2 z-10 flex max-h-[62vh] overflow-y-auto flex-col gap-1 rounded-2xl border border-subtle/80 p-1.5 shadow-xl scrollbar-hide animate-scale-in"
         >
           <button
             type="button"
@@ -809,7 +859,7 @@ export function Campus3DCanvas({
                 title={flr.label}
                 aria-pressed={active}
                 className={cn(
-                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-xl text-xs font-bold transition-colors',
+                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-xl text-xs font-bold transition-all',
                   active
                     ? 'bg-atlas-accent text-white shadow-sm'
                     : 'bg-elevated/70 text-ink-primary hover:bg-elevated'
@@ -824,7 +874,7 @@ export function Campus3DCanvas({
 
       {/* Subtle Bottom Legend & Attribution */}
       <div className="pointer-events-none absolute bottom-2.5 left-3 flex flex-wrap items-center gap-1.5 z-10 max-w-[calc(100%-80px)]">
-        <span className="rounded-xl border border-subtle bg-surface/90 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-md">
+        <span className="glass rounded-xl border border-subtle/80 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm">
           {selectedBuilding
             ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
             : 'Tap any building (AB-I, AB-II, AB-III, Admin…) to inspect floors'}
