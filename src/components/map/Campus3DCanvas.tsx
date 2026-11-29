@@ -112,6 +112,7 @@ export function Campus3DCanvas({
       selected?: boolean;
     }>;
     cameraGoal?: { pos: THREE_NS.Vector3; target: THREE_NS.Vector3 };
+    skyMat?: THREE_NS.ShaderMaterial;
   } | null>(null);
 
   const callbacksRef = useRef({ onSelectPlace, onSelectBuilding, onSelectRoom });
@@ -196,9 +197,27 @@ export function Campus3DCanvas({
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
 
-      const rimFill = new THREE.DirectionalLight('#93C5FD', isDark ? 0.35 : 0.42);
+      const rimFill = new THREE.DirectionalLight('#D6E6F2', isDark ? 0.35 : 0.45);
       rimFill.position.set(-120, 80, -100);
       scene.add(rimFill);
+
+      // Coastal horizon-to-zenith gradient sky dome
+      const skyGeo = new THREE.SphereGeometry(900, 28, 16);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          uTop: { value: new THREE.Color(isDark ? '#0B121A' : '#6FA4D6') },
+          uHorizon: { value: new THREE.Color(isDark ? '#1A242D' : '#EFECE4') },
+        },
+        vertexShader:
+          'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader:
+          'uniform vec3 uTop; uniform vec3 uHorizon; varying vec3 vP; void main(){ float h = clamp(vP.y * 1.8, 0.0, 1.0); gl_FragColor = vec4(mix(uHorizon, uTop, pow(h, 0.72)), 1.0); }',
+      });
+      const skyDome = new THREE.Mesh(skyGeo, skyMat);
+      scene.add(skyDome);
 
       const campusGroup = new THREE.Group();
       const cutawayGroup = new THREE.Group();
@@ -217,6 +236,7 @@ export function Campus3DCanvas({
         markerGroup,
         interactiveMeshes: [],
         anchorMeta: [],
+        skyMat,
       };
 
       const loader = new GLTFLoader();
@@ -356,9 +376,13 @@ export function Campus3DCanvas({
     const st = sceneStateRef.current;
     if (!st) return;
     const isDark = theme === 'dark';
-    const bg = new st.THREE.Color(isDark ? '#0B1120' : '#CEE5F9');
+    const bg = new st.THREE.Color(isDark ? '#0B121A' : '#EFECE4');
     st.scene.background = bg;
     if (st.scene.fog) st.scene.fog.color = bg;
+    if (st.skyMat) {
+      st.skyMat.uniforms.uTop.value.set(isDark ? '#0B121A' : '#6FA4D6');
+      st.skyMat.uniforms.uHorizon.value.set(isDark ? '#1A242D' : '#EFECE4');
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -702,12 +726,12 @@ export function Campus3DCanvas({
                 transform: 'translate(-50%, -100%)',
               }}
               className={cn(
-                'pointer-events-auto absolute rounded-lg border px-2 py-1 text-left shadow-md backdrop-blur-md transition-transform hover:scale-105',
+                'pointer-events-auto absolute rounded-md border px-2 py-0.5 text-left shadow-sm backdrop-blur-md transition-transform hover:scale-105',
                 lbl.selected
                   ? 'border-atlas-accent bg-atlas-accent text-white'
                   : lbl.kind === 'building'
-                  ? 'border-indigo-400/50 bg-surface/95 text-ink-primary'
-                  : 'border-subtle bg-surface/92 text-ink-primary'
+                  ? 'border-subtle bg-surface/90 text-ink-primary'
+                  : 'border-subtle/80 bg-surface/88 text-ink-primary'
               )}
             >
               <div className="text-[11px] font-bold leading-tight whitespace-nowrap">{lbl.title}</div>

@@ -378,10 +378,10 @@ export default function Explore() {
                   type="button"
                   onClick={() => handleSelectBuilding(b.id)}
                   className={cn(
-                    'rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
+                    'rounded-md border px-2 py-1 text-[11px] font-medium transition-colors',
                     b.hasIndoorMap
-                      ? 'border-indigo-300/70 bg-indigo-50/70 text-indigo-900 dark:border-indigo-700/60 dark:bg-indigo-950/50 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50'
-                      : 'border-subtle bg-elevated/60 text-ink-secondary hover:bg-elevated'
+                      ? 'border-atlas-accent/40 bg-elevated text-ink-primary hover:border-atlas-accent hover:bg-atlas-accent/10'
+                      : 'border-subtle bg-surface text-ink-secondary hover:bg-elevated'
                   )}
                 >
                   {b.abbreviation} · {b.floorIds.length}F

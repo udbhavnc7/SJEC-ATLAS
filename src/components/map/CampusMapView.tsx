@@ -246,7 +246,7 @@ export function CampusMapView({
                     isSelected
                       ? 'fill-atlas-accent/35 stroke-atlas-accent'
                       : b.hasIndoorMap
-                      ? 'fill-indigo-500/20 stroke-indigo-700 hover:fill-atlas-accent/25'
+                      ? 'fill-amber-900/15 stroke-amber-800 hover:fill-atlas-accent/25'
                       : 'fill-surface stroke-slate-500 hover:fill-atlas-accent/15'
                   )}
                   strokeWidth={isSelected ? 2.5 : 1.5}

@@ -263,6 +263,15 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Procedural Material Realism, Gradient Sky Dome & Editorial Typography ✅
+
+**Completed:** 2026-11-29
+- **Procedural Packed Textures & Iconic Landmarks (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 3.86 MB):** Packed procedural Mangalore clay tile roofs, exposed laterite block plinths, mottled coastal grass/soil turf, sandstone pavers, and asphalt drives natively into `sjec-campus.glb`, plus added **Saint Pio Chapel Cross**, **Main Gate 4 Pylons**, **Josarena 3 radial stone aisles & perimeter walls**, organic curved trunks, V-frond coconut palms, and flowering bougainvillea garden shrubs across open grounds.
+- **Coastal Horizon Sky Dome & Refined Floating Labels (`src/components/map/Campus3DCanvas.tsx`):** Added theme-reactive atmospheric shader sky dome (`#6FA4D6 → #EFECE4` light, `#0B121A → #1A242D` dark) and slimmer architectural label pills (replacing generic indigo frames).
+- **Editorial Typography (`index.html`, `src/index.css`, `src/components/common/Badge.tsx`, `src/pages/Explore.tsx`):** Added `Instrument Sans` + `JetBrains Mono` typography and clean neutral/terracotta accents throughout UI components.
+
+---
+
 ## Campus Layout Correction & 20-Building / 70-Floor Full Coverage ✅
 
 **Completed:** 2026-11-29
@@ -295,6 +304,15 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 - `npm test` — passed (182/182 tests across 23 files, including `themesAndSplash.test.tsx`)
 - `npm run validate:data` — passed
 - `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
+## Procedural Material Realism, Gradient Sky Dome & Editorial Typography ✅
+
+**Completed:** 2026-11-29
+- **Procedural Packed Textures & Iconic Landmarks (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 3.86 MB):** Packed procedural Mangalore clay tile roofs, exposed laterite block plinths, mottled coastal grass/soil turf, sandstone pavers, and asphalt drives natively into `sjec-campus.glb`, plus added **Saint Pio Chapel Cross**, **Main Gate 4 Pylons**, **Josarena 3 radial stone aisles & perimeter walls**, organic curved trunks, V-frond coconut palms, and flowering bougainvillea garden shrubs across open grounds.
+- **Coastal Horizon Sky Dome & Refined Floating Labels (`src/components/map/Campus3DCanvas.tsx`):** Added theme-reactive atmospheric shader sky dome (`#6FA4D6 → #EFECE4` light, `#0B121A → #1A242D` dark) and slimmer architectural label pills (replacing generic indigo frames).
+- **Editorial Typography (`index.html`, `src/index.css`, `src/components/common/Badge.tsx`, `src/pages/Explore.tsx`):** Added `Instrument Sans` + `JetBrains Mono` typography and clean neutral/terracotta accents throughout UI components.
 
 ---
 
@@ -391,3 +409,12 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 - `npm test` — passed (182/182 tests across 23 files, including `themesAndSplash.test.tsx`)
 - `npm run validate:data` — passed
 - `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
+## Procedural Material Realism, Gradient Sky Dome & Editorial Typography ✅
+
+**Completed:** 2026-11-29
+- **Procedural Packed Textures & Iconic Landmarks (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 3.86 MB):** Packed procedural Mangalore clay tile roofs, exposed laterite block plinths, mottled coastal grass/soil turf, sandstone pavers, and asphalt drives natively into `sjec-campus.glb`, plus added **Saint Pio Chapel Cross**, **Main Gate 4 Pylons**, **Josarena 3 radial stone aisles & perimeter walls**, organic curved trunks, V-frond coconut palms, and flowering bougainvillea garden shrubs across open grounds.
+- **Coastal Horizon Sky Dome & Refined Floating Labels (`src/components/map/Campus3DCanvas.tsx`):** Added theme-reactive atmospheric shader sky dome (`#6FA4D6 → #EFECE4` light, `#0B121A → #1A242D` dark) and slimmer architectural label pills (replacing generic indigo frames).
+- **Editorial Typography (`index.html`, `src/index.css`, `src/components/common/Badge.tsx`, `src/pages/Explore.tsx`):** Added `Instrument Sans` + `JetBrains Mono` typography and clean neutral/terracotta accents throughout UI components.
