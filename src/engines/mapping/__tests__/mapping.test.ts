@@ -19,6 +19,7 @@ describe('SJEC ATLAS GeoJSON Builders & URL State', () => {
     expect(ab3?.properties.selected).toBe(true);
     expect(ab3?.properties.hasIndoorMap).toBe(true);
     expect(ab3?.properties.label).toContain('AB-III');
+    expect(ab3?.properties.height).toBeGreaterThan(0);
   });
 
   it('builds outdoor pathways and building entrance points', () => {

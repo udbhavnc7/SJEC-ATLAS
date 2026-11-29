@@ -14,6 +14,7 @@ import {
   buildStartPointGeoJson,
 } from '@/engines/mapping/geojsonBuilders';
 import { useThemeContext } from '@/contexts/ThemeContext';
+import { resolvePublicAssetUrl } from '@/lib/utils';
 import { CampusMapView } from './CampusMapView';
 import { MapControls, type MapStyleMode } from './MapControls';
 import { cn } from '@/lib/utils';
@@ -45,15 +46,19 @@ function detectWebGLSupport(): boolean {
   }
 }
 
-const LIGHT_STYLE = import.meta.env.VITE_MAP_STYLE_LIGHT || 'https://tiles.openfreemap.org/styles/positron';
+const LIGHT_STYLE = import.meta.env.VITE_MAP_STYLE_LIGHT || 'https://tiles.openfreemap.org/styles/liberty';
 const DARK_STYLE = import.meta.env.VITE_MAP_STYLE_DARK || 'https://tiles.openfreemap.org/styles/dark';
 const SATELLITE_STYLE = import.meta.env.VITE_MAP_STYLE_SATELLITE || '';
 
+const SRC_OSM_BUILDINGS = 'sjec-osm-buildings';
 const SRC_BUILDINGS = 'sjec-buildings';
 const SRC_PATHWAYS = 'sjec-pathways';
 const SRC_ENTRANCES = 'sjec-entrances';
 const SRC_PLACES = 'sjec-places';
 const SRC_START = 'sjec-start';
+
+const PITCH_3D = 52;
+const BEARING_3D = -18;
 
 export function CampusMap({
   buildings,
@@ -72,6 +77,7 @@ export function CampusMap({
   const { resolved: appTheme } = useThemeContext();
   const [styleOverride, setStyleOverride] = useState<MapStyleMode | null>(null);
   const [offlineFallback, setOfflineFallback] = useState(false);
+  const [is3D, setIs3D] = useState(true);
   const [webglSupported] = useState<boolean>(detectWebGLSupport);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,11 +85,14 @@ export function CampusMap({
 
   const onSelectPlaceRef = useRef(onSelectPlace);
   const onSelectBuildingRef = useRef(onSelectBuilding);
-  onSelectPlaceRef.current = onSelectPlace;
-  onSelectBuildingRef.current = onSelectBuilding;
-
+  const is3DRef = useRef(is3D);
   const activeStyleMode: MapStyleMode =
     styleOverride ?? (appTheme === 'dark' ? 'dark' : 'standard');
+  const activeStyleModeRef = useRef(activeStyleMode);
+  onSelectPlaceRef.current = onSelectPlace;
+  onSelectBuildingRef.current = onSelectBuilding;
+  is3DRef.current = is3D;
+  activeStyleModeRef.current = activeStyleMode;
 
   const buildingsFc = useMemo(
     () => buildBuildingsGeoJson(buildings, selectedBuildingId),
@@ -119,6 +128,7 @@ export function CampusMap({
     if (!webglSupported || !containerRef.current) return;
     let disposed = false;
     let map: maplibregl.Map | null = null;
+    let osmGeoJsonCache: GeoJSON.FeatureCollection | null = null;
 
     import('maplibre-gl').then((mod) => {
       if (disposed || !containerRef.current) return;
@@ -129,6 +139,9 @@ export function CampusMap({
         style: resolveStyle(),
         center: [DEFAULT_CAMPUS_CENTER.lng, DEFAULT_CAMPUS_CENTER.lat],
         zoom: DEFAULT_CAMPUS_ZOOM,
+        pitch: is3DRef.current ? PITCH_3D : 0,
+        bearing: is3DRef.current ? BEARING_3D : 0,
+        maxPitch: 68,
         maxBounds: SJEC_MAX_BOUNDS,
         attributionControl: false,
       });
@@ -136,9 +149,66 @@ export function CampusMap({
       map.addControl(new ml.AttributionControl({ compact: false }), 'bottom-left');
       mapRef.current = map;
 
+      const loadOsmCampusBuildings = async () => {
+        if (!map) return;
+        if (!osmGeoJsonCache) {
+          try {
+            const res = await fetch(resolvePublicAssetUrl('/data/sjec-osm-buildings.geojson'));
+            if (res.ok) {
+              osmGeoJsonCache = (await res.json()) as GeoJSON.FeatureCollection;
+            }
+          } catch {
+            // Optional surrounding context layer
+          }
+        }
+        if (osmGeoJsonCache && map && !map.getSource(SRC_OSM_BUILDINGS)) {
+          const isDark = activeStyleModeRef.current === 'dark';
+          map.addSource(SRC_OSM_BUILDINGS, { type: 'geojson', data: osmGeoJsonCache });
+          map.addLayer(
+            {
+              id: 'sjec-osm-3d',
+              type: 'fill-extrusion',
+              source: SRC_OSM_BUILDINGS,
+              paint: {
+                'fill-extrusion-color': isDark ? '#334155' : '#E2E8F0',
+                'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : 0,
+                'fill-extrusion-base': 0,
+                'fill-extrusion-opacity': 0.86,
+              },
+            },
+            'sjec-buildings-3d'
+          );
+          map.addLayer({
+            id: 'sjec-osm-labels',
+            type: 'symbol',
+            source: SRC_OSM_BUILDINGS,
+            minzoom: 17.2,
+            filter: ['!=', ['get', 'name'], ''],
+            layout: {
+              'text-field': ['get', 'name'],
+              'text-size': 10,
+              'text-variable-anchor': ['center', 'top'],
+            },
+            paint: {
+              'text-color': isDark ? '#CBD5E1' : '#334155',
+              'text-halo-color': isDark ? '#0F172A' : '#FFFFFF',
+              'text-halo-width': 1.2,
+            },
+          });
+        }
+      };
+
       const ensureSourcesAndLayers = () => {
         if (!map) return;
         const { buildingsFc: bFc, pathwaysFc: pFc, entrancesFc: eFc, placesFc: plFc, startFc: sFc } = dataRef.current;
+
+        // Directional Apple/Google Maps style sunlight for crisp 3D extrusion shading
+        map.setLight({
+          anchor: 'viewport',
+          color: '#FFFBEB',
+          intensity: 0.45,
+          position: [1.5, 135, 35],
+        });
 
         if (!map.getSource(SRC_PATHWAYS)) {
           map.addSource(SRC_PATHWAYS, { type: 'geojson', data: pFc as GeoJSON.FeatureCollection });
@@ -147,8 +217,8 @@ export function CampusMap({
             type: 'line',
             source: SRC_PATHWAYS,
             paint: {
-              'line-color': '#94A3B8',
-              'line-width': 2.5,
+              'line-color': '#64748B',
+              'line-width': 3,
               'line-dasharray': [2, 2],
             },
           });
@@ -157,12 +227,14 @@ export function CampusMap({
         if (!map.getSource(SRC_BUILDINGS)) {
           map.addSource(SRC_BUILDINGS, { type: 'geojson', data: bFc as GeoJSON.FeatureCollection });
           map.addLayer({
-            id: 'sjec-buildings-fill',
-            type: 'fill',
+            id: 'sjec-buildings-3d',
+            type: 'fill-extrusion',
             source: SRC_BUILDINGS,
             paint: {
-              'fill-color': ['case', ['get', 'selected'], '#2563EB', '#4F46E5'],
-              'fill-opacity': ['case', ['get', 'selected'], 0.32, 0.18],
+              'fill-extrusion-color': ['case', ['get', 'selected'], '#2563EB', '#4F46E5'],
+              'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : 0,
+              'fill-extrusion-base': 0,
+              'fill-extrusion-opacity': 0.9,
             },
           });
           map.addLayer({
@@ -170,8 +242,8 @@ export function CampusMap({
             type: 'line',
             source: SRC_BUILDINGS,
             paint: {
-              'line-color': ['case', ['get', 'selected'], '#1D4ED8', '#4F46E5'],
-              'line-width': ['case', ['get', 'selected'], 3, 1.5],
+              'line-color': ['case', ['get', 'selected'], '#1D4ED8', '#312E81'],
+              'line-width': ['case', ['get', 'selected'], 2.5, 1.2],
             },
           });
           map.addLayer({
@@ -181,15 +253,17 @@ export function CampusMap({
             layout: {
               'text-field': ['get', 'label'],
               'text-size': 12,
-              'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+              'text-offset': [0, -0.5],
             },
             paint: {
               'text-color': '#0F172A',
               'text-halo-color': '#FFFFFF',
-              'text-halo-width': 1.5,
+              'text-halo-width': 2,
             },
           });
         }
+
+        void loadOsmCampusBuildings();
 
         if (!map.getSource(SRC_ENTRANCES)) {
           map.addSource(SRC_ENTRANCES, { type: 'geojson', data: eFc as GeoJSON.FeatureCollection });
@@ -299,7 +373,7 @@ export function CampusMap({
         }
       });
 
-      map.on('click', 'sjec-buildings-fill', (e) => {
+      map.on('click', 'sjec-buildings-3d', (e) => {
         const feature = e.features?.[0];
         const bldId = feature?.properties?.id as string | undefined;
         if (bldId && map) {
@@ -313,8 +387,8 @@ export function CampusMap({
 
       map.on('mouseenter', 'sjec-places-circle', () => { if (map) map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'sjec-places-circle', () => { if (map) map.getCanvas().style.cursor = ''; });
-      map.on('mouseenter', 'sjec-buildings-fill', () => { if (map) map.getCanvas().style.cursor = 'pointer'; });
-      map.on('mouseleave', 'sjec-buildings-fill', () => { if (map) map.getCanvas().style.cursor = ''; });
+      map.on('mouseenter', 'sjec-buildings-3d', () => { if (map) map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', 'sjec-buildings-3d', () => { if (map) map.getCanvas().style.cursor = ''; });
     });
 
     return () => {
@@ -330,6 +404,23 @@ export function CampusMap({
     if (!map) return;
     map.setStyle(resolveStyle() as maplibregl.StyleSpecification | string);
   }, [activeStyleMode, offlineFallback]);
+
+  // Sync 2D/3D pitch & extrusion heights smoothly
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.easeTo({
+      pitch: is3D ? PITCH_3D : 0,
+      bearing: is3D ? BEARING_3D : 0,
+      duration: 500,
+    });
+    if (map.getLayer('sjec-buildings-3d')) {
+      map.setPaintProperty('sjec-buildings-3d', 'fill-extrusion-height', is3D ? ['get', 'height'] : 0);
+    }
+    if (map.getLayer('sjec-osm-3d')) {
+      map.setPaintProperty('sjec-osm-3d', 'fill-extrusion-height', is3D ? ['get', 'height'] : 0);
+    }
+  }, [is3D]);
 
   // Sync GeoJSON data reactively
   useEffect(() => {
@@ -364,18 +455,22 @@ export function CampusMap({
 
   return (
     <div className={cn('relative w-full h-full min-h-[320px] overflow-hidden rounded-card border border-subtle', className)}>
-      <div ref={containerRef} className="w-full h-full" aria-label="SJEC Interactive Campus Map" />
+      <div ref={containerRef} className="w-full h-full" aria-label="SJEC 3D Interactive Campus Map" />
 
       <MapControls
         className="absolute right-3 bottom-24 lg:bottom-4"
         styleMode={activeStyleMode}
+        is3D={is3D}
         satelliteAvailable={Boolean(SATELLITE_STYLE)}
+        onToggle3D={() => setIs3D((v) => !v)}
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
         onRecenter={() =>
           mapRef.current?.flyTo({
             center: [DEFAULT_CAMPUS_CENTER.lng, DEFAULT_CAMPUS_CENTER.lat],
             zoom: DEFAULT_CAMPUS_ZOOM,
+            pitch: is3D ? PITCH_3D : 0,
+            bearing: is3D ? BEARING_3D : 0,
           })
         }
         onResetNorth={() => mapRef.current?.resetNorth()}

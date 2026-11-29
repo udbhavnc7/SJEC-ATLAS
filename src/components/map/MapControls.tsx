@@ -1,15 +1,17 @@
-import { Compass, Layers, LocateFixed, Minus, Navigation2, Plus } from 'lucide-react';
+import { Box, Compass, Layers, LocateFixed, Minus, Navigation2, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type MapStyleMode = 'standard' | 'dark' | 'satellite';
 
 interface Props {
   styleMode: MapStyleMode;
+  is3D: boolean;
   satelliteAvailable: boolean;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onRecenter: () => void;
   onResetNorth: () => void;
+  onToggle3D: () => void;
   onLocateOrPickStart: () => void;
   onChangeStyle: (mode: MapStyleMode) => void;
   className?: string;
@@ -20,11 +22,13 @@ const btnClass =
 
 export function MapControls({
   styleMode,
+  is3D,
   satelliteAvailable,
   onZoomIn,
   onZoomOut,
   onRecenter,
   onResetNorth,
+  onToggle3D,
   onLocateOrPickStart,
   onChangeStyle,
   className,
@@ -41,6 +45,22 @@ export function MapControls({
 
   return (
     <div className={cn('flex flex-col gap-1.5 z-10', className)}>
+      <button
+        type="button"
+        onClick={onToggle3D}
+        aria-pressed={is3D}
+        aria-label={is3D ? 'Switch to 2D top-down map' : 'Switch to 3D tilted view'}
+        title={is3D ? '3D view active (click for 2D)' : '2D view active (click for 3D)'}
+        className={cn(
+          btnClass,
+          'flex-col gap-0.5 text-[10px] font-bold',
+          is3D && 'border-atlas-accent bg-atlas-accent/15 text-atlas-accent'
+        )}
+      >
+        <Box className="h-3.5 w-3.5" />
+        <span>{is3D ? '3D' : '2D'}</span>
+      </button>
+
       <button
         type="button"
         onClick={onLocateOrPickStart}

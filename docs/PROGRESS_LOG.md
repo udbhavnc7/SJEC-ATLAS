@@ -212,5 +212,14 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Phase 2 (Upgrade) — Apple/Google-Style 3D MapLibre Campus View & Real OSM ODbL Footprints ✅
+
+**Completed:** 2026-11-29
+- **Real OSM ODbL Building Footprints (`scripts/fetch-osm-campus.ts`, `public/data/sjec-osm-buildings.geojson`):** Fetched 21 surveyed OpenStreetMap building polygons around SJEC Vamanjoor (`Academic Block 3`, `Academic Block 2`, `Administrative Block`, `Department of Civil Engineering`, `Saint Pio Chapel`, `Gents/Girls Hostels`, etc.) and updated `src/data/buildings.ts` polygons/centroids.
+- **3D Extrusion & Lighting (`src/components/map/CampusMap.tsx`, `MapControls.tsx`, `geojsonBuilders.ts`):** Default tilted perspective (`pitch: 52`, `bearing: -18`), OpenFreeMap `liberty` 3D style, directional sunlight (`setLight`), `fill-extrusion` 3D building volumes (`sjec-osm-3d` + `sjec-buildings-3d`), and `3D / 2D` toggle control.
+- **Blender Workflow (`docs/BLENDER_3D_WORKFLOW.md`, `public/models/README.md`):** Documented meter-scale `.glb` export pipeline for optional custom Blender hero models.
+
+---
+
 ## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
 Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.

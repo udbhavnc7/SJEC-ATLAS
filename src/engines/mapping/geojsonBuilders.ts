@@ -7,8 +7,8 @@ import type {
   RouteNode,
 } from '../../types/atlas';
 
-export const DEFAULT_CAMPUS_CENTER: LngLat = { lng: 74.8986, lat: 12.9102 };
-export const DEFAULT_CAMPUS_ZOOM = 17;
+export const DEFAULT_CAMPUS_CENTER: LngLat = { lng: 74.8991, lat: 12.9106 };
+export const DEFAULT_CAMPUS_ZOOM = 17.3;
 
 export const SJEC_MAX_BOUNDS: [[number, number], [number, number]] = [
   [74.893, 12.905],
@@ -64,6 +64,7 @@ export function buildBuildingsGeoJson(
     hasIndoorMap: boolean;
     selected: boolean;
     verificationStatus: string;
+    height: number;
   }
 > {
   return {
@@ -72,6 +73,9 @@ export function buildBuildingsGeoJson(
       const ring = b.footprintPolygon?.length
         ? b.footprintPolygon.map((p) => [p.lng, p.lat])
         : fallbackBoxAround(b.center);
+      // Realistic architectural height estimate (m) for 3D extrusion
+      const estimatedLevels =
+        b.id === 'bld-ab3' ? 8 : b.id === 'bld-ab2' ? 6 : b.id === 'bld-ab1' ? 4 : Math.max(2, b.floorIds.length);
       return {
         type: 'Feature',
         id: b.id,
@@ -87,6 +91,7 @@ export function buildBuildingsGeoJson(
           hasIndoorMap: b.hasIndoorMap,
           selected: b.id === selectedBuildingId,
           verificationStatus: b.verification.status,
+          height: Math.round(estimatedLevels * 3.8),
         },
       };
     }),
