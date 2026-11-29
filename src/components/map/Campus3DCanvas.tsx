@@ -11,6 +11,15 @@ import { routeEdges as campusRouteEdges, routeNodes as campusRouteNodes } from '
 
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
+// These generated road ribbons overlap the field and track in the campus GLB.
+// Their data lines are filtered from the map source separately.
+const roadMeshesCrossingTrack = new Set([
+  'Road_26', 'Verge_26',
+  'Road_28', 'Verge_28',
+  'Road_32', 'Verge_32',
+  'Road_33', 'Verge_33',
+  'Road_47', 'Verge_47',
+]);
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
 
@@ -403,6 +412,7 @@ export function Campus3DCanvas({
           if (disposed) return;
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           gltf.scene.traverse((obj) => {
+            if (roadMeshesCrossingTrack.has(obj.name)) obj.visible = false;
             if (obj.name === 'RoofPart_1' || obj.name === 'RoofPart_4' || obj.name.startsWith('RoofPart_2')) {
               retiredRoofMeshes.push(obj);
             }
