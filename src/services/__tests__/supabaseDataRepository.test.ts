@@ -319,8 +319,9 @@ describe('Phase 6B — Supabase repository mapping', () => {
     );
 
     const result = await repository.getBuildings();
-    expect(result).toHaveLength(localBuildings.length);
-    expect(result[0].id).toBe(localBuildings[0].id);
+    const publishedBuildings = localBuildings.filter((building) => building.id !== 'bld-depot');
+    expect(result).toHaveLength(publishedBuildings.length);
+    expect(result[0].id).toBe(publishedBuildings[0].id);
   });
 
   it('opens a circuit breaker after a failure instead of hammering the backend', async () => {

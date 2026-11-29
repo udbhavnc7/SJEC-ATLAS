@@ -102,7 +102,7 @@ export class SupabaseDataRepository implements DataRepository {
   }
 
   async getBuildings(): Promise<Building[]> {
-    return this.withFallback(
+    const records = await this.withFallback(
       'buildings',
       () => this.cached('buildings', async () => {
         const rows = await this.gateway.selectOrdered<BuildingRow>('buildings', 'name');
@@ -110,6 +110,7 @@ export class SupabaseDataRepository implements DataRepository {
       }),
       () => this.fallback.getBuildings()
     );
+    return records.filter((building) => building.id !== 'bld-depot');
   }
 
   async getBuildingById(id: string): Promise<Building | undefined> {

@@ -69,7 +69,7 @@ export function buildBuildingsGeoJson(
 > {
   return {
     type: 'FeatureCollection',
-    features: buildings.filter((b) => b.id !== 'bld-depot').map((b) => {
+    features: buildings.map((b) => {
       const ring = b.footprintPolygon?.length
         ? b.footprintPolygon.map((p) => [p.lng, p.lat])
         : fallbackBoxAround(b.center);
