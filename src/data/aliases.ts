@@ -43,4 +43,11 @@ export const searchAliases: SearchAlias[] = [
     aliases: ['AB3', 'AB-3', 'AB III', 'Block 3'],
     needTags: ['academic block 3'],
   },
+  {
+    id: 'alias-sanjosh',
+    entityType: 'place',
+    entityId: 'plc-sanjosh-hall',
+    aliases: ['Sanjosh', 'Sanjosh Hall', 'AB1 4th Floor', 'TLC'],
+    needTags: ['hall', 'auditorium', 'ab1 fourth floor'],
+  },
 ];

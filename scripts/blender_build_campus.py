@@ -770,6 +770,45 @@ def main():
         mat = mat_solar if is_solar else (color_mats[col] if col in color_mats else mat_roof_terracotta)
         create_prism(f"RoofPart_{idx}", poly, z0, z1, mat, top_inset=0.18 if not is_solar else 0.0)
 
+    # Multi-floor covered skybridge pathway connecting Administrative Block to Academic Block I
+    # Runs from Admin south bay (-49.0, -2.5) to AB-I north bay (-58.5, -19.2) on every floor until AB-I ends
+    bx0, by0 = -49.0, -2.5
+    bx1, by1 = -58.5, -19.2
+    bdx, bdy = bx1 - bx0, by1 - by0
+    blen = math.hypot(bdx, bdy)
+    bux, buy = bdx / blen, bdy / blen
+    bpx, bpy = -buy, bux
+    bhw = 2.15  # 4.3m wide multi-floor skybridge corridor
+    bridge_poly = [
+        (bx0 - bpx * bhw, by0 - bpy * bhw),
+        (bx1 - bpx * bhw, by1 - bpy * bhw),
+        (bx1 + bpx * bhw, by1 + bpy * bhw),
+        (bx0 + bpx * bhw, by0 + bpy * bhw),
+    ]
+    bridge_floor_poly = offset_polygon(bridge_poly, 0.25)
+    create_prism("Admin_AB1_Pathway_GroundWalk", offset_polygon(bridge_poly, 0.35), 0.0, 0.25, mat_stone)
+    # 4 connected floor tiers (LG, UG, 1st, 2nd — stopping cleanly below AB-I's 4th Floor Sanjosh Hall / roof)
+    for lvl in range(0, 4):
+        zf0 = 0.8 + lvl * 3.8
+        zf1 = zf0 + 3.8
+        create_prism(f"Admin_AB1_Pathway_Glaze_{lvl}", bridge_poly, zf0 + 0.35, zf1 - 0.15, mat_glass)
+        create_prism(f"Admin_AB1_Pathway_Slab_{lvl}", bridge_floor_poly, zf1 - 0.15, zf1 + 0.16, mat_slab)
+    create_prism("Admin_AB1_Pathway_BaseDeck", bridge_floor_poly, 0.65, 0.96, mat_slab)
+    create_prism("Admin_AB1_Pathway_Roof", offset_polygon(bridge_poly, 0.45), 16.0, 17.6, mat_roof_terracotta, top_inset=0.35)
+    for t_frac in (0.28, 0.72):
+        px = bx0 + bdx * t_frac
+        py = by0 + bdy * t_frac
+        for s_off in (-1.65, 1.65):
+            cx_p = px + bpx * s_off
+            cy_p = py + bpy * s_off
+            create_prism(
+                f"Admin_AB1_Pier_{int(t_frac*100)}_{int(s_off*10)}",
+                [(cx_p - 0.28, cy_p - 0.28), (cx_p + 0.28, cy_p - 0.28), (cx_p + 0.28, cy_p + 0.28), (cx_p - 0.28, cy_p + 0.28)],
+                0.0, 16.0, mat_mullion,
+            )
+    b_pbox = bbox_of(bridge_poly)
+    building_bboxes.append((b_pbox[0] - 2.5, b_pbox[1] - 2.5, b_pbox[2] + 2.5, b_pbox[3] + 2.5, bridge_poly))
+
     # Dense lush planting filling every non-road/non-court open space + bougainvillea courtyard shrubs
     area_bboxes = [(*bbox_of(ap), ap) for ap in area_polys]
     rng = random.Random(2026)

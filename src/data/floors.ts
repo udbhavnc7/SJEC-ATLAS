@@ -123,6 +123,16 @@ export const floors: Floor[] = [
     verification: ARCHITECT_DRAWING_META,
   },
   {
+    id: "flr-ab1-4",
+    buildingId: "bld-ab1",
+    label: "Fourth Floor (Sanjosh Hall)",
+    shortLabel: "4",
+    levelOrder: 4,
+    svgAssetPath: "floors/ab1/floor-4.svg",
+    svgViewBox: {"width":600,"height":658},
+    verification: SAMPLE_PLACEHOLDER_META,
+  },
+  {
     id: "flr-ab2-0",
     buildingId: "bld-ab2",
     label: "Ground Floor",
