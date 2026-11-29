@@ -67,8 +67,15 @@ export default function Explore() {
   const [floorLayout, setFloorLayout] = useState<ParsedFloorLayout3D | null>(null);
 
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
+  const [isDesktopLayout, setIsDesktopLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
   const [mobileSnap, setMobileSnap] = useState<MobileSheetSnap>('collapsed');
   const [startPickerOpen, setStartPickerOpen] = useState(false);
+
+  useEffect(() => {
+    const updateLayout = () => setIsDesktopLayout(window.innerWidth >= 1024);
+    window.addEventListener('resize', updateLayout);
+    return () => window.removeEventListener('resize', updateLayout);
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -493,13 +500,13 @@ export default function Explore() {
             <span className="text-sm text-ink-muted">Where do you want to go?</span>
           </button>
 
-          <div className="pointer-events-auto lg:hidden">
+          {!isDesktopLayout && <div className="pointer-events-auto lg:hidden">
             <CategoryChips
               selected={urlState.categories}
               onToggle={toggleCategory}
               onClearAll={clearCategories}
             />
-          </div>
+          </div>}
         </div>
 
         {/* Full-bleed 3D Blender + Three.js Campus OR 2D MapLibre Map */}
@@ -573,7 +580,7 @@ export default function Explore() {
               <Search className="h-4 w-4 text-ink-muted" />
               <span className="flex-1 text-xs text-ink-muted">Search campus places</span>
             </button>
-            {!selectedBuilding && (
+            {!selectedBuilding && isDesktopLayout && (
               <div className="mt-3">
                 <CategoryChips selected={urlState.categories} onToggle={toggleCategory} onClearAll={clearCategories} />
               </div>
