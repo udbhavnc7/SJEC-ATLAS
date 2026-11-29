@@ -25,11 +25,32 @@ Start locally with `npm install && npm run dev`, or build the static bundle (`np
   - Route directions: `/navigate?from=node-main-gate&to=node-ab3-rm-3502&mode=fastest`
   - QR checkpoint origin anchor: `/?startNode=node-ab3-main-ent`
 
+## Offline & Installable PWA
+
+Production builds register `public/sw.js` (development is excluded so HMR is never served stale). The worker precaches the app shell and hashed entry assets, serves hashed assets cache-first, refreshes surveyed floor plans / GeoJSON / GLB models stale-while-revalidate, and never caches third-party map tiles. Install from the browser menu; offline visits show cached campus data (the `useOnlineStatus` hook is ready to drive the offline banner). The printable QR sheet is generated at `public/qr-checkpoints.html` and is also reachable directly.
+
+## Optional Supabase Backend (Phase 6B)
+
+The app ships with bundled local data. To use PostgreSQL/Supabase:
+
+1. Apply `supabase/migrations/0001_initial_schema.sql` to your project (schema, RLS, indexes, triggers).
+2. `npm install @supabase/supabase-js`.
+3. Register the client factory once before rendering in `src/main.tsx`:
+   ```ts
+   import { createClient } from '@supabase/supabase-js';
+   import { registerSupabaseClientFactory } from './services/dataService';
+   registerSupabaseClientFactory((url, key) => createClient(url, key));
+   ```
+4. Set `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` (anon key only).
+
+No UI component changes are required. Any network or RLS failure automatically falls back to the bundled local data after a short circuit-breaker window.
+
 ## Files & Project Layout
 
 - `src/data/` — Canonical TypeScript datasets (`buildings.ts`, `floors.ts`, `rooms.ts`, `places.ts`, `menus.ts`, `departments.ts`, `staff.ts`, `routeGraph.ts`, `aliases.ts`, `tours.ts`)
-- `src/engines/` — Pure TypeScript modules with zero React imports (`routing/astar.ts`, `search/searchEngine.ts`, `mapping/geojsonBuilders.ts`, `mapping/urlState.ts`, `positioning/confidenceMachine.ts`)
-- `src/services/dataService.ts` — `DataRepository` boundary (`LocalDataRepository` in Phases 0–5, swappable for Supabase in Phase 6)
+- `src/engines/` - Pure TypeScript modules with zero React imports (`routing/astar.ts`, `search/searchEngine.ts`, `mapping/geojsonBuilders.ts`, `mapping/urlState.ts`, `positioning/confidenceMachine.ts`, `positioning/qrEncoder.ts`)
+- `src/services/dataService.ts` - `DataRepository` boundary (`LocalDataRepository` by default, `SupabaseDataRepository` when `VITE_DATA_SOURCE=supabase`, with automatic local fallback)
+- `supabase/migrations/` - PostgreSQL schema, RLS policies, and indexes for Phase 6B
 - `src/components/` & `src/pages/` — Responsive React + Tailwind UI (mobile bottom nav + expandable sheet, desktop collapsible rail + side panel)
 - `public/floors/` — Interactive SVG floor plans (`ab1/basement.svg`, `ab2/floor-5.svg`, `ab3/ground.svg`, `ab3/floor-5.svg`)
 - `public/data/sjec-campus-skeleton.geojson` — Campus building footprints for MapLibre bootup
@@ -44,6 +65,8 @@ npm run dev             # Start local Vite dev server
 npm run typecheck       # Strict TypeScript check (tsc --noEmit)
 npm test                # Run Vitest unit & UI integration suites
 npm run validate:data   # Validate schemas, IDs, SVG room bindings & coverage report
+npm run generate:qr -- https://udbhavnc7.github.io/SJEC-ATLAS/
+                        # Regenerate printable QR checkpoint cards (public/qr-checkpoints.html)
 npm run build           # Build production static bundle into dist/
 ```
 

@@ -7,11 +7,13 @@ import {
   DEFAULT_CAMPUS_ZOOM,
   SJEC_MAX_BOUNDS,
   buildBuildingsGeoJson,
+  buildCampusSceneGeoJson,
   buildEntrancesGeoJson,
   buildOfflineFallbackStyle,
   buildPathwaysGeoJson,
   buildPlacesGeoJson,
   buildStartPointGeoJson,
+  type CampusSceneJsonPayload,
 } from '@/engines/mapping/geojsonBuilders';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { resolvePublicAssetUrl } from '@/lib/utils';
@@ -50,15 +52,17 @@ const LIGHT_STYLE = import.meta.env.VITE_MAP_STYLE_LIGHT || 'https://tiles.openf
 const DARK_STYLE = import.meta.env.VITE_MAP_STYLE_DARK || 'https://tiles.openfreemap.org/styles/dark';
 const SATELLITE_STYLE = import.meta.env.VITE_MAP_STYLE_SATELLITE || '';
 
-const SRC_OSM_BUILDINGS = 'sjec-osm-buildings';
+const SRC_SCENE_AREAS = 'sjec-scene-areas';
+const SRC_SCENE_ROADS = 'sjec-scene-roads';
+const SRC_SCENE_MARKS = 'sjec-scene-marks';
 const SRC_BUILDINGS = 'sjec-buildings';
 const SRC_PATHWAYS = 'sjec-pathways';
 const SRC_ENTRANCES = 'sjec-entrances';
 const SRC_PLACES = 'sjec-places';
 const SRC_START = 'sjec-start';
 
-const PITCH_3D = 52;
-const BEARING_3D = -18;
+const PITCH_3D = 50;
+const BEARING_3D = -15;
 
 export function CampusMap({
   buildings,
@@ -77,7 +81,7 @@ export function CampusMap({
   const { resolved: appTheme } = useThemeContext();
   const [styleOverride, setStyleOverride] = useState<MapStyleMode | null>(null);
   const [offlineFallback, setOfflineFallback] = useState(false);
-  const [is3D, setIs3D] = useState(true);
+  const [is3D, setIs3D] = useState(false);
   const [webglSupported] = useState<boolean>(detectWebGLSupport);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -128,7 +132,7 @@ export function CampusMap({
     if (!webglSupported || !containerRef.current) return;
     let disposed = false;
     let map: maplibregl.Map | null = null;
-    let osmGeoJsonCache: GeoJSON.FeatureCollection | null = null;
+    let sceneGeoCache: ReturnType<typeof buildCampusSceneGeoJson> | null = null;
 
     import('maplibre-gl').then((mod) => {
       if (disposed || !containerRef.current) return;
@@ -149,52 +153,70 @@ export function CampusMap({
       map.addControl(new ml.AttributionControl({ compact: false }), 'bottom-left');
       mapRef.current = map;
 
-      const loadOsmCampusBuildings = async () => {
+      const loadCampusGroundsAndRoads = async () => {
         if (!map) return;
-        if (!osmGeoJsonCache) {
+        if (!sceneGeoCache) {
           try {
-            const res = await fetch(resolvePublicAssetUrl('/data/sjec-osm-buildings.geojson'));
+            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json'));
             if (res.ok) {
-              osmGeoJsonCache = (await res.json()) as GeoJSON.FeatureCollection;
+              const payload = (await res.json()) as CampusSceneJsonPayload;
+              sceneGeoCache = buildCampusSceneGeoJson(payload);
             }
           } catch {
-            // Optional surrounding context layer
+            // Optional local campus details
           }
         }
-        if (osmGeoJsonCache && map && !map.getSource(SRC_OSM_BUILDINGS)) {
-          const isDark = activeStyleModeRef.current === 'dark';
-          map.addSource(SRC_OSM_BUILDINGS, { type: 'geojson', data: osmGeoJsonCache });
+        if (!sceneGeoCache || !map) return;
+
+        if (!map.getSource(SRC_SCENE_AREAS)) {
+          map.addSource(SRC_SCENE_AREAS, { type: 'geojson', data: sceneGeoCache.areasFc as GeoJSON.FeatureCollection });
           map.addLayer(
             {
-              id: 'sjec-osm-3d',
-              type: 'fill-extrusion',
-              source: SRC_OSM_BUILDINGS,
+              id: 'sjec-scene-areas-fill',
+              type: 'fill',
+              source: SRC_SCENE_AREAS,
               paint: {
-                'fill-extrusion-color': isDark ? '#334155' : '#E2E8F0',
-                'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : 0,
-                'fill-extrusion-base': 0,
-                'fill-extrusion-opacity': 0.86,
+                'fill-color': ['get', 'color'],
+                'fill-opacity': ['case', ['==', ['get', 'kind'], 'campus_lawn'], 0.55, 0.85],
               },
             },
-            'sjec-buildings-3d'
+            'sjec-pathways-line'
           );
-          map.addLayer({
-            id: 'sjec-osm-labels',
-            type: 'symbol',
-            source: SRC_OSM_BUILDINGS,
-            minzoom: 17.2,
-            filter: ['!=', ['get', 'name'], ''],
-            layout: {
-              'text-field': ['get', 'name'],
-              'text-size': 10,
-              'text-variable-anchor': ['center', 'top'],
+        }
+
+        if (!map.getSource(SRC_SCENE_MARKS)) {
+          map.addSource(SRC_SCENE_MARKS, { type: 'geojson', data: sceneGeoCache.marksFc as GeoJSON.FeatureCollection });
+          map.addLayer(
+            {
+              id: 'sjec-scene-marks-line',
+              type: 'line',
+              source: SRC_SCENE_MARKS,
+              paint: {
+                'line-color': ['get', 'color'],
+                'line-width': 1.3,
+                'line-opacity': 0.9,
+              },
             },
-            paint: {
-              'text-color': isDark ? '#CBD5E1' : '#334155',
-              'text-halo-color': isDark ? '#0F172A' : '#FFFFFF',
-              'text-halo-width': 1.2,
+            'sjec-pathways-line'
+          );
+        }
+
+        if (!map.getSource(SRC_SCENE_ROADS)) {
+          map.addSource(SRC_SCENE_ROADS, { type: 'geojson', data: sceneGeoCache.roadsFc as GeoJSON.FeatureCollection });
+          map.addLayer(
+            {
+              id: 'sjec-scene-roads-line',
+              type: 'line',
+              source: SRC_SCENE_ROADS,
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': ['case', ['get', 'pedestrian'], '#D6CFC2', '#64748B'],
+                'line-width': ['case', ['get', 'pedestrian'], 3.2, 6.0],
+                'line-opacity': 0.9,
+              },
             },
-          });
+            'sjec-pathways-line'
+          );
         }
       };
 
@@ -263,7 +285,7 @@ export function CampusMap({
           });
         }
 
-        void loadOsmCampusBuildings();
+        void loadCampusGroundsAndRoads();
 
         if (!map.getSource(SRC_ENTRANCES)) {
           map.addSource(SRC_ENTRANCES, { type: 'geojson', data: eFc as GeoJSON.FeatureCollection });
@@ -416,9 +438,6 @@ export function CampusMap({
     });
     if (map.getLayer('sjec-buildings-3d')) {
       map.setPaintProperty('sjec-buildings-3d', 'fill-extrusion-height', is3D ? ['get', 'height'] : 0);
-    }
-    if (map.getLayer('sjec-osm-3d')) {
-      map.setPaintProperty('sjec-osm-3d', 'fill-extrusion-height', is3D ? ['get', 'height'] : 0);
     }
   }, [is3D]);
 

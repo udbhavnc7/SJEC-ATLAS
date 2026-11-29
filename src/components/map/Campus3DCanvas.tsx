@@ -152,8 +152,8 @@ export function Campus3DCanvas({
 
       const scene = new THREE.Scene();
       const isDark = theme === 'dark';
-      scene.background = new THREE.Color(isDark ? '#0B1120' : '#DCE7F2');
-      scene.fog = new THREE.FogExp2(isDark ? '#0B1120' : '#DCE7F2', 0.0018);
+      scene.background = new THREE.Color(isDark ? '#0B1120' : '#CEE5F9');
+      scene.fog = new THREE.FogExp2(isDark ? '#0B1120' : '#CEE5F9', 0.0014);
 
       const camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 1200);
       camera.position.set(108, 96, 138);
@@ -356,7 +356,7 @@ export function Campus3DCanvas({
     const st = sceneStateRef.current;
     if (!st) return;
     const isDark = theme === 'dark';
-    const bg = new st.THREE.Color(isDark ? '#0B1120' : '#DCE7F2');
+    const bg = new st.THREE.Color(isDark ? '#0B1120' : '#CEE5F9');
     st.scene.background = bg;
     if (st.scene.fog) st.scene.fog.color = bg;
   }, [theme]);
@@ -765,7 +765,7 @@ export function Campus3DCanvas({
       {selectedBuilding && (
         <nav
           aria-label={`${selectedBuilding.abbreviation} floor selector`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5 rounded-2xl border border-subtle bg-surface/92 p-1.5 shadow-xl backdrop-blur-md"
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex max-h-[62vh] overflow-y-auto flex-col gap-1 rounded-2xl border border-subtle bg-surface/92 p-1.5 shadow-xl backdrop-blur-md scrollbar-hide"
         >
           <button
             type="button"
@@ -798,15 +798,28 @@ export function Campus3DCanvas({
         </nav>
       )}
 
-      {/* Subtle Bottom Attribution & Guide */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3 flex items-center gap-2 z-10">
-        <span className="rounded-xl border border-subtle bg-surface/88 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-md">
+      {/* Subtle Bottom Legend & Attribution */}
+      <div className="pointer-events-none absolute bottom-2.5 left-3 flex flex-wrap items-center gap-1.5 z-10 max-w-[calc(100%-80px)]">
+        <span className="rounded-xl border border-subtle bg-surface/90 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-md">
           {selectedBuilding
             ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
-            : 'Tap AB-I, AB-II, AB-III or Admin to inspect floors & room space'}
+            : 'Tap any building (AB-I, AB-II, AB-III, Admin…) to inspect floors'}
         </span>
-        <span className="hidden md:inline-flex items-center gap-1 rounded-xl border border-subtle bg-surface/85 px-2.5 py-1.5 text-[10px] text-ink-muted backdrop-blur-md">
-          <Box className="h-3 w-3" /> © OpenStreetMap contributors
+        <span className="hidden md:inline-flex items-center gap-2 rounded-xl border border-subtle bg-surface/88 px-2.5 py-1.5 text-[10px] text-ink-secondary backdrop-blur-md">
+          {floorLayout ? (
+            <>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-blue-500 inline-block" /> Class</span>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-emerald-500 inline-block" /> Lab</span>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-purple-500 inline-block" /> Hall</span>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-amber-500 inline-block" /> Office</span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-emerald-600 inline-block" /> Greenery</span>
+              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-orange-600 inline-block" /> Track &amp; Courts</span>
+              <span className="inline-flex items-center gap-1"><Box className="h-3 w-3" /> © OSM</span>
+            </>
+          )}
         </span>
       </div>
     </div>

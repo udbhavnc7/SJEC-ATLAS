@@ -61,12 +61,51 @@ const OFFLINE_HTML = `<!doctype html>
   </body>
 </html>`;
 
+function discoverShellAssets(html) {
+  const urls = new Set();
+  const pattern = /<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/gi;
+  let match;
+  while ((match = pattern.exec(html))) {
+    const raw = match[1];
+    if (!raw || raw.startsWith('data:') || raw.startsWith('mailto:')) continue;
+
+    let resolved;
+    try {
+      resolved = new URL(raw, SHELL_URL);
+    } catch {
+      continue;
+    }
+    if (resolved.origin !== self.location.origin) continue;
+    if (!resolved.pathname.includes('/assets/')) continue;
+    urls.add(resolved.href);
+  }
+  return [...urls];
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
+
+      // Fetch the shell once, cache it, and discover the hashed JS/CSS entry
+      // points so the very first offline load works (runtime caching alone
+      // would only cover assets requested after the worker takes control).
+      try {
+        const response = await fetch(SHELL_URL, { cache: 'no-store' });
+        if (response.ok) {
+          await cache.put(SHELL_URL, response.clone());
+          const html = await response.text();
+          const immutable = await caches.open(IMMUTABLE_CACHE);
+          await Promise.allSettled(
+            discoverShellAssets(html).map((url) => immutable.add(url))
+          );
+        }
+      } catch {
+        // Offline during install: the runtime handlers still populate caches.
+      }
+
       // Individual adds so one missing asset never fails the whole install.
-      await Promise.allSettled([cache.add(SHELL_URL), cache.add(MANIFEST_URL)]);
+      await Promise.allSettled([cache.add(MANIFEST_URL)]);
       await self.skipWaiting();
     })()
   );
@@ -114,7 +153,13 @@ async function networkFirstNavigation(request) {
     const response = await fetch(request);
     if (response && response.ok) {
       const cache = await caches.open(SHELL_CACHE);
-      cache.put(SHELL_URL, response.clone());
+      const url = new URL(request.url);
+      // Only client-side routes (and the scope root) are the app shell. A
+      // static page such as /qr-checkpoints.html must never overwrite it, or
+      // an offline launch would show that page instead of the app.
+      const isShellLike =
+        url.pathname === SCOPE_URL.pathname || !/\.[a-z0-9]+$/i.test(url.pathname);
+      cache.put(isShellLike ? SHELL_URL : request, response.clone());
     }
     return response;
   } catch {

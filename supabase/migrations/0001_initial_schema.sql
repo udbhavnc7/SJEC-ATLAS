@@ -214,7 +214,7 @@ create table if not exists public.menu_items (
   name text not null,
   description text,
   price numeric(10, 2),
-  currency text not null default 'INR',
+  currency text not null default 'INR' check (currency = 'INR'),
   image_url text,
   availability text not null default 'unconfirmed'
     check (availability in ('available', 'out_of_stock', 'seasonal', 'unconfirmed')),

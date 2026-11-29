@@ -266,5 +266,79 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
-## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
-Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.
+## Phase 4 - Connected Outdoor/Indoor Routing Engine (A*)
+
+**Completed:** 2026-11-29
+- **Weighted graph & cost model (`src/engines/routing/graph.ts`, `costModel.ts`):** Builds a bidirectional adjacency graph, skips unavailable edges, applies stair/lift/ramp penalties, and derives honest route-quality flags (step-free, covered, verified coverage).
+- **A\* rewrite (`src/engines/routing/astar.ts`):** Binary min-heap open set, closed-edge skipping, and a backward-compatible `computeRoute(nodes, edges, origin, destination, preference, options?)` signature. `avoid_stairs` / `avoid_lifts` now fall back to `fastest` with explicit `warnings` and `fallbackApplied` instead of silently claiming accessibility. The indoor heuristic is deliberately 0 (Dijkstra) because SVG pixel scale is not a reliable distance metric; only outdoor legs use a haversine heuristic.
+- **Turn-by-turn instructions (`src/engines/routing/instructions.ts`):** Human-readable steps with distances, vertical transitions, destination arrival, and `groupRouteSegments` for multi-floor segment switchers.
+- **Visual route builders (`src/engines/mapping/routeOverlay.ts`):** MapLibre-ready GeoJSON LineStrings split at building boundaries (never a misleading straight line through a building), per-floor SVG overlays for `SvgFloorViewer`'s `#layer-route-overlay`, `map.fitBounds` helper, and the ordered floor sequence.
+- **Route accessibility summary (`src/engines/routing/routeSummary.ts`):** surveyed covered/step-free distances, stair/lift/ramp counts, building/floor transitions, and an honest `step-free`/`covered`/`mixed`/`unsurveyed` badge label derived only from surveyed flags.
+- **Tests:** `src/engines/routing/__tests__/routingEngine.test.ts` (18), `src/engines/mapping/__tests__/routeOverlay.test.ts` (9), existing `astar.test.ts` (4) still pass.
+
+---
+
+## Phase 5 - Positioning, QR Checkpoints & Recovery
+
+**Completed:** 2026-11-29
+- **Confidence machine (`src/engines/positioning/confidenceMachine.ts`):** `confirmed → estimated → unavailable` transitions, TTL decay, QR deep-link parsing (`?startNode=` and bare checkpoint codes), landmark recovery, and honest `unavailable` state when no anchor exists.
+- **GPS mapper (`src/engines/geo/haversine.ts`, `src/engines/positioning/gpsMapper.ts`):** Snaps outdoor readings only to outdoor nodes, never to indoor nodes, never claims floor precision, and reports off-campus readings as unavailable rather than forcing a campus position.
+- **Step estimator (`src/engines/positioning/stepEstimator.ts`):** Pure step detector with calibration, sensitivity, manual `+1 step`, and drift-based downgrade to `estimated`.
+- **QR encoder (`src/engines/positioning/qrEncoder.ts`):** Dependency-free byte-mode QR encoder (versions 1–10, error-correction level M, automatic mask selection). Output is decoded by the independent `jsqr` reader in tests, so "scannable" is verified rather than assumed.
+- **Printable checkpoints (`src/engines/positioning/qrCheckpoints.ts`, `scripts/generate-qr-checkpoints.ts`):** Builds `?startNode=<id>` deep links and a self-contained A4 print sheet with building/floor labels, checkpoint code, verification status, quiet zone, and a "do not mount unverified cards" notice.
+- **Tests:** `positioning.test.ts` (24), `qrEncoder.test.ts` (7), `qrCheckpoints.test.ts` (7).
+
+---
+
+## Phase 6A - Offline PWA, Guided Tours & Correction Reports
+
+**Completed:** 2026-11-29
+- **PWA (`public/manifest.webmanifest`, `public/icons/*`, `public/sw.js`, `src/pwa/registerServiceWorker.ts`):** Installable standalone app with deterministic generated icons, app shortcuts, network-first navigation with an offline shell, cache-first hashed assets, stale-while-revalidate floor/data/model files, and cross-origin map tiles explicitly excluded. The worker precaches the built entry JS/CSS discovered from the shell so the first offline load works. Registration is production-only so Vite HMR is never served stale.
+- **Connectivity hook (`src/hooks/useOnlineStatus.ts`):** Honest online/offline signal for the cached-data banner.
+- **Guided tours (`src/engines/tours/tourProgress.ts`, `src/data/tours.ts`):** Ordered stop validation, progress calculation, next/previous stop, and completion state. Two additional curated tours were added (3 total), all honestly marked `sample_placeholder` / `unverified`.
+- **Tour progress storage (`src/services/tourProgressStorage.ts`):** localStorage persistence of the active stop index with schema versioning, validation, and graceful fallback when storage is unavailable.
+- **Correction reports (`src/types/reports.ts`, `src/services/correctionReports.ts`):** Validation, deduplication, rate limiting, and a moderation queue in `atlas-correction-reports`. Reports never mutate canonical campus data.
+- **Tests:** `correctionReports.test.ts` (11), `tourProgress.test.ts` (8).
+
+---
+
+## Phase 6B - Supabase Schema, RLS & Repository Swap
+
+**Completed:** 2026-11-29
+- **PostgreSQL schema (`supabase/migrations/0001_initial_schema.sql`):** 16 tables covering every canonical entity, enums, indexes, `updated_at` triggers, and RLS. Public read is limited to public records; non-public staff and unapproved place contacts are hidden at the database level. Writes require a role in `admin_roles`; anonymous inserts are accepted only into `correction_reports` with `status = 'pending'`.
+- **Repository adapter (`src/services/supabase/supabaseGateway.ts`, `rowMappers.ts`, `src/services/supabaseDataRepository.ts`):** Structural `SupabaseLikeClient` gateway (no new runtime dependency), explicit snake_case → camelCase mappers, a short read cache, a circuit breaker, and automatic fallback to the bundled local data. `VITE_DATA_SOURCE=local|supabase` switches sources without touching UI components.
+- **Tests:** `supabaseDataRepository.test.ts` (9) covering mapping, ordering, public-contact filtering, hidden staff, tour stop ordering, caching, fallback, and circuit breaking.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (173/173 tests across 21 files)
+- `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms, 16 places, 33 route nodes, 34 route edges)
+- `npm run build` — passed
+- `npm run generate:qr -- https://udbhavnc7.github.io/SJEC-ATLAS/` — generated 33 checkpoint cards (`2 needs_review`, `31 unverified`)
+- `node --check public/sw.js` — passed
+
+### Known Gaps / Honest Placeholders
+- **UI wiring pending:** route overlays/warnings, tour pages, report trigger, QR scanner modal, and `/admin` dashboard are not yet connected to the new engines (owned by the concurrent UI task).
+- **Supabase is schema-only:** the migration has not been applied to a live project and no seed import has run; local data remains the default source.
+- **PWA offline** is verified by build inclusion and worker syntax; a manual browser offline smoke test is still required before release.
+- **Verification status:** all 20 buildings, 70 floors, 280 rooms, and 33 route nodes remain `needs_review`/`unverified` — no record has been upgraded without a physical survey.
+
+---
+
+## Next: Phase 4–6 UI Integration
+Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `SvgFloorViewer`, surface routing `warnings` and the covered/step-free badges, add tour pages, the correction-report trigger, the QR scanner + printable-checkpoint modal, and the lazy-loaded `/admin` verification dashboard.
+
+---
+
+## Campus Greenery, 2D Map Vector Layer & Explorer UI Polish ✅
+
+**Completed:** 2026-11-29
+- **Bright Lush 3D Greenery (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 6.23 MB):** Upgraded terrain to sunlit meadow green + emerald inner campus lawns, 4 multi-tone clustered broadleaf canopy materials (`CanopyEmerald`, `CanopyLime`, `CanopyForest`, `CanopyMango`), and palm avenues with strict view-safe clearances around building facades, Student Square, roads, courts, and Josarena Amphitheatre.
+- **Crisp Offline-Capable 2D Map (`src/engines/mapping/geojsonBuilders.ts`, `src/components/map/CampusMap.tsx`, `src/components/map/CampusMapView.tsx`):** Added `buildCampusSceneGeoJson` to render exact WGS84 green campus lawns, football turf, running track, basketball/volleyball courts, court lane markings, Josarena Amphitheatre circle, asphalt roads, and paved walkways directly in both top-down MapLibre 2D mode (now default on 2D toggle) and the non-WebGL SVG map fallback.
+- **Explorer & Floor Cutaway UX (`src/components/map/Campus3DCanvas.tsx`, `src/components/map/FloorSpaceBreakdown.tsx`, `src/pages/Explore.tsx`):** Brightened daylight sky backdrop (`#CEE5F9`), added scrollable floor rail (`max-h-[62vh]`) and bottom color legend pill, added quick **Campus Blocks** selector buttons in Explore panel, and enabled `"Navigate to Building/Room"` fallback buttons across all buildings.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (174/174 tests across 21 files)
+- `npm run validate:data` — passed (20 buildings, 70 floors, 280 rooms, 16 places, 33 route nodes, 34 route edges)
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed

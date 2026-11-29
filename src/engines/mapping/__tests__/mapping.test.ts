@@ -1,7 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildings, places, routeEdges, routeNodes } from '../../../data';
 import {
   buildBuildingsGeoJson,
+  buildCampusSceneGeoJson,
   buildEntrancesGeoJson,
   buildPathwaysGeoJson,
   buildPlacesGeoJson,
@@ -58,5 +61,17 @@ describe('SJEC ATLAS GeoJSON Builders & URL State', () => {
     expect(parsed.placeId).toBe('plc-lassi-cafe');
     expect(parsed.startNodeId).toBe('node-main-gate');
     expect(parsed.camera).toEqual({ lng: 74.8986, lat: 12.9102, zoom: 17.5 });
+  });
+
+  it('builds 2D greenery lawns, roads, courts & Josarena polygons from 3D scene JSON', () => {
+    const scene = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'public/data/sjec-campus-3d-scene.json'), 'utf8')
+    );
+    const { areasFc, roadsFc, marksFc } = buildCampusSceneGeoJson(scene);
+    expect(areasFc.features.some((f) => f.properties.kind === 'campus_lawn')).toBe(true);
+    expect(areasFc.features.some((f) => f.properties.kind === 'amphitheatre')).toBe(true);
+    expect(areasFc.features.some((f) => f.properties.kind === 'football_pitch')).toBe(true);
+    expect(roadsFc.features.length).toBeGreaterThan(20);
+    expect(marksFc.features.length).toBeGreaterThan(5);
   });
 });

@@ -66,10 +66,10 @@ const VIEW_H = 520;
 
 function projectToSvg(lat: number, lng: number): { x: number; y: number } {
   const minLat = 12.9088;
-  const maxLat = 12.9122;
-  const minLng = 74.8972;
-  const maxLng = 74.9002;
-  const pad = 70;
+  const maxLat = 12.9135;
+  const minLng = 74.8970;
+  const maxLng = 74.9016;
+  const pad = 42;
   const x = pad + ((lng - minLng) / (maxLng - minLng)) * (VIEW_W - 2 * pad);
   const y = pad + ((maxLat - lat) / (maxLat - minLat)) * (VIEW_H - 2 * pad);
   return { x, y };
@@ -139,20 +139,40 @@ export function CampusMapView({
             <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--border-subtle)" strokeWidth="0.5" opacity="0.45" />
           </pattern>
         </defs>
+        {/* Soft meadow & botanical campus lawn background */}
+        <rect x="0" y="0" width={VIEW_W} height={VIEW_H} className="fill-emerald-50/70 dark:fill-emerald-950/30" />
         <rect x="0" y="0" width={VIEW_W} height={VIEW_H} fill="url(#atlas-grid)" />
 
-        {/* Campus boundary */}
+        {/* Campus greenery boundary, Sports Ground & Josarena Amphitheatre */}
         <rect
-          x="36"
-          y="36"
-          width={VIEW_W - 72}
-          height={VIEW_H - 72}
-          rx="16"
-          fill="none"
-          stroke="var(--border-subtle)"
+          x="28"
+          y="24"
+          width={VIEW_W - 56}
+          height={VIEW_H - 48}
+          rx="18"
+          className="fill-emerald-100/55 dark:fill-emerald-900/20 stroke-emerald-400/50"
           strokeWidth="1.5"
           strokeDasharray="6 6"
         />
+        {(() => {
+          const track = projectToSvg(12.91036, 74.90098);
+          const amphi = projectToSvg(12.911678, 74.899771);
+          const bb = projectToSvg(12.91032, 74.89897);
+          return (
+            <g className="pointer-events-none">
+              <ellipse cx={track.x} cy={track.y} rx="64" ry="52" className="fill-orange-600/35 stroke-orange-700/50" strokeWidth="2" />
+              <ellipse cx={track.x} cy={track.y} rx="52" ry="40" className="fill-emerald-500/55 stroke-white/80" strokeWidth="1.5" />
+              <text x={track.x} y={track.y + 3} textAnchor="middle" className="fill-emerald-950 dark:fill-emerald-100 text-[9px] font-semibold">
+                Sports Ground
+              </text>
+              <circle cx={amphi.x} cy={amphi.y} r="18" className="fill-emerald-400/50 stroke-emerald-700/60" strokeWidth="1.5" />
+              <text x={amphi.x} y={amphi.y - 22} textAnchor="middle" className="fill-ink-secondary text-[8.5px] font-medium">
+                Josarena
+              </text>
+              <rect x={bb.x - 16} y={bb.y - 12} width="32" height="24" rx="4" className="fill-amber-200/70 stroke-orange-600/60" strokeWidth="1.2" />
+            </g>
+          );
+        })()}
 
         {/* Schematic campus walkways */}
         <path
@@ -191,56 +211,81 @@ export function CampusMapView({
           </text>
         </g>
 
-        {/* Building footprints */}
-        {markers
-          .filter((m) => m.type === 'building')
-          .map((m) => {
-            const isSelected = m.id === selectedBuildingId;
-            const matchCount = buildingCounts.get(m.id) ?? 0;
-            const dimmed = selectedCategories.length > 0 && matchCount === 0;
-            return (
-              <g
-                key={m.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Building ${m.label}`}
-                onClick={() => onSelectBuilding(m.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectBuilding(m.id);
-                  }
-                }}
-                className={cn('cursor-pointer outline-none', dimmed && 'opacity-45')}
-              >
-                <rect
-                  x={m.x - 48}
-                  y={m.y - 26}
-                  width="96"
-                  height="52"
-                  rx="8"
+        {/* Building footprints (exact OSM polygons when present) */}
+        {buildings.map((b) => {
+          const isSelected = b.id === selectedBuildingId;
+          const matchCount = buildingCounts.get(b.id) ?? 0;
+          const dimmed = selectedCategories.length > 0 && matchCount === 0;
+          const ctr = projectToSvg(b.center.lat, b.center.lng);
+          const polyPts = b.footprintPolygon?.length
+            ? b.footprintPolygon.map((p) => {
+                const pt = projectToSvg(p.lat, p.lng);
+                return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+              }).join(' ')
+            : null;
+          return (
+            <g
+              key={b.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Building ${b.name}`}
+              onClick={() => onSelectBuilding(b.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectBuilding(b.id);
+                }
+              }}
+              className={cn('cursor-pointer outline-none', dimmed && 'opacity-45')}
+            >
+              {polyPts ? (
+                <polygon
+                  points={polyPts}
                   className={cn(
                     'transition-colors',
                     isSelected
-                      ? 'fill-atlas-accent/20 stroke-atlas-accent stroke-2'
+                      ? 'fill-atlas-accent/35 stroke-atlas-accent'
+                      : b.hasIndoorMap
+                      ? 'fill-indigo-500/20 stroke-indigo-700 hover:fill-atlas-accent/25'
+                      : 'fill-surface stroke-slate-500 hover:fill-atlas-accent/15'
+                  )}
+                  strokeWidth={isSelected ? 2.5 : 1.5}
+                />
+              ) : (
+                <rect
+                  x={ctr.x - 24}
+                  y={ctr.y - 14}
+                  width="48"
+                  height="28"
+                  rx="6"
+                  className={cn(
+                    'transition-colors',
+                    isSelected
+                      ? 'fill-atlas-accent/25 stroke-atlas-accent'
                       : 'fill-surface stroke-atlas-accent/55 hover:fill-atlas-accent/10'
                   )}
                   strokeWidth={isSelected ? 2.5 : 1.5}
                 />
-                <text x={m.x} y={m.y + 4} textAnchor="middle" className="fill-ink-primary text-[12px] font-semibold pointer-events-none">
-                  {m.shortLabel ?? m.label}
-                </text>
-                {matchCount > 0 && (
-                  <g transform={`translate(${m.x + 38}, ${m.y - 22})`}>
-                    <circle r="10" className="fill-atlas-accent" />
-                    <text y="3.5" textAnchor="middle" className="fill-white text-[10px] font-bold pointer-events-none">
-                      {matchCount}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
+              )}
+              <text
+                x={ctr.x}
+                y={ctr.y + 3}
+                textAnchor="middle"
+                className="fill-ink-primary text-[9.5px] font-bold pointer-events-none"
+              >
+                {b.abbreviation}
+              </text>
+              {matchCount > 0 && (
+                <g transform={`translate(${ctr.x + 18}, ${ctr.y - 12})`}>
+                  <circle r="8" className="fill-atlas-accent" />
+                  <text y="3" textAnchor="middle" className="fill-white text-[9px] font-bold pointer-events-none">
+                    {matchCount}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })}
 
         {/* Outdoor place markers */}
         {markers

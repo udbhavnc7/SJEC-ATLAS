@@ -280,6 +280,7 @@ export default function Explore() {
             layout={floorLayout}
             rooms={floorRooms}
             selectedRoomId={selectedRoomId}
+            buildingEntranceNodeId={selectedBuilding.entranceNodeIds[0]}
             onSelectRoom={(rmId) => setSelectedRoomId(rmId)}
           />
         )}
@@ -364,19 +365,45 @@ export default function Explore() {
       );
     }
     return (
-      <div className="flex flex-col gap-2">
-        {filteredPlaces.map((p) => (
-          <PlaceCard
-            key={p.id}
-            place={p}
-            isSaved={isSaved(p.id)}
-            onToggleSave={(e) => {
-              e.preventDefault();
-              toggleSave(p.id);
-            }}
-            compact={compact}
-          />
-        ))}
+      <div className="flex flex-col gap-3">
+        {buildings.length > 0 && (
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+              Campus Blocks (Inspect Floors)
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {buildings.slice(0, 10).map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => handleSelectBuilding(b.id)}
+                  className={cn(
+                    'rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
+                    b.hasIndoorMap
+                      ? 'border-indigo-300/70 bg-indigo-50/70 text-indigo-900 dark:border-indigo-700/60 dark:bg-indigo-950/50 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50'
+                      : 'border-subtle bg-elevated/60 text-ink-secondary hover:bg-elevated'
+                  )}
+                >
+                  {b.abbreviation} · {b.floorIds.length}F
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          {filteredPlaces.map((p) => (
+            <PlaceCard
+              key={p.id}
+              place={p}
+              isSaved={isSaved(p.id)}
+              onToggleSave={(e) => {
+                e.preventDefault();
+                toggleSave(p.id);
+              }}
+              compact={compact}
+            />
+          ))}
+        </div>
       </div>
     );
   };

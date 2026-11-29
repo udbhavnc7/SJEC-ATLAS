@@ -33,6 +33,7 @@ interface Props {
   layout: ParsedFloorLayout3D | null;
   rooms: Room[];
   selectedRoomId?: string;
+  buildingEntranceNodeId?: string;
   onSelectRoom: (roomId: string) => void;
 }
 
@@ -54,6 +55,7 @@ export function FloorSpaceBreakdown({
   layout,
   rooms,
   selectedRoomId,
+  buildingEntranceNodeId,
   onSelectRoom,
 }: Props) {
   const navigate = useNavigate();
@@ -164,16 +166,17 @@ export function FloorSpaceBreakdown({
 
               {isSelected && matchedRoom && (
                 <div className="mt-2.5 flex flex-wrap gap-2 border-t border-subtle/60 pt-2">
-                  {matchedRoom.entranceNodeId && (
+                  {(matchedRoom.entranceNodeId ?? buildingEntranceNodeId) && (
                     <Button
                       size="sm"
                       className="min-h-[38px]"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigate(`/navigate?to=${matchedRoom.entranceNodeId}`);
+                        navigate(`/navigate?to=${matchedRoom.entranceNodeId ?? buildingEntranceNodeId}`);
                       }}
                     >
-                      <Navigation className="h-3.5 w-3.5" /> Navigate to Room
+                      <Navigation className="h-3.5 w-3.5" />{' '}
+                      {matchedRoom.entranceNodeId ? 'Navigate to Room' : 'Navigate to Building'}
                     </Button>
                   )}
                   {matchedRoom.placeId && (

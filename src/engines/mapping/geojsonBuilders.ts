@@ -73,9 +73,7 @@ export function buildBuildingsGeoJson(
       const ring = b.footprintPolygon?.length
         ? b.footprintPolygon.map((p) => [p.lng, p.lat])
         : fallbackBoxAround(b.center);
-      // Realistic architectural height estimate (m) for 3D extrusion
-      const estimatedLevels =
-        b.id === 'bld-ab3' ? 8 : b.id === 'bld-ab2' ? 6 : b.id === 'bld-ab1' ? 4 : Math.max(2, b.floorIds.length);
+      const estimatedLevels = Math.max(1, b.floorIds.length);
       return {
         type: 'Feature',
         id: b.id,
@@ -87,7 +85,7 @@ export function buildBuildingsGeoJson(
           id: b.id,
           name: b.name,
           abbreviation: b.abbreviation,
-          label: b.hasIndoorMap ? `${b.abbreviation} · Indoor` : b.abbreviation,
+          label: b.hasIndoorMap ? `${b.abbreviation} · ${b.floorIds.length}F` : b.abbreviation,
           hasIndoorMap: b.hasIndoorMap,
           selected: b.id === selectedBuildingId,
           verificationStatus: b.verification.status,
@@ -264,6 +262,131 @@ export function buildStartPointGeoJson(
   };
 }
 
+export interface CampusSceneJsonPayload {
+  origin: { lng: number; lat: number };
+  boundaryM?: Array<[number, number]>;
+  areas?: Array<{
+    id: string;
+    name?: string;
+    kind: string;
+    color?: string;
+    polygonM: Array<[number, number]>;
+  }>;
+  roads?: Array<{
+    name?: string;
+    highway: string;
+    isPedestrian?: boolean;
+    width?: number;
+    pointsM: Array<[number, number]>;
+  }>;
+  marks?: Array<{
+    color?: string;
+    width?: number;
+    pointsM: Array<[number, number]>;
+  }>;
+  amphi?: {
+    centerM: [number, number];
+    radius: number;
+  };
+}
+
+export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
+  areasFc: GeoJsonFeatureCollection<{ type: 'Polygon'; coordinates: number[][][] }, { id: string; kind: string; color: string }>;
+  roadsFc: GeoJsonFeatureCollection<{ type: 'LineString'; coordinates: number[][] }, { kind: string; pedestrian: boolean; width: number }>;
+  marksFc: GeoJsonFeatureCollection<{ type: 'LineString'; coordinates: number[][] }, { color: string }>;
+} {
+  const mPerLat = 111320;
+  const mPerLng = 111320 * Math.cos((scene.origin.lat * Math.PI) / 180);
+  const toLL = ([mx, mn]: [number, number]): [number, number] => [
+    +(scene.origin.lng + mx / mPerLng).toFixed(6),
+    +(scene.origin.lat + mn / mPerLat).toFixed(6),
+  ];
+
+  const areaFeatures: Array<
+    GeoJsonFeature<{ type: 'Polygon'; coordinates: number[][][] }, { id: string; kind: string; color: string }>
+  > = [];
+
+  if (scene.boundaryM && scene.boundaryM.length >= 3) {
+    const ring = scene.boundaryM.map(toLL);
+    ring.push(ring[0]);
+    areaFeatures.push({
+      type: 'Feature',
+      id: 'campus-boundary-lawn',
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { id: 'campus-boundary-lawn', kind: 'campus_lawn', color: '#DCECC9' },
+    });
+  }
+
+  for (const a of scene.areas ?? []) {
+    if (a.polygonM.length < 3) continue;
+    const ring = a.polygonM.map(toLL);
+    ring.push(ring[0]);
+    const colorMap: Record<string, string> = {
+      football_pitch: '#4ADE80',
+      running_track: '#D97757',
+      manicured_lawn: '#4ADE80',
+      plaza_pavement: '#E7E0D3',
+      basketball_court: '#E2E8F0',
+      volleyball_court: '#CBD5E1',
+      court_marking_zone: '#FACC15',
+      court_key_box: '#EA580C',
+      court_center_circle: '#0284C7',
+      court_circle: '#0284C7',
+    };
+    areaFeatures.push({
+      type: 'Feature',
+      id: a.id,
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { id: a.id, kind: a.kind, color: colorMap[a.kind] ?? a.color ?? '#A7F3D0' },
+    });
+  }
+
+  if (scene.amphi) {
+    const [cx, cy] = scene.amphi.centerM;
+    const rOuter = scene.amphi.radius;
+    const steps = 28;
+    const outerRing: [number, number][] = [];
+    for (let i = 0; i <= steps; i++) {
+      const th = (i / steps) * Math.PI * 2;
+      outerRing.push(toLL([cx + rOuter * Math.cos(th), cy + rOuter * Math.sin(th)]));
+    }
+    areaFeatures.push({
+      type: 'Feature',
+      id: 'josarena-amphi-outer',
+      geometry: { type: 'Polygon', coordinates: [outerRing] },
+      properties: { id: 'josarena-amphi-outer', kind: 'amphitheatre', color: '#86EFAC' },
+    });
+  }
+
+  const roadFeatures = (scene.roads ?? [])
+    .filter((r) => r.pointsM.length >= 2)
+    .map((r, idx) => ({
+      type: 'Feature' as const,
+      id: `road-${idx}`,
+      geometry: { type: 'LineString' as const, coordinates: r.pointsM.map(toLL) },
+      properties: {
+        kind: r.highway,
+        pedestrian: Boolean(r.isPedestrian),
+        width: r.width ?? (r.isPedestrian ? 2.5 : 5.5),
+      },
+    }));
+
+  const markFeatures = (scene.marks ?? [])
+    .filter((m) => m.pointsM.length >= 2)
+    .map((m, idx) => ({
+      type: 'Feature' as const,
+      id: `mark-${idx}`,
+      geometry: { type: 'LineString' as const, coordinates: m.pointsM.map(toLL) },
+      properties: { color: m.color ?? '#FFFFFF' },
+    }));
+
+  return {
+    areasFc: { type: 'FeatureCollection', features: areaFeatures },
+    roadsFc: { type: 'FeatureCollection', features: roadFeatures },
+    marksFc: { type: 'FeatureCollection', features: markFeatures },
+  };
+}
+
 export function buildOfflineFallbackStyle(theme: 'light' | 'dark') {
   return {
     version: 8 as const,
@@ -280,7 +403,7 @@ export function buildOfflineFallbackStyle(theme: 'light' | 'dark') {
         id: 'background',
         type: 'background' as const,
         paint: {
-          'background-color': theme === 'dark' ? '#0F172A' : '#F3F4F6',
+          'background-color': theme === 'dark' ? '#0F172A' : '#E3EED6',
         },
       },
       {
