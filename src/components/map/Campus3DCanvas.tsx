@@ -165,10 +165,10 @@ export function Campus3DCanvas({
       const camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 1200);
       camera.position.set(108, 96, 138);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const renderer = new THREE.WebGLRenderer({ antialias: !nightMode, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nightMode ? 1.25 : 2));
       renderer.setSize(w, h);
-      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.enabled = !nightMode;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = nightMode ? 0.96 : isDark ? 0.95 : 1.12;
@@ -217,9 +217,7 @@ export function Campus3DCanvas({
       if (nightMode) {
         const glowPoints = [
           { lng: 74.89899, lat: 12.91046, height: 11, intensity: 62, distance: 78 },
-          { lng: 74.898708, lat: 12.910735, height: 15, intensity: 42, distance: 50 },
           { lng: 74.899334, lat: 12.91079, height: 14, intensity: 38, distance: 48 },
-          { lng: 74.899529, lat: 12.910366, height: 18, intensity: 34, distance: 48 },
         ];
         for (const point of glowPoints) {
           const [x, z] = toCampusMeters(point.lng, point.lat);
@@ -241,7 +239,7 @@ export function Campus3DCanvas({
         const lampGeometry = new THREE.BoxGeometry(0.55, 0.16, 0.3);
         let roadLampCount = 0;
         for (const edge of campusRouteEdges) {
-          if (edge.connectionType !== 'outdoor_path' || edge.covered || roadLampCount >= 32) continue;
+          if (edge.connectionType !== 'outdoor_path' || edge.covered || edge.id === 'edge-mech-ground' || roadLampCount >= 24) continue;
           const from = roadNodes.get(edge.fromNodeId)?.coordinates;
           const to = roadNodes.get(edge.toNodeId)?.coordinates;
           if (!from || !to) continue;
@@ -250,7 +248,7 @@ export function Campus3DCanvas({
           const roadLength = Math.hypot(x2 - x1, z2 - z1);
           if (roadLength < 10) continue;
           const lampCount = Math.min(3, Math.max(1, Math.floor(roadLength / 34)));
-          for (let lampIndex = 0; lampIndex < lampCount && roadLampCount < 32; lampIndex++) {
+          for (let lampIndex = 0; lampIndex < lampCount && roadLampCount < 24; lampIndex++) {
             const t = (lampIndex + 1) / (lampCount + 1);
             const x = x1 + (x2 - x1) * t;
             const z = z1 + (z2 - z1) * t;
@@ -272,8 +270,8 @@ export function Campus3DCanvas({
             scene.add(lamp);
             // Visible lamp fixtures line the full route; fewer actual lights keep
             // the night scene performant while maintaining overlapping pools.
-            if (roadLampCount % 2 === 0) {
-              const pool = new THREE.PointLight('#FFCA78', 9, 25, 2);
+            if (roadLampCount % 5 === 0) {
+              const pool = new THREE.PointLight('#FFCA78', 7, 22, 2);
               pool.position.set(poleX + 0.65, 3.8, poleZ);
               scene.add(pool);
             }
@@ -309,13 +307,13 @@ export function Campus3DCanvas({
 
         // High-mast floods sit around the existing sports-ground track boundary.
         const groundTarget = { x: 200.7, z: 27.8 };
-        for (const [x, z] of [[112, 88], [289, 88], [112, -32], [289, -32]]) {
+        for (const [x, z] of [[112, 88], [289, -32]]) {
           addFloodlight(x, z, groundTarget.x, groundTarget.z, 17, '#FFE2AE', 105, 225, Math.PI / 4.5);
         }
 
         // Lower corner floods light the basketball court apron and inbounds surface.
         const courtTarget = { x: -11.9, z: 21.2 };
-        for (const [x, z] of [[-26, 46], [2, 46], [-26, -4], [2, -4]]) {
+        for (const [x, z] of [[-26, 46]]) {
           addFloodlight(x, z, courtTarget.x, courtTarget.z, 9.5, '#FFDCA3', 54, 82, Math.PI / 3.8);
         }
 
@@ -326,9 +324,7 @@ export function Campus3DCanvas({
           x: amphiCenter[0] + Math.cos(stageAngle) * 11,
           z: amphiCenter[1] - Math.sin(stageAngle) * 11,
         };
-        for (const offset of [-5, 5]) {
-          addFloodlight(stageTarget.x + offset, stageTarget.z - 7, stageTarget.x, stageTarget.z, 8, '#FFC477', 58, 56, Math.PI / 4.2);
-        }
+        addFloodlight(stageTarget.x, stageTarget.z - 7, stageTarget.x, stageTarget.z, 8, '#FFC477', 58, 56, Math.PI / 4.2);
       }
 
       // Coastal horizon-to-zenith gradient sky dome
@@ -573,6 +569,7 @@ export function Campus3DCanvas({
         emissive: nightMode ? '#FFAA55' : '#172D38',
         emissiveIntensity: nightMode ? 0.72 : 0.14,
       });
+      const windowPlacements: Array<{ x: number; y: number; z: number; width: number; height: number; rotationY: number }> = [];
 
       for (let i = 0; i < points.length; i++) {
         const start = points[i];
@@ -612,23 +609,36 @@ export function Campus3DCanvas({
             const width = Math.min(2.25, segment * 0.72);
             const x = start.x + dx * t + outwardX * 0.16;
             const z = start.z + dz * t + outwardZ * 0.16;
-            const window = new THREE.Mesh(
-              new THREE.BoxGeometry(width, windowHeight, 0.12),
-              glassMaterial
-            );
-            window.position.set(x, windowY, z);
-            window.rotation.y = rotationY;
-            markerGroup.add(window);
-
-            const mullion = new THREE.Mesh(
-              new THREE.BoxGeometry(0.1, windowHeight + 0.08, 0.2),
-              trim
-            );
-            mullion.position.set(x, windowY, z);
-            mullion.rotation.y = rotationY;
-            markerGroup.add(mullion);
+            windowPlacements.push({ x, y: windowY, z, width, height: windowHeight, rotationY });
           }
         }
+      }
+
+      if (windowPlacements.length > 0) {
+        const windows = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1, 1, 0.12),
+          glassMaterial,
+          windowPlacements.length
+        );
+        const mullions = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1, 1, 0.2),
+          trim,
+          windowPlacements.length
+        );
+        const transform = new THREE.Object3D();
+        windowPlacements.forEach((window, index) => {
+          transform.position.set(window.x, window.y, window.z);
+          transform.rotation.set(0, window.rotationY, 0);
+          transform.scale.set(window.width, window.height, 1);
+          transform.updateMatrix();
+          windows.setMatrixAt(index, transform.matrix);
+          transform.scale.set(0.1, window.height + 0.08, 1);
+          transform.updateMatrix();
+          mullions.setMatrixAt(index, transform.matrix);
+        });
+        windows.instanceMatrix.needsUpdate = true;
+        mullions.instanceMatrix.needsUpdate = true;
+        markerGroup.add(windows, mullions);
       }
     };
 
@@ -654,12 +664,13 @@ export function Campus3DCanvas({
         metalness: 0.02,
       });
 
+      const windowPlacements: Array<{ x: number; y: number; z: number; width: number; rotationY: number }> = [];
       for (let storey = 0; storey < storeys; storey++) {
         let floorHasLight = false;
-        const candidates: Array<{ mesh: THREE_NS.Mesh; key: number }> = [];
-        for (let edge = 0; edge < points.length; edge++) {
-          const start = points[edge];
-          const end = points[(edge + 1) % points.length];
+        for (let edge = storey % points.length; edge < storey % points.length + points.length && !floorHasLight; edge++) {
+          const edgeIndex = edge % points.length;
+          const start = points[edgeIndex];
+          const end = points[(edgeIndex + 1) % points.length];
           const dx = end.x - start.x;
           const dz = end.z - start.z;
           const length = Math.hypot(dx, dz);
@@ -668,31 +679,38 @@ export function Campus3DCanvas({
           const outwardZ = winding > 0 ? -dx / length : dx / length;
           const count = Math.max(1, Math.floor((length - 1.2) / 3.6));
           const segment = (length - 1.2) / count;
-          for (let pane = 0; pane < count; pane++) {
-            const key = storey * 17 + edge * 11 + pane * 5;
-            if (key % 5 !== 0 && floorHasLight) continue;
+          for (let pane = (storey * 3) % count; pane < count; pane++) {
             const t = (1.2 + segment * (pane + 0.5)) / length;
             const width = Math.min(1.3, segment * 0.54);
-            const mesh = new THREE.Mesh(
-              new THREE.BoxGeometry(width, 1.2, 0.1),
-              litGlass
-            );
-            mesh.position.set(
-              start.x + dx * t + outwardX * 0.2,
-              wallBaseY + storey * 3.8 + 2.02,
-              start.z + dz * t + outwardZ * 0.2
-            );
-            mesh.rotation.y = Math.atan2(outwardX, outwardZ);
-            candidates.push({ mesh, key });
+            windowPlacements.push({
+              x: start.x + dx * t + outwardX * 0.2,
+              y: wallBaseY + storey * 3.8 + 2.02,
+              z: start.z + dz * t + outwardZ * 0.2,
+              width,
+              rotationY: Math.atan2(outwardX, outwardZ),
+            });
+            floorHasLight = true;
+            break;
           }
         }
-
-        for (const candidate of candidates) {
-          if (candidate.key % 5 !== 0 && floorHasLight) continue;
-          markerGroup.add(candidate.mesh);
-          floorHasLight = true;
-        }
       }
+
+      if (windowPlacements.length === 0) return;
+      const windows = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(1, 1.2, 0.1),
+        litGlass,
+        windowPlacements.length
+      );
+      const transform = new THREE.Object3D();
+      windowPlacements.forEach((window, index) => {
+        transform.position.set(window.x, window.y, window.z);
+        transform.rotation.set(0, window.rotationY, 0);
+        transform.scale.set(window.width, 1, 1);
+        transform.updateMatrix();
+        windows.setMatrixAt(index, transform.matrix);
+      });
+      windows.instanceMatrix.needsUpdate = true;
+      markerGroup.add(windows);
     };
 
     const inFloorCutaway = Boolean(selectedBuilding && floorLayout);

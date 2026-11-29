@@ -154,6 +154,9 @@ export function buildPathwaysGeoJson(
 
   for (const e of edges) {
     if (e.connectionType !== 'outdoor_path') continue;
+    // This synthetic graph edge targets the middle of the sports ground and
+    // would render as a false road straight across the running track.
+    if (e.id === 'edge-mech-ground') continue;
     const from = nodeMap.get(e.fromNodeId);
     const to = nodeMap.get(e.toNodeId);
     if (!from?.coordinates || !to?.coordinates) continue;
