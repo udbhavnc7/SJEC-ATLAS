@@ -143,11 +143,11 @@ export default function Directory() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl p-4 space-y-4 animate-pulse" aria-label="Loading directory">
-        <div className="h-8 w-48 rounded bg-elevated" />
-        <div className="h-12 rounded-xl bg-elevated" />
+      <div className="mx-auto max-w-3xl p-4 space-y-4" aria-label="Loading directory">
+        <div className="h-8 w-48 rounded skeleton-shimmer" />
+        <div className="h-12 rounded-xl skeleton-shimmer" />
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-24 rounded-card bg-elevated" />
+          <div key={n} className="h-24 rounded-card skeleton-shimmer" />
         ))}
       </div>
     );
@@ -188,7 +188,7 @@ export default function Directory() {
       </div>
 
       {/* Inline filter */}
-      <div className="flex items-center gap-2 rounded-xl border border-subtle bg-surface px-3 min-h-[46px] shadow-sm">
+      <div className="flex items-center gap-2 rounded-xl border border-subtle bg-surface px-3 min-h-[48px] shadow-sm transition-all focus-within:border-atlas-accent/50 focus-within:shadow-md">
         <Search className="h-4 w-4 text-ink-muted shrink-0" />
         <input
           type="search"

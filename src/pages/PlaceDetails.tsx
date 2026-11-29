@@ -63,15 +63,15 @@ export default function PlaceDetails() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl p-4 space-y-4 animate-pulse" aria-label="Loading place details">
-        <div className="h-5 w-16 rounded bg-elevated" />
-        <div className="h-40 rounded-card bg-elevated" />
-        <div className="h-7 w-2/3 rounded bg-elevated" />
+      <div className="mx-auto max-w-2xl p-4 space-y-4" aria-label="Loading place details">
+        <div className="h-5 w-16 rounded skeleton-shimmer" />
+        <div className="h-40 rounded-card skeleton-shimmer" />
+        <div className="h-7 w-2/3 rounded skeleton-shimmer" />
         <div className="flex gap-2">
-          <div className="h-6 w-20 rounded-full bg-elevated" />
-          <div className="h-6 w-24 rounded-full bg-elevated" />
+          <div className="h-6 w-20 rounded-full skeleton-shimmer" />
+          <div className="h-6 w-24 rounded-full skeleton-shimmer" />
         </div>
-        <div className="h-10 w-full rounded-lg bg-elevated" />
+        <div className="h-10 w-full rounded-lg skeleton-shimmer" />
       </div>
     );
   }

@@ -154,7 +154,7 @@ export function AppShell() {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-subtle bg-surface/95 backdrop-blur-md lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-subtle glass lg:hidden"
       >
         {navItems.map(({ to, icon: Icon, label }) => {
           const active = isExact(to, pathname);
@@ -163,12 +163,13 @@ export function AppShell() {
               key={to}
               to={to}
               className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors min-h-[56px]',
+                'relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors min-h-[56px]',
                 active ? 'text-atlas-accent font-semibold' : 'text-ink-muted'
               )}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className={cn('h-5 w-5 transition-transform', active && 'scale-110')} />
               <span>{label}</span>
+              {active && <span className="absolute top-1 left-1/2 -translate-x-1/2 h-0.5 w-4 rounded-full bg-atlas-accent" />}
             </NavLink>
           );
         })}

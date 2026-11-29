@@ -344,9 +344,9 @@ export default function Explore() {
     if (selectedBuilding) return renderBuildingInspector();
     if (loading) {
       return (
-        <div className="space-y-2 animate-pulse">
+        <div className="space-y-2.5">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-16 rounded-card bg-elevated" />
+            <div key={n} className="h-16 rounded-card skeleton-shimmer" />
           ))}
         </div>
       );
@@ -491,7 +491,7 @@ export default function Explore() {
           <button
             type="button"
             onClick={() => navigate('/search')}
-            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle bg-surface/90 px-4 min-h-[46px] text-left shadow-md backdrop-blur-md transition-colors hover:bg-surface"
+            className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle/80 glass px-4 min-h-[48px] text-left shadow-lg transition-all hover:shadow-xl hover:border-subtle"
           >
             <Search className="h-5 w-5 text-ink-muted shrink-0" />
             <span className="text-sm text-ink-muted">Where do you want to go?</span>
@@ -611,7 +611,7 @@ export default function Explore() {
       <section
         aria-label="Campus places sheet"
         className={cn(
-          'lg:hidden fixed left-0 right-0 bottom-[56px] z-20 flex flex-col rounded-t-sheet border-t border-subtle bg-surface shadow-xl transition-[height] duration-200',
+          'lg:hidden fixed left-0 right-0 bottom-[56px] z-20 flex flex-col rounded-t-sheet border-t border-subtle bg-surface/95 backdrop-blur-lg shadow-xl transition-[height] duration-250 ease-out group',
           mobileSnap === 'collapsed' && 'h-20',
           mobileSnap === 'half' && 'h-[48vh]',
           mobileSnap === 'full' && 'h-[78vh]'
@@ -621,9 +621,9 @@ export default function Explore() {
           type="button"
           onClick={cycleMobileSnap}
           aria-label={`Toggle places sheet (${mobileSnap})`}
-          className="flex w-full flex-col items-center gap-1.5 px-4 pt-2 pb-2.5 text-left"
+          className="flex w-full flex-col items-center gap-1.5 px-4 pt-2.5 pb-2.5 text-left"
         >
-          <span className="h-1 w-10 rounded-full bg-ink-muted/30" />
+          <span className="h-1 w-8 rounded-full bg-ink-muted/25" />
           <div className="flex w-full items-center justify-between">
             <span className="text-sm font-semibold text-ink-primary truncate">{listTitle}</span>
             <span className="inline-flex items-center gap-1 text-xs text-atlas-accent font-medium shrink-0">

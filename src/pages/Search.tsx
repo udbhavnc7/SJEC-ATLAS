@@ -122,9 +122,9 @@ export default function SearchPage() {
       </div>
 
       {!index ? (
-        <div className="space-y-2 animate-pulse" aria-label="Loading search index">
+        <div className="space-y-2" aria-label="Loading search index">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-16 rounded-card bg-elevated" />
+            <div key={n} className="h-16 rounded-card skeleton-shimmer" />
           ))}
         </div>
       ) : !queryText.trim() ? (

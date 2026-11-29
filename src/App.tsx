@@ -17,8 +17,9 @@ const NavigationPage = lazy(() => import('@/pages/Navigation'));
 
 function Loading() {
   return (
-    <div className="flex items-center justify-center h-32 text-ink-muted text-sm">
-      Loading…
+    <div className="flex flex-col items-center justify-center h-32 gap-3">
+      <div className="h-6 w-6 rounded-full border-2 border-atlas-accent/30 border-t-atlas-accent animate-spin" />
+      <span className="text-xs text-ink-muted">Loading…</span>
     </div>
   );
 }
