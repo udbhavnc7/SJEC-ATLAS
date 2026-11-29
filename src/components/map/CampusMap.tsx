@@ -220,7 +220,7 @@ export function CampusMap({
               layout: { 'line-cap': 'round', 'line-join': 'round' },
               paint: {
                 'line-color': '#F8F6EF',
-                'line-width': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], 12, ['get', 'pedestrian'], 5.6, 9],
+                'line-width': ['case', ['get', 'pedestrian'], 5.2, 8],
                 'line-opacity': 0.96,
               },
             },
@@ -232,24 +232,10 @@ export function CampusMap({
             source: SRC_SCENE_ROADS,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
-              'line-color': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], '#BD5C22', ['get', 'pedestrian'], '#C9BFAF', '#4A5660'],
-              'line-width': ['case', ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'], 8.2, ['get', 'pedestrian'], 3.4, 5.8],
+              'line-color': ['case', ['get', 'pedestrian'], '#C9BFAF', '#30363B'],
+              'line-width': ['case', ['get', 'pedestrian'], 3.2, 5.3],
               'line-opacity': 1,
             },
-          }, 'sjec-pathways-line');
-          map.addLayer({
-            id: 'sjec-idea-canteen-road-label',
-            type: 'symbol',
-            source: SRC_SCENE_ROADS,
-            filter: ['==', ['get', 'name'], 'IDEA-Lab to Canteen Road'],
-            layout: {
-              'symbol-placement': 'line',
-              'symbol-spacing': 220,
-              'text-field': 'IDEA-Lab  ↔  Canteen',
-              'text-size': 10,
-              'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
-            },
-            paint: { 'text-color': '#6E3419', 'text-halo-color': '#FFFDF8', 'text-halo-width': 2 },
           }, 'sjec-pathways-line');
         }
       };

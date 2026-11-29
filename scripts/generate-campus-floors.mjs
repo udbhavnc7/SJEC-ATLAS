@@ -303,11 +303,11 @@ sceneRoads.push(
   },
   {
     name: 'IDEA-Lab to Canteen Road', highway: 'service', isPedestrian: false, width: 4.5,
-    pointsM: [[-83, 22], [-100, 25], [-100, -35], [-140, -18], [-163, -5]],
+    pointsM: [[-78.09, 21.66], [-163.1, -5]],
   },
   {
     name: 'AB-I Road Connector', highway: 'service', isPedestrian: false, width: 4.5,
-    pointsM: [[-94, -41], [-100, -35]],
+    pointsM: [[-94, -41], [-78.09, 21.66]],
   }
 );
 

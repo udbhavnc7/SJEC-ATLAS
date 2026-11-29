@@ -410,9 +410,18 @@ export function Campus3DCanvas({
         resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-architectural-roofs-v3'),
         (gltf) => {
           if (disposed) return;
+          gltf.scene.updateMatrixWorld(true);
+          const amphiClearCenter = toCampusMeters(74.899321, 12.911319);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           gltf.scene.traverse((obj) => {
             if (roadMeshesCrossingTrack.has(obj.name)) obj.visible = false;
+            if (/^(Palm|Tree)/.test(obj.name)) {
+              const treePosition = new THREE.Vector3();
+              obj.getWorldPosition(treePosition);
+              if (Math.hypot(treePosition.x - amphiClearCenter[0], treePosition.z - amphiClearCenter[1]) < 23) {
+                obj.visible = false;
+              }
+            }
             if (obj.name === 'RoofPart_1' || obj.name === 'RoofPart_4' || obj.name.startsWith('RoofPart_2')) {
               retiredRoofMeshes.push(obj);
             }
@@ -485,7 +494,7 @@ export function Campus3DCanvas({
                 ['Bethania to Boys Hostel Road', 'Cafeteria Connector', 'Bethania to Substation and Parking', 'IDEA-Lab to Canteen Road', 'AB-I Road Connector'].includes(road.name ?? '')
               );
               for (const road of addedRoads) {
-                const halfWidth = road.name === 'IDEA-Lab to Canteen Road' ? 3 : Math.max(2.2, (road.width ?? 4.5) / 2);
+                const halfWidth = Math.max(2.2, (road.width ?? 4.5) / 2);
                 const positions: number[] = [];
                 const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
                 for (let index = 1; index < worldPoints.length; index++) {
@@ -509,7 +518,7 @@ export function Campus3DCanvas({
                 geometry.computeVertexNormals();
                 const surface = new THREE.Mesh(
                   geometry,
-                  new THREE.MeshStandardMaterial({ color: road.name === 'IDEA-Lab to Canteen Road' ? '#BD5C22' : '#59636A', roughness: 0.92, side: THREE.DoubleSide })
+                  new THREE.MeshStandardMaterial({ color: '#30363B', roughness: 0.92, side: THREE.DoubleSide })
                 );
                 surface.name = `CampusConnector_${road.name?.replaceAll(' ', '_') ?? 'Road'}`;
                 surface.receiveShadow = true;
