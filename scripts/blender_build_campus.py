@@ -294,6 +294,75 @@ def point_in_poly(x, y, poly):
     return inside
 
 
+def segment_intersection_parameter(a, b, c, d):
+    rx, ry = b[0] - a[0], b[1] - a[1]
+    sx, sy = d[0] - c[0], d[1] - c[1]
+    cross = rx * sy - ry * sx
+    if abs(cross) < 1e-8:
+        return None
+    qx, qy = c[0] - a[0], c[1] - a[1]
+    t = (qx * sy - qy * sx) / cross
+    u = (qx * ry - qy * rx) / cross
+    if -1e-8 <= t <= 1.0 + 1e-8 and -1e-8 <= u <= 1.0 + 1e-8:
+        return max(0.0, min(1.0, t))
+    return None
+
+
+def clip_polyline_to_campus(points, boundary, obstacles):
+    """Keep road centerlines inside the campus, clear of grounds and buildings."""
+    if len(points) < 2:
+        return []
+    rings = ([boundary] if len(boundary) >= 3 else []) + obstacles
+    chunks = []
+    chunk = []
+
+    def flush():
+        nonlocal chunk
+        length = sum(math.dist(chunk[i - 1], chunk[i]) for i in range(1, len(chunk)))
+        if len(chunk) >= 2 and length >= 4.5:
+            chunks.append(chunk)
+        chunk = []
+
+    for index in range(1, len(points)):
+        start, end = points[index - 1], points[index]
+        params = [0.0, 1.0]
+        for ring in rings:
+            for edge in range(len(ring)):
+                t = segment_intersection_parameter(start, end, ring[edge], ring[(edge + 1) % len(ring)])
+                if t is not None:
+                    params.append(t)
+        params.sort()
+        unique = []
+        for t in params:
+            if not unique or abs(t - unique[-1]) > 1e-6:
+                unique.append(t)
+
+        for p_i in range(1, len(unique)):
+            t0, t1 = unique[p_i - 1], unique[p_i]
+            if t1 - t0 < 1e-6:
+                continue
+            midpoint_t = (t0 + t1) * 0.5
+            mx = start[0] + (end[0] - start[0]) * midpoint_t
+            my = start[1] + (end[1] - start[1]) * midpoint_t
+            inside_boundary = len(boundary) < 3 or point_in_poly(mx, my, boundary)
+            blocked = any(point_in_poly(mx, my, polygon) for polygon in obstacles)
+            if not inside_boundary or blocked:
+                flush()
+                continue
+
+            segment_start = (start[0] + (end[0] - start[0]) * t0, start[1] + (end[1] - start[1]) * t0)
+            segment_end = (start[0] + (end[0] - start[0]) * t1, start[1] + (end[1] - start[1]) * t1)
+            if not chunk:
+                chunk.append(segment_start)
+            elif math.dist(chunk[-1], segment_start) > 0.1:
+                flush()
+                chunk.append(segment_start)
+            if math.dist(chunk[-1], segment_end) > 0.1:
+                chunk.append(segment_end)
+    flush()
+    return chunks
+
+
 def build_josarena_amphitheatre(amphi, mat_stone, mat_turf, mat_stage, mat_wall):
     if not amphi:
         return
@@ -638,17 +707,36 @@ def main():
     amphi = scene.get("amphi")
     build_josarena_amphitheatre(amphi, mat_stone, mat_amphi_turf, mat_amphi_wall, mat_amphi_wall)
 
+    track_and_pitch = [
+        area["polygonM"] for area in scene.get("areas", [])
+        if area.get("kind") in ("running_track", "football_pitch")
+    ]
+    building_obstacles = [
+        building["polygonM"] for building in scene.get("buildings", [])
+        if building.get("id") != "bldg-main-gate"
+    ]
+    amphi_obstacle = []
+    if amphi:
+        amphi_obstacle = [
+            (amphi["centerM"][0] + math.cos(i * math.tau / 64) * amphi.get("radius", 20.5),
+             amphi["centerM"][1] + math.sin(i * math.tau / 64) * amphi.get("radius", 20.5))
+            for i in range(64)
+        ]
+    road_obstacles = track_and_pitch + building_obstacles + ([amphi_obstacle] if amphi_obstacle else [])
+    campus_boundary = scene.get("boundaryM", [])
     road_segments = []
     for idx, road in enumerate(scene.get("roads", [])):
-        pts = road["pointsM"]
-        w = road.get("width", 4.0)
+        width = road.get("width", 4.0)
         is_path = road.get("isPedestrian") or road.get("highway") in ("footway", "path", "pedestrian", "steps")
-        for s_i in range(len(pts) - 1):
-            road_segments.append((pts[s_i][0], pts[s_i][1], pts[s_i + 1][0], pts[s_i + 1][1], w * 0.5 + 2.2))
-        if not is_path:
-            # Subtle warm laterite road shoulder verge under asphalt drives
-            create_ribbon(f"Verge_{idx}", pts, w + 1.4, 0.01, 0.04, mat_laterite)
-        create_ribbon(f"Road_{idx}", pts, w, 0.05, 0.09 if is_path else 0.12, mat_path if is_path else mat_road)
+        clipped_paths = clip_polyline_to_campus(road.get("pointsM", []), campus_boundary, road_obstacles)
+        for path_idx, pts in enumerate(clipped_paths):
+            for s_i in range(len(pts) - 1):
+                road_segments.append((pts[s_i][0], pts[s_i][1], pts[s_i + 1][0], pts[s_i + 1][1], width * 0.5 + 2.2))
+            suffix = f"_{path_idx}" if len(clipped_paths) > 1 else ""
+            if not is_path:
+                # Subtle warm laterite road shoulder verge under asphalt drives.
+                create_ribbon(f"Verge_{idx}{suffix}", pts, width + 1.4, 0.01, 0.04, mat_laterite)
+            create_ribbon(f"Road_{idx}{suffix}", pts, width, 0.05, 0.09 if is_path else 0.12, mat_path if is_path else mat_road)
 
     building_polys = []
     building_bboxes = []

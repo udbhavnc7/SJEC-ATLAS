@@ -274,6 +274,10 @@ export function buildStartPointGeoJson(
 export interface CampusSceneJsonPayload {
   origin: { lng: number; lat: number };
   boundaryM?: Array<[number, number]>;
+  buildings?: Array<{
+    id: string;
+    polygonM: Array<[number, number]>;
+  }>;
   areas?: Array<{
     id: string;
     name?: string;
@@ -297,6 +301,128 @@ export interface CampusSceneJsonPayload {
     centerM: [number, number];
     radius: number;
   };
+}
+
+type CampusPointM = [number, number];
+
+function pointInRing(point: CampusPointM, ring: CampusPointM[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / ((yj - yi) || 1e-9) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function segmentIntersectionParameter(a: CampusPointM, b: CampusPointM, c: CampusPointM, d: CampusPointM): number | null {
+  const rx = b[0] - a[0];
+  const ry = b[1] - a[1];
+  const sx = d[0] - c[0];
+  const sy = d[1] - c[1];
+  const cross = rx * sy - ry * sx;
+  if (Math.abs(cross) < 1e-8) return null;
+  const qx = c[0] - a[0];
+  const qy = c[1] - a[1];
+  const t = (qx * sy - qy * sx) / cross;
+  const u = (qx * ry - qy * rx) / cross;
+  return t >= -1e-8 && t <= 1 + 1e-8 && u >= -1e-8 && u <= 1 + 1e-8
+    ? Math.max(0, Math.min(1, t))
+    : null;
+}
+
+function clipRoadToCampus(scene: CampusSceneJsonPayload, points: CampusPointM[]): CampusPointM[][] {
+  const boundary = scene.boundaryM;
+  const protectedAreas = (scene.areas ?? [])
+    .filter((area) => area.kind === 'running_track' || area.kind === 'football_pitch')
+    .map((area) => area.polygonM);
+  const buildingFootprints = (scene.buildings ?? [])
+    .filter((building) => building.id !== 'bldg-main-gate')
+    .map((building) => building.polygonM);
+  const arena = scene.amphi
+    ? Array.from({ length: 64 }, (_, index) => {
+        const angle = (index / 64) * Math.PI * 2;
+        return [scene.amphi!.centerM[0] + Math.cos(angle) * scene.amphi!.radius, scene.amphi!.centerM[1] + Math.sin(angle) * scene.amphi!.radius] as CampusPointM;
+      })
+    : [];
+  const obstacles = [...protectedAreas, ...buildingFootprints, ...(arena.length ? [arena] : [])];
+  const chunks: CampusPointM[][] = [];
+  let chunk: CampusPointM[] = [];
+  const flush = () => {
+    const length = chunk.slice(1).reduce((sum, point, index) => {
+      const previous = chunk[index];
+      return sum + Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+    }, 0);
+    if (chunk.length >= 2 && length >= 4.5) chunks.push(chunk);
+    chunk = [];
+  };
+
+  for (let index = 1; index < points.length; index++) {
+    const from = points[index - 1];
+    const to = points[index];
+    const parameters = [0, 1];
+    for (const ring of [...(boundary?.length ? [boundary] : []), ...obstacles]) {
+      for (let edge = 0; edge < ring.length; edge++) {
+        const t = segmentIntersectionParameter(from, to, ring[edge], ring[(edge + 1) % ring.length]);
+        if (t !== null) parameters.push(t);
+      }
+    }
+    parameters.sort((a, b) => a - b);
+    const unique = parameters.filter((value, i) => i === 0 || Math.abs(value - parameters[i - 1]) > 1e-6);
+
+    for (let i = 1; i < unique.length; i++) {
+      const t0 = unique[i - 1];
+      const t1 = unique[i];
+      if (t1 - t0 < 1e-6) continue;
+      const midpointT = (t0 + t1) * 0.5;
+      const midpoint: CampusPointM = [from[0] + (to[0] - from[0]) * midpointT, from[1] + (to[1] - from[1]) * midpointT];
+      const insideCampus = !boundary?.length || pointInRing(midpoint, boundary);
+      const blocked = obstacles.some((ring) => pointInRing(midpoint, ring));
+      if (!insideCampus || blocked) {
+        flush();
+        continue;
+      }
+
+      const start: CampusPointM = [from[0] + (to[0] - from[0]) * t0, from[1] + (to[1] - from[1]) * t0];
+      const end: CampusPointM = [from[0] + (to[0] - from[0]) * t1, from[1] + (to[1] - from[1]) * t1];
+      if (!chunk.length) chunk.push(start);
+      else {
+        const last = chunk[chunk.length - 1];
+        if (Math.hypot(last[0] - start[0], last[1] - start[1]) > 0.1) {
+          flush();
+          chunk.push(start);
+        }
+      }
+      const last = chunk[chunk.length - 1];
+      if (Math.hypot(last[0] - end[0], last[1] - end[1]) > 0.1) chunk.push(end);
+    }
+  }
+  flush();
+  return chunks;
+}
+
+export interface ClippedCampusRoad {
+  name: string;
+  highway: string;
+  width: number;
+  pedestrian: boolean;
+  pointsM: CampusPointM[];
+}
+
+export function getClippedCampusRoads(scene: CampusSceneJsonPayload): ClippedCampusRoad[] {
+  return (scene.roads ?? []).flatMap((road) => {
+    if (road.pointsM.length < 2) return [];
+    const pedestrian = Boolean(road.isPedestrian) || ['footway', 'path', 'pedestrian', 'steps'].includes(road.highway);
+    return clipRoadToCampus(scene, road.pointsM).map((pointsM) => ({
+      name: road.name ?? '',
+      highway: road.highway,
+      width: road.width ?? (pedestrian ? 2.5 : 5.5),
+      pedestrian,
+      pointsM,
+    }));
+  });
 }
 
 export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
@@ -368,65 +494,17 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
     });
   }
 
-  const trackRing = scene.areas?.find((area) => area.kind === 'running_track')?.polygonM;
-  const isInsideTrack = (point: [number, number]) => {
-    if (!trackRing || trackRing.length < 3) return false;
-    let inside = false;
-    for (let i = 0, j = trackRing.length - 1; i < trackRing.length; j = i++) {
-      const [xi, yi] = trackRing[i];
-      const [xj, yj] = trackRing[j];
-      if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) {
-        inside = !inside;
-      }
-    }
-    return inside;
-  };
-  const segmentsIntersect = (a: [number, number], b: [number, number], c: [number, number], d: [number, number]) => {
-    const orient = (p: [number, number], q: [number, number], r: [number, number]) =>
-      (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-    const o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
-    return (o1 > 0) !== (o2 > 0) && (o3 > 0) !== (o4 > 0);
-  };
-  const crossesTrackBoundary = (from: [number, number], to: [number, number]) => {
-    if (!trackRing || trackRing.length < 3) return false;
-    return trackRing.some((point, index) => segmentsIntersect(from, to, point, trackRing[(index + 1) % trackRing.length]));
-  };
-  const roadFeatures = (scene.roads ?? []).flatMap((road, roadIndex) => {
-    if (road.pointsM.length < 2) return [];
-    const chunks: Array<Array<[number, number]>> = [];
-    let chunk: Array<[number, number]> = [];
-    const flush = () => {
-      if (chunk.length >= 2) chunks.push(chunk);
-      chunk = [];
-    };
-
-    for (let i = 1; i < road.pointsM.length; i++) {
-      const from = road.pointsM[i - 1];
-      const to = road.pointsM[i];
-      const midpoint: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-      const crossesTrack = isInsideTrack(from) || isInsideTrack(to) || isInsideTrack(midpoint) || crossesTrackBoundary(from, to);
-      if (crossesTrack) {
-        flush();
-        if (!isInsideTrack(to)) chunk = [to];
-        continue;
-      }
-      if (chunk.length === 0) chunk.push(from);
-      chunk.push(to);
-    }
-    flush();
-
-    return chunks.map((points, chunkIndex) => ({
+  const roadFeatures = getClippedCampusRoads(scene).map((road, roadIndex) => ({
       type: 'Feature' as const,
-      id: `road-${roadIndex}-${chunkIndex}`,
-      geometry: { type: 'LineString' as const, coordinates: points.map(toLL) },
+      id: `road-${roadIndex}`,
+      geometry: { type: 'LineString' as const, coordinates: road.pointsM.map(toLL) },
       properties: {
-        name: road.name ?? '',
+        name: road.name,
         kind: road.highway,
-        pedestrian: Boolean(road.isPedestrian),
-        width: road.width ?? (road.isPedestrian ? 2.5 : 5.5),
+        pedestrian: road.pedestrian,
+        width: road.width,
       },
     }));
-  });
 
   const markFeatures = (scene.marks ?? [])
     .filter((m) => m.pointsM.length >= 2)

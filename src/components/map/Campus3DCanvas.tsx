@@ -7,26 +7,16 @@ import { useThemeContext } from '@/contexts/ThemeContext';
 import { resolvePublicAssetUrl, cn } from '@/lib/utils';
 import { CampusMapView } from './CampusMapView';
 import { getShapeColor } from './FloorSpaceBreakdown';
+import { getClippedCampusRoads, type CampusSceneJsonPayload } from '@/engines/mapping/geojsonBuilders';
 import { routeEdges as campusRouteEdges, routeNodes as campusRouteNodes } from '@/data/routeGraph';
 
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
-// Hide the baked ribbons known to cut across the oval field. New campus roads
-// are drawn from the clipped scene data instead of those imported meshes.
-const roadMeshesCrossingTrack = new Set([
-  'Road_26', 'Verge_26',
-  'Road_28', 'Verge_28',
-  'Road_32', 'Verge_32',
-  'Road_33', 'Verge_33',
-  'Road_47', 'Verge_47',
-  // This imported spur cuts diagonally between AB-IV and the Chapel.
-  'Road_43',
-]);
 const retiredRoofMeshNames = new Set([
-  // Replaced by the correctly fitted procedural roof on these blocks.
-  'RoofPart_1', 'RoofPart_2', 'RoofPart_4',
-  // Detached legacy roof pieces and the Chapel-side parking canopy.
-  'RoofPart_14', 'RoofPart_18', 'RoofPart_22',
+  // These duplicate procedural roofs; the building geometry already has its roof.
+  'RoofPart_1', 'RoofPart_2', 'RoofPart_4', 'RoofPart_14',
+  // Roof nodes 17–22 remain in the older bundled GLB but have no current source geometry.
+  'RoofPart_17', 'RoofPart_18', 'RoofPart_19', 'RoofPart_20', 'RoofPart_21', 'RoofPart_22',
 ]);
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
@@ -418,14 +408,13 @@ export function Campus3DCanvas({
 
       const loader = new GLTFLoader();
       loader.load(
-        resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-architectural-roofs-v3'),
+        resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-campus-road-roof-rebuild-v1'),
         (gltf) => {
           if (disposed) return;
           gltf.scene.updateMatrixWorld(true);
           const amphiClearCenter = toCampusMeters(74.899424, 12.911408);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           gltf.scene.traverse((obj) => {
-            if (roadMeshesCrossingTrack.has(obj.name)) obj.visible = false;
             if (/^(Palm|Tree)/.test(obj.name)) {
               const treePosition = new THREE.Vector3();
               obj.getWorldPosition(treePosition);
@@ -434,6 +423,12 @@ export function Campus3DCanvas({
               }
             }
             if (retiredRoofMeshNames.has(obj.name)) retiredRoofMeshes.push(obj);
+            if (/^(Road|Verge)_/.test(obj.name)) obj.visible = false;
+            if (obj.name === 'RoofPart_6') {
+              // Align the imported Mech roof wing with the updated campus footprint.
+              obj.position.x -= 3;
+              obj.position.z -= 8;
+            }
             if (obj.name.startsWith('PARK_PAV_')) obj.visible = false;
             if (
               obj.name.startsWith('ADMIN_') || obj.name.startsWith('MAINT_') ||
@@ -451,6 +446,48 @@ export function Campus3DCanvas({
           });
           for (const mesh of retiredRoofMeshes) mesh.parent?.remove(mesh);
           campusGroup.add(gltf.scene);
+          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-11-29-campus-road-roof-rebuild-v1'))
+            .then((response) => response.ok ? response.json() as Promise<CampusSceneJsonPayload> : null)
+            .then((payload) => {
+              if (disposed || !payload) return;
+              const clippedRoads = getClippedCampusRoads(payload);
+              for (const road of clippedRoads) {
+                const halfWidth = Math.max(1.1, road.width / 2);
+                const positions: number[] = [];
+                const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
+                for (let index = 1; index < worldPoints.length; index++) {
+                  const [ax, az] = worldPoints[index - 1];
+                  const [bx, bz] = worldPoints[index];
+                  const dx = bx - ax;
+                  const dz = bz - az;
+                  const length = Math.hypot(dx, dz);
+                  if (length < 0.5) continue;
+                  const nx = (-dz / length) * halfWidth;
+                  const nz = (dx / length) * halfWidth;
+                  const y = 0.15;
+                  positions.push(
+                    ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz,
+                    ax - nx, y, az - nz, bx - nx, y, bz - nz, bx + nx, y, bz + nz
+                  );
+                }
+                if (positions.length === 0) continue;
+                const geometry = new THREE.BufferGeometry();
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                geometry.computeVertexNormals();
+                const surface = new THREE.Mesh(
+                  geometry,
+                  new THREE.MeshStandardMaterial({
+                    color: road.pedestrian ? '#C9BFAF' : '#30363B',
+                    roughness: 0.92,
+                    side: THREE.DoubleSide,
+                  })
+                );
+                surface.name = `CampusRoad_${road.name.replaceAll(' ', '_')}`;
+                surface.receiveShadow = true;
+                campusGroup.add(surface);
+              }
+            })
+            .catch(() => undefined);
           const arenaCenter = toCampusMeters(74.899424, 12.911408);
           const arenaGroup = new THREE.Group();
           arenaGroup.name = 'Josarena_Relocated_Amphitheatre';
@@ -496,46 +533,6 @@ export function Campus3DCanvas({
           stage.castShadow = true;
           arenaGroup.add(stage);
           campusGroup.add(arenaGroup);
-          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-11-29-arena-roof-road-cleanup-v1'))
-            .then((response) => response.ok ? response.json() : null)
-            .then((payload: { roads?: Array<{ name?: string; width?: number; isPedestrian?: boolean; pointsM: Array<[number, number]> }> } | null) => {
-              if (disposed || !payload?.roads) return;
-              const addedRoads = payload.roads.filter((road) =>
-                ['Bethania to Boys Hostel Road', 'Cafeteria Connector', 'Bethania to Substation and Parking', 'IDEA-Lab to Canteen Road', 'AB-I Road Connector'].includes(road.name ?? '')
-              );
-              for (const road of addedRoads) {
-                const halfWidth = Math.max(2.2, (road.width ?? 4.5) / 2);
-                const positions: number[] = [];
-                const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
-                for (let index = 1; index < worldPoints.length; index++) {
-                  const [ax, az] = worldPoints[index - 1];
-                  const [bx, bz] = worldPoints[index];
-                  const dx = bx - ax;
-                  const dz = bz - az;
-                  const length = Math.hypot(dx, dz);
-                  if (length < 0.5) continue;
-                  const nx = (-dz / length) * halfWidth;
-                  const nz = (dx / length) * halfWidth;
-                  const y = 0.16;
-                  positions.push(
-                    ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz,
-                    ax - nx, y, az - nz, bx - nx, y, bz - nz, bx + nx, y, bz + nz
-                  );
-                }
-                if (positions.length === 0) continue;
-                const geometry = new THREE.BufferGeometry();
-                geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-                geometry.computeVertexNormals();
-                const surface = new THREE.Mesh(
-                  geometry,
-                  new THREE.MeshStandardMaterial({ color: '#30363B', roughness: 0.92, side: THREE.DoubleSide })
-                );
-                surface.name = `CampusConnector_${road.name?.replaceAll(' ', '_') ?? 'Road'}`;
-                surface.receiveShadow = true;
-                campusGroup.add(surface);
-              }
-            })
-            .catch(() => undefined);
           setGlbReady(true);
         },
         undefined,
