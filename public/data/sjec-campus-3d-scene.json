@@ -42,7 +42,7 @@
       "osmId": 1537925229,
       "name": "Bethania House",
       "building": "yes",
-      "levels": 2,
+      "levels": 3,
       "height": 7.6,
       "centerM": [
         -9.87,
@@ -75,7 +75,7 @@
       "osmId": 1537925232,
       "name": "Guest House",
       "building": "residential",
-      "levels": 2,
+      "levels": 3,
       "height": 7.6,
       "centerM": [
         4.67,
@@ -116,7 +116,7 @@
       "osmId": 1537940526,
       "name": "Saint Joseph Gents Hostel",
       "building": "terrace",
-      "levels": 2,
+      "levels": 8,
       "height": 7.6,
       "centerM": [
         158.31,
@@ -250,7 +250,7 @@
       "osmId": 1537942437,
       "name": "Academic Block 3",
       "building": "college",
-      "levels": 9,
+      "levels": 8,
       "height": 34.2,
       "centerM": [
         46.55,
@@ -347,7 +347,7 @@
       "osmId": 1537942615,
       "name": "Saint Joseph Girls Hostel",
       "building": "yes",
-      "levels": 2,
+      "levels": 5,
       "height": 7.6,
       "centerM": [
         53.49,
@@ -398,7 +398,7 @@
     },
     {
       "osmId": 1537948656,
-      "name": "",
+      "name": "Mechanical Engineering Complex",
       "building": "yes",
       "levels": 5,
       "height": 19,
@@ -474,7 +474,7 @@
       "osmId": 1537949013,
       "name": "Academic Block 2",
       "building": "yes",
-      "levels": 5,
+      "levels": 7,
       "height": 19,
       "centerM": [
         25.39,
@@ -523,7 +523,7 @@
       "osmId": 1537949097,
       "name": "Civil Block",
       "building": "yes",
-      "levels": 2,
+      "levels": 3,
       "height": 7.6,
       "centerM": [
         -33.96,
@@ -682,7 +682,7 @@
       "osmId": 1537952351,
       "name": "Administrative Block",
       "building": "college",
-      "levels": 2,
+      "levels": 3,
       "height": 7.6,
       "centerM": [
         -42.53,
@@ -778,9 +778,9 @@
     },
     {
       "osmId": 1538919037,
-      "name": "",
+      "name": "Academic Block 1",
       "building": "yes",
-      "levels": 2,
+      "levels": 4,
       "height": 7.6,
       "centerM": [
         -82.9,
@@ -844,7 +844,7 @@
     },
     {
       "osmId": 1538919048,
-      "name": "",
+      "name": "Central Canteen & Food Court",
       "building": "yes",
       "levels": 2,
       "height": 7.6,

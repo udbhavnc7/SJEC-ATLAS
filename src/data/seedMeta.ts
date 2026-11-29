@@ -7,6 +7,13 @@ export const OFFICIAL_SEED_META: VerificationMeta = {
   updatedAt: '2026-11-28',
 };
 
+export const ARCHITECT_DRAWING_META: VerificationMeta = {
+  status: 'needs_review',
+  origin: 'campus_survey',
+  source: 'SJEC Architect Floor Drawings (via sjec-navigator reference) — verify on site',
+  updatedAt: '2026-11-29',
+};
+
 export const SAMPLE_PLACEHOLDER_META: VerificationMeta = {
   status: 'unverified',
   origin: 'sample_placeholder',

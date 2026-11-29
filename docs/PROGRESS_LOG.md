@@ -230,5 +230,22 @@ Production SVG floor overlays, surveyed campus data import (`import-campus-surve
 
 ---
 
+## Phase 3 (Complete Layout Expansion) — Full Multi-Building Campus & All-Floor SVG Layouts ✅
+
+**Completed:** 2026-11-29
+- **Generator Pipeline (`scripts/generate-campus-floors.mjs`):** Transformed SJEC architect drawing footprints & room plans (`sjec-navigator` reference) into canonical `src/data/` records and metric (`10px = 1m`, North-up) SVG floor plans via affine fit against OSM `sjec-campus-3d-scene.json`:
+  - **22 Mapped SVG Floor Plans (`public/floors/`):** Complete corridor, stairs, lift, restroom, entrance, and room layouts for **AB-III** (8 floors: `G, 1–7`), **AB-I** (4 floors: `LG, UG, 1, 2`), **AB-II** (7 floors: `G, M, 1–5`), and **Administrative Block** (3 floors: `LG, UG, 1`).
+  - **16 Campus Buildings & 62 Total Floor Listings (`src/data/buildings.ts`, `src/data/floors.ts`, `src/data/rooms.ts`):** Added **AB-IV (Civil Engineering)**, **Mechanical Complex**, **Civil Labs South**, **Central Workshops**, **Saint Pio Chapel**, **Central Canteen & Food Court (Lassi Corner)**, **Boys Hostel** (`G..7`), **Girls Hostel** (`G..4`), **Bethania House**, **Guest House**, **Parking Pavilion**, and **Main Gate**, with 232 indoor rooms carrying `needs_review` (`ARCHITECT_DRAWING_META` / `OFFICIAL_SEED_META`) verification tags.
+- **Coordinates & Graph Alignment (`src/data/places.ts`, `src/data/routeGraph.ts`):** Aligned `Lassi Cafe` & `SJEC Canteen` to `Central Canteen`, added `Central Library` & `Saint Pio Chapel`, expanded route graph to 26 nodes & 26 edges with exact `svgPoint` indoor coordinates for AB-III Ground/Floor 5.
+- **3D Scene & Blender GLB Rebuild (`public/data/sjec-campus-3d-scene.json` -> `public/models/sjec-campus.glb`, 1.41 MB):** Updated real story counts for AB-I (`4`), AB-II (`7`), AB-III (`8`), Admin (`3`), Boys Hostel (`8`), Girls Hostel (`5`), AB-IV (`5`), Mech Complex (`5`), and regenerated `sjec-campus.glb` with Blender 5.3.0. Updated `Campus3DCanvas.tsx` dynamic building heights and cleaner floor-cutaway labels.
+
+### Verification Evidence
+- `npm run typecheck` — passed (0 errors)
+- `npm test` — passed (68/68 tests across 11 files)
+- `npm run validate:data` — passed (16 buildings, 62 floors, 232 rooms, 11 places, 26 nodes, 26 edges)
+- `VITE_BASE_PATH="/SJEC-ATLAS/" npm run build` — passed
+
+---
+
 ## Next: Phase 4 — Connected Outdoor/Indoor Routing Engine (A*)
 Overlay computed outdoor GeoJSON routes on `CampusMap` + indoor `<polyline>` routes inside `SvgFloorViewer`'s `#layer-route-overlay`, plus step-by-step live route progression.

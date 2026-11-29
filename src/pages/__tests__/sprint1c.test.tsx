@@ -56,26 +56,26 @@ describe('Phase 1 Sprint 1C UI Verification', () => {
     });
 
     expect(screen.getByRole('heading', { name: /Room 3502 — CS01 \/ NoSQL \/ SSCD Lab/ })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Floor 5/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Fifth Floor/i })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => {
       expect(document.getElementById('layer-route-overlay')).toBeInTheDocument();
     });
 
-    // Switch to Floor 7 -> shows honest pending survey fallback
-    fireEvent.click(screen.getByRole('tab', { name: /Floor 7/i }));
+    // Switch to Seventh Floor -> loads SVG viewer for Floor 7 too
+    fireEvent.click(screen.getByRole('tab', { name: /Seventh Floor/i }));
     await waitFor(() => {
-      expect(screen.getByText('Indoor SVG floor plan pending physical campus survey')).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: /Seventh Floor/i })).toHaveAttribute('aria-selected', 'true');
     });
   });
 
   it('handles buildings without indoor floor plans honestly', async () => {
-    renderRoute('/building/bld-admin');
+    renderRoute('/building/bld-chapel');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Administrative Block' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Saint Pio Chapel' })).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Indoor floor plans pending campus survey for this building')).toBeInTheDocument();
+    expect(screen.getByText('Indoor SVG floor plan pending physical campus survey')).toBeInTheDocument();
   });
 
   it('computes outdoor-to-indoor route, swaps endpoints, and supports Active Navigation + Lost recovery', async () => {

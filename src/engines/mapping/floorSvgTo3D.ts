@@ -96,23 +96,26 @@ export function parseFloorSvgTo3D(
       let label = 'Corridor';
       let roomType: Room['type'] | undefined;
 
-      if (layerId === 'layer-rooms' || dataRoomId) {
-        kind = 'room';
-        const rm = dataRoomId ? roomMap.get(dataRoomId) : undefined;
-        roomType = rm?.type ?? (extractAttr(attrs, 'data-room-type') as Room['type'] | undefined);
-        label = rm ? (rm.roomNumber ? `${rm.roomNumber} · ${rm.name}` : rm.name) : id;
-      } else if (connType === 'stairs') {
+      const rm = dataRoomId ? roomMap.get(dataRoomId) : undefined;
+      const resolvedLabel = rm ? (rm.roomNumber ? `${rm.roomNumber} · ${rm.name}` : rm.name) : undefined;
+
+      if (connType === 'stairs') {
         kind = 'stairs';
-        label = 'Stairs';
+        label = resolvedLabel ?? 'Stairs';
       } else if (connType === 'elevator') {
         kind = 'elevator';
-        label = 'Lift';
+        label = resolvedLabel ?? 'Lift';
       } else if (facType === 'restroom') {
         kind = 'restroom';
-        label = 'Restrooms';
+        roomType = rm?.type ?? 'restroom';
+        label = resolvedLabel ?? 'Restrooms';
       } else if (facType === 'entrance') {
         kind = 'entrance';
-        label = 'Entrance';
+        label = resolvedLabel ?? 'Entrance';
+      } else if (layerId === 'layer-rooms' || dataRoomId) {
+        kind = 'room';
+        roomType = rm?.type ?? (extractAttr(attrs, 'data-room-type') as Room['type'] | undefined);
+        label = resolvedLabel ?? id;
       }
 
       rawShapes.push({

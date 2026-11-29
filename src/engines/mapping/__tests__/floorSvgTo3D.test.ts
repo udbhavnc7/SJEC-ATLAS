@@ -10,14 +10,14 @@ describe('floorSvgTo3D parser', () => {
     const floorRooms = rooms.filter((r) => r.floorId === 'flr-ab3-5');
     const layout = parseFloorSvgTo3D(svg, floorRooms);
 
-    expect(layout.widthMeters).toBe(80);
-    expect(layout.depthMeters).toBe(50);
+    expect(layout.widthMeters).toBe(64.5);
+    expect(layout.depthMeters).toBe(47.2);
 
     const lab = layout.shapes.find((s) => s.roomId === 'rm-ab3-3502');
     expect(lab).toBeDefined();
     expect(lab?.kind).toBe('room');
-    expect(lab?.areaSqMeters).toBe(262.5);
-    expect(lab?.areaSharePct).toBeGreaterThan(40);
+    expect(lab?.areaSqMeters).toBeCloseTo(210.1, 0);
+    expect(lab?.areaSharePct).toBeGreaterThan(10);
     expect(lab?.label).toContain('3502');
 
     expect(layout.shapes.some((s) => s.kind === 'stairs')).toBe(true);

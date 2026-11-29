@@ -15,13 +15,21 @@ const AB3_FLOOR5_SVG = fs.readFileSync(
   path.resolve(process.cwd(), 'public/floors/ab3/floor-5.svg'),
   'utf-8'
 );
+const AB3_FLOOR7_SVG = fs.readFileSync(
+  path.resolve(process.cwd(), 'public/floors/ab3/floor-7.svg'),
+  'utf-8'
+);
 
 beforeEach(() => {
   window.localStorage.clear();
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
-      const text = url.includes('floor-5.svg') ? AB3_FLOOR5_SVG : AB3_GROUND_SVG;
+      const text = url.includes('floor-5.svg')
+        ? AB3_FLOOR5_SVG
+        : url.includes('floor-7.svg')
+        ? AB3_FLOOR7_SVG
+        : AB3_GROUND_SVG;
       return Promise.resolve({
         ok: true,
         text: () => Promise.resolve(text),
@@ -71,17 +79,22 @@ describe('Explore 3D Building, Floor Buttons & Room Space Breakdown', () => {
     });
 
     expect(scoped.getByRole('button', { name: /Ground Floor/i })).toBeInTheDocument();
-    const floor5Btn = scoped.getByRole('button', { name: /Floor 5/i });
+    const floor5Btn = scoped.getByRole('button', { name: /Fifth Floor/i });
     expect(floor5Btn).toBeInTheDocument();
-    expect(scoped.getByRole('button', { name: /Floor 7/i })).toBeInTheDocument();
+    expect(scoped.getByRole('button', { name: /Seventh Floor/i })).toBeInTheDocument();
 
     fireEvent.click(floor5Btn);
     await waitFor(() => {
       expect(scoped.getByText(/3502 · CS01 \/ NoSQL \/ SSCD Lab/)).toBeInTheDocument();
-      expect(scoped.getByText(/21×12\.5m/)).toBeInTheDocument();
+      expect(scoped.getAllByText(/20\.4×10\.3m/).length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(scoped.getByRole('button', { name: /Floor 7/i }));
+    fireEvent.click(scoped.getByRole('button', { name: /Seventh Floor/i }));
+    await waitFor(() => {
+      expect(scoped.getAllByText(/Spoorthi Conference Hall/).length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Building Academic Block IV — Civil Engineering' }));
     await waitFor(() => {
       expect(scoped.getByText(/Floor layout & room space pending physical campus survey/i)).toBeInTheDocument();
     });

@@ -35,11 +35,9 @@ interface OsmLandmark {
 }
 
 const SECONDARY_LANDMARKS: OsmLandmark[] = [
-  { name: 'Saint Pio Chapel', centerM: [2.82, -53.54], height: 14.5 },
-  { name: 'Gents Hostel', centerM: [158.2, -100.5], height: 9 },
-  { name: 'Girls Hostel', centerM: [53.4, 142.8], height: 9 },
   { name: 'SJEC Ground', centerM: [-75, 45], height: 2 },
   { name: 'Student Square', centerM: [-25, 10], height: 2 },
+  { name: 'Josarena Amphitheatre', centerM: [45, -75], height: 3 },
 ];
 
 interface ProjectedLabel {
@@ -380,8 +378,8 @@ export function Campus3DCanvas({
       for (const b of buildings) {
         const ring = b.footprintPolygon ?? [];
         const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
-        const levels = b.id === 'bld-ab3' ? 9 : b.id === 'bld-ab2' ? 5 : b.id === 'bld-ab1' ? 5 : 2;
-        const h = levels * 3.8 + 2.2;
+        const levels = Math.max(b.floorIds.length, 1);
+        const h = levels * 3.8 + 1.8;
 
         if (ring.length >= 3) {
           const shape = new THREE.Shape(
@@ -405,14 +403,39 @@ export function Campus3DCanvas({
           st.interactiveMeshes.push(mesh);
         }
 
-        st.anchorMeta.push({
-          id: b.id,
-          title: b.abbreviation,
-          subtitle: b.hasIndoorMap ? `${b.floorIds.length} floor(s)` : 'Pending survey',
-          kind: 'building',
-          pos: new THREE.Vector3(cx, h + 3.5, cz),
-          selected: b.id === selectedBuildingId,
-        });
+        const primaryBldIds = new Set([
+          'bld-ab3',
+          'bld-ab1',
+          'bld-ab2',
+          'bld-admin',
+          'bld-ab4',
+          'bld-canteen',
+          'bld-chapel',
+          'bld-mech-complex',
+          'bld-gents-hostel',
+          'bld-girls-hostel',
+          'bld-main-gate',
+        ]);
+
+        if (primaryBldIds.has(b.id) || b.id === selectedBuildingId) {
+          st.anchorMeta.push({
+            id: b.id,
+            title: b.abbreviation,
+            subtitle: b.hasIndoorMap
+              ? `${b.floorIds.length} floors · Indoor`
+              : `${b.floorIds.length} floor${b.floorIds.length === 1 ? '' : 's'}`,
+            kind: 'building',
+            pos: new THREE.Vector3(cx, h + 3.2, cz),
+            selected: b.id === selectedBuildingId,
+          });
+        } else {
+          st.anchorMeta.push({
+            id: b.id,
+            title: b.abbreviation,
+            kind: 'landmark',
+            pos: new THREE.Vector3(cx, h + 2.5, cz),
+          });
+        }
       }
 
       for (const lm of SECONDARY_LANDMARKS) {
@@ -592,13 +615,16 @@ export function Campus3DCanvas({
           }
         }
 
-        if (s.kind !== 'entrance') {
+        if (s.kind !== 'entrance' && (isSel || s.kind === 'room')) {
+          const showSize = isSel || s.areaSqMeters >= 55;
           st.anchorMeta.push({
             id: s.roomId ?? s.id,
             title: s.label,
-            subtitle: `${s.widthMeters}×${s.depthMeters}m · ${s.areaSqMeters} m² (${s.areaSharePct}%)`,
+            subtitle: showSize
+              ? `${s.widthMeters}×${s.depthMeters}m · ${s.areaSqMeters} m² (${s.areaSharePct}%)`
+              : undefined,
             kind: 'room',
-            pos: new THREE.Vector3(s.xMeters, height + 1.5, s.zMeters),
+            pos: new THREE.Vector3(s.xMeters, height + 1.4, s.zMeters),
             selected: isSel,
           });
         }

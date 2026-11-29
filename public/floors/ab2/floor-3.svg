@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373 540" role="img" aria-label="Academic Block II Third Floor Floor Plan">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="373" height="540" fill="#F1F5F9" />
+    <polygon points="57.8,321.4 57.8,309.3 24.9,309.3 24.9,254.3 77.6,254.3 77.6,115.4 125.3,115.4 125.3,102.9 120.1,102.9 120.1,47.9 175.1,47.9 175.1,80.3 215.4,80.3 215.4,47.9 298.2,47.9 298.2,102.9 281.1,102.9 281.1,110.3 215.8,110.3 215.8,121.8 286.3,121.8 286.3,115.4 322.2,115.4 322.2,121.8 329.1,121.8 329.1,291.4 344.6,291.4 344.6,321.4 329.1,321.4 329.1,501.4 218.1,501.4 218.1,494.7 188.5,494.7 188.5,501.4 77.6,501.4 77.6,356.9 84.4,356.9 84.4,321.4" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="14" y="18" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#334155">ACADEMIC BLOCK II · THIRD FLOOR (NORTH UP)</text>
+    <text x="14" y="530" font-family="Inter, sans-serif" font-size="8.5" fill="#64748B">Scale 10px = 1m · SJEC Architect Drawings (verify room names on site)</text>
+  </g>
+  <g id="layer-corridors">
+    <rect id="corr-ab2-4-0" x="127.8" y="84.3" width="73" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-4-1" x="200.8" y="84.3" width="77.8" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-4-2" x="189.8" y="95.3" width="22" height="211.1" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-4-3" x="189.8" y="306.4" width="22" height="185.8" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-4-4" x="60.3" y="295.4" width="140.5" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab2-4-5" x="200.8" y="295.4" width="141.3" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+  </g>
+  <g id="layer-rooms">
+    <rect id="rm-ab2-3-4-02" data-room-id="rm-ab2-3-4-02" data-room-type="office" x="220.6" y="124.3" width="106" height="65.6" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-03" data-room-id="rm-ab2-3-4-03" data-room-type="classroom" x="80.1" y="117.9" width="105.9" height="139.4" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-04" data-room-id="rm-ab2-3-4-04" data-room-type="classroom" x="220.6" y="191.4" width="106" height="99.1" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-05" data-room-id="rm-ab2-3-4-05" data-room-type="classroom" x="86.9" y="259.2" width="99.1" height="98.3" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-06" data-room-id="rm-ab2-3-4-06" data-room-type="classroom" x="220.6" y="325.9" width="106" height="65.5" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-07" data-room-id="rm-ab2-3-4-07" data-room-type="classroom" x="80.1" y="359.4" width="105.9" height="139.5" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab2-3-4-08" data-room-id="rm-ab2-3-4-08" data-room-type="classroom" x="220.6" y="393.3" width="106" height="105.6" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access">
+    <rect id="conn-ab2-3-ab2-st1" data-connector-type="stairs" x="132.6" y="60.4" width="30" height="30" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+    <rect id="conn-ab2-3-ab2-l1" data-connector-type="elevator" x="227.9" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+    <rect id="conn-ab2-3-ab2-l2" data-connector-type="elevator" x="255.7" y="60.4" width="30" height="30" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+    <rect id="conn-ab2-3-ab2-st2" data-connector-type="stairs" x="37.4" y="266.8" width="30" height="30" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+  </g>
+  <g id="layer-facilities">
+    <rect id="rm-ab2-3-4-01" data-room-id="rm-ab2-3-4-01" data-facility-type="restroom" data-room-type="restroom" x="288.8" y="117.9" width="30.9" height="37.7" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" cursor="pointer" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="304.3" y="139.4" font-size="7.5" font-weight="700" fill="#14532D">Toilets</text>
+    <text x="273.6" y="160.3" font-size="9.5" font-weight="700" fill="#78350F">Staff</text>
+    <text x="133.1" y="191.5" font-size="11.5" font-weight="700" fill="#1E3A8A">Classroom 1</text>
+    <text x="273.6" y="244.8" font-size="11.5" font-weight="700" fill="#1E3A8A">Classroom 2</text>
+    <text x="136.4" y="312.2" font-size="11.5" font-weight="700" fill="#1E3A8A">Classroom 3</text>
+    <text x="273.6" y="361.8" font-size="9.5" font-weight="700" fill="#1E3A8A">Classroom 4</text>
+    <text x="133.1" y="433" font-size="11.5" font-weight="700" fill="#1E3A8A">Classroom 5</text>
+    <text x="273.6" y="450" font-size="11.5" font-weight="700" fill="#1E3A8A">Classroom 6</text>
+    <text x="147.6" y="78.4" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
+    <text x="242.9" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+    <text x="270.7" y="78.4" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+    <text x="52.4" y="284.8" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
+  </g>
+</svg>

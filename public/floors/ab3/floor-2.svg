@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 645 472" role="img" aria-label="Academic Block III Second Floor Floor Plan">
+  <g id="layer-shell">
+    <rect x="0" y="0" width="645" height="472" fill="#F1F5F9" />
+    <polygon points="35,336.4 56.4,336.4 56.4,437.1 573.4,437.1 610,437.1 610,305.9 570.7,305.9 570.7,203 467.8,203 467.8,100.1 485,100.1 485,60.1 235.9,60.1 235.9,35 188.8,35 188.8,127.1 235.9,127.1 235.9,203 133,203 65,203 65,242.1 35,242.1" fill="#FFFFFF" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+    <text x="14" y="18" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#334155">ACADEMIC BLOCK III · SECOND FLOOR (NORTH UP)</text>
+    <text x="14" y="462" font-family="Inter, sans-serif" font-size="8.5" fill="#64748B">Scale 10px = 1m · SJEC Architect Drawings (verify room names on site)</text>
+  </g>
+  <g id="layer-corridors">
+    <rect id="corr-ab3-2-0" x="51" y="310.1" width="540" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab3-2-1" x="340.9" y="80.1" width="22" height="241" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab3-2-2" x="212" y="69.1" width="179" height="22" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab3-2-3" x="79" y="251.1" width="22" height="70" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+    <rect id="corr-ab3-2-4" x="580" y="321.1" width="22" height="24" rx="3" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.6" />
+  </g>
+  <g id="layer-rooms">
+    <rect id="rm-ab3-2-2-lib" data-room-id="rm-ab3-2-2-lib" data-room-type="classroom" x="133" y="203" width="437.7" height="102.9" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" cursor="pointer" />
+    <rect id="rm-ab3-2-2-ccc" data-room-id="rm-ab3-2-2-ccc" data-room-type="lab" x="56.4" y="336.4" width="517" height="100.7" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.8" cursor="pointer" />
+  </g>
+  <g id="layer-vertical-access">
+    <rect id="conn-ab3-2-sta" data-connector-type="stairs" x="65" y="203" width="68" height="39.1" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+    <rect id="conn-ab3-2-stb" data-connector-type="stairs" x="188.8" y="35" width="47.1" height="65.1" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6" />
+    <rect id="conn-ab3-2-l1" data-connector-type="elevator" x="111" y="276.1" width="22" height="27" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+    <rect id="conn-ab3-2-l2" data-connector-type="elevator" x="111" y="249.1" width="22" height="27" rx="4" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.6" />
+  </g>
+  <g id="layer-facilities">
+    <rect id="rm-ab3-2-2-gt" data-room-id="rm-ab3-2-2-gt" data-facility-type="restroom" data-room-type="restroom" x="390" y="62.5" width="91" height="37.6" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" cursor="pointer" />
+    <rect id="rm-ab3-2-2-bt" data-room-id="rm-ab3-2-2-bt" data-facility-type="restroom" data-room-type="restroom" x="573.4" y="345.1" width="36.6" height="67" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5" cursor="pointer" />
+    <rect id="rm-ab3-2-2-lobby" data-room-id="rm-ab3-2-2-lobby" data-facility-type="entrance" data-room-type="utility" x="35" y="242.1" width="76" height="94.3" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.8" cursor="pointer" />
+  </g>
+  <g id="layer-labels" font-family="Inter, sans-serif" pointer-events="none" text-anchor="middle">
+    <text x="351.9" y="258.3" font-size="11.5" font-weight="700" fill="#1E3A8A">Library</text>
+    <text x="314.9" y="390.7" font-size="11.5" font-weight="700" fill="#4C1D95">Central Computer Center</text>
+    <text x="435.5" y="83.8" font-size="7.5" font-weight="700" fill="#14532D">Girls' Toilet</text>
+    <text x="591.7" y="376.4" font-size="7.5" font-weight="700" fill="#14532D">Boys'</text>
+    <text x="591.7" y="385.9" font-size="7.5" font-weight="500" fill="#14532D">Toilet</text>
+    <text x="73" y="292.5" font-size="9.5" font-weight="700" fill="#854D0E">Lift Lobby</text>
+    <text x="99" y="225.6" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
+    <text x="212.4" y="70.5" font-size="7.5" font-weight="700" fill="#1E40AF">STAIRS</text>
+    <text x="122" y="292.6" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+    <text x="122" y="265.6" font-size="7.5" font-weight="700" fill="#6B21A8">LIFT</text>
+  </g>
+</svg>
