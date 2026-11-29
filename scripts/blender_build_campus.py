@@ -369,16 +369,32 @@ def build_josarena_amphitheatre(amphi, mat_stone, mat_turf, mat_stage, mat_wall)
     cx, cy = amphi["centerM"]
     R = amphi.get("radius", 25.0)
     ang0 = math.radians(amphi.get("stageDirDeg", 225.0))
-
-    outer = [(cx + (R + 2.8) * math.cos(t), cy + (R + 2.8) * math.sin(t)) for t in [i * math.tau / 40 for i in range(40)]]
-    create_prism("Josarena_Promenade", outer, -0.02, 0.14, mat_stone)
-
-    tiers = 8
-    span = math.radians(210)
+    tiers = 7
+    span = math.radians(230)
+    inner_radius = 9.8
     a_start = ang0 + math.pi - span * 0.5
-    dr = (R - 9.0) / tiers
+    a_end = a_start + span
+
+    def annular_sector(inner, outer, start, end, steps=32):
+        pts = [(cx + outer * math.cos(start + i / steps * (end - start)), cy + outer * math.sin(start + i / steps * (end - start))) for i in range(steps + 1)]
+        pts.extend((cx + inner * math.cos(start + i / steps * (end - start)), cy + inner * math.sin(start + i / steps * (end - start))) for i in range(steps, -1, -1))
+        return pts
+
+    # The promenade follows the open bowl instead of making an unrelated full circle.
+    create_prism("Josarena_UpperPromenade", annular_sector(R + 0.15, R + 3.05, a_start, a_end), 0.02, 0.18, mat_stone)
+    entry_angle = ang0
+    entry_inner, entry_outer, half_width = R + 2.9, R + 10.5, 5.3
+    entry = [
+        (cx + entry_inner * math.cos(entry_angle - half_width / entry_inner), cy + entry_inner * math.sin(entry_angle - half_width / entry_inner)),
+        (cx + entry_outer * math.cos(entry_angle - half_width / entry_outer), cy + entry_outer * math.sin(entry_angle - half_width / entry_outer)),
+        (cx + entry_outer * math.cos(entry_angle + half_width / entry_outer), cy + entry_outer * math.sin(entry_angle + half_width / entry_outer)),
+        (cx + entry_inner * math.cos(entry_angle + half_width / entry_inner), cy + entry_inner * math.sin(entry_angle + half_width / entry_inner)),
+    ]
+    create_prism("Josarena_PavedEntry", entry, 0.02, 0.15, mat_stone)
+
+    dr = (R - inner_radius) / tiers
     for k in range(tiers):
-        r_in = 8.5 + k * dr
+        r_in = inner_radius + k * dr
         r_out = r_in + dr
         z_top = 0.28 + k * 0.56
         pts = []
@@ -389,17 +405,14 @@ def build_josarena_amphitheatre(amphi, mat_stone, mat_turf, mat_stage, mat_wall)
         for s in range(steps, -1, -1):
             a = a_start + (s / steps) * span
             pts.append((cx + r_in * math.cos(a), cy + r_in * math.sin(a)))
-        create_prism(f"Josarena_Tier_{k}", pts, 0.0, z_top, mat_turf)
+        # Raised turf seating rows alternate with pale stone nosings and broad walkways.
+        create_prism(f"Josarena_StoneTier_{k}", pts, 0.0, z_top, mat_stone)
+        grass = annular_sector(r_in + 0.22, r_out - 0.34, a_start, a_end, steps)
+        create_prism(f"Josarena_GrassSeat_{k}", grass, z_top, z_top + 0.08, mat_turf)
 
-        # Crisp stone step lip at front of each green terrace
-        rim = []
-        for s in range(steps + 1):
-            a = a_start + (s / steps) * span
-            rim.append((cx + (r_in + 0.65) * math.cos(a), cy + (r_in + 0.65) * math.sin(a)))
-        for s in range(steps, -1, -1):
-            a = a_start + (s / steps) * span
-            rim.append((cx + r_in * math.cos(a), cy + r_in * math.sin(a)))
-        create_prism(f"Josarena_Rim_{k}", rim, z_top - 0.12, z_top + 0.06, mat_stone)
+        # Pale rear tread remains visible between the grass and the next riser.
+        rim = annular_sector(r_out - 0.31, r_out - 0.04, a_start, a_end, steps)
+        create_prism(f"Josarena_StoneTread_{k}", rim, z_top + 0.08, z_top + 0.18, mat_stone)
 
     # Three stone radial walk aisles cutting through the tiers
     for t_aisle in (-0.55, 0.0, 0.55):
@@ -427,18 +440,17 @@ def build_josarena_amphitheatre(amphi, mat_stone, mat_turf, mat_stage, mat_wall)
         back_wall.append((cx + (R - 0.8) * math.cos(a), cy + (R - 0.8) * math.sin(a)))
     create_prism("Josarena_BackWall", back_wall, 0.0, 0.28 + tiers * 0.56 + 0.9, mat_wall)
 
-    # Sunken semi-circular stone stage + curved stage wall
-    sx = cx + math.cos(ang0) * 6.0
-    sy = cy + math.sin(ang0) * 6.0
-    stage_pts = [(sx + 7.5 * math.cos(i * math.tau / 24), sy + 7.5 * math.sin(i * math.tau / 24)) for i in range(24)]
-    create_prism("Josarena_Stage", stage_pts, 0.0, 0.92, mat_stone)
-    bx = cx + math.cos(ang0) * 9.5
-    by = cy + math.sin(ang0) * 9.5
-    stage_back = [(bx + 5.0 * math.cos(ang0 + math.pi/2), by + 5.0 * math.sin(ang0 + math.pi/2)),
-                  (bx - 5.0 * math.cos(ang0 + math.pi/2), by - 5.0 * math.sin(ang0 + math.pi/2)),
-                  (bx - 5.0 * math.cos(ang0 + math.pi/2) + math.cos(ang0)*0.7, by - 5.0 * math.sin(ang0 + math.pi/2) + math.sin(ang0)*0.7),
-                  (bx + 5.0 * math.cos(ang0 + math.pi/2) + math.cos(ang0)*0.7, by + 5.0 * math.sin(ang0 + math.pi/2) + math.sin(ang0)*0.7)]
-    create_prism("Josarena_StageWall", stage_back, 0.0, 2.8, mat_stage)
+    # A low semicircular stage and curved backdrop sit in the open end of the bowl.
+    sx = cx + math.cos(ang0) * 5.0
+    sy = cy + math.sin(ang0) * 5.0
+    stage_start, stage_end, stage_r = ang0 + math.pi / 2, ang0 + math.pi * 1.5, 4.7
+    stage_pts = [(sx + stage_r * math.cos(stage_start + i / 32 * (stage_end - stage_start)), sy + stage_r * math.sin(stage_start + i / 32 * (stage_end - stage_start))) for i in range(33)]
+    stage_pts.append((sx + stage_r * math.cos(stage_start), sy + stage_r * math.sin(stage_start)))
+    create_prism("Josarena_SemicircularStage", stage_pts, 0.08, 0.36, mat_stone)
+    back_wall = annular_sector(4.55, 5.05, ang0 - math.pi / 2, ang0 + math.pi / 2, 24)
+    # Shift the curved backdrop from the amphitheatre origin to the stage center.
+    back_wall = [(x - cx + sx, y - cy + sy) for x, y in back_wall]
+    create_prism("Josarena_CurvedStageBackdrop", back_wall, 0.0, 2.6, mat_stage)
 
 
 def build_lush_foliage(positions, shrubs, mat_trunk, leaf_mats, mat_palm, shrub_mats):
@@ -850,7 +862,50 @@ def main():
             create_prism(f"{name_slug}_CrossV", [(cx - 0.25, cy - 0.25), (cx + 0.25, cy - 0.25), (cx + 0.25, cy + 0.25), (cx - 0.25, cy + 0.25)], wall_top + 9.2, wall_top + 13.5, mat_chapel_spire)
             create_prism(f"{name_slug}_CrossH", [(cx - 1.35, cy - 0.22), (cx + 1.35, cy - 0.22), (cx + 1.35, cy + 0.22), (cx - 1.35, cy + 0.22)], wall_top + 11.4, wall_top + 11.9, mat_chapel_spire)
         elif is_admin:
-            # A glazed two-storey dome crowns the Admin block's new roofline.
+            # A deep shaded portico and broad entry stairs face the statue circle.
+            front = None
+            for edge in range(len(poly)):
+                p0, p1 = poly[edge], poly[(edge + 1) % len(poly)]
+                score = (p0[1] + p1[1]) * 0.5
+                if front is None or score < front[0]:
+                    front = (score, p0, p1)
+            if front:
+                _, p0, p1 = front
+                ex, ey = (p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5
+                dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+                edge_len = math.hypot(dx, dy) or 1.0
+                tx, ty = dx / edge_len, dy / edge_len
+                nx, ny = ex - cx, ey - cy
+                n_len = math.hypot(nx, ny) or 1.0
+                nx, ny = nx / n_len, ny / n_len
+                portico_width = min(17.0, edge_len + 1.8)
+
+                def admin_entry_rect(length, depth, along=0.0, outward=0.0):
+                    pcx, pcy = ex + tx * along + nx * outward, ey + ty * along + ny * outward
+                    return [
+                        (pcx - tx * length * 0.5 - nx * depth * 0.5, pcy - ty * length * 0.5 - ny * depth * 0.5),
+                        (pcx + tx * length * 0.5 - nx * depth * 0.5, pcy + ty * length * 0.5 - ny * depth * 0.5),
+                        (pcx + tx * length * 0.5 + nx * depth * 0.5, pcy + ty * length * 0.5 + ny * depth * 0.5),
+                        (pcx - tx * length * 0.5 + nx * depth * 0.5, pcy - ty * length * 0.5 + ny * depth * 0.5),
+                    ]
+
+                for step in range(4):
+                    create_prism(
+                        f"{name_slug}_EntryStep_{step}",
+                        admin_entry_rect(portico_width + 1.0, 0.9, outward=0.85 + step * 0.9),
+                        0.36 - step * 0.11,
+                        0.52 - step * 0.11,
+                        mat_stone,
+                    )
+                for pi, along in enumerate((-portico_width * 0.41, -portico_width * 0.14, portico_width * 0.14, portico_width * 0.41)):
+                    create_prism(f"{name_slug}_PorticoBase_{pi}", admin_entry_rect(1.05, 1.05, along, 1.55), 0.8, 1.15, mat_laterite)
+                    create_prism(f"{name_slug}_PorticoColumn_{pi}", admin_entry_rect(0.68, 0.68, along, 1.55), 1.15, 4.85, mat_pylon)
+                    create_prism(f"{name_slug}_PorticoCapital_{pi}", admin_entry_rect(1.0, 1.0, along, 1.55), 4.65, 5.05, mat_laterite)
+                create_prism(f"{name_slug}_EntryCanopy", admin_entry_rect(portico_width + 2.0, 6.6, outward=2.9), 4.85, 5.38, mat_roof_terracotta)
+                create_prism(f"{name_slug}_EntryFascia", admin_entry_rect(portico_width + 2.0, 0.42, outward=5.55), 4.2, 4.9, mat_laterite)
+                create_prism(f"{name_slug}_EntryGlazing", admin_entry_rect(portico_width * 0.5, 0.18, outward=0.12), 0.8, 3.9, mat_glass)
+
+            # A glazed dome crowns the administrative headquarters.
             bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1.0, location=(cx, cy, wall_top + 1.7))
             dome = bpy.context.object
             dome.name = f"{name_slug}_GlassDome"
@@ -860,6 +915,9 @@ def main():
             bpy.ops.mesh.primitive_torus_add(major_radius=7.1, minor_radius=0.2, major_segments=32, minor_segments=8, location=(cx, cy, wall_top + 0.18))
             bpy.context.object.name = f"{name_slug}_DomeRim"
             bpy.context.object.data.materials.append(mat_mullion)
+            bpy.ops.mesh.primitive_torus_add(major_radius=3.92, minor_radius=0.17, major_segments=64, minor_segments=10, location=(-45.57, -6.68, 0.2))
+            bpy.context.object.name = "Admin_StJosephCircle_Curb"
+            bpy.context.object.data.materials.append(mat_laterite)
         elif levels >= 5:
             pent_poly = [(cx - 3.6, cy - 2.6), (cx + 3.6, cy - 2.6), (cx + 3.6, cy + 2.6), (cx - 3.6, cy + 2.6)]
             create_prism(f"{name_slug}_Penthouse", pent_poly, wall_top + 0.8, wall_top + 3.6, mat_slab)

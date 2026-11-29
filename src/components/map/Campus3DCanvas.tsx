@@ -362,8 +362,8 @@ export function Campus3DCanvas({
         const amphiCenter = toCampusMeters(74.899424, 12.911408);
         const stageAngle = (52.4 * Math.PI) / 180;
         const stageTarget = {
-          x: amphiCenter[0] + Math.cos(stageAngle) * 11,
-          z: amphiCenter[1] - Math.sin(stageAngle) * 11,
+          x: amphiCenter[0] + Math.cos(stageAngle) * 5,
+          z: amphiCenter[1] - Math.sin(stageAngle) * 5,
         };
         addFloodlight(stageTarget.x, stageTarget.z - 7, stageTarget.x, stageTarget.z, 8, '#FFC477', 58, 56, Math.PI / 4.2);
       }
@@ -492,46 +492,133 @@ export function Campus3DCanvas({
           const arenaGroup = new THREE.Group();
           arenaGroup.name = 'Josarena_Relocated_Amphitheatre';
           const stageAngle = (52.4 * Math.PI) / 180;
-          const worldAngle = -stageAngle;
-          const arcStart = worldAngle + (55 * Math.PI) / 180;
-          const arcEnd = worldAngle + (305 * Math.PI) / 180;
-          const tierMaterial = new THREE.MeshStandardMaterial({
-            color: nightMode ? '#E4E0D5' : '#F8F7F2',
-            roughness: 0.78,
-            emissive: nightMode ? '#6E5D45' : '#000000',
-            emissiveIntensity: nightMode ? 0.2 : 0,
+          const arcSpan = (230 * Math.PI) / 180;
+          const arcStart = stageAngle + Math.PI - arcSpan / 2;
+          const arcEnd = stageAngle + Math.PI + arcSpan / 2;
+          const stoneMaterial = new THREE.MeshStandardMaterial({
+            color: nightMode ? '#B7B0A2' : '#D9D5CA',
+            roughness: 0.84,
+            emissive: nightMode ? '#383126' : '#000000',
+            emissiveIntensity: nightMode ? 0.13 : 0,
             side: THREE.DoubleSide,
           });
-          for (let tier = 0; tier < 7; tier++) {
-            const inner = 3.1 + tier * 2.45;
-            const outer = inner + 2.05;
-            const seatShape = new THREE.Shape();
-            seatShape.absarc(0, 0, outer, arcStart, arcEnd, false);
-            seatShape.lineTo(inner * Math.cos(arcEnd), inner * Math.sin(arcEnd));
-            seatShape.absarc(0, 0, inner, arcEnd, arcStart, true);
-            seatShape.closePath();
-            const tierGeometry = new THREE.ExtrudeGeometry(seatShape, { depth: 0.62, bevelEnabled: false, curveSegments: 36 });
-            tierGeometry.rotateX(-Math.PI / 2);
-            const tierMesh = new THREE.Mesh(tierGeometry, tierMaterial);
-            tierMesh.position.set(arenaCenter[0], 0.2 + tier * 0.46, arenaCenter[1]);
-            tierMesh.castShadow = true;
-            tierMesh.receiveShadow = true;
-            arenaGroup.add(tierMesh);
+          const grassMaterial = new THREE.MeshStandardMaterial({
+            color: nightMode ? '#245A35' : '#348448',
+            roughness: 0.95,
+            side: THREE.DoubleSide,
+          });
+          const makeAnnularSector = (inner: number, outer: number, start: number, end: number) => {
+            const shape = new THREE.Shape();
+            shape.absarc(0, 0, outer, start, end, false);
+            shape.lineTo(inner * Math.cos(end), inner * Math.sin(end));
+            shape.absarc(0, 0, inner, end, start, true);
+            shape.closePath();
+            return shape;
+          };
+          const addHorizontalSector = (name: string, shape: THREE_NS.Shape, height: number, y: number, material: THREE_NS.Material) => {
+            const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 32 });
+            geometry.rotateX(-Math.PI / 2);
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.name = name;
+            mesh.position.set(arenaCenter[0], y, arenaCenter[1]);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            arenaGroup.add(mesh);
+            return mesh;
+          };
+
+          // The audience bowl is open toward its paved entry, with low grass terraces,
+          // pale stone risers, and three broad aisles that lead toward the stage.
+          const tiers = 7;
+          const innerRadius = 9.8;
+          const outerRadius = 20.4;
+          const tierWidth = (outerRadius - innerRadius) / tiers;
+          const tierRise = 0.38;
+          for (let tier = 0; tier < tiers; tier++) {
+            const inner = innerRadius + tier * tierWidth;
+            const outer = inner + tierWidth;
+            const baseY = 0.12 + tier * tierRise;
+            addHorizontalSector(`Josarena_StoneTier_${tier}`, makeAnnularSector(inner, outer, arcStart, arcEnd), 0.3, baseY, stoneMaterial);
+            addHorizontalSector(
+              `Josarena_GrassSeat_${tier}`,
+              makeAnnularSector(inner + 0.22, outer - 0.34, arcStart, arcEnd),
+              0.055,
+              baseY + 0.31,
+              grassMaterial
+            );
+            addHorizontalSector(
+              `Josarena_StoneTread_${tier}`,
+              makeAnnularSector(outer - 0.31, outer - 0.04, arcStart, arcEnd),
+              0.055,
+              baseY + 0.31,
+              stoneMaterial
+            );
+
+            for (const offset of [-0.48, 0, 0.48]) {
+              const aisleAngle = stageAngle + Math.PI + offset * arcSpan / 2;
+              const halfAtInner = 0.82 / inner;
+              const halfAtOuter = 0.82 / outer;
+              const aisleShape = new THREE.Shape();
+              aisleShape.moveTo(inner * Math.cos(aisleAngle - halfAtInner), inner * Math.sin(aisleAngle - halfAtInner));
+              aisleShape.lineTo(outer * Math.cos(aisleAngle - halfAtOuter), outer * Math.sin(aisleAngle - halfAtOuter));
+              aisleShape.lineTo(outer * Math.cos(aisleAngle + halfAtOuter), outer * Math.sin(aisleAngle + halfAtOuter));
+              aisleShape.lineTo(inner * Math.cos(aisleAngle + halfAtInner), inner * Math.sin(aisleAngle + halfAtInner));
+              aisleShape.closePath();
+              addHorizontalSector(`Josarena_StoneAisle_${tier}_${offset}`, aisleShape, 0.075, baseY + 0.32, stoneMaterial);
+            }
           }
-          const arenaFloor = new THREE.Mesh(
-            new THREE.CylinderGeometry(9.2, 9.2, 0.28, 56),
-            new THREE.MeshStandardMaterial({ color: nightMode ? '#DAD7CE' : '#F1F0EA', roughness: 0.86 })
+
+          // A matching curved retaining wall and an upper stone promenade finish the bowl.
+          addHorizontalSector(
+            'Josarena_CurvedRetainingWall',
+            makeAnnularSector(outerRadius - 0.55, outerRadius, arcStart, arcEnd),
+            1.35,
+            0.12,
+            stoneMaterial
           );
-          arenaFloor.position.set(arenaCenter[0], 0.18, arenaCenter[1]);
-          arenaGroup.add(arenaFloor);
-          const stage = new THREE.Mesh(
-            new THREE.BoxGeometry(10.5, 0.7, 5.3),
-            new THREE.MeshStandardMaterial({ color: nightMode ? '#9A653D' : '#946C4D', roughness: 0.62, emissive: nightMode ? '#59351B' : '#000000', emissiveIntensity: nightMode ? 0.5 : 0 })
+          addHorizontalSector(
+            'Josarena_UpperPromenade',
+            makeAnnularSector(outerRadius + 0.08, outerRadius + 3.05, arcStart, arcEnd),
+            0.16,
+            0.1,
+            stoneMaterial
           );
-          stage.position.set(arenaCenter[0] + Math.cos(stageAngle) * 8.4, 0.55, arenaCenter[1] - Math.sin(stageAngle) * 8.4);
-          stage.rotation.y = stageAngle + Math.PI / 2;
+          const entryHalf = 5.3;
+          const entryInner = outerRadius + 2.9;
+          const entryOuter = outerRadius + 10.5;
+          const entryShape = new THREE.Shape();
+          entryShape.moveTo(entryInner * Math.cos(stageAngle - entryHalf / entryInner), entryInner * Math.sin(stageAngle - entryHalf / entryInner));
+          entryShape.lineTo(entryOuter * Math.cos(stageAngle - entryHalf / entryOuter), entryOuter * Math.sin(stageAngle - entryHalf / entryOuter));
+          entryShape.lineTo(entryOuter * Math.cos(stageAngle + entryHalf / entryOuter), entryOuter * Math.sin(stageAngle + entryHalf / entryOuter));
+          entryShape.lineTo(entryInner * Math.cos(stageAngle + entryHalf / entryInner), entryInner * Math.sin(stageAngle + entryHalf / entryInner));
+          entryShape.closePath();
+          addHorizontalSector('Josarena_PavedEntry', entryShape, 0.12, 0.11, stoneMaterial);
+
+          // The stage is a broad paved semicircle with a curved stone backdrop, not a box.
+          const stageX = Math.cos(stageAngle) * 5.0;
+          const stageNorthing = Math.sin(stageAngle) * 5.0;
+          const stageShape = new THREE.Shape();
+          const stageStart = stageAngle + Math.PI / 2;
+          const stageEnd = stageAngle + Math.PI * 1.5;
+          stageShape.absarc(0, 0, 4.7, stageStart, stageEnd, false);
+          stageShape.lineTo(4.7 * Math.cos(stageStart), 4.7 * Math.sin(stageStart));
+          stageShape.closePath();
+          const stageGeometry = new THREE.ExtrudeGeometry(stageShape, { depth: 0.24, bevelEnabled: false, curveSegments: 40 });
+          stageGeometry.rotateX(-Math.PI / 2);
+          const stage = new THREE.Mesh(stageGeometry, stoneMaterial);
+          stage.name = 'Josarena_SemicircularStage';
+          stage.position.set(arenaCenter[0] + stageX, 0.16, arenaCenter[1] - stageNorthing);
           stage.castShadow = true;
+          stage.receiveShadow = true;
           arenaGroup.add(stage);
+          const stageBack = new THREE.Mesh(
+            new THREE.TorusGeometry(4.85, 0.28, 8, 40, Math.PI),
+            new THREE.MeshStandardMaterial({ color: '#B7A88E', roughness: 0.86, side: THREE.DoubleSide })
+          );
+          stageBack.rotation.x = Math.PI / 2;
+          stageBack.rotation.y = Math.PI / 2 - stageAngle;
+          stageBack.position.set(arenaCenter[0] + stageX, 1.02, arenaCenter[1] - stageNorthing);
+          arenaGroup.add(stageBack);
           campusGroup.add(arenaGroup);
           setGlbReady(true);
         },
@@ -1015,6 +1102,124 @@ export function Campus3DCanvas({
                 serviceRoom.castShadow = true;
                 markerGroup.add(serviceRoom);
               }
+
+              if (isAdmin) {
+                const worldRing = ring.map((point) => {
+                  const [x, z] = toCampusMeters(point.lng, point.lat);
+                  return [x, z] as const;
+                });
+                let frontEdge = { start: worldRing[0], end: worldRing[1], score: Number.NEGATIVE_INFINITY };
+                for (let edge = 0; edge < worldRing.length; edge++) {
+                  const start = worldRing[edge];
+                  const end = worldRing[(edge + 1) % worldRing.length];
+                  const score = (start[1] + end[1]) / 2;
+                  if (score > frontEdge.score) frontEdge = { start, end, score };
+                }
+                const dx = frontEdge.end[0] - frontEdge.start[0];
+                const dz = frontEdge.end[1] - frontEdge.start[1];
+                const edgeLength = Math.hypot(dx, dz);
+                const tangentX = dx / edgeLength;
+                const tangentZ = dz / edgeLength;
+                const edgeX = (frontEdge.start[0] + frontEdge.end[0]) / 2;
+                const edgeZ = (frontEdge.start[1] + frontEdge.end[1]) / 2;
+                const outwardLength = Math.hypot(edgeX - cx, edgeZ - cz) || 1;
+                const outwardX = (edgeX - cx) / outwardLength;
+                const outwardZ = (edgeZ - cz) / outwardLength;
+                const edgeYaw = Math.atan2(-tangentZ, tangentX);
+                const faceYaw = Math.atan2(outwardX, outwardZ);
+                const porticoWidth = Math.min(17, edgeLength + 1.8);
+                const porticoDepth = 5.8;
+                const porticoX = edgeX + outwardX * (porticoDepth / 2);
+                const porticoZ = edgeZ + outwardZ * (porticoDepth / 2);
+                const stone = new THREE.MeshStandardMaterial({ color: '#D8CFBC', roughness: 0.84 });
+                const canopy = new THREE.MeshStandardMaterial({ color: '#5C594E', roughness: 0.78 });
+                const column = new THREE.MeshStandardMaterial({ color: '#E1D3B5', roughness: 0.78 });
+                const glass = new THREE.MeshStandardMaterial({ color: '#20363B', roughness: 0.32, metalness: 0.18 });
+                const addEntryBox = (name: string, geometry: THREE_NS.BufferGeometry, material: THREE_NS.Material, x: number, y: number, z: number, rotation = edgeYaw) => {
+                  const mesh = new THREE.Mesh(geometry, material);
+                  mesh.name = name;
+                  mesh.position.set(x, y, z);
+                  mesh.rotation.y = rotation;
+                  mesh.castShadow = true;
+                  mesh.receiveShadow = true;
+                  markerGroup.add(mesh);
+                  return mesh;
+                };
+
+                // Broad shallow steps, stone columns, and a deep canopy frame the south-facing entry.
+                for (let step = 0; step < 4; step++) {
+                  const distance = 0.85 + step * 0.9;
+                  const y = 0.48 - step * 0.12;
+                  addEntryBox(
+                    `Admin_EntryStep_${step}`,
+                    new THREE.BoxGeometry(porticoWidth + 1.0, 0.16, 0.9),
+                    stone,
+                    edgeX + outwardX * distance,
+                    y,
+                    edgeZ + outwardZ * distance
+                  );
+                }
+                for (const fraction of [-0.41, -0.14, 0.14, 0.41]) {
+                  const x = edgeX + tangentX * (porticoWidth * fraction) + outwardX * 1.55;
+                  const z = edgeZ + tangentZ * (porticoWidth * fraction) + outwardZ * 1.55;
+                  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.61, 4.35, 10), column);
+                  shaft.position.set(x, 2.2, z);
+                  shaft.castShadow = true;
+                  markerGroup.add(shaft);
+                  addEntryBox(`Admin_PorticoBase_${fraction}`, new THREE.BoxGeometry(1.12, 0.3, 1.12), stone, x, 0.9, z);
+                  addEntryBox(`Admin_PorticoCapital_${fraction}`, new THREE.BoxGeometry(1.05, 0.28, 1.05), stone, x, 4.35, z);
+                }
+                addEntryBox(
+                  'Admin_EntryCanopy',
+                  new THREE.BoxGeometry(porticoWidth + 2.0, 0.52, porticoDepth + 0.8),
+                  canopy,
+                  porticoX,
+                  4.85,
+                  porticoZ
+                );
+                addEntryBox(
+                  'Admin_EntryCanopyFascia',
+                  new THREE.BoxGeometry(porticoWidth + 2.0, 0.7, 0.38),
+                  stone,
+                  edgeX + outwardX * (porticoDepth - 0.18),
+                  4.55,
+                  edgeZ + outwardZ * (porticoDepth - 0.18)
+                );
+                addEntryBox(
+                  'Admin_EntryGlazing',
+                  new THREE.BoxGeometry(porticoWidth * 0.5, 3.0, 0.18),
+                  glass,
+                  edgeX + outwardX * 0.13,
+                  2.25,
+                  edgeZ + outwardZ * 0.13
+                );
+
+                const signCanvas = document.createElement('canvas');
+                signCanvas.width = 1024;
+                signCanvas.height = 128;
+                const signContext = signCanvas.getContext('2d');
+                if (signContext) {
+                  signContext.fillStyle = '#F0E8D8';
+                  signContext.fillRect(0, 0, signCanvas.width, signCanvas.height);
+                  signContext.fillStyle = '#34413C';
+                  signContext.textAlign = 'center';
+                  signContext.textBaseline = 'middle';
+                  signContext.font = '700 48px Arial, sans-serif';
+                  signContext.fillText('ST JOSEPH ENGINEERING COLLEGE', signCanvas.width / 2, 46);
+                  signContext.font = '600 27px Arial, sans-serif';
+                  signContext.fillText('ADMINISTRATIVE BLOCK', signCanvas.width / 2, 95);
+                }
+                const signTexture = new THREE.CanvasTexture(signCanvas);
+                signTexture.colorSpace = THREE.SRGBColorSpace;
+                const sign = new THREE.Mesh(
+                  new THREE.PlaneGeometry(porticoWidth * 0.72, 0.92),
+                  new THREE.MeshBasicMaterial({ map: signTexture, side: THREE.DoubleSide })
+                );
+                sign.name = 'Admin_CollegeEntrySign';
+                sign.position.set(edgeX + outwardX * (porticoDepth + 0.12), 5.58, edgeZ + outwardZ * (porticoDepth + 0.12));
+                sign.rotation.y = faceYaw;
+                markerGroup.add(sign);
+              }
             }
           }
         }
@@ -1082,6 +1287,16 @@ export function Campus3DCanvas({
 
       const admin = buildings.find((b) => b.id === 'bld-admin');
       if (admin) {
+        const circleCurb = new THREE.Mesh(
+          new THREE.TorusGeometry(3.92, 0.17, 10, 72),
+          new THREE.MeshStandardMaterial({ color: '#C9BBA0', roughness: 0.82 })
+        );
+        circleCurb.name = 'Admin_StJosephCircle_Curb';
+        circleCurb.rotation.x = Math.PI / 2;
+        circleCurb.position.set(-45.57, 0.2, 6.68);
+        circleCurb.receiveShadow = true;
+        markerGroup.add(circleCurb);
+
         const [ax, az] = toCampusMeters(admin.center.lng, admin.center.lat);
         const roofHeight = 0.72 + (admin.storeyCount ?? 2) * 3.8 + 0.38;
         const domeRadius = 7.4;
