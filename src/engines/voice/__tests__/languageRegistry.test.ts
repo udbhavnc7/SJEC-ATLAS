@@ -9,8 +9,8 @@ import {
 } from '../languageRegistry';
 
 describe('Phase 5 (voice) — language registry', () => {
-  it('covers all five requested languages', () => {
-    expect(VOICE_LANGUAGE_ORDER).toEqual(['en', 'hi', 'ml', 'kok', 'tcy']);
+  it('covers all six requested languages', () => {
+    expect(VOICE_LANGUAGE_ORDER).toEqual(['en', 'hi', 'kn', 'ml', 'kok', 'tcy']);
     for (const code of VOICE_LANGUAGE_ORDER) {
       expect(VOICE_LANGUAGES[code]).toBeDefined();
       expect(VOICE_LANGUAGES[code].bcp47).toBeTruthy();
@@ -25,8 +25,8 @@ describe('Phase 5 (voice) — language registry', () => {
     expect(isSynthesisLanguageSupported('tcy')).toBe(false);
   });
 
-  it('reports English, Hindi, and Malayalam as supported', () => {
-    for (const code of ['en', 'hi', 'ml'] as const) {
+  it('reports English, Hindi, Kannada, and Malayalam as browser candidates', () => {
+    for (const code of ['en', 'hi', 'kn', 'ml'] as const) {
       expect(isRecognitionLanguageSupported(code)).toBe(true);
       expect(isSynthesisLanguageSupported(code)).toBe(true);
     }
