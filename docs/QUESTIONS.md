@@ -26,4 +26,4 @@
 
 ## Next dependency
 
-WO-01 is complete after WO-00. WO-02 (design system foundation) is implemented locally and awaiting its Pages quality job; WO-03 (app shell and state machine) follows after WO-02 passes. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.
+WO-01 is complete after WO-00. WO-02 (design system foundation) is complete and deployed; WO-03 (app shell and state machine) is next. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.

@@ -1,6 +1,6 @@
 # WO-02 Implementation Plan — Design System Foundation
 
-**Status:** Implemented; Pages quality job pending
+**Status:** Complete; GitHub Pages quality and deployment jobs passed
 **Guardrail:** Keep the UI V2 work parallel and gated by `ui_v2`; do not migrate legacy screens or change campus/map geometry.
 
 ## Scope
@@ -34,4 +34,4 @@ Expected additions are under `src/ui-v2/`, plus `public/licenses/Noto-Sans-OFL.t
 - Playwright passed 16 built-app checks at 390×844 and 1440×900, including 6-language horizontal/vertical clipping checks, one active font preload, and axe WCAG scans in both themes. Light/dark component-lab screenshots are generated locally under `test-results/` and configured for CI artifact upload.
 - The 4 self-hosted WOFF2 subsets total 337,276 bytes. The component lab is lazy-loaded (5.08 KB gzip); the existing screens and map are unchanged.
 
-The `ui_v2` flag remains off by default. GitHub Pages CI and the `wo-02-done` tag are the remaining completion gates.
+The `ui_v2` flag remains off by default. GitHub Actions run [46399537540](https://github.com/udbhavnc7/SJEC-ATLAS/actions/runs/46399537540) passed quality checks and deployed the Pages artifact. The `wo-02-done` tag records this completed milestone.
