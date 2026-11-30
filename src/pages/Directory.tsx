@@ -25,6 +25,7 @@ import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { cn } from '@/lib/utils';
+import { useUiV2Shell } from '@/ui-v2/ShellContext';
 
 interface GroupHeader {
   id: string;
@@ -46,6 +47,7 @@ const groups: GroupHeader[] = [
 
 export default function Directory() {
   const navigate = useNavigate();
+  const inUiV2Shell = useUiV2Shell();
   const { isSaved, toggleSave } = useSavedPlaces();
 
   const [filter, setFilter] = useState('');
@@ -188,17 +190,19 @@ export default function Directory() {
       </div>
 
       {/* Inline filter */}
-      <div className="flex items-center gap-2 rounded-xl border border-subtle bg-surface px-3 min-h-[48px] shadow-sm transition-all focus-within:border-atlas-accent/50 focus-within:shadow-md">
-        <Search className="h-4 w-4 text-ink-muted shrink-0" />
-        <input
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter directory…"
-          aria-label="Filter directory"
-          className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
-        />
-      </div>
+      {!inUiV2Shell && (
+        <div className="flex items-center gap-2 rounded-xl border border-subtle bg-surface px-3 min-h-[48px] shadow-sm transition-all focus-within:border-atlas-accent/50 focus-within:shadow-md">
+          <Search className="h-4 w-4 text-ink-muted shrink-0" />
+          <input
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filter directory…"
+            aria-label="Filter directory"
+            className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+          />
+        </div>
+      )}
 
       {/* Category Groups */}
       <div className="space-y-6">

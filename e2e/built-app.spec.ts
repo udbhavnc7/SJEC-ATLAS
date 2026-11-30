@@ -3,12 +3,13 @@ import AxeBuilder from '@axe-core/playwright';
 
 const basePath = process.env.VITE_BASE_PATH ?? '/SJEC-ATLAS/';
 
-test('built app, feature flag override and deep link work under the configured Pages base path', async ({ page }) => {
+test('Room 3502 deep link and assets work under the configured Pages base path with the legacy shell', async ({ page }) => {
   await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
-  const response = await page.goto('./?flags=ui_v2');
+  const response = await page.goto('place/plc-lab-3502');
   expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { name: /CS01 \/ NoSQL \/ SSCD Lab/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Search' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-atlas-feature-flags', 'ui_v2');
+  await expect(page).toHaveURL(new RegExp(`${basePath.replaceAll('/', '\\/')}place\\/plc-lab-3502$`));
 
   const assetPaths = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll((elements) =>
     elements
@@ -18,9 +19,61 @@ test('built app, feature flag override and deep link work under the configured P
   );
   expect(assetPaths.length).toBeGreaterThan(0);
   expect(assetPaths.every((path) => path.startsWith(basePath))).toBe(true);
+});
 
-  await page.goto('place/plc-lab-3502');
-  await expect(page.getByRole('heading', { name: /CS01 \/ NoSQL \/ SSCD Lab/ })).toBeVisible();
+test('captures the flagged v2 app shell visual baseline', async ({ page }, testInfo) => {
+  testInfo.setTimeout(90_000);
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?flags=ui_v2');
+  await expect(page.getByTestId('atlas-v2-app-shell')).toBeVisible();
+  await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-app-mode', 'explore');
+  await expect(page.locator('html')).toHaveAttribute('data-atlas-feature-flags', 'ui_v2');
+  await expect(page.getByRole('link', { name: 'Explore' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Directory' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Walk' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Saved' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Use voice search' })).toBeDisabled();
+  await expect(page.getByRole('searchbox', { name: 'Search campus places and rooms' })).toBeVisible();
+  await expect(page.getByText('Loading 3D SJEC Campus…')).toBeHidden({ timeout: 20_000 });
+  await page.evaluate(async () => document.fonts.ready);
+  await page.screenshot({
+    path: testInfo.outputPath('app-shell-v2.png'),
+    animations: 'disabled',
+  });
+});
+
+test('v2 shell chrome stays within the visible-control budget for each URL mode', async ({ page }) => {
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  const cases = [
+    { path: './?flags=ui_v2', mode: 'explore', max: 7 },
+    { path: 'search?q=3502&flags=ui_v2', mode: 'searchResults', max: 4 },
+    { path: 'saved?flags=ui_v2', mode: 'saved', max: 8 },
+    { path: 'place/plc-lab-3502?flags=ui_v2', mode: 'placeSelected', max: 0 },
+    { path: './?directions=1&routeTo=node-ab3-rm-3502&flags=ui_v2', mode: 'routePreview', max: 0 },
+    { path: 'walk?flags=ui_v2', mode: 'walkCompanion', max: 0 },
+  ] as const;
+
+  for (const item of cases) {
+    await page.goto(item.path);
+    await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-app-mode', item.mode);
+    const visibleChromeControls = await page
+      .getByTestId('atlas-v2-shell-chrome')
+      .locator('a:visible, button:visible, input:visible')
+      .count();
+    expect(visibleChromeControls, `${item.mode} shell controls`).toBeLessThanOrEqual(item.max);
+
+    if (item.mode === 'walkCompanion') {
+      const handle = page.getByRole('button', { name: 'Change sheet height, currently half' });
+      const bounds = await handle.boundingBox();
+      expect(bounds).not.toBeNull();
+      await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y - 20, { steps: 4 });
+      await page.mouse.up();
+      await expect(page.getByRole('button', { name: 'Change sheet height, currently full' })).toBeVisible();
+    }
+  }
 });
 
 const screenshotViews = [

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
-import { ContactActions, FloorSwitcher, SearchField, VerificationBadge } from '../components';
+import { BottomSheet, ContactActions, FloorSwitcher, SearchField, VerificationBadge, type BottomSheetSnap } from '../components';
 
 describe('UI V2 components', () => {
   it('keeps the search field labelled and the voice placeholder disabled until connected', () => {
@@ -9,6 +9,23 @@ describe('UI V2 components', () => {
 
     expect(screen.getByRole('searchbox', { name: 'Find a room' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Use voice search' })).toBeDisabled();
+  });
+
+  it('submits the typed search value with the persistent search form', () => {
+    let submitted = '';
+    render(
+      <SearchField
+        label="Find a room"
+        placeholder="Room number"
+        value="3502"
+        onChange={() => {}}
+        onSubmit={() => { submitted = '3502'; }}
+      />
+    );
+
+    fireEvent.submit(screen.getByRole('searchbox', { name: 'Find a room' }).closest('form')!);
+    expect(submitted).toBe('3502');
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('type', 'submit');
   });
 
   it('uses a visible label and symbol for every verification state', () => {
@@ -47,4 +64,21 @@ describe('UI V2 components', () => {
     fireEvent.click(screen.getByRole('button', { name: 'First' }));
     expect(screen.getByRole('button', { name: 'First' })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('cycles the three bottom-sheet snaps by touch/click and supports arrow keys', () => {
+    function SheetExample() {
+      const [snap, setSnap] = useState<BottomSheetSnap>('peek');
+      return <BottomSheet title="Place details" snap={snap} onSnapChange={setSnap}>Details</BottomSheet>;
+    }
+
+    render(<SheetExample />);
+    const handle = screen.getByRole('button', { name: 'Change sheet height, currently peek' });
+    fireEvent.click(handle);
+    expect(screen.getByRole('button', { name: 'Change sheet height, currently half' })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Change sheet height, currently half' }));
+    expect(screen.getByRole('button', { name: 'Change sheet height, currently full' })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Change sheet height, currently full' }), { key: 'ArrowDown' });
+    expect(screen.getByRole('button', { name: 'Change sheet height, currently half' })).toBeInTheDocument();
+  });
+
 });

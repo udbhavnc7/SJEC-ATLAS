@@ -18,6 +18,8 @@ const Building = lazy(() => import('@/pages/Building'));
 const DepartmentDetails = lazy(() => import('@/pages/DepartmentDetails'));
 const StaffDetails = lazy(() => import('@/pages/StaffDetails'));
 const ComponentLab = lazy(() => import('@/ui-v2/ComponentLab'));
+const AppShellV2 = lazy(() => import('@/ui-v2/AppShellV2'));
+const WalkEntry = lazy(() => import('@/ui-v2/AppShellV2').then((module) => ({ default: module.WalkEntry })));
 
 function LegacyNavigationRedirect() {
   const [params] = useSearchParams();
@@ -52,7 +54,9 @@ function FeatureFlagDiagnostics() {
 }
 
 export default function App() {
-  const uiV2Enabled = import.meta.env.DEV || getFeatureFlags().ui_v2;
+  const uiV2Enabled = getFeatureFlags().ui_v2;
+  const componentLabEnabled = import.meta.env.DEV || uiV2Enabled;
+  const Shell = uiV2Enabled ? AppShellV2 : AppShell;
 
   return (
     <ThemeProvider>
@@ -62,8 +66,8 @@ export default function App() {
         <AppErrorBoundary>
           <Suspense fallback={<Loading />}>
             <Routes>
-              {uiV2Enabled && <Route path="dev/components" element={<ComponentLab />} />}
-              <Route element={<AppShell />}>
+              {componentLabEnabled && <Route path="dev/components" element={<ComponentLab />} />}
+              <Route element={<Shell />}>
                 <Route index element={<Explore />} />
                 <Route path="search" element={<SearchPage />} />
                 <Route path="directory" element={<Directory />} />
@@ -73,6 +77,7 @@ export default function App() {
                 <Route path="building/:buildingId" element={<Building />} />
                 <Route path="department/:deptId" element={<DepartmentDetails />} />
                 <Route path="staff/:staffId" element={<StaffDetails />} />
+                <Route path="walk" element={uiV2Enabled ? <WalkEntry /> : <Navigate to="/" replace />} />
                 <Route path="navigate" element={<LegacyNavigationRedirect />} />
               </Route>
             </Routes>

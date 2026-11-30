@@ -22,6 +22,7 @@ import {
   VoiceButton,
 } from './components';
 import { getUiLanguage, preloadUiLanguageFont, type UiLanguageCode } from './languages';
+import type { BottomSheetSnap } from './components';
 import './tokens.css';
 
 const floorExamples = ['Ground', 'First', 'Second'] as const;
@@ -38,6 +39,7 @@ export default function ComponentLab() {
   const [theme, setTheme] = useState<'light' | 'dark'>(initialTheme);
   const [languageCode, setLanguageCode] = useState<UiLanguageCode>(initialLanguage.code);
   const [selectedFloor, setSelectedFloor] = useState<string>(floorExamples[0]);
+  const [sheetSnap, setSheetSnap] = useState<BottomSheetSnap>('peek');
   const [searchValue, setSearchValue] = useState('');
   const [notice, setNotice] = useState('');
   const [showToast, setShowToast] = useState(true);
@@ -184,7 +186,7 @@ export default function ComponentLab() {
                 destination="Selected place"
                 summary="Verified route details appear here when a supported route is available."
               />
-              <BottomSheet title="Place preview sheet" snap="peek">
+              <BottomSheet title="Place preview sheet" snap={sheetSnap} onSnapChange={setSheetSnap}>
                 <p className="atlas-v2__copy">The selected place summary appears here.</p>
                 <Button variant="primary">Open place</Button>
               </BottomSheet>

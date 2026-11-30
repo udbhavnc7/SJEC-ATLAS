@@ -151,3 +151,18 @@ WO-02 adds the gated `/dev/components` review page (`?flags=ui_v2`) and an isola
 - Playwright exercised the built `/SJEC-ATLAS/` app at 390×844 and 1440×900, with both light and dark screenshots. All 16 checks passed, including six language specimens with no horizontal or vertical clipping, one selected font preload, and axe WCAG checks in both themes.
 - `npm run typecheck`, lint, 216 unit tests, 32 route and 143 search goldens, data validation, production-data scan, production build and bundle budgets passed. The lab is 5.08 KB gzip and lazy-loaded; four WOFF2 subsets total 337,276 bytes. The app entry remains 70,433 bytes gzip.
 - GitHub Actions run [46399537540](https://github.com/udbhavnc7/SJEC-ATLAS/actions/runs/46399537540) passed its quality and Pages deploy jobs. The deployed app is available at https://udbhavnc7.github.io/SJEC-ATLAS/.
+
+## WO-03 app shell and state machine verification
+
+WO-03 adds a parallel v2 shell behind the existing ui_v2 feature flag. With the flag off, the legacy AppShell remains in place. The shell maps existing URLs to explicit app modes without rewriting route parameters; the only new route is a guarded /walk placeholder. The shared v2 sheet now supports peek, half and full states through pointer, keyboard and click input. Explore and Directory suppress duplicate search launchers only inside the v2 shell. No canonical data, route engine, map geometry or existing 3D scene was changed.
+
+Local verification on 2026-11-30:
+
+- TypeScript passed; ESLint passed with four pre-existing hook dependency warnings limited to Campus3DCanvas.tsx and CampusMap.tsx.
+- 33 unit-test files and 221 tests passed.
+- WO-00 golden behavior passed unchanged (32 route cases, 143 search queries); data integrity and production-data scans passed.
+- The Pages-base-path production build passed. The v2 shell chunk is 6.54 KB raw / 2.46 KB gzip. Overall bundle budgets passed (entry 70,627 bytes gzip; all JS 617,876 bytes gzip; CSS 21,888 bytes gzip).
+- Playwright passed all 20 desktop/mobile cases, including visible-control budgets across six URL modes, the legacy Room 3502 deep link, three-snap input, theme accessibility checks and six language/font previews.
+- Desktop and mobile visual captures are stored under ignored test-results folders. The existing >500 KB raw MapLibre and Three.js chunk warning remains.
+
+Pages CI and deployment are pending the WO-03 push.

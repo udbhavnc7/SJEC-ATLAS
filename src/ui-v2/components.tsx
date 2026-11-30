@@ -1,5 +1,5 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { AlertTriangle, ArrowRight, Check, CircleHelp, MapPin, Mic, Pause, WifiOff } from 'lucide-react';
+import { useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { AlertTriangle, ArrowRight, Check, CircleHelp, MapPin, Mic, Pause, Search, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UI_LANGUAGES, type UiLanguageCode } from './languages';
 
@@ -47,18 +47,26 @@ export function SearchField({
   value,
   onChange,
   onVoiceRequest,
+  onSubmit,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
   onVoiceRequest?: () => void;
+  onSubmit?: () => void;
 }) {
   const id = useId();
   return (
     <div className="atlas-v2-field">
       <label htmlFor={id}>{label}</label>
-      <div className="atlas-v2-field-row">
+      <form
+        className="atlas-v2-field-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit?.();
+        }}
+      >
         <input
           id={id}
           className="atlas-v2-input"
@@ -70,7 +78,12 @@ export function SearchField({
         <IconButton aria-label="Use voice search" onClick={onVoiceRequest} disabled={!onVoiceRequest}>
           <Mic aria-hidden="true" size={18} />
         </IconButton>
-      </div>
+        {onSubmit && (
+          <button className="atlas-v2-icon-button" type="submit" aria-label="Search">
+            <Search aria-hidden="true" size={18} />
+          </button>
+        )}
+      </form>
     </div>
   );
 }
@@ -265,11 +278,82 @@ export function LanguagePicker({ value, onChange }: { value: UiLanguageCode; onC
   );
 }
 
-export function BottomSheet({ title, snap = 'peek', children }: { title: string; snap?: 'peek' | 'half' | 'full'; children: ReactNode }) {
+export type BottomSheetSnap = 'peek' | 'half' | 'full';
+
+function nextSnap(snap: BottomSheetSnap): BottomSheetSnap {
+  if (snap === 'peek') return 'half';
+  if (snap === 'half') return 'full';
+  return 'peek';
+}
+
+function previousSnap(snap: BottomSheetSnap): BottomSheetSnap {
+  if (snap === 'full') return 'half';
+  if (snap === 'half') return 'peek';
+  return 'peek';
+}
+
+export function BottomSheet({
+  title,
+  snap = 'peek',
+  onSnapChange,
+  children,
+}: {
+  title: string;
+  snap?: BottomSheetSnap;
+  onSnapChange?: (snap: BottomSheetSnap) => void;
+  children: ReactNode;
+}) {
   const id = useId();
+  const [internalSnap, setInternalSnap] = useState(snap);
+  const pointerStartY = useRef<number | null>(null);
+  const movedByPointer = useRef(false);
+  const currentSnap = onSnapChange ? snap : internalSnap;
+  const changeSnap = (next: BottomSheetSnap) => {
+    if (onSnapChange) onSnapChange(next);
+    else setInternalSnap(next);
+  };
   return (
-    <section className="atlas-v2-sheet" data-snap={snap} aria-labelledby={id}>
-      <span className="atlas-v2-sheet__handle" aria-hidden="true" />
+    <section className="atlas-v2-sheet" data-snap={currentSnap} aria-labelledby={id}>
+      <button
+        className="atlas-v2-sheet__handle-button"
+        type="button"
+        aria-label={`Change sheet height, currently ${currentSnap}`}
+        aria-expanded={currentSnap !== 'peek'}
+        onPointerDown={(event) => {
+          pointerStartY.current = event.clientY;
+          movedByPointer.current = false;
+          if (Number.isFinite(event.pointerId) && typeof event.currentTarget.setPointerCapture === 'function') {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+        }}
+        onPointerUp={(event) => {
+          if (pointerStartY.current === null) return;
+          const delta = event.clientY - pointerStartY.current;
+          pointerStartY.current = null;
+          if (Math.abs(delta) < 20) return;
+          movedByPointer.current = true;
+          changeSnap(delta < 0 ? nextSnap(currentSnap) : previousSnap(currentSnap));
+        }}
+        onClick={() => {
+          if (movedByPointer.current) {
+            movedByPointer.current = false;
+            return;
+          }
+          changeSnap(nextSnap(currentSnap));
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            changeSnap(currentSnap === 'peek' ? 'half' : 'full');
+          }
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            changeSnap(currentSnap === 'full' ? 'half' : 'peek');
+          }
+        }}
+      >
+        <span className="atlas-v2-sheet__handle" aria-hidden="true" />
+      </button>
       <h3 id={id} className="atlas-v2__section-title">{title}</h3>
       {children}
     </section>

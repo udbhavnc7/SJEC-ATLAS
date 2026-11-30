@@ -418,3 +418,26 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 - **Procedural Packed Textures & Iconic Landmarks (`scripts/blender_build_campus.py` -> `public/models/sjec-campus.glb`, 3.86 MB):** Packed procedural Mangalore clay tile roofs, exposed laterite block plinths, mottled coastal grass/soil turf, sandstone pavers, and asphalt drives natively into `sjec-campus.glb`, plus added **Saint Pio Chapel Cross**, **Main Gate 4 Pylons**, **Josarena 3 radial stone aisles & perimeter walls**, organic curved trunks, V-frond coconut palms, and flowering bougainvillea garden shrubs across open grounds.
 - **Coastal Horizon Sky Dome & Refined Floating Labels (`src/components/map/Campus3DCanvas.tsx`):** Added theme-reactive atmospheric shader sky dome (`#6FA4D6 → #EFECE4` light, `#0B121A → #1A242D` dark) and slimmer architectural label pills (replacing generic indigo frames).
 - **Editorial Typography (`index.html`, `src/index.css`, `src/components/common/Badge.tsx`, `src/pages/Explore.tsx`):** Added `Instrument Sans` + `JetBrains Mono` typography and clean neutral/terracotta accents throughout UI components.
+---
+## WO-03 — App shell, state machine and bottom-sheet system
+
+**Status:** Local acceptance complete; Pages CI and deployment pending.
+
+- Added the flag-gated v2 application shell with Explore, Directory, Walk and Saved navigation, a persistent search field, disabled voice placeholder, and URL-derived app modes. The legacy shell remains the default when ui_v2 is off.
+- Added typed guarded mode transitions and read-only adapters for current search, place, building, route and navigation URLs. Existing route serializers and deep links remain unchanged.
+- Added an accessible three-snap BottomSheet with click, pointer and keyboard controls. Explore and Directory hide duplicate search controls only inside the v2 shell.
+- Kept map geometry, canonical campus data, route engine and the existing 3D scene unchanged. /walk is explicitly a placeholder until supported guidance is available.
+- Added unit and Playwright coverage for modes, controls, three snap states, deep links, legacy fallback, visible-control budgets and the component accessibility/language checks.
+
+### Verification Evidence
+
+- npm run typecheck — passed.
+- npm run lint — passed with four existing exhaustive-dependency warnings in Campus3DCanvas.tsx and CampusMap.tsx.
+- npm test -- --reporter=dot — 33 files, 221 tests passed.
+- npm run golden:check — passed, 32 route cases and 143 search queries unchanged.
+- npm run validate:data and npm run check:production-data — passed.
+- VITE_BASE_PATH=/SJEC-ATLAS/ npm run build — passed. Existing MapLibre and Three.js raw-chunk-size warnings remain.
+- npm run check:bundle-budget — passed: entry JS 70,627/90,000 gzip bytes; Search 7,479/30,000; MapLibre 217,823/260,000; Three.js 192,662/230,000; all JS 617,876/700,000 gzip and 2,278,311/2,700,000 raw; CSS 21,888/35,000 gzip.
+- npm run test:e2e -- --reporter=dot --workers=1 — 20/20 desktop/mobile checks passed, including shell control budgets, legacy deep link, feature flag, visual captures and keyboard/pointer sheet interaction.
+
+Desktop and mobile shell screenshots are saved in ignored test-results folders as app-shell-v2.png. No image assets were added to the repository.
