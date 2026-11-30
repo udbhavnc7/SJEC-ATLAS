@@ -16,6 +16,7 @@
 | Sports & Recreation Directory category | Live directory displayed zero entries while map/search data includes sports facilities; category and directory mapping need to be reconciled. | Do not add fake facilities. Derive directory entries from canonical place data after a later implementation change. |
 | Persisted/build artifact capture for mobile and desktop | The browser tool allowed visual inspection at 390×844 and 1440×900, but offered no supported local image-save path. | Keep the written viewport inventory. Do not claim PNG/JPG baselines exist. A later environment with a supported artifact-export mechanism can store them. |
 | Lighthouse performance scores | Lighthouse was not available in this environment. | Leave numeric performance scores unknown; use bundle sizes as the recorded baseline. |
+| Official SJEC brand palette values | The supplied entrance photograph contains the campus signage but no authoritative colour values or logo asset. | Use the sampled warm red as a provisional accent; revise only if the owner supplies official brand values. |
 
 ## WO-01 security finding
 
@@ -25,4 +26,4 @@
 
 ## Next dependency
 
-WO-01 is complete after WO-00. WO-02 (design system foundation) is next. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.
+WO-01 is complete after WO-00. WO-02 (design system foundation) is implemented locally and awaiting its Pages quality job; WO-03 (app shell and state machine) follows after WO-02 passes. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.

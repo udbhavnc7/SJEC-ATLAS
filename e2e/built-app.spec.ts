@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const basePath = process.env.VITE_BASE_PATH ?? '/SJEC-ATLAS/';
 
@@ -26,6 +27,8 @@ const screenshotViews = [
   { path: 'search', heading: 'Search SJEC', name: 'search' },
   { path: 'directory', heading: 'Campus Directory', name: 'directory' },
   { path: 'settings', heading: 'Settings', name: 'settings' },
+  { path: 'dev/components?flags=ui_v2', heading: 'Design system component lab', name: 'components' },
+  { path: 'dev/components?flags=ui_v2&theme=dark', heading: 'Design system component lab', name: 'components-dark' },
 ];
 
 for (const view of screenshotViews) {
@@ -42,3 +45,63 @@ for (const view of screenshotViews) {
     });
   });
 }
+
+test('UI v2 components meet WCAG checks in light and dark themes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.goto('dev/components?flags=ui_v2');
+  await expect(page.getByRole('heading', { name: 'Design system component lab' })).toBeVisible();
+
+  for (const theme of ['light', 'dark'] as const) {
+    await page.getByRole('button', { name: theme === 'light' ? /Light/ : /Dark/ }).click();
+    await expect(page.getByTestId('atlas-v2-root')).toHaveAttribute('data-theme', theme);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations, `${theme} theme: ${JSON.stringify(results.violations)}`).toEqual([]);
+  }
+});
+
+test('long text fits all six language previews and preloads one active font', async ({ page }) => {
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.goto('dev/components?flags=ui_v2');
+  const languagePicker = page.getByLabel('Preview language');
+  const fontFamilies: Record<string, string> = {
+    en: 'Noto Sans Variable',
+    hi: 'Noto Sans Devanagari Variable',
+    kn: 'Noto Sans Kannada Variable',
+    tcy: 'Noto Sans Kannada Variable',
+    kok: 'Noto Sans Kannada Variable',
+    ml: 'Noto Sans Malayalam Variable',
+  };
+
+  for (const [code, family] of Object.entries(fontFamilies)) {
+    await languagePicker.selectOption(code);
+    await expect(page.getByTestId('atlas-v2-root')).toHaveAttribute('data-language', code);
+    await expect(page.locator('link[data-atlas-v2-font-preload]')).toHaveAttribute('data-atlas-v2-font-preload', code);
+    await page.evaluate(async () => document.fonts.ready);
+    const metrics = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-testid="atlas-v2-root"]');
+      const specimen = document.querySelector<HTMLElement>('[data-testid="language-specimen"]');
+      return {
+        viewportWidth: window.innerWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        specimenWidth: specimen?.clientWidth ?? 0,
+        specimenScrollWidth: specimen?.scrollWidth ?? 0,
+        chipScrollHeight: document.querySelector<HTMLElement>('[data-testid="language-chip"]')?.scrollHeight ?? 0,
+        chipHeight: document.querySelector<HTMLElement>('[data-testid="language-chip"]')?.clientHeight ?? 0,
+        buttonScrollHeight: document.querySelector<HTMLElement>('[data-testid="language-button"]')?.scrollHeight ?? 0,
+        buttonHeight: document.querySelector<HTMLElement>('[data-testid="language-button"]')?.clientHeight ?? 0,
+        fontFamily: specimen ? getComputedStyle(specimen).fontFamily : '',
+        preloadCount: document.querySelectorAll('link[data-atlas-v2-font-preload]').length,
+        rootWidth: root?.clientWidth ?? 0,
+      };
+    });
+    expect(metrics.pageWidth).toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(metrics.specimenScrollWidth).toBeLessThanOrEqual(metrics.specimenWidth);
+    expect(metrics.chipScrollHeight).toBeLessThanOrEqual(metrics.chipHeight);
+    expect(metrics.buttonScrollHeight).toBeLessThanOrEqual(metrics.buttonHeight);
+    expect(metrics.fontFamily).toContain(family);
+    expect(metrics.preloadCount).toBe(1);
+  }
+});

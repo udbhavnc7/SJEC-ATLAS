@@ -142,3 +142,11 @@ Local verification on 2026-11-30:
 `npm audit --omit=dev` still reports advisories in the pinned MapLibre GL JS, React Router and Zod major versions. The compatible fixes cross protected major-version boundaries; details and the safe follow-up are tracked as Q-WO01-SEC-1 in `docs/QUESTIONS.md`.
 
 GitHub Actions run [`46362579774`](https://github.com/udbhavnc7/SJEC-ATLAS/actions/runs/46362579774) passed the quality job, uploaded the Playwright artifacts, and deployed the Pages build.
+
+## WO-02 design-system foundation verification
+
+WO-02 adds the gated `/dev/components` review page (`?flags=ui_v2`) and an isolated `src/ui-v2/` component/token layer. It defines scoped light/dark colors, semantic states, spacing, radii, typography, elevation and z-index tokens. Shared legacy screens, their persisted theme choices, map geometry, routes and canonical records were not changed. The warm red is a provisional accent guided by the supplied entrance-sign photograph; authoritative SJEC brand values remain open in `docs/QUESTIONS.md`.
+
+- Noto Sans Latin, Devanagari, Kannada and Malayalam variable WOFF2 subsets are self-hosted with SIL OFL notices in `public/licenses/`. The component lab preloads only the selected script subset; Tulu and Konkani use Kannada-script specimens explicitly labelled as non-translations.
+- Playwright exercised the built `/SJEC-ATLAS/` app at 390×844 and 1440×900, with both light and dark screenshots. All 16 checks passed, including six language specimens with no horizontal or vertical clipping, one selected font preload, and axe WCAG checks in both themes.
+- `npm run typecheck`, lint, 216 unit tests, 32 route and 143 search goldens, data validation, production-data scan, production build and bundle budgets passed. The lab is 5.08 KB gzip and lazy-loaded; four WOFF2 subsets total 337,276 bytes. The app entry remains 70,433 bytes gzip.

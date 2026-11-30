@@ -17,6 +17,7 @@ const PlaceDetails = lazy(() => import('@/pages/PlaceDetails'));
 const Building = lazy(() => import('@/pages/Building'));
 const DepartmentDetails = lazy(() => import('@/pages/DepartmentDetails'));
 const StaffDetails = lazy(() => import('@/pages/StaffDetails'));
+const ComponentLab = lazy(() => import('@/ui-v2/ComponentLab'));
 
 function LegacyNavigationRedirect() {
   const [params] = useSearchParams();
@@ -51,6 +52,8 @@ function FeatureFlagDiagnostics() {
 }
 
 export default function App() {
+  const uiV2Enabled = import.meta.env.DEV || getFeatureFlags().ui_v2;
+
   return (
     <ThemeProvider>
       <FeatureFlagDiagnostics />
@@ -59,6 +62,7 @@ export default function App() {
         <AppErrorBoundary>
           <Suspense fallback={<Loading />}>
             <Routes>
+              {uiV2Enabled && <Route path="dev/components" element={<ComponentLab />} />}
               <Route element={<AppShell />}>
                 <Route index element={<Explore />} />
                 <Route path="search" element={<SearchPage />} />
