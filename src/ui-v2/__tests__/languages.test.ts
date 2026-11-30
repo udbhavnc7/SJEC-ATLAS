@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getUiLanguage, preloadUiLanguageFont, UI_LANGUAGES } from '../languages';
+import {
+  getOnboardingPreferences,
+  getUiLanguage,
+  ONBOARDING_PREFERENCES_KEY,
+  preloadUiLanguageFont,
+  savePreferredLanguage,
+  UI_LANGUAGES,
+} from '../languages';
 
 describe('UI V2 language typography', () => {
   beforeEach(() => {
@@ -23,5 +30,18 @@ describe('UI V2 language typography', () => {
     preloadUiLanguageFont(getUiLanguage('ml'));
     expect(document.head.querySelectorAll('link[data-atlas-v2-font-preload]')).toHaveLength(1);
     expect(document.head.querySelector('link[data-atlas-v2-font-preload]')).toHaveAttribute('data-atlas-v2-font-preload', 'ml');
+  });
+
+  it('stores the preferred language and keeps unreviewed Tulu and Konkani directions on English', () => {
+    expect(getOnboardingPreferences()).toEqual({ complete: false, preferredLanguage: 'en' });
+
+    savePreferredLanguage('hi', true);
+    expect(getOnboardingPreferences()).toEqual({ complete: true, preferredLanguage: 'hi' });
+    expect(localStorage.getItem('atlas-directions-language')).toBe('hi');
+
+    savePreferredLanguage('tcy');
+    expect(getOnboardingPreferences()).toEqual({ complete: true, preferredLanguage: 'tcy' });
+    expect(localStorage.getItem('atlas-directions-language')).toBe('en');
+    expect(localStorage.getItem(ONBOARDING_PREFERENCES_KEY)).not.toBeNull();
   });
 });

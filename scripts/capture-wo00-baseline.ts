@@ -255,6 +255,7 @@ writeJson('persistence-keys/baseline.json', {
     { key: 'atlas-directions-language', owner: 'src/pages/Explore.tsx', purpose: 'Directions language selection.' },
     { key: 'atlas-preferences', owner: 'src/hooks/usePreferences.ts', purpose: 'Route preference, step length and reduced-motion setting.' },
     { key: 'atlas.v2.flags', owner: 'src/config/flags.ts', purpose: 'Optional QA-only feature flag overrides; new namespaced key.' },
+    { key: 'atlas.v2.onboarding', owner: 'src/ui-v2/languages.ts', purpose: 'V2 onboarding completion and preferred guidance language.' },
     { key: 'atlas-recent-searches', owner: 'src/hooks/useRecentSearches.ts', purpose: 'Recent search strings, capped at eight.' },
     { key: 'atlas-saved-places', owner: 'src/hooks/useSavedPlaces.ts', purpose: 'Saved canonical place IDs.' },
     { key: 'atlas-recent-views', owner: 'src/hooks/useSavedPlaces.ts', purpose: 'Recent canonical place IDs, capped at twenty.' },

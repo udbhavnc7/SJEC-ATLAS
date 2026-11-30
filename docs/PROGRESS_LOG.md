@@ -441,3 +441,29 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 - npm run test:e2e -- --reporter=dot --workers=1 — 18/18 desktop/mobile checks passed, including shell control budgets, legacy deep link, feature flag, accessibility and keyboard/pointer sheet interaction.
 
 The full map and shell were visually reviewed locally at desktop and mobile sizes. No screenshot assets were added to the repository.
+
+---
+
+## WO-04 — Screen migration and declutter
+
+**Status:** Complete; prepared for deployment (2026-11-30).
+
+- Enabled the V2 shell by default and retained `?flags=-ui_v2` for one-release rollback. First-run onboarding now records a preferred directions language before mounting the map; Settings can change it later. Tulu/Konkani English fallback remains explicit.
+- Added an offline notice, quieted duplicate chrome in detail/route modes, and connected persistent shell search to Directory’s in-place filter.
+- Applied V2 tokens to existing route content while retaining the canonical pages, search/routing engines, URLs, floor plans, map layout, and 3D model. No campus records or routes were invented or promoted.
+- Recorded per-screen parity and exact visual evidence/limits in `docs/PARITY.md`. E2E emits temporary desktop/mobile screenshots for Search, Directory, Settings, the component lab in light/dark, and onboarding; representative Search, Directory, Settings, component-lab, and onboarding captures were manually reviewed.
+- The supplied AB-III and AB-II fire-escape plans remain queued for later layout ingestion; they were not treated as verified navigation data in WO-04.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with four existing React hook dependency warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`.
+- `npm test -- --reporter=dot` — 33 files, 222 tests passed.
+- `npm run golden:check` — passed: 32 route cases and 143 search queries unchanged.
+- `npm run validate:data` and `npm run check:production-data` — passed; spatial verification coverage remains 0%.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed; existing >500 KB raw MapLibre/Three.js chunk warning remains.
+- `npm run check:bundle-budget` — passed: entry gzip 70,652/90,000 bytes; all JS gzip 619,560/700,000; all JS raw 2,283,480/2,700,000; CSS gzip 22,491/35,000.
+- `npm run test:e2e -- --reporter=dot --workers=1` — 28/28 desktop/mobile checks passed, including legacy deep link, shell mode budgets, onboarding, Directory query, language persistence, offline banner, and component accessibility.
+- Lighthouse performance comparison remains unmeasured (see `docs/QUESTIONS.md`); no numeric score is claimed.
+
+**Next recommended work order:** WO-05 — i18n infrastructure.

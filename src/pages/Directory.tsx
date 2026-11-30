@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Utensils,
   ShoppingBag,
@@ -47,10 +47,11 @@ const groups: GroupHeader[] = [
 
 export default function Directory() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const inUiV2Shell = useUiV2Shell();
   const { isSaved, toggleSave } = useSavedPlaces();
 
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState(() => searchParams.get('q') ?? '');
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [loading, setLoading] = useState(true);
 
@@ -79,6 +80,10 @@ export default function Directory() {
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => {
+    if (inUiV2Shell) setFilter(searchParams.get('q') ?? '');
+  }, [inUiV2Shell, searchParams]);
 
   const buildingMap = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings]);
   const floorMap = useMemo(() => new Map(floors.map((f) => [f.id, f])), [floors]);

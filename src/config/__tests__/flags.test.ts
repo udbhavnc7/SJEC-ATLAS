@@ -11,8 +11,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 describe('feature flag resolution', () => {
   beforeEach(() => localStorage.clear());
 
-  it('defaults every flag off and applies build, storage, then query overrides', () => {
-    expect(resolveFeatureFlags().ui_v2).toBe(false);
+  it('defaults to the migrated v2 interface and applies build, storage, then query overrides', () => {
+    expect(resolveFeatureFlags().ui_v2).toBe(true);
     expect(resolveFeatureFlags({ environment: 'ui_v2,scene3d' })).toMatchObject({
       ui_v2: true,
       scene3d: true,
@@ -27,7 +27,7 @@ describe('feature flag resolution', () => {
 
   it('ignores unknown names and malformed storage without enabling flags', () => {
     expect(resolveFeatureFlags({ environment: 'unknown,voice', stored: '{broken' })).toMatchObject({
-      ui_v2: false,
+      ui_v2: true,
       voice: true,
       walk_mode: false,
     });

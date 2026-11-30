@@ -21,6 +21,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4179 --strictPort',
+    env: { VITE_BASE_PATH: basePath },
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60_000,

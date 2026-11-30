@@ -2,9 +2,12 @@ import { Suspense, useEffect, useReducer, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Bookmark, Compass, Footprints, GraduationCap, MapPin, Settings } from 'lucide-react';
 import { useThemeContext } from '@/contexts/ThemeContext';
-import { BottomSheet, EmptyState, SearchField } from './components';
+import { BottomSheet, EmptyState, OfflineBanner, SearchField } from './components';
 import { appModeFromUrl, appModeReducer } from './appMode';
 import { UiV2ShellProvider } from './ShellContext';
+import { LanguageFirstOnboarding } from './LanguageFirstOnboarding';
+import { getOnboardingPreferences } from './languages';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import './tokens.css';
 
 const navItems = [
@@ -49,6 +52,7 @@ export default function AppShellV2() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { resolved } = useThemeContext();
+  const isOnline = useOnlineStatus();
   const [reducedMode, dispatch] = useReducer(
     appModeReducer,
     undefined,
@@ -56,18 +60,30 @@ export default function AppShellV2() {
   );
   const routeMode = appModeFromUrl(location.pathname, location.search);
   const mode = JSON.stringify(reducedMode) === JSON.stringify(routeMode) ? reducedMode : routeMode;
-  const [query, setQuery] = useState('');
+  const [onboardingComplete, setOnboardingComplete] = useState(() => getOnboardingPreferences().complete);
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const showChrome = !chromeHiddenModes.has(mode.type);
-  const showSearch = showChrome && mode.type !== 'searchResults';
+  const showSearch = showChrome && mode.type !== 'searchResults' && mode.type !== 'settings';
   const isWalk = mode.type === 'walkCompanion';
 
   useEffect(() => {
     dispatch({ type: 'urlSync', mode: appModeFromUrl(location.pathname, location.search) });
   }, [location.pathname, location.search]);
 
+  useEffect(() => {
+    setQuery(new URLSearchParams(location.search).get('q') ?? '');
+  }, [location.search]);
+
   const preservedFlags = searchParams.getAll('flags');
   const onSearch = () => {
     const text = query.trim();
+    if (location.pathname === '/directory') {
+      const next = new URLSearchParams(location.search);
+      if (text) next.set('q', text);
+      else next.delete('q');
+      navigate({ pathname: '/directory', search: next.size ? `?${next.toString()}` : '' }, { replace: true });
+      return;
+    }
     if (!text) return;
     const next = new URLSearchParams({ q: text });
     preservedFlags.forEach((flag) => next.append('flags', flag));
@@ -77,7 +93,7 @@ export default function AppShellV2() {
   return (
     <UiV2ShellProvider>
       <div className="atlas-v2 atlas-v2-shell" data-theme={resolved} data-app-mode={mode.type} data-testid="atlas-v2-app-shell">
-        <div className="atlas-v2-shell__chrome" data-testid="atlas-v2-shell-chrome">
+        <div className="atlas-v2-shell__chrome" data-immersive={!showChrome} data-testid="atlas-v2-shell-chrome">
           <header className="atlas-v2-shell__header">
             <div className="atlas-v2-shell__brand" aria-label="SJEC ATLAS, Vamanjoor">
               <MapPin aria-hidden="true" size={20} />
@@ -119,11 +135,22 @@ export default function AppShellV2() {
           )}
         </div>
 
+        {!isOnline && (
+          <div className="atlas-v2-shell__offline">
+            <OfflineBanner message="Offline — cached campus information remains available; live services may be limited." />
+          </div>
+        )}
+
         <main className="atlas-v2-shell__main">
-          <Suspense fallback={<div className="atlas-v2-shell__loading" role="status">Loading campus view…</div>}>
-            <Outlet />
-          </Suspense>
+          <div className={`atlas-v2-screen atlas-v2-screen--${mode.type}`} data-ui-screen={mode.type}>
+            <Suspense fallback={<div className="atlas-v2-shell__loading" role="status">Loading campus view…</div>}>
+              {onboardingComplete
+                ? <Outlet />
+                : <div className="atlas-v2-shell__loading" role="status">Choose a preferred guidance language to open the map.</div>}
+            </Suspense>
+          </div>
         </main>
+        <LanguageFirstOnboarding onComplete={() => setOnboardingComplete(true)} />
       </div>
     </UiV2ShellProvider>
   );

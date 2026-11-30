@@ -5,11 +5,11 @@ const basePath = process.env.VITE_BASE_PATH ?? '/SJEC-ATLAS/';
 
 test('Room 3502 deep link and assets work under the configured Pages base path with the legacy shell', async ({ page }) => {
   await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
-  const response = await page.goto('place/plc-lab-3502');
+  const response = await page.goto('place/plc-lab-3502?flags=-ui_v2');
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { name: /CS01 \/ NoSQL \/ SSCD Lab/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Search' })).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`${basePath.replaceAll('/', '\\/')}place\\/plc-lab-3502$`));
+  await expect(page).toHaveURL(new RegExp(`${basePath.replaceAll('/', '\\/')}place\\/plc-lab-3502\\?flags=-ui_v2$`));
 
   const assetPaths = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll((elements) =>
     elements
@@ -22,12 +22,16 @@ test('Room 3502 deep link and assets work under the configured Pages base path w
 });
 
 test('v2 shell chrome stays within the visible-control budget for each URL mode', async ({ page }) => {
-  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+  });
   const cases = [
     { path: './?flags=ui_v2', mode: 'explore', max: 7 },
     { path: 'search?q=3502&flags=ui_v2', mode: 'searchResults', max: 4 },
     { path: 'saved?flags=ui_v2', mode: 'saved', max: 8 },
     { path: 'place/plc-lab-3502?flags=ui_v2', mode: 'placeSelected', max: 0 },
+    { path: 'building/bld-ab3?floor=flr-ab3-5&room=rm-ab3-3502&flags=ui_v2', mode: 'buildingView', max: 0 },
     { path: './?directions=1&routeTo=node-ab3-rm-3502&flags=ui_v2', mode: 'routePreview', max: 0 },
     { path: 'walk?flags=ui_v2', mode: 'walkCompanion', max: 0 },
   ] as const;
@@ -51,6 +55,13 @@ test('v2 shell chrome stays within the visible-control budget for each URL mode'
       await page.mouse.up();
       await expect(page.getByRole('button', { name: 'Change sheet height, currently full' })).toBeVisible();
     }
+    if (item.mode === 'placeSelected') {
+      await expect(page.getByRole('heading', { name: /CS01 \/ NoSQL \/ SSCD Lab/ })).toBeVisible();
+    }
+    if (item.mode === 'buildingView') {
+      await expect(page.getByRole('heading', { name: 'Academic Block III' })).toBeVisible();
+      await expect(page.getByRole('tab', { name: /Fifth Floor/ })).toHaveAttribute('aria-selected', 'true');
+    }
   }
 });
 
@@ -64,7 +75,10 @@ const screenshotViews = [
 
 for (const view of screenshotViews) {
   test(`captures ${view.name} visual baseline artifact`, async ({ page }, testInfo) => {
-    await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('atlas-splash-seen', '1');
+      window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+    });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(view.path);
     await expect(page.getByRole('heading', { name: view.heading, exact: true })).toBeVisible();
@@ -135,4 +149,88 @@ test('long text fits all six language previews and preloads one active font', as
     expect(metrics.fontFamily).toContain(family);
     expect(metrics.preloadCount).toBe(1);
   }
+});
+
+test('language-first onboarding saves a preferred language before entering the map', async ({ page }) => {
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.goto('saved');
+  const onboarding = page.getByRole('dialog', { name: 'Choose your preferred language' });
+  await expect(onboarding).toBeVisible();
+  const kannadaChoice = onboarding.getByRole('button', { name: /ಕನ್ನಡ/ });
+  await kannadaChoice.click();
+  await expect(kannadaChoice).toHaveAttribute('aria-pressed', 'true');
+  await onboarding.getByRole('button', { name: 'Continue to campus map' }).click();
+  await expect(onboarding).toBeHidden();
+  await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-app-mode', 'saved');
+  const savedPreference = await page.evaluate(() => localStorage.getItem('atlas.v2.onboarding'));
+  expect(savedPreference).not.toBeNull();
+  expect(JSON.parse(savedPreference!)).toEqual({ complete: true, preferredLanguage: 'kn' });
+  expect(await page.evaluate(() => localStorage.getItem('atlas-directions-language'))).toBe('kn');
+});
+
+test('directory shell search filters in place and can be cleared', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+  });
+  await page.goto('directory');
+  const search = page.getByRole('searchbox', { name: 'Search campus places and rooms' });
+  await search.fill('Lassi');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/directory\?q=Lassi/);
+  await expect(page.getByText('Lassi Cafe', { exact: true })).toBeVisible();
+  await expect(page.getByText('Prerana Hall', { exact: true })).toBeHidden();
+
+  await search.fill('');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/directory$/);
+  await expect(page.getByText('Prerana Hall', { exact: true })).toBeVisible();
+});
+
+test('preferred directions language can be changed later in Settings', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+  });
+  await page.goto('saved');
+  await page.getByRole('link', { name: 'Open settings' }).click();
+  await page.getByLabel('Preferred directions language').selectOption('ml');
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('atlas.v2.onboarding'))) ?? '{}'))
+    .toEqual({ complete: true, preferredLanguage: 'ml' });
+  expect(await page.evaluate(() => localStorage.getItem('atlas-directions-language'))).toBe('ml');
+});
+
+test('offline notice appears and clears with browser connectivity', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+  });
+  await page.goto('saved');
+  await expect(page.getByRole('heading', { name: 'Saved & Recent' })).toBeVisible();
+  await page.context().setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await expect(page.getByText('Offline — cached campus information remains available; live services may be limited.'))
+    .toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.context().setOffline(false);
+  await expect(page.getByText('Offline — cached campus information remains available; live services may be limited.'))
+    .toBeHidden();
+});
+
+test('captures the language-first onboarding visual baseline', async ({ page }, testInfo) => {
+  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('saved');
+  const onboarding = page.getByRole('dialog', { name: 'Choose your preferred language' });
+  await expect(onboarding).toBeVisible();
+  const continueButton = onboarding.getByRole('button', { name: 'Continue to campus map' });
+  await expect(continueButton).toBeVisible();
+  expect(await continueButton.evaluate((element) => element.getBoundingClientRect().bottom))
+    .toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight));
+  await page.evaluate(async () => document.fonts.ready);
+  await page.screenshot({
+    path: testInfo.outputPath('onboarding.png'),
+    fullPage: true,
+    animations: 'disabled',
+  });
 });

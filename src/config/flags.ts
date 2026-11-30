@@ -13,7 +13,7 @@ export type FeatureFlagOverrides = Partial<FeatureFlagSet>;
 export const FEATURE_FLAG_STORAGE_KEY = 'atlas.v2.flags';
 
 const DEFAULT_FLAGS: FeatureFlagSet = {
-  ui_v2: false,
+  ui_v2: true,
   scene3d: false,
   voice: false,
   walk_mode: false,

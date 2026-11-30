@@ -5,6 +5,12 @@ import malayalamFontUrl from '@fontsource-variable/noto-sans-malayalam/files/not
 
 export type UiLanguageCode = 'en' | 'hi' | 'kn' | 'tcy' | 'kok' | 'ml';
 export type UiScript = 'latin' | 'devanagari' | 'kannada' | 'malayalam';
+export const ONBOARDING_PREFERENCES_KEY = 'atlas.v2.onboarding';
+
+export interface OnboardingPreferences {
+  complete: boolean;
+  preferredLanguage: UiLanguageCode;
+}
 
 export interface UiLanguage {
   code: UiLanguageCode;
@@ -73,6 +79,39 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
 
 export function getUiLanguage(code: string | null | undefined): UiLanguage {
   return UI_LANGUAGES.find((language) => language.code === code) ?? UI_LANGUAGES[0];
+}
+
+export function getOnboardingPreferences(): OnboardingPreferences {
+  const fallback: OnboardingPreferences = { complete: false, preferredLanguage: 'en' };
+  try {
+    const raw = window.localStorage.getItem(ONBOARDING_PREFERENCES_KEY);
+    if (!raw) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    const value = parsed as Partial<OnboardingPreferences>;
+    return {
+      complete: value.complete === true,
+      preferredLanguage: UI_LANGUAGES.some((language) => language.code === value.preferredLanguage)
+        ? value.preferredLanguage as UiLanguageCode
+        : 'en',
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function savePreferredLanguage(code: UiLanguageCode, complete?: boolean): void {
+  const current = getOnboardingPreferences();
+  try {
+    window.localStorage.setItem(ONBOARDING_PREFERENCES_KEY, JSON.stringify({
+      complete: complete ?? current.complete,
+      preferredLanguage: code,
+    } satisfies OnboardingPreferences));
+    // Until native-reviewed Tulu and Konkani instructions are available, use English for routing.
+    window.localStorage.setItem('atlas-directions-language', code === 'tcy' || code === 'kok' ? 'en' : code);
+  } catch {
+    // The preference is optional; the default language remains English when storage is unavailable.
+  }
 }
 
 /** Keep exactly one font preload in the document and point it at the active script subset. */

@@ -26,4 +26,4 @@
 
 ## Next dependency
 
-WO-01 is complete after WO-00. WO-02 (design system foundation) and WO-03 (app shell and state machine) are complete and deployed. WO-04 (screen migration and declutter) is next. Keep campus geometry/positions and the current 3D scene protected; verify 2D and 3D separately for visual work.
+WO-01 is complete after WO-00. WO-02 (design system foundation), WO-03 (app shell and state machine), and WO-04 (screen migration and declutter) are complete. WO-04 is being prepared for deployment; WO-05 (i18n infrastructure) is next. Keep campus geometry/positions and the current 3D scene protected; verify 2D and 3D separately for visual work.

@@ -61,7 +61,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <FeatureFlagDiagnostics />
-      <SplashScreen />
+      {!uiV2Enabled && <SplashScreen />}
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <AppErrorBoundary>
           <Suspense fallback={<Loading />}>

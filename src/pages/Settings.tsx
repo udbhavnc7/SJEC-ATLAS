@@ -5,6 +5,9 @@ import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
 import { usePreferences } from '@/hooks/usePreferences';
 import { cn } from '@/lib/utils';
+import { UI_LANGUAGES, getOnboardingPreferences, savePreferredLanguage, type UiLanguageCode } from '@/ui-v2/languages';
+import { useUiV2Shell } from '@/ui-v2/ShellContext';
+import { useState } from 'react';
 
 const routeOptions: Array<{ value: RoutePreference; label: string; description: string }> = [
   { value: 'fastest', label: 'Fastest', description: 'Shortest walking time across campus paths' },
@@ -15,6 +18,8 @@ const routeOptions: Array<{ value: RoutePreference; label: string; description: 
 
 export default function SettingsPage() {
   const { prefs, setDefaultRoutePreference, setStepLengthMeters, setReducedMotion } = usePreferences();
+  const inUiV2Shell = useUiV2Shell();
+  const [preferredLanguage, setPreferredLanguage] = useState(getOnboardingPreferences().preferredLanguage);
 
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-5">
@@ -28,6 +33,33 @@ export default function SettingsPage() {
         </div>
         <ThemeToggle showPalettes />
       </Card>
+
+      {inUiV2Shell && (
+        <Card className="space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-ink-primary">Preferred directions language</h2>
+            <p className="text-xs text-ink-muted">Used when opening directions. The app interface is currently in English.</p>
+          </div>
+          <label className="sr-only" htmlFor="preferred-directions-language">Preferred directions language</label>
+          <select
+            id="preferred-directions-language"
+            value={preferredLanguage}
+            onChange={(event) => {
+              const code = event.currentTarget.value as UiLanguageCode;
+              setPreferredLanguage(code);
+              savePreferredLanguage(code);
+            }}
+            className="atlas-v2-select"
+          >
+            {UI_LANGUAGES.map((language) => (
+              <option key={language.code} value={language.code}>{language.nativeName}</option>
+            ))}
+          </select>
+          <p className="text-xs text-ink-muted">
+            Tulu and Konkani directions use English until native-reviewed wording is available.
+          </p>
+        </Card>
+      )}
 
       {/* Default Routing Preference */}
       <Card className="space-y-3">
