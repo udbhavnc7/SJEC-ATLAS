@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "basePath": "/SJEC-ATLAS/",
+  "registeredRoutes": [
+    "/",
+    "/search",
+    "/directory",
+    "/saved",
+    "/settings",
+    "/place/:placeId",
+    "/building/:buildingId",
+    "/department/:deptId",
+    "/staff/:staffId",
+    "/navigate"
+  ],
+  "cases": [
+    {
+      "kind": "home",
+      "routeLocalPath": "/",
+      "parsedExplore": {
+        "categories": [],
+        "directionsOpen": false
+      }
+    },
+    {
+      "kind": "search",
+      "routeLocalPath": "/search?q=3502",
+      "supported": true,
+      "queryIsHandledBySearchPage": true
+    },
+    {
+      "kind": "directory",
+      "routeLocalPath": "/directory",
+      "supported": true
+    },
+    {
+      "kind": "saved",
+      "routeLocalPath": "/saved",
+      "supported": true
+    },
+    {
+      "kind": "settings",
+      "routeLocalPath": "/settings",
+      "supported": true
+    },
+    {
+      "kind": "place",
+      "routeLocalPath": "/place/plc-lab-3502",
+      "supported": true,
+      "entityId": "plc-lab-3502"
+    },
+    {
+      "kind": "building-floor-room",
+      "routeLocalPath": "/building/bld-ab3?floor=flr-ab3-5&room=rm-ab3-3502",
+      "parsed": {
+        "buildingId": "bld-ab3",
+        "floorId": "flr-ab3-5",
+        "roomId": "rm-ab3-3502"
+      },
+      "serialized": "/building/bld-ab3?floor=flr-ab3-5&room=rm-ab3-3502"
+    },
+    {
+      "kind": "explore-route-and-camera-state",
+      "routeLocalPath": "/?cat=food,lab&place=plc-lassi-cafe&building=bld-ab3&startNode=node-main-gate&directions=1&routeFrom=node-main-gate&routeTo=node-ab3-rm-3502&routeMode=avoid_stairs&cam=74.89928,12.91037,18.5",
+      "parsed": {
+        "categories": [
+          "food",
+          "lab"
+        ],
+        "placeId": "plc-lassi-cafe",
+        "buildingId": "bld-ab3",
+        "startNodeId": "node-main-gate",
+        "directionsOpen": true,
+        "routeFromNodeId": "node-main-gate",
+        "routeToNodeId": "node-ab3-rm-3502",
+        "routeMode": "avoid_stairs",
+        "camera": {
+          "lng": 74.89928,
+          "lat": 12.91037,
+          "zoom": 18.5
+        }
+      },
+      "serialized": "?cat=food%2Clab&place=plc-lassi-cafe&building=bld-ab3&startNode=node-main-gate&directions=1&routeFrom=node-main-gate&routeTo=node-ab3-rm-3502&routeMode=avoid_stairs&cam=74.89928%2C12.91037%2C18.5",
+      "startNode": "node-main-gate"
+    },
+    {
+      "kind": "department",
+      "routeLocalPath": "/department/dept-cse",
+      "supported": true,
+      "entityId": "dept-cse"
+    },
+    {
+      "kind": "staff",
+      "routeLocalPath": "/staff/staff-sample-hod-cse",
+      "supported": true,
+      "entityId": "staff-sample-hod-cse"
+    },
+    {
+      "kind": "legacy-navigation-redirect",
+      "routeLocalPath": "/navigate?from=node-main-gate&to=node-ab3-rm-3502&mode=avoid_stairs",
+      "parsed": {
+        "fromNodeId": "node-main-gate",
+        "toNodeId": "node-ab3-rm-3502",
+        "mode": "avoid_stairs"
+      },
+      "serializedLegacy": "/navigate?from=node-main-gate&to=node-ab3-rm-3502&mode=avoid_stairs",
+      "redirectedExploreUrl": "/?directions=1&routeTo=node-ab3-rm-3502&routeFrom=node-main-gate&routeMode=avoid_stairs"
+    },
+    {
+      "kind": "tour-parser-without-mounted-page",
+      "routeLocalPath": "/tour/tour-campus-highlights",
+      "parsed": {
+        "tourId": "tour-campus-highlights"
+      },
+      "serialized": "/tour/tour-campus-highlights",
+      "supported": false,
+      "note": "The URL helpers recognize tours, but App.tsx has no mounted /tour route."
+    }
+  ]
+}

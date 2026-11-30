@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "localStorage": [
+    {
+      "key": "atlas-theme",
+      "owner": "src/hooks/useTheme.ts",
+      "purpose": "Selected light/dark/night/system mode."
+    },
+    {
+      "key": "atlas-palette",
+      "owner": "src/hooks/useTheme.ts",
+      "purpose": "Selected palette."
+    },
+    {
+      "key": "atlas-directions-language",
+      "owner": "src/pages/Explore.tsx",
+      "purpose": "Directions language selection."
+    },
+    {
+      "key": "atlas-preferences",
+      "owner": "src/hooks/usePreferences.ts",
+      "purpose": "Route preference, step length and reduced-motion setting."
+    },
+    {
+      "key": "atlas-recent-searches",
+      "owner": "src/hooks/useRecentSearches.ts",
+      "purpose": "Recent search strings, capped at eight."
+    },
+    {
+      "key": "atlas-saved-places",
+      "owner": "src/hooks/useSavedPlaces.ts",
+      "purpose": "Saved canonical place IDs."
+    },
+    {
+      "key": "atlas-recent-views",
+      "owner": "src/hooks/useSavedPlaces.ts",
+      "purpose": "Recent canonical place IDs, capped at twenty."
+    },
+    {
+      "key": "atlas-step-calibration",
+      "owner": "src/services/stepCalibrationStorage.ts",
+      "purpose": "Step length and sensitivity; no location history."
+    },
+    {
+      "key": "atlas-tour-progress",
+      "owner": "src/services/tourProgressStorage.ts",
+      "purpose": "Per-tour active stop index."
+    },
+    {
+      "key": "atlas-correction-reports",
+      "owner": "src/services/correctionReports.ts",
+      "purpose": "Locally queued correction reports."
+    }
+  ],
+  "sessionStorage": [
+    {
+      "key": "atlas-splash-seen",
+      "owner": "src/components/common/SplashScreen.tsx",
+      "purpose": "Dismissed welcome screen for current tab session."
+    }
+  ],
+  "transientBrowserEvents": [
+    {
+      "name": "atlas-storage-sync",
+      "owner": "src/hooks/useSavedPlaces.ts",
+      "purpose": "In-tab synchronization event; not a stored key."
+    }
+  ],
+  "cacheStorage": [
+    "atlas-shell-v3",
+    "atlas-immutable-v3",
+    "atlas-survey-v3"
+  ]
+}

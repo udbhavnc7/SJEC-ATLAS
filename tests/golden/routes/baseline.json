@@ -1,0 +1,2707 @@
+{
+  "format": 1,
+  "scope": "Current A* behavior over the bundled active graph; verification flags describe source metadata, not a physical survey.",
+  "cases": [
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-central-plaza",
+        "label": "Student Square & Central Plaza"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 170,
+      "estimatedWalkMinutes": 3,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Arrive at Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-lassi-cafe",
+        "label": "Lassi Cafe & Cafeteria (Josarena)"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-lassi-cafe"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-lassi"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-lassi",
+          "type": "outdoor_path",
+          "distanceMeters": 105,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 275,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-lassi-cafe",
+          "instruction": "Arrive at Lassi Cafe & Cafeteria (Josarena)",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 105,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab1-main-ent",
+        "label": "AB-I Main Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent",
+        "node-ab1-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-admin",
+        "edge-admin-ab1"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-admin-ab1",
+          "type": "outdoor_path",
+          "distanceMeters": 22,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 166,
+      "estimatedWalkMinutes": 3,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Head toward Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-ab1-main-ent",
+          "instruction": "Arrive at AB-I Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 22,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-library-main-ent",
+        "label": "Central Library Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-library-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-library-ab2"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-library-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 12,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 234,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-library-main-ent",
+          "instruction": "Arrive at Central Library Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 12,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab2-main-ent",
+        "label": "AB-II Main Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 222,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Arrive at AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab3-main-ent",
+        "label": "AB-III Main Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab3-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab3"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab3",
+          "type": "outdoor_path",
+          "distanceMeters": 34,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 204,
+      "estimatedWalkMinutes": 3,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Arrive at AB-III Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 34,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-admin-main-ent",
+        "label": "Administrative Block Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-admin"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 144,
+      "estimatedWalkMinutes": 2,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Arrive at Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab4-main-ent",
+        "label": "AB-IV (Civil Engg) Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-ab4-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-ab2-ab4"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab2-ab4",
+          "type": "outdoor_path",
+          "distanceMeters": 32,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 254,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Arrive at AB-IV (Civil Engg) Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 32,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-mech-complex-main-ent",
+        "label": "Mechanical Complex Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-ab4-main-ent",
+        "node-mech-complex-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-ab2-ab4",
+        "edge-ab4-mech"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab2-ab4",
+          "type": "outdoor_path",
+          "distanceMeters": 32,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab4-mech",
+          "type": "outdoor_path",
+          "distanceMeters": 62,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 316,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 32,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab4-main-ent",
+          "toNodeId": "node-mech-complex-main-ent",
+          "instruction": "Arrive at Mechanical Complex Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 62,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-civil-south-main-ent",
+        "label": "Civil Block Main Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent",
+        "node-ab1-main-ent",
+        "node-civil-south-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-admin",
+        "edge-admin-ab1",
+        "edge-ab1-civil-s"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-admin-ab1",
+          "type": "outdoor_path",
+          "distanceMeters": 22,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab1-civil-s",
+          "type": "outdoor_path",
+          "distanceMeters": 60,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 226,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Head toward Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-ab1-main-ent",
+          "instruction": "Turn right toward AB-I Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 22,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab1-main-ent",
+          "toNodeId": "node-civil-south-main-ent",
+          "instruction": "Arrive at Civil Block Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 60,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-mech-workshop-main-ent",
+        "label": "Central Workshops Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent",
+        "node-mech-workshop-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-admin",
+        "edge-admin-workshop"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-admin-workshop",
+          "type": "outdoor_path",
+          "distanceMeters": 42,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 186,
+      "estimatedWalkMinutes": 3,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Head toward Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-mech-workshop-main-ent",
+          "instruction": "Arrive at Central Workshops Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 42,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-chapel-main-ent",
+        "label": "Saint Pio Chapel Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 240,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Arrive at Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-canteen-main-ent",
+        "label": "SJEC Canteen & Stationery Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-canteen-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-canteen"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-canteen",
+          "type": "outdoor_path",
+          "distanceMeters": 126,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 126,
+      "estimatedWalkMinutes": 2,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-canteen-main-ent",
+          "instruction": "Arrive at SJEC Canteen & Stationery Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 126,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-cafeteria-josarena",
+        "label": "SJEC Cafeteria (Josarena Junction)"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-lassi-cafe",
+        "node-cafeteria-josarena"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-lassi",
+        "edge-cafeteria-lassi"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-lassi",
+          "type": "outdoor_path",
+          "distanceMeters": 105,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-cafeteria-lassi",
+          "type": "outdoor_path",
+          "distanceMeters": 8,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 283,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-lassi-cafe",
+          "instruction": "Turn left toward Lassi Cafe & Cafeteria (Josarena)",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 105,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-lassi-cafe",
+          "toNodeId": "node-cafeteria-josarena",
+          "instruction": "Arrive at SJEC Cafeteria (Josarena Junction)",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 8,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-josarena",
+        "label": "Josarena Amphitheatre"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-josarena"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-josarena"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-josarena",
+          "type": "outdoor_path",
+          "distanceMeters": 56,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 296,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-josarena",
+          "instruction": "Arrive at Josarena Amphitheatre",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 56,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-sports-ground",
+        "label": "SJEC Sports Ground & Running Track"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-ab4-main-ent",
+        "node-mech-complex-main-ent",
+        "node-sports-ground"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-ab2-ab4",
+        "edge-ab4-mech",
+        "edge-mech-ground"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab2-ab4",
+          "type": "outdoor_path",
+          "distanceMeters": 32,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab4-mech",
+          "type": "outdoor_path",
+          "distanceMeters": 62,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-mech-ground",
+          "type": "outdoor_path",
+          "distanceMeters": 92,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 408,
+      "estimatedWalkMinutes": 6,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 32,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab4-main-ent",
+          "toNodeId": "node-mech-complex-main-ent",
+          "instruction": "Continue straight toward Mechanical Complex Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 62,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-mech-complex-main-ent",
+          "toNodeId": "node-sports-ground",
+          "instruction": "Arrive at SJEC Sports Ground & Running Track",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 92,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-basketball-court",
+        "label": "Basketball & Volleyball Courts"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-basketball-court"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-courts"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-courts",
+          "type": "outdoor_path",
+          "distanceMeters": 16,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 186,
+      "estimatedWalkMinutes": 3,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-basketball-court",
+          "instruction": "Arrive at Basketball & Volleyball Courts",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 16,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-gents-hostel-main-ent",
+        "label": "Boys Hostel Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-ab4-main-ent",
+        "node-mech-complex-main-ent",
+        "node-gents-hostel-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-ab2-ab4",
+        "edge-ab4-mech",
+        "edge-mech-gents"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab2-ab4",
+          "type": "outdoor_path",
+          "distanceMeters": 32,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab4-mech",
+          "type": "outdoor_path",
+          "distanceMeters": 62,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-mech-gents",
+          "type": "outdoor_path",
+          "distanceMeters": 88,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 404,
+      "estimatedWalkMinutes": 6,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 32,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab4-main-ent",
+          "toNodeId": "node-mech-complex-main-ent",
+          "instruction": "Continue straight toward Mechanical Complex Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 62,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-mech-complex-main-ent",
+          "toNodeId": "node-gents-hostel-main-ent",
+          "instruction": "Arrive at Boys Hostel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 88,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-girls-hostel-main-ent",
+        "label": "Girls Hostel Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab3-main-ent",
+        "node-girls-hostel-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab3",
+        "edge-ab3-girls"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab3",
+          "type": "outdoor_path",
+          "distanceMeters": 34,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-girls",
+          "type": "outdoor_path",
+          "distanceMeters": 120,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 324,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Continue straight toward AB-III Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 34,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-girls-hostel-main-ent",
+          "instruction": "Arrive at Girls Hostel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 120,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-bethania-main-ent",
+        "label": "Bethania & Guest House Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-bethania-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-bethania"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-bethania",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 290,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Arrive at Bethania & Guest House Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-scholars-a-main-ent",
+        "label": "Club Department"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-bethania-main-ent",
+        "node-scholars-a-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-bethania",
+        "edge-bethania-res-a"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-bethania",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-res-a",
+          "type": "outdoor_path",
+          "distanceMeters": 30,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 320,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-scholars-a-main-ent",
+          "instruction": "Arrive at Club Department",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 30,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-scholars-b-main-ent",
+        "label": "Bus Department"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-bethania-main-ent",
+        "node-scholars-a-main-ent",
+        "node-scholars-b-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-bethania",
+        "edge-bethania-res-a",
+        "edge-res-a-b"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-bethania",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-res-a",
+          "type": "outdoor_path",
+          "distanceMeters": 30,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-res-a-b",
+          "type": "outdoor_path",
+          "distanceMeters": 24,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 344,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-scholars-a-main-ent",
+          "instruction": "Turn left toward Club Department",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 30,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-scholars-a-main-ent",
+          "toNodeId": "node-scholars-b-main-ent",
+          "instruction": "Arrive at Bus Department",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 24,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-substation-main-ent",
+        "label": "North Campus Substation"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-bethania-main-ent",
+        "node-bethania-boys-road",
+        "node-bethania-substation-turn",
+        "node-substation-main-ent"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-bethania",
+        "edge-bethania-hostel-road",
+        "edge-bethania-substation-turn",
+        "edge-substation-road"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-bethania",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-hostel-road",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-substation-turn",
+          "type": "outdoor_path",
+          "distanceMeters": 41,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-substation-road",
+          "type": "outdoor_path",
+          "distanceMeters": 44,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 425,
+      "estimatedWalkMinutes": 6,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-bethania-boys-road",
+          "instruction": "Continue straight toward Bethania–Hostel Road",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-boys-road",
+          "toNodeId": "node-bethania-substation-turn",
+          "instruction": "Continue straight toward Substation Road Turn",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 41,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-substation-turn",
+          "toNodeId": "node-substation-main-ent",
+          "instruction": "Arrive at North Campus Substation",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 44,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-substation-parking-lot",
+        "label": "North Campus Parking Lot"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-chapel-main-ent",
+        "node-bethania-main-ent",
+        "node-bethania-boys-road",
+        "node-bethania-substation-turn",
+        "node-substation-main-ent",
+        "node-substation-parking-lot"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-chapel",
+        "edge-chapel-bethania",
+        "edge-bethania-hostel-road",
+        "edge-bethania-substation-turn",
+        "edge-substation-road",
+        "edge-substation-parking-lot"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-chapel",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-chapel-bethania",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-hostel-road",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-substation-turn",
+          "type": "outdoor_path",
+          "distanceMeters": 41,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-substation-road",
+          "type": "outdoor_path",
+          "distanceMeters": 44,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-substation-parking-lot",
+          "type": "outdoor_path",
+          "distanceMeters": 39,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 464,
+      "estimatedWalkMinutes": 7,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-bethania-boys-road",
+          "instruction": "Continue straight toward Bethania–Hostel Road",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-boys-road",
+          "toNodeId": "node-bethania-substation-turn",
+          "instruction": "Continue straight toward Substation Road Turn",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 41,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-substation-turn",
+          "toNodeId": "node-substation-main-ent",
+          "instruction": "Turn right toward North Campus Substation",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 44,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-substation-main-ent",
+          "toNodeId": "node-substation-parking-lot",
+          "instruction": "Arrive at North Campus Parking Lot",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 39,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab3-prerana",
+        "label": "Prerana Hall Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab3-main-ent",
+        "node-ab3-g-corridor",
+        "node-ab3-prerana"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab3",
+        "edge-ab3-ent-lobby",
+        "edge-ab3-g-prerana"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab3",
+          "type": "outdoor_path",
+          "distanceMeters": 34,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-ent-lobby",
+          "type": "doorway",
+          "distanceMeters": 12,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-g-prerana",
+          "type": "corridor",
+          "distanceMeters": 38,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 254,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Continue straight toward AB-III Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 34,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-ab3-g-corridor",
+          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "connectionType": "doorway",
+          "distanceMeters": 12,
+          "environment": "indoor",
+          "transitionType": "enter_building"
+        },
+        {
+          "fromNodeId": "node-ab3-g-corridor",
+          "toNodeId": "node-ab3-prerana",
+          "instruction": "Arrive at Prerana Hall Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 38,
+          "environment": "indoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab3-rm-3502",
+        "label": "Room 3502 — CS01 / NoSQL / SSCD Lab"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab3-main-ent",
+        "node-ab3-g-corridor",
+        "node-ab3-g-lift",
+        "node-ab3-f5-lift",
+        "node-ab3-f5-corridor",
+        "node-ab3-rm-3502"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab3",
+        "edge-ab3-ent-lobby",
+        "edge-ab3-g-lift",
+        "edge-ab3-lift-0-5",
+        "edge-ab3-5-lift-corr",
+        "edge-ab3-5-corr-3502"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab3",
+          "type": "outdoor_path",
+          "distanceMeters": 34,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-ent-lobby",
+          "type": "doorway",
+          "distanceMeters": 12,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-g-lift",
+          "type": "corridor",
+          "distanceMeters": 8,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-lift-0-5",
+          "type": "elevator",
+          "distanceMeters": 20,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-5-lift-corr",
+          "type": "corridor",
+          "distanceMeters": 14,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-5-corr-3502",
+          "type": "corridor",
+          "distanceMeters": 2,
+          "verification": "needs_review"
+        }
+      ],
+      "totalDistanceMeters": 260,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Continue straight toward AB-III Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 34,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-ab3-g-corridor",
+          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "connectionType": "doorway",
+          "distanceMeters": 12,
+          "environment": "indoor",
+          "transitionType": "enter_building"
+        },
+        {
+          "fromNodeId": "node-ab3-g-corridor",
+          "toNodeId": "node-ab3-g-lift",
+          "instruction": "Turn right toward AB-III Ground Lift Lobby",
+          "connectionType": "corridor",
+          "distanceMeters": 8,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-g-lift",
+          "toNodeId": "node-ab3-f5-lift",
+          "instruction": "Take the lift from AB-III Ground Lift Lobby to AB-III Floor 5 Lift Lobby",
+          "connectionType": "elevator",
+          "distanceMeters": 20,
+          "environment": "indoor",
+          "transitionType": "floor_change"
+        },
+        {
+          "fromNodeId": "node-ab3-f5-lift",
+          "toNodeId": "node-ab3-f5-corridor",
+          "instruction": "Continue toward AB-III Floor 5 Main Corridor",
+          "connectionType": "corridor",
+          "distanceMeters": 14,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-f5-corridor",
+          "toNodeId": "node-ab3-rm-3502",
+          "instruction": "Arrive at Room 3502 — CS01 / NoSQL / SSCD Lab",
+          "connectionType": "corridor",
+          "distanceMeters": 2,
+          "environment": "indoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab3-spoorthi-hall",
+        "label": "Spoorthi Conference Hall Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab3-main-ent",
+        "node-ab3-g-corridor",
+        "node-ab3-g-lift",
+        "node-ab3-f7-lift",
+        "node-ab3-f7-corridor",
+        "node-ab3-spoorthi-hall"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab3",
+        "edge-ab3-ent-lobby",
+        "edge-ab3-g-lift",
+        "edge-ab3-lift-0-7",
+        "edge-ab3-f7-lift-corridor",
+        "edge-ab3-f7-corridor-spoorthi"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab3",
+          "type": "outdoor_path",
+          "distanceMeters": 34,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-ent-lobby",
+          "type": "doorway",
+          "distanceMeters": 12,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-g-lift",
+          "type": "corridor",
+          "distanceMeters": 8,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab3-lift-0-7",
+          "type": "elevator",
+          "distanceMeters": 28,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab3-f7-lift-corridor",
+          "type": "corridor",
+          "distanceMeters": 3,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab3-f7-corridor-spoorthi",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "needs_review"
+        }
+      ],
+      "totalDistanceMeters": 260,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Continue straight toward AB-III Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 34,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-ab3-g-corridor",
+          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "connectionType": "doorway",
+          "distanceMeters": 12,
+          "environment": "indoor",
+          "transitionType": "enter_building"
+        },
+        {
+          "fromNodeId": "node-ab3-g-corridor",
+          "toNodeId": "node-ab3-g-lift",
+          "instruction": "Turn right toward AB-III Ground Lift Lobby",
+          "connectionType": "corridor",
+          "distanceMeters": 8,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-g-lift",
+          "toNodeId": "node-ab3-f7-lift",
+          "instruction": "Take the lift from AB-III Ground Lift Lobby to AB-III Seventh Floor Lift Lobby",
+          "connectionType": "elevator",
+          "distanceMeters": 28,
+          "environment": "indoor",
+          "transitionType": "floor_change"
+        },
+        {
+          "fromNodeId": "node-ab3-f7-lift",
+          "toNodeId": "node-ab3-f7-corridor",
+          "instruction": "Turn around toward AB-III Seventh Floor Corridor",
+          "connectionType": "corridor",
+          "distanceMeters": 3,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-f7-corridor",
+          "toNodeId": "node-ab3-spoorthi-hall",
+          "instruction": "Arrive at Spoorthi Conference Hall Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab2-kalam-entrance",
+        "label": "Kalam Auditorium Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-central-plaza",
+        "node-ab2-main-ent",
+        "node-ab2-ground-entry",
+        "node-ab2-g-lift",
+        "node-ab2-f5-lift",
+        "node-ab2-kalam-entrance"
+      ],
+      "edgeIds": [
+        "edge-gate-plaza",
+        "edge-plaza-ab2",
+        "edge-ab2-entry",
+        "edge-ab2-entry-lift",
+        "edge-ab2-lift-0-5",
+        "edge-ab2-f5-lift-kalam"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-plaza",
+          "type": "outdoor_path",
+          "distanceMeters": 170,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-plaza-ab2",
+          "type": "outdoor_path",
+          "distanceMeters": 52,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab2-entry",
+          "type": "doorway",
+          "distanceMeters": 3,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab2-entry-lift",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab2-lift-0-5",
+          "type": "elevator",
+          "distanceMeters": 20,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab2-f5-lift-kalam",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "needs_review",
+          "instructionKey": "ab2_kalam_entrance_ahead"
+        }
+      ],
+      "totalDistanceMeters": 255,
+      "estimatedWalkMinutes": 5,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Head toward Student Square & Central Plaza",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Turn left toward AB-II Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab2-ground-entry",
+          "instruction": "Enter the building at AB-II Main Entrance, then continue to AB-II Ground Floor Entrance Hallway",
+          "connectionType": "doorway",
+          "distanceMeters": 3,
+          "environment": "indoor",
+          "transitionType": "enter_building"
+        },
+        {
+          "fromNodeId": "node-ab2-ground-entry",
+          "toNodeId": "node-ab2-g-lift",
+          "instruction": "Turn left toward AB-II Ground Floor Lift Lobby",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab2-g-lift",
+          "toNodeId": "node-ab2-f5-lift",
+          "instruction": "Take the lift from AB-II Ground Floor Lift Lobby to AB-II Fifth Floor Lift Lobby",
+          "connectionType": "elevator",
+          "distanceMeters": 20,
+          "environment": "indoor",
+          "transitionType": "floor_change"
+        },
+        {
+          "fromNodeId": "node-ab2-f5-lift",
+          "toNodeId": "node-ab2-kalam-entrance",
+          "instruction": "At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-admin-sanjosh-hall",
+        "label": "Sanjosh Hall Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent",
+        "node-admin-ug-upper-staircase",
+        "node-admin-sanjosh-opening",
+        "node-admin-sanjosh-hall"
+      ],
+      "edgeIds": [
+        "edge-gate-admin",
+        "edge-admin-ug-upper-staircase",
+        "edge-admin-steps-to-opening",
+        "edge-admin-opening-sanjosh"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-admin-ug-upper-staircase",
+          "type": "corridor",
+          "distanceMeters": 14,
+          "verification": "unverified",
+          "instructionKey": "admin_enter_upper_staircase"
+        },
+        {
+          "id": "edge-admin-steps-to-opening",
+          "type": "stairs",
+          "distanceMeters": 32,
+          "verification": "unverified",
+          "instructionKey": "admin_steps_into_opening"
+        },
+        {
+          "id": "edge-admin-opening-sanjosh",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "unverified",
+          "instructionKey": "admin_follow_corridor_to_sanjosh"
+        }
+      ],
+      "totalDistanceMeters": 195,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Head toward Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-admin-ug-upper-staircase",
+          "instruction": "Enter the Administrative Block and walk toward the upper staircase.",
+          "connectionType": "corridor",
+          "distanceMeters": 14,
+          "environment": "indoor",
+          "transitionType": "enter_building"
+        },
+        {
+          "fromNodeId": "node-admin-ug-upper-staircase",
+          "toNodeId": "node-admin-sanjosh-opening",
+          "instruction": "Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.",
+          "connectionType": "stairs",
+          "distanceMeters": 32,
+          "environment": "indoor",
+          "transitionType": "floor_change"
+        },
+        {
+          "fromNodeId": "node-admin-sanjosh-opening",
+          "toNodeId": "node-admin-sanjosh-hall",
+          "instruction": "Follow the opening corridor to the Sanjosh Hall entrance.",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-main-gate",
+        "label": "SJEC Main Gate"
+      },
+      "destination": {
+        "id": "node-ab1-frfred-hall",
+        "label": "Fr Fred Memorial Hall Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-main-gate",
+        "node-admin-main-ent",
+        "node-ab1-main-ent",
+        "node-ab1-basement-stairs",
+        "node-ab1-frfred-east-corridor",
+        "node-ab1-frfred-north-corridor",
+        "node-ab1-frfred-west-corridor",
+        "node-ab1-frfred-hall"
+      ],
+      "edgeIds": [
+        "edge-gate-admin",
+        "edge-admin-ab1",
+        "edge-ab1-to-frfred-basement",
+        "edge-ab1-frfred-east-corridor",
+        "edge-ab1-frfred-north-corridor",
+        "edge-ab1-frfred-west-corridor",
+        "edge-ab1-basement-frfred"
+      ],
+      "edges": [
+        {
+          "id": "edge-gate-admin",
+          "type": "outdoor_path",
+          "distanceMeters": 144,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-admin-ab1",
+          "type": "outdoor_path",
+          "distanceMeters": 22,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-ab1-to-frfred-basement",
+          "type": "stairs",
+          "distanceMeters": 24,
+          "verification": "unverified",
+          "instructionKey": "ab1_descend_to_fr_fred"
+        },
+        {
+          "id": "edge-ab1-frfred-east-corridor",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab1-frfred-north-corridor",
+          "type": "corridor",
+          "distanceMeters": 5,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab1-frfred-west-corridor",
+          "type": "corridor",
+          "distanceMeters": 16,
+          "verification": "needs_review"
+        },
+        {
+          "id": "edge-ab1-basement-frfred",
+          "type": "corridor",
+          "distanceMeters": 2,
+          "verification": "unverified",
+          "instructionKey": "ab1_follow_corridor_to_fr_fred"
+        }
+      ],
+      "totalDistanceMeters": 218,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-main-gate",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Head toward Administrative Block Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-ab1-main-ent",
+          "instruction": "Turn right toward AB-I Main Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 22,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab1-main-ent",
+          "toNodeId": "node-ab1-basement-stairs",
+          "instruction": "Enter Academic Block I, take the stairs down to the basement, and reach the basement landing.",
+          "connectionType": "stairs",
+          "distanceMeters": 24,
+          "environment": "indoor",
+          "transitionType": "floor_change"
+        },
+        {
+          "fromNodeId": "node-ab1-basement-stairs",
+          "toNodeId": "node-ab1-frfred-east-corridor",
+          "instruction": "Continue straight toward AB-I Basement East Corridor",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab1-frfred-east-corridor",
+          "toNodeId": "node-ab1-frfred-north-corridor",
+          "instruction": "Turn right toward AB-I Basement North Corridor",
+          "connectionType": "corridor",
+          "distanceMeters": 5,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab1-frfred-north-corridor",
+          "toNodeId": "node-ab1-frfred-west-corridor",
+          "instruction": "Turn left toward AB-I Basement Hall Corridor",
+          "connectionType": "corridor",
+          "distanceMeters": 16,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab1-frfred-west-corridor",
+          "toNodeId": "node-ab1-frfred-hall",
+          "instruction": "Follow the basement corridor to the Fr Fred Memorial Hall entrance.",
+          "connectionType": "corridor",
+          "distanceMeters": 2,
+          "environment": "indoor"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-bethania-main-ent",
+        "label": "Bethania & Guest House Entrance"
+      },
+      "destination": {
+        "id": "node-gents-hostel-main-ent",
+        "label": "Boys Hostel Entrance"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-bethania-main-ent",
+        "node-bethania-boys-road",
+        "node-cafeteria-hostel-junction",
+        "node-hostel-west-approach",
+        "node-gents-hostel-main-ent"
+      ],
+      "edgeIds": [
+        "edge-bethania-hostel-road",
+        "edge-hostel-road-junction",
+        "edge-hostel-road-west-approach",
+        "edge-hostel-road-boys-hostel"
+      ],
+      "edges": [
+        {
+          "id": "edge-bethania-hostel-road",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-hostel-road-junction",
+          "type": "outdoor_path",
+          "distanceMeters": 70,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-hostel-road-west-approach",
+          "type": "outdoor_path",
+          "distanceMeters": 63,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-hostel-road-boys-hostel",
+          "type": "outdoor_path",
+          "distanceMeters": 38,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 221,
+      "estimatedWalkMinutes": 4,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-bethania-boys-road",
+          "instruction": "Head toward Bethania–Hostel Road",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-boys-road",
+          "toNodeId": "node-cafeteria-hostel-junction",
+          "instruction": "Turn right toward Cafeteria Road Junction",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-cafeteria-hostel-junction",
+          "toNodeId": "node-hostel-west-approach",
+          "instruction": "Turn right toward Boys Hostel Road Approach",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 63,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-hostel-west-approach",
+          "toNodeId": "node-gents-hostel-main-ent",
+          "instruction": "Arrive at Boys Hostel Entrance",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 38,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "origin": {
+        "id": "node-bethania-main-ent",
+        "label": "Bethania & Guest House Entrance"
+      },
+      "destination": {
+        "id": "node-substation-main-ent",
+        "label": "North Campus Substation"
+      },
+      "status": "ok",
+      "preference": "fastest",
+      "nodeIds": [
+        "node-bethania-main-ent",
+        "node-bethania-boys-road",
+        "node-bethania-substation-turn",
+        "node-substation-main-ent"
+      ],
+      "edgeIds": [
+        "edge-bethania-hostel-road",
+        "edge-bethania-substation-turn",
+        "edge-substation-road"
+      ],
+      "edges": [
+        {
+          "id": "edge-bethania-hostel-road",
+          "type": "outdoor_path",
+          "distanceMeters": 50,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-bethania-substation-turn",
+          "type": "outdoor_path",
+          "distanceMeters": 41,
+          "verification": "unverified"
+        },
+        {
+          "id": "edge-substation-road",
+          "type": "outdoor_path",
+          "distanceMeters": 44,
+          "verification": "unverified"
+        }
+      ],
+      "totalDistanceMeters": 135,
+      "estimatedWalkMinutes": 2,
+      "hasUnverifiedSegments": true,
+      "steps": [
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-bethania-boys-road",
+          "instruction": "Head toward Bethania–Hostel Road",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-boys-road",
+          "toNodeId": "node-bethania-substation-turn",
+          "instruction": "Continue straight toward Substation Road Turn",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 41,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-substation-turn",
+          "toNodeId": "node-substation-main-ent",
+          "instruction": "Arrive at North Campus Substation",
+          "connectionType": "outdoor_path",
+          "distanceMeters": 44,
+          "environment": "outdoor",
+          "transitionType": "arrive"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

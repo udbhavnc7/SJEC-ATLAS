@@ -1,0 +1,22 @@
+# Owner decisions and unresolved facts
+
+## Resolved
+
+| Topic | Decision | Basis |
+| --- | --- | --- |
+| Existing 3D scene | Keep the current 3D view and improve its visual quality. Do not replace it with another scene or change any building layout/position. Keep the 2D map available as fallback. | User: “whatever 3d view is there now, let it be there, but just improvise it. Yes proceed”; earlier request also says not to change building layout. |
+| WO-00 audit-only boundary | Do not change runtime map geometry, route data or screen behavior while recording the baseline. | WO-00 is the recon/audit prerequisite, not a geometry implementation order. |
+
+## Still open — requires survey/official source
+
+| Unknown | Why it matters | Safe current behavior |
+| --- | --- | --- |
+| Physical verification for active buildings, floors, rooms, places and route edges | Current validator reports zero verified records in these spatial categories. Placeholder routes may be connected but still be geometrically wrong or inaccessible. | Preserve review labels and route warnings. Do not describe graph paths as physically verified. |
+| Actual room and hall wayfinding details beyond currently keyed examples | Detailed directions need the right entrance, floor transition and corridor. Existing explicit guidance covers Sanjosh Hall, Kalam Auditorium and Fr Fred Memorial Hall. | Keep those named route steps. For other rooms, use only authored graph nodes/edges and mark unverified segments. |
+| Sports & Recreation Directory category | Live directory displayed zero entries while map/search data includes sports facilities; category and directory mapping need to be reconciled. | Do not add fake facilities. Derive directory entries from canonical place data after a later implementation change. |
+| Persisted/build artifact capture for mobile and desktop | The browser tool allowed visual inspection at 390×844 and 1440×900, but offered no supported local image-save path. | Keep the written viewport inventory. Do not claim PNG/JPG baselines exist. A later environment with a supported artifact-export mechanism can store them. |
+| Lighthouse performance scores | Lighthouse was not available in this environment. | Leave numeric performance scores unknown; use bundle sizes as the recorded baseline. |
+
+## Next dependency
+
+The dependency map names WO-01 (safety net, CI and feature flags) next. The handoff asks for one work order per session, so keep WO-01 separate. For subsequent visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.
