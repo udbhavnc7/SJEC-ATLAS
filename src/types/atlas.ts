@@ -230,6 +230,16 @@ export interface RouteNode {
   svgPoint?: SvgPoint;
   qrCheckpointCode?: string;
   landmarkPhotoUrl?: string;
+  /** Explicit plan/map heading, clockwise from north. */
+  facingBearingDeg?: number;
+  floorOrder?: number;
+  floorLabel?: string;
+  buildingName?: string;
+  placeLocalization?: PlaceLocalization;
+  arrivalView?: { opening: 'ahead' | 'left' | 'right'; what: 'corridor' | 'hall' | 'door' | 'open_area' };
+  landmarks?: Array<{ id: string; side: 'left' | 'right' | 'ahead' | 'behind'; kind: string; description: string }>;
+  placeName?: string;
+  placeSide?: 'left' | 'right' | 'ahead';
   verification: VerificationMeta;
 }
 
@@ -261,6 +271,18 @@ export interface RouteEdge {
   isAvailable: boolean;
   closureReason?: string;
   instructionKey?: RouteInstructionKey;
+  /** Source heading in the fromNodeId -> toNodeId direction, clockwise from north. */
+  bearingDeg?: number;
+  dimensionQuality?: 'measured' | 'stepped' | 'plan_scaled' | 'unknown';
+  vertical?: {
+    floors: number;
+    flights?: number;
+    exitBearingDeg?: number;
+    landingTurn?: 'none' | 'left' | 'right' | 'u_turn';
+    toFloorLabel?: string;
+  };
+  crossesRoad?: boolean;
+  landmarks?: Array<{ id: string; side: 'left' | 'right' | 'ahead' | 'behind'; kind: string; description: string }>;
   verification: VerificationMeta;
 }
 

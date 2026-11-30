@@ -522,3 +522,26 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - `npm run layout:report` generated graph, draft route instructions, and intake report in a temporary directory. The QR command was confirmed to stop before writing when `QR_BASE_URL` is absent.
 
 **Next recommended work order:** WO-07 — instruction generator and localiser. Real building floor ingestion should wait for each building's PPT/PPTX, exact slide-to-floor mapping, and clarification of unreadable or ambiguous plan details.
+
+---
+
+## WO-07 — Route instruction generator and localiser
+
+**Status:** Implemented; local verification passed (2026-11-30). Deployment will be checked after this phase is pushed.
+
+- Added a maneuver model and generator for straight walks, turns, stairs/lifts/ramps, floor transitions, road crossings, corridor landmarks, and arrival hints. Collinear edges merge, distances round by quality tier, and missing direction or distance data stays explicitly unknown.
+- Added an English source phrase pack and generated English, Hindi, Kannada, and Malayalam catalogs. Hindi/Kannada/Malayalam route text remains draft. Tulu/Konkani use an explicit English fallback until reviewed by native speakers; missing inflected place forms also fall back safely.
+- Added route-graph metadata enrichment from existing canonical floor, building, and place data, and connected generated instructions to the in-map directions panel and route preview. Preserved existing routes and campus geometry.
+- Added exact golden wording checks for the fictional Admin-to-Sanjosh route in four locales, reverse-route and missing-data checks, and phrase-catalogue validation. The fixture remains test-only and is excluded from production builds.
+- No new building floor plans were ingested. Floor-layout entry remains queued until the user provides each building’s PPT and slide-to-floor mapping.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with four existing hook dependency warnings in map rendering components.
+- `npm test -- --reporter=dot` — 36 files, 279 tests passed.
+- `npm run golden:check` — passed: 32 route cases and 143 search queries; route baseline updated for the new maneuver wording.
+- `npm run i18n:check` — passed: 237 UI message sources across six locales; no reviewed place translations present.
+- `npm run validate:data` and `npm run layout:validate` — passed; the fictional fixture has three expected missing decision-photo warnings.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed; fictional data excluded from production. Existing MapLibre/Three.js large-chunk warning remains; bundle budgets passed (entry JS gzip 80,168/90,000 bytes, all JS gzip 635,748/700,000, all JS raw 2,356,364/2,700,000, CSS gzip 22,491/35,000).
+- `npm run test:e2e -- --workers=1` — passed; Playwright recorded no failed tests across desktop/mobile coverage.

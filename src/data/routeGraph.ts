@@ -1,5 +1,8 @@
 import type { RouteEdge, RouteNode } from '../types/atlas';
 import { ARCHITECT_DRAWING_META, OFFICIAL_SEED_META, SAMPLE_PLACEHOLDER_META } from './seedMeta';
+import { buildings } from './buildings';
+import { floors } from './floors';
+import { places } from './places';
 
 const adminFloorIds = ['flr-admin-lg', 'flr-admin-ug', 'flr-admin-1', 'flr-admin-2'];
 const ab1FloorIds = ['flr-ab1-b', 'flr-ab1-ug', 'flr-ab1-1', 'flr-ab1-2', 'flr-ab1-4'];
@@ -55,7 +58,7 @@ const adminAb1EntranceEdges: RouteEdge[] = [
   })),
 ];
 
-export const routeNodes: RouteNode[] = [
+const routeNodeRecords: RouteNode[] = [
   {
     id: 'node-main-gate',
     type: 'campus_gate',
@@ -652,6 +655,20 @@ export const routeNodes: RouteNode[] = [
     verification: SAMPLE_PLACEHOLDER_META,
   },
 ];
+
+const floorsById = new Map(floors.map((floor) => [floor.id, floor]));
+const buildingsById = new Map(buildings.map((building) => [building.id, building]));
+export const routeNodes: RouteNode[] = routeNodeRecords.map((node) => {
+  const floor = node.floorId ? floorsById.get(node.floorId) : undefined;
+  const building = node.buildingId ? buildingsById.get(node.buildingId) : undefined;
+  const place = places.find((candidate) => candidate.routeNodeId === node.id);
+  return {
+    ...node,
+    ...(floor ? { floorOrder: floor.levelOrder, floorLabel: floor.label } : {}),
+    ...(building ? { buildingName: building.name } : {}),
+    ...(place ? { placeName: place.name, ...(place.localization ? { placeLocalization: place.localization } : {}) } : {}),
+  };
+});
 
 export const routeEdges: RouteEdge[] = [
   { id: 'edge-gate-plaza', fromNodeId: 'node-main-gate', toNodeId: 'node-central-plaza', distanceMeters: 170, connectionType: 'outdoor_path', bidirectional: true, isAvailable: true, verification: SAMPLE_PLACEHOLDER_META },

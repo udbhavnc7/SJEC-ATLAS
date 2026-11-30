@@ -21,6 +21,7 @@
     "layout:report": "tsx scripts/layout-intake-report.ts",
     "layout:narrative": "tsx scripts/layout-narrative.ts",
     "layout:qr": "tsx scripts/generate-layout-qr-sheet.ts",
+    "routes:catalogues": "tsx scripts/generate-route-catalogues.ts",
     "i18n:check": "tsx scripts/i18n-catalog.ts check",
     "i18n:export": "tsx scripts/i18n-catalog.ts export",
     "i18n:import": "tsx scripts/i18n-catalog.ts import",

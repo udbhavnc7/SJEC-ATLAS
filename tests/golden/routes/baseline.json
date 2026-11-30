@@ -35,9 +35,17 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Arrive at Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-central-plaza",
+          "instruction": "Arrive at Student Square & Central Plaza",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -85,7 +93,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -93,9 +101,17 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-lassi-cafe",
-          "instruction": "Arrive at Lassi Cafe & Cafeteria (Josarena)",
+          "instruction": "Turn left, then walk 110 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 105,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-lassi-cafe",
+          "toNodeId": "node-lassi-cafe",
+          "instruction": "Arrive at Lassi Cafe & Cafeteria (Josarena)",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -143,7 +159,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Head toward Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
           "environment": "outdoor"
@@ -151,9 +167,17 @@
         {
           "fromNodeId": "node-admin-main-ent",
           "toNodeId": "node-ab1-main-ent",
-          "instruction": "Arrive at AB-I Main Entrance",
+          "instruction": "Turn right, then walk 20 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 22,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab1-main-ent",
+          "toNodeId": "node-ab1-main-ent",
+          "instruction": "Arrive at AB-I Main Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -209,7 +233,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -217,7 +241,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -225,9 +249,25 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-library-main-ent",
-          "instruction": "Arrive at Central Library Entrance",
+          "instruction": "Turn sharply right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-library-main-ent",
+          "instruction": "Follow the path for 10 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 12,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-library-main-ent",
+          "toNodeId": "node-library-main-ent",
+          "instruction": "Arrive at Central Library Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -275,7 +315,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -283,9 +323,17 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Arrive at AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab2-main-ent",
+          "instruction": "Arrive at AB-II Main Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -333,7 +381,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -341,9 +389,25 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab3-main-ent",
-          "instruction": "Arrive at AB-III Main Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Follow the path for 35 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 34,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Arrive at AB-III Main Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -383,9 +447,17 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Arrive at Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-admin-main-ent",
+          "instruction": "Arrive at Administrative Block Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -441,7 +513,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -449,7 +521,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -457,9 +529,25 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-ab4-main-ent",
-          "instruction": "Arrive at AB-IV (Civil Engg) Entrance",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 32,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab4-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Arrive at AB-IV (Civil Engg) Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -523,7 +611,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -531,7 +619,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -539,7 +627,15 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-ab4-main-ent",
-          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 32,
           "environment": "outdoor"
@@ -547,9 +643,17 @@
         {
           "fromNodeId": "node-ab4-main-ent",
           "toNodeId": "node-mech-complex-main-ent",
-          "instruction": "Arrive at Mechanical Complex Entrance",
+          "instruction": "Walk 60 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 62,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-mech-complex-main-ent",
+          "toNodeId": "node-mech-complex-main-ent",
+          "instruction": "Arrive at Mechanical Complex Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -605,7 +709,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Head toward Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
           "environment": "outdoor"
@@ -613,7 +717,7 @@
         {
           "fromNodeId": "node-admin-main-ent",
           "toNodeId": "node-ab1-main-ent",
-          "instruction": "Turn right toward AB-I Main Entrance",
+          "instruction": "Turn right, then walk 20 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 22,
           "environment": "outdoor"
@@ -621,9 +725,17 @@
         {
           "fromNodeId": "node-ab1-main-ent",
           "toNodeId": "node-civil-south-main-ent",
-          "instruction": "Arrive at Civil Block Main Entrance",
+          "instruction": "Turn left, then walk 60 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 60,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-civil-south-main-ent",
+          "toNodeId": "node-civil-south-main-ent",
+          "instruction": "Arrive at Civil Block Main Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -671,7 +783,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Head toward Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
           "environment": "outdoor"
@@ -679,9 +791,25 @@
         {
           "fromNodeId": "node-admin-main-ent",
           "toNodeId": "node-mech-workshop-main-ent",
-          "instruction": "Arrive at Central Workshops Entrance",
+          "instruction": "Turn sharply right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-admin-main-ent",
+          "toNodeId": "node-mech-workshop-main-ent",
+          "instruction": "Follow the path for 40 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 42,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-mech-workshop-main-ent",
+          "toNodeId": "node-mech-workshop-main-ent",
+          "instruction": "Arrive at Central Workshops Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -729,7 +857,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -737,9 +865,25 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Arrive at Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Arrive at Saint Pio Chapel Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -779,9 +923,17 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-canteen-main-ent",
-          "instruction": "Arrive at SJEC Canteen & Stationery Entrance",
+          "instruction": "Head toward SJEC Canteen & Stationery Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 126,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-canteen-main-ent",
+          "toNodeId": "node-canteen-main-ent",
+          "instruction": "Arrive at SJEC Canteen & Stationery Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -837,7 +989,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -845,7 +997,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-lassi-cafe",
-          "instruction": "Turn left toward Lassi Cafe & Cafeteria (Josarena)",
+          "instruction": "Turn left, then walk 110 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 105,
           "environment": "outdoor"
@@ -853,9 +1005,25 @@
         {
           "fromNodeId": "node-lassi-cafe",
           "toNodeId": "node-cafeteria-josarena",
-          "instruction": "Arrive at SJEC Cafeteria (Josarena Junction)",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-lassi-cafe",
+          "toNodeId": "node-cafeteria-josarena",
+          "instruction": "Follow the path for 8 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 8,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-cafeteria-josarena",
+          "toNodeId": "node-cafeteria-josarena",
+          "instruction": "Arrive at SJEC Cafeteria (Josarena Junction)",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -911,7 +1079,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -919,7 +1087,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -927,9 +1103,25 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-josarena",
-          "instruction": "Arrive at Josarena Amphitheatre",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-chapel-main-ent",
+          "toNodeId": "node-josarena",
+          "instruction": "Follow the path for 60 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 56,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-josarena",
+          "toNodeId": "node-josarena",
+          "instruction": "Arrive at Josarena Amphitheatre",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1001,7 +1193,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1009,7 +1201,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -1017,7 +1209,15 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-ab4-main-ent",
-          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 32,
           "environment": "outdoor"
@@ -1025,7 +1225,7 @@
         {
           "fromNodeId": "node-ab4-main-ent",
           "toNodeId": "node-mech-complex-main-ent",
-          "instruction": "Continue straight toward Mechanical Complex Entrance",
+          "instruction": "Walk 60 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 62,
           "environment": "outdoor"
@@ -1033,9 +1233,17 @@
         {
           "fromNodeId": "node-mech-complex-main-ent",
           "toNodeId": "node-sports-ground",
-          "instruction": "Arrive at SJEC Sports Ground & Running Track",
+          "instruction": "Turn right, then walk 90 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 92,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-sports-ground",
+          "toNodeId": "node-sports-ground",
+          "instruction": "Arrive at SJEC Sports Ground & Running Track",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1083,7 +1291,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1091,9 +1299,25 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-basketball-court",
-          "instruction": "Arrive at Basketball & Volleyball Courts",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-basketball-court",
+          "instruction": "Follow the path for 15 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 16,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-basketball-court",
+          "toNodeId": "node-basketball-court",
+          "instruction": "Arrive at Basketball & Volleyball Courts",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1165,7 +1389,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1173,7 +1397,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -1181,7 +1405,15 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-ab4-main-ent",
-          "instruction": "Turn right toward AB-IV (Civil Engg) Entrance",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab2-main-ent",
+          "toNodeId": "node-ab4-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 32,
           "environment": "outdoor"
@@ -1189,7 +1421,7 @@
         {
           "fromNodeId": "node-ab4-main-ent",
           "toNodeId": "node-mech-complex-main-ent",
-          "instruction": "Continue straight toward Mechanical Complex Entrance",
+          "instruction": "Walk 60 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 62,
           "environment": "outdoor"
@@ -1197,9 +1429,17 @@
         {
           "fromNodeId": "node-mech-complex-main-ent",
           "toNodeId": "node-gents-hostel-main-ent",
-          "instruction": "Arrive at Boys Hostel Entrance",
+          "instruction": "Walk 90 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 88,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-gents-hostel-main-ent",
+          "toNodeId": "node-gents-hostel-main-ent",
+          "instruction": "Arrive at Boys Hostel Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1255,7 +1495,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1263,7 +1503,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab3-main-ent",
-          "instruction": "Continue straight toward AB-III Main Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Follow the path for 35 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 34,
           "environment": "outdoor"
@@ -1271,9 +1519,25 @@
         {
           "fromNodeId": "node-ab3-main-ent",
           "toNodeId": "node-girls-hostel-main-ent",
-          "instruction": "Arrive at Girls Hostel Entrance",
+          "instruction": "Bear slightly right.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-ab3-main-ent",
+          "toNodeId": "node-girls-hostel-main-ent",
+          "instruction": "Follow the path for 120 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 120,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-girls-hostel-main-ent",
+          "toNodeId": "node-girls-hostel-main-ent",
+          "instruction": "Arrive at Girls Hostel Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1329,7 +1593,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1337,7 +1601,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -1345,9 +1617,17 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-bethania-main-ent",
-          "instruction": "Arrive at Bethania & Guest House Entrance",
+          "instruction": "Walk 50 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-bethania-main-ent",
+          "instruction": "Arrive at Bethania & Guest House Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1411,7 +1691,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1419,7 +1699,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -1427,7 +1715,7 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-bethania-main-ent",
-          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "instruction": "Walk 50 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
           "environment": "outdoor"
@@ -1435,9 +1723,25 @@
         {
           "fromNodeId": "node-bethania-main-ent",
           "toNodeId": "node-scholars-a-main-ent",
-          "instruction": "Arrive at Club Department",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-scholars-a-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 30,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-scholars-a-main-ent",
+          "toNodeId": "node-scholars-a-main-ent",
+          "instruction": "Arrive at Club Department",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1509,7 +1813,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1517,7 +1821,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -1525,7 +1837,7 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-bethania-main-ent",
-          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "instruction": "Walk 50 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
           "environment": "outdoor"
@@ -1533,7 +1845,15 @@
         {
           "fromNodeId": "node-bethania-main-ent",
           "toNodeId": "node-scholars-a-main-ent",
-          "instruction": "Turn left toward Club Department",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-bethania-main-ent",
+          "toNodeId": "node-scholars-a-main-ent",
+          "instruction": "Follow the path for 30 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 30,
           "environment": "outdoor"
@@ -1541,9 +1861,17 @@
         {
           "fromNodeId": "node-scholars-a-main-ent",
           "toNodeId": "node-scholars-b-main-ent",
-          "instruction": "Arrive at Bus Department",
+          "instruction": "Walk 25 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 24,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-scholars-b-main-ent",
+          "toNodeId": "node-scholars-b-main-ent",
+          "instruction": "Arrive at Bus Department",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1623,7 +1951,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1631,7 +1959,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -1639,33 +1975,33 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-bethania-main-ent",
-          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "instruction": "Walk 50 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
           "environment": "outdoor"
         },
         {
           "fromNodeId": "node-bethania-main-ent",
-          "toNodeId": "node-bethania-boys-road",
-          "instruction": "Continue straight toward Bethania–Hostel Road",
-          "connectionType": "outdoor_path",
-          "distanceMeters": 50,
-          "environment": "outdoor"
-        },
-        {
-          "fromNodeId": "node-bethania-boys-road",
           "toNodeId": "node-bethania-substation-turn",
-          "instruction": "Continue straight toward Substation Road Turn",
+          "instruction": "Walk 90 metres straight ahead.",
           "connectionType": "outdoor_path",
-          "distanceMeters": 41,
+          "distanceMeters": 91,
           "environment": "outdoor"
         },
         {
           "fromNodeId": "node-bethania-substation-turn",
           "toNodeId": "node-substation-main-ent",
-          "instruction": "Arrive at North Campus Substation",
+          "instruction": "Turn right, then walk 45 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 44,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-substation-main-ent",
+          "toNodeId": "node-substation-main-ent",
+          "instruction": "Arrive at North Campus Substation",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1753,7 +2089,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1761,7 +2097,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-chapel-main-ent",
-          "instruction": "Turn left toward Saint Pio Chapel Entrance",
+          "instruction": "Turn sharply left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-chapel-main-ent",
+          "instruction": "Follow the path for 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -1769,31 +2113,23 @@
         {
           "fromNodeId": "node-chapel-main-ent",
           "toNodeId": "node-bethania-main-ent",
-          "instruction": "Continue straight toward Bethania & Guest House Entrance",
+          "instruction": "Walk 50 metres straight ahead.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
           "environment": "outdoor"
         },
         {
           "fromNodeId": "node-bethania-main-ent",
-          "toNodeId": "node-bethania-boys-road",
-          "instruction": "Continue straight toward Bethania–Hostel Road",
-          "connectionType": "outdoor_path",
-          "distanceMeters": 50,
-          "environment": "outdoor"
-        },
-        {
-          "fromNodeId": "node-bethania-boys-road",
           "toNodeId": "node-bethania-substation-turn",
-          "instruction": "Continue straight toward Substation Road Turn",
+          "instruction": "Walk 90 metres straight ahead.",
           "connectionType": "outdoor_path",
-          "distanceMeters": 41,
+          "distanceMeters": 91,
           "environment": "outdoor"
         },
         {
           "fromNodeId": "node-bethania-substation-turn",
           "toNodeId": "node-substation-main-ent",
-          "instruction": "Turn right toward North Campus Substation",
+          "instruction": "Turn right, then walk 45 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 44,
           "environment": "outdoor"
@@ -1801,9 +2137,25 @@
         {
           "fromNodeId": "node-substation-main-ent",
           "toNodeId": "node-substation-parking-lot",
-          "instruction": "Arrive at North Campus Parking Lot",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-substation-main-ent",
+          "toNodeId": "node-substation-parking-lot",
+          "instruction": "Follow the path for 40 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 39,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-substation-parking-lot",
+          "toNodeId": "node-substation-parking-lot",
+          "instruction": "Arrive at North Campus Parking Lot",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -1867,7 +2219,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1875,7 +2227,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab3-main-ent",
-          "instruction": "Continue straight toward AB-III Main Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Follow the path for 35 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 34,
           "environment": "outdoor"
@@ -1883,18 +2243,26 @@
         {
           "fromNodeId": "node-ab3-main-ent",
           "toNodeId": "node-ab3-g-corridor",
-          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "instruction": "Enter Academic Block III.",
           "connectionType": "doorway",
-          "distanceMeters": 12,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "enter_building"
         },
         {
           "fromNodeId": "node-ab3-g-corridor",
           "toNodeId": "node-ab3-prerana",
-          "instruction": "Arrive at Prerana Hall Entrance",
+          "instruction": "Follow the path for 40 metres.",
           "connectionType": "corridor",
           "distanceMeters": 38,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-prerana",
+          "toNodeId": "node-ab3-prerana",
+          "instruction": "Arrive at Prerana Hall Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "arrive"
         }
@@ -1982,7 +2350,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -1990,7 +2358,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab3-main-ent",
-          "instruction": "Continue straight toward AB-III Main Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Follow the path for 35 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 34,
           "environment": "outdoor"
@@ -1998,16 +2374,16 @@
         {
           "fromNodeId": "node-ab3-main-ent",
           "toNodeId": "node-ab3-g-corridor",
-          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "instruction": "Enter Academic Block III.",
           "connectionType": "doorway",
-          "distanceMeters": 12,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "enter_building"
         },
         {
           "fromNodeId": "node-ab3-g-corridor",
           "toNodeId": "node-ab3-g-lift",
-          "instruction": "Turn right toward AB-III Ground Lift Lobby",
+          "instruction": "Follow the path for 8 metres.",
           "connectionType": "corridor",
           "distanceMeters": 8,
           "environment": "indoor"
@@ -2015,16 +2391,16 @@
         {
           "fromNodeId": "node-ab3-g-lift",
           "toNodeId": "node-ab3-f5-lift",
-          "instruction": "Take the lift from AB-III Ground Lift Lobby to AB-III Floor 5 Lift Lobby",
+          "instruction": "Take the lift up to Fifth Floor.",
           "connectionType": "elevator",
-          "distanceMeters": 20,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "floor_change"
         },
         {
           "fromNodeId": "node-ab3-f5-lift",
           "toNodeId": "node-ab3-f5-corridor",
-          "instruction": "Continue toward AB-III Floor 5 Main Corridor",
+          "instruction": "Follow the path for 15 metres.",
           "connectionType": "corridor",
           "distanceMeters": 14,
           "environment": "indoor"
@@ -2032,14 +2408,24 @@
         {
           "fromNodeId": "node-ab3-f5-corridor",
           "toNodeId": "node-ab3-rm-3502",
-          "instruction": "Arrive at Room 3502 — CS01 / NoSQL / SSCD Lab",
+          "instruction": "Turn left, then walk 2 metres.",
           "connectionType": "corridor",
           "distanceMeters": 2,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-rm-3502",
+          "toNodeId": "node-ab3-rm-3502",
+          "instruction": "Arrive at Room 3502 — CS01 / NoSQL / SSCD Lab",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "arrive"
         }
       ],
-      "warnings": []
+      "warnings": [
+        "Exit orientation is not recorded for connector edge-ab3-lift-0-5."
+      ]
     },
     {
       "origin": {
@@ -2122,7 +2508,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -2130,7 +2516,15 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab3-main-ent",
-          "instruction": "Continue straight toward AB-III Main Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-central-plaza",
+          "toNodeId": "node-ab3-main-ent",
+          "instruction": "Follow the path for 35 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 34,
           "environment": "outdoor"
@@ -2138,16 +2532,16 @@
         {
           "fromNodeId": "node-ab3-main-ent",
           "toNodeId": "node-ab3-g-corridor",
-          "instruction": "Enter the building at AB-III Main Entrance, then continue to AB-III Ground Floor Lobby",
+          "instruction": "Enter Academic Block III.",
           "connectionType": "doorway",
-          "distanceMeters": 12,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "enter_building"
         },
         {
           "fromNodeId": "node-ab3-g-corridor",
           "toNodeId": "node-ab3-g-lift",
-          "instruction": "Turn right toward AB-III Ground Lift Lobby",
+          "instruction": "Follow the path for 8 metres.",
           "connectionType": "corridor",
           "distanceMeters": 8,
           "environment": "indoor"
@@ -2155,16 +2549,16 @@
         {
           "fromNodeId": "node-ab3-g-lift",
           "toNodeId": "node-ab3-f7-lift",
-          "instruction": "Take the lift from AB-III Ground Lift Lobby to AB-III Seventh Floor Lift Lobby",
+          "instruction": "Take the lift up to Seventh Floor.",
           "connectionType": "elevator",
-          "distanceMeters": 28,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "floor_change"
         },
         {
           "fromNodeId": "node-ab3-f7-lift",
           "toNodeId": "node-ab3-f7-corridor",
-          "instruction": "Turn around toward AB-III Seventh Floor Corridor",
+          "instruction": "Follow the path for 3 metres.",
           "connectionType": "corridor",
           "distanceMeters": 3,
           "environment": "indoor"
@@ -2172,14 +2566,24 @@
         {
           "fromNodeId": "node-ab3-f7-corridor",
           "toNodeId": "node-ab3-spoorthi-hall",
-          "instruction": "Arrive at Spoorthi Conference Hall Entrance",
+          "instruction": "Turn right, then walk 5 metres.",
           "connectionType": "corridor",
           "distanceMeters": 5,
+          "environment": "indoor"
+        },
+        {
+          "fromNodeId": "node-ab3-spoorthi-hall",
+          "toNodeId": "node-ab3-spoorthi-hall",
+          "instruction": "Arrive at Spoorthi Conference Hall Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "arrive"
         }
       ],
-      "warnings": []
+      "warnings": [
+        "Exit orientation is not recorded for connector edge-ab3-lift-0-7."
+      ]
     },
     {
       "origin": {
@@ -2255,7 +2659,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-central-plaza",
-          "instruction": "Head toward Student Square & Central Plaza",
+          "instruction": "Head toward Student Square & Central Plaza.",
           "connectionType": "outdoor_path",
           "distanceMeters": 170,
           "environment": "outdoor"
@@ -2263,7 +2667,7 @@
         {
           "fromNodeId": "node-central-plaza",
           "toNodeId": "node-ab2-main-ent",
-          "instruction": "Turn left toward AB-II Main Entrance",
+          "instruction": "Turn left, then walk 50 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 52,
           "environment": "outdoor"
@@ -2271,16 +2675,16 @@
         {
           "fromNodeId": "node-ab2-main-ent",
           "toNodeId": "node-ab2-ground-entry",
-          "instruction": "Enter the building at AB-II Main Entrance, then continue to AB-II Ground Floor Entrance Hallway",
+          "instruction": "Enter Academic Block II.",
           "connectionType": "doorway",
-          "distanceMeters": 3,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "enter_building"
         },
         {
           "fromNodeId": "node-ab2-ground-entry",
           "toNodeId": "node-ab2-g-lift",
-          "instruction": "Turn left toward AB-II Ground Floor Lift Lobby",
+          "instruction": "Follow the path for 5 metres.",
           "connectionType": "corridor",
           "distanceMeters": 5,
           "environment": "indoor"
@@ -2288,9 +2692,9 @@
         {
           "fromNodeId": "node-ab2-g-lift",
           "toNodeId": "node-ab2-f5-lift",
-          "instruction": "Take the lift from AB-II Ground Floor Lift Lobby to AB-II Fifth Floor Lift Lobby",
+          "instruction": "Take the lift up to Fifth Floor.",
           "connectionType": "elevator",
-          "distanceMeters": 20,
+          "distanceMeters": 0,
           "environment": "indoor",
           "transitionType": "floor_change"
         },
@@ -2300,10 +2704,13 @@
           "instruction": "At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.",
           "connectionType": "corridor",
           "distanceMeters": 5,
-          "environment": "indoor"
+          "environment": "indoor",
+          "transitionType": "arrive"
         }
       ],
-      "warnings": []
+      "warnings": [
+        "Exit orientation is not recorded for connector edge-ab2-lift-0-5."
+      ]
     },
     {
       "origin": {
@@ -2365,7 +2772,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Head toward Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
           "environment": "outdoor"
@@ -2394,7 +2801,8 @@
           "instruction": "Follow the opening corridor to the Sanjosh Hall entrance.",
           "connectionType": "corridor",
           "distanceMeters": 5,
-          "environment": "indoor"
+          "environment": "indoor",
+          "transitionType": "arrive"
         }
       ],
       "warnings": []
@@ -2482,7 +2890,7 @@
         {
           "fromNodeId": "node-main-gate",
           "toNodeId": "node-admin-main-ent",
-          "instruction": "Head toward Administrative Block Entrance",
+          "instruction": "Head toward Administrative Block Entrance.",
           "connectionType": "outdoor_path",
           "distanceMeters": 144,
           "environment": "outdoor"
@@ -2490,7 +2898,7 @@
         {
           "fromNodeId": "node-admin-main-ent",
           "toNodeId": "node-ab1-main-ent",
-          "instruction": "Turn right toward AB-I Main Entrance",
+          "instruction": "Turn right, then walk 20 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 22,
           "environment": "outdoor"
@@ -2507,7 +2915,7 @@
         {
           "fromNodeId": "node-ab1-basement-stairs",
           "toNodeId": "node-ab1-frfred-east-corridor",
-          "instruction": "Continue straight toward AB-I Basement East Corridor",
+          "instruction": "Follow the path for 5 metres.",
           "connectionType": "corridor",
           "distanceMeters": 5,
           "environment": "indoor"
@@ -2515,7 +2923,7 @@
         {
           "fromNodeId": "node-ab1-frfred-east-corridor",
           "toNodeId": "node-ab1-frfred-north-corridor",
-          "instruction": "Turn right toward AB-I Basement North Corridor",
+          "instruction": "Turn right, then walk 5 metres.",
           "connectionType": "corridor",
           "distanceMeters": 5,
           "environment": "indoor"
@@ -2523,7 +2931,7 @@
         {
           "fromNodeId": "node-ab1-frfred-north-corridor",
           "toNodeId": "node-ab1-frfred-west-corridor",
-          "instruction": "Turn left toward AB-I Basement Hall Corridor",
+          "instruction": "Turn left, then walk 15 metres.",
           "connectionType": "corridor",
           "distanceMeters": 16,
           "environment": "indoor"
@@ -2534,7 +2942,8 @@
           "instruction": "Follow the basement corridor to the Fr Fred Memorial Hall entrance.",
           "connectionType": "corridor",
           "distanceMeters": 2,
-          "environment": "indoor"
+          "environment": "indoor",
+          "transitionType": "arrive"
         }
       ],
       "warnings": []
@@ -2596,7 +3005,7 @@
         {
           "fromNodeId": "node-bethania-main-ent",
           "toNodeId": "node-bethania-boys-road",
-          "instruction": "Head toward Bethania–Hostel Road",
+          "instruction": "Head toward Bethania–Hostel Road.",
           "connectionType": "outdoor_path",
           "distanceMeters": 50,
           "environment": "outdoor"
@@ -2604,7 +3013,7 @@
         {
           "fromNodeId": "node-bethania-boys-road",
           "toNodeId": "node-cafeteria-hostel-junction",
-          "instruction": "Turn right toward Cafeteria Road Junction",
+          "instruction": "Turn right, then walk 70 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 70,
           "environment": "outdoor"
@@ -2612,7 +3021,7 @@
         {
           "fromNodeId": "node-cafeteria-hostel-junction",
           "toNodeId": "node-hostel-west-approach",
-          "instruction": "Turn right toward Boys Hostel Road Approach",
+          "instruction": "Turn right, then walk 60 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 63,
           "environment": "outdoor"
@@ -2620,9 +3029,25 @@
         {
           "fromNodeId": "node-hostel-west-approach",
           "toNodeId": "node-gents-hostel-main-ent",
-          "instruction": "Arrive at Boys Hostel Entrance",
+          "instruction": "Bear slightly left.",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-hostel-west-approach",
+          "toNodeId": "node-gents-hostel-main-ent",
+          "instruction": "Follow the path for 40 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 38,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-gents-hostel-main-ent",
+          "toNodeId": "node-gents-hostel-main-ent",
+          "instruction": "Arrive at Boys Hostel Entrance",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }
@@ -2677,26 +3102,26 @@
       "steps": [
         {
           "fromNodeId": "node-bethania-main-ent",
-          "toNodeId": "node-bethania-boys-road",
-          "instruction": "Head toward Bethania–Hostel Road",
-          "connectionType": "outdoor_path",
-          "distanceMeters": 50,
-          "environment": "outdoor"
-        },
-        {
-          "fromNodeId": "node-bethania-boys-road",
           "toNodeId": "node-bethania-substation-turn",
-          "instruction": "Continue straight toward Substation Road Turn",
+          "instruction": "Head toward Bethania–Hostel Road.",
           "connectionType": "outdoor_path",
-          "distanceMeters": 41,
+          "distanceMeters": 91,
           "environment": "outdoor"
         },
         {
           "fromNodeId": "node-bethania-substation-turn",
           "toNodeId": "node-substation-main-ent",
-          "instruction": "Arrive at North Campus Substation",
+          "instruction": "Turn right, then walk 45 metres.",
           "connectionType": "outdoor_path",
           "distanceMeters": 44,
+          "environment": "outdoor"
+        },
+        {
+          "fromNodeId": "node-substation-main-ent",
+          "toNodeId": "node-substation-main-ent",
+          "instruction": "Arrive at North Campus Substation",
+          "connectionType": "corridor",
+          "distanceMeters": 0,
           "environment": "outdoor",
           "transitionType": "arrive"
         }

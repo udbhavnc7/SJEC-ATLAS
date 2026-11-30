@@ -42,7 +42,7 @@ nodes:
   - id: fx-admin-sanjosh-entrance
     floor_id: fx-admin-f2
     kind: room_door
-    label: "Sanjosh Hall entrance (FICTIONAL placement)"
+    label: "Sanjosh Hall entrance"
 
 edges:
   - id: fx-e1
@@ -71,8 +71,8 @@ connectors:
     node_top: fx-admin-stairA-top
     floors: 1
     flights: 1
-    landing_turn: none
-    exit_bearing_deg: 270        # user turned left at the foot (0 -> 270)
+    landing_turn: left             # fixture's explicit left turn into stairs A
+    exit_bearing_deg: 270        # faces west on arrival at the first-floor landing
     to_floor_label: "First"
   - id: fx-stairsB
     kind: stairs
@@ -91,7 +91,7 @@ spaces:
   - id: fx-sanjosh
     place_id: fx-place-sanjosh-hall
     floor_id: fx-admin-f2
-    name_on_sign: "Sanjosh Hall (FICTIONAL)"
+    name_on_sign: "Sanjosh Hall"
     room_no: null
     entrance_node: fx-admin-sanjosh-entrance
     side_of_corridor: ahead

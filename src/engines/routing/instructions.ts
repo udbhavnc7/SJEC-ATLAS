@@ -1,5 +1,7 @@
 import type { RouteEdge, RouteNode } from '../../types/atlas';
 import type { RouteStep } from '../../types/navigation';
+import { generateRouteManeuvers, type ManeuverGeneration } from './maneuvers';
+import { localizeManeuver } from './localizer';
 
 export type TurnDirection = 'left' | 'right' | 'straight' | 'u_turn';
 
@@ -65,121 +67,59 @@ export function computeTurnDirection(
   return cross > 0 ? 'left' : 'right';
 }
 
-function turnPhrase(direction: TurnDirection): string {
-  switch (direction) {
-    case 'left':
-      return 'Turn left';
-    case 'right':
-      return 'Turn right';
-    case 'u_turn':
-      return 'Turn around';
-    case 'straight':
-    default:
-      return 'Continue straight';
-  }
-}
-
-function buildMovementInstruction(
-  previousNode: RouteNode | null,
-  fromNode: RouteNode,
-  toNode: RouteNode,
-  isLastStep: boolean
-): string {
-  if (isLastStep) {
-    return `Arrive at ${toNode.label}`;
-  }
-
-  if (!previousNode) {
-    return `Head toward ${toNode.label}`;
-  }
-
-  const direction = computeTurnDirection(previousNode, fromNode, toNode);
-  if (!direction) {
-    return `Continue toward ${toNode.label}`;
-  }
-  return `${turnPhrase(direction)} toward ${toNode.label}`;
-}
-
-/**
- * Builds clear, human-friendly turn-by-turn instructions from a solved path.
- * Every instruction names a verified node label so it can be matched against
- * campus signage; no distances or times are invented here.
- */
+/** Builds localized sentence steps from the structured maneuvers for a solved path. */
 export function buildRouteSteps(
   nodeIds: string[],
   edges: RouteEdge[],
-  nodeMap: Map<string, RouteNode>
+  nodeMap: Map<string, RouteNode>,
+  generation?: ManeuverGeneration
 ): RouteStep[] {
-  const steps: RouteStep[] = [];
-
-  for (let i = 0; i < edges.length; i++) {
-    const fromNode = nodeMap.get(nodeIds[i]);
-    const toNode = nodeMap.get(nodeIds[i + 1]);
-    if (!fromNode || !toNode) continue;
-
-    const edge = edges[i];
-    const isLastStep = i === edges.length - 1;
-    let transitionType: RouteStep['transitionType'];
-    let instruction: string;
-
-    if (edge.instructionKey === 'admin_enter_upper_staircase') {
-      transitionType = 'enter_building';
-      instruction = 'Enter the Administrative Block and walk toward the upper staircase.';
-    } else if (edge.instructionKey === 'admin_steps_into_opening') {
-      transitionType = 'floor_change';
-      instruction = 'Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.';
-    } else if (edge.instructionKey === 'admin_follow_corridor_to_sanjosh') {
-      instruction = 'Follow the opening corridor to the Sanjosh Hall entrance.';
-    } else if (edge.instructionKey === 'ab2_kalam_entrance_ahead') {
-      instruction = 'At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.';
-    } else if (edge.instructionKey === 'ab1_descend_to_fr_fred') {
-      transitionType = 'floor_change';
-      instruction = 'Enter Academic Block I, take the stairs down to the basement, and reach the basement landing.';
-    } else if (edge.instructionKey === 'ab1_follow_corridor_to_fr_fred') {
-      instruction = 'Follow the basement corridor to the Fr Fred Memorial Hall entrance.';
-    } else if (fromNode.environment === 'outdoor' && toNode.environment === 'indoor') {
-      transitionType = 'enter_building';
-      instruction = `Enter the building at ${fromNode.label}, then continue to ${toNode.label}`;
-    } else if (fromNode.environment === 'indoor' && toNode.environment === 'outdoor') {
-      transitionType = 'exit_building';
-      instruction = `Exit the building via ${fromNode.label}, then head toward ${toNode.label}`;
-    } else if (edge.connectionType === 'stairs') {
-      transitionType = 'floor_change';
-      instruction = `Take the stairs from ${fromNode.label} to ${toNode.label}`;
-    } else if (edge.connectionType === 'elevator') {
-      transitionType = 'floor_change';
-      instruction = `Take the lift from ${fromNode.label} to ${toNode.label}`;
-    } else if (edge.connectionType === 'ramp') {
-      instruction = `Follow the ramp from ${fromNode.label} to ${toNode.label}`;
-    } else if (isLastStep) {
-      transitionType = 'arrive';
-      instruction = `Arrive at ${toNode.label}`;
-    } else {
-      instruction = buildMovementInstruction(
-        i > 0 ? nodeMap.get(nodeIds[i - 1]) ?? null : null,
-        fromNode,
-        toNode,
-        isLastStep
-      );
-    }
-
-    steps.push({
-      index: steps.length + 1,
+  const { maneuvers } = generation ?? generateRouteManeuvers(nodeIds, edges, nodeMap);
+  return maneuvers.flatMap((maneuver, index) => {
+    const fromNode = nodeMap.get(maneuver.fromNodeId);
+    const toNode = nodeMap.get(maneuver.toNodeId);
+    if (!fromNode || !toNode) return [];
+    const instruction = maneuver.instructionKey
+      ? legacyInstruction(maneuver.instructionKey)
+      : maneuver.kind === 'arrive' ? `Arrive at ${toNode.label}`
+      : localizeManeuver(maneuver, 'en') ?? `Continue toward ${toNode.label}`;
+    const transitionType: RouteStep['transitionType'] = maneuver.kind === 'enter_building'
+      ? 'enter_building'
+      : maneuver.kind === 'exit_building'
+        ? 'exit_building'
+        : ['stairs', 'lift', 'ramp'].includes(maneuver.kind)
+          ? 'floor_change'
+          : maneuver.kind === 'arrive' ? 'arrive' : undefined;
+    const connectionType = maneuver.connectionType
+      ?? (maneuver.kind === 'stairs' ? 'stairs' : maneuver.kind === 'lift' ? 'elevator' : maneuver.kind === 'ramp' ? 'ramp' : 'corridor');
+    return [{
+      index: index + 1,
       fromNodeId: fromNode.id,
       toNodeId: toNode.id,
       instruction,
-      instructionKey: edge.instructionKey,
-      connectionType: edge.connectionType,
-      distanceMeters: edge.distanceMeters,
+      instructionKey: maneuver.instructionKey,
+      connectionType,
+      distanceMeters: maneuver.exactDistanceMeters ?? 0,
       environment: toNode.environment,
       buildingId: toNode.buildingId,
       floorId: toNode.floorId,
       transitionType,
       landmarkPhotoUrl: toNode.landmarkPhotoUrl,
-    });
-  }
+      maneuver,
+    }];
+  });
+}
 
-  return steps;
+function legacyInstruction(key: NonNullable<RouteEdge['instructionKey']>): string {
+  const instructions: Record<NonNullable<RouteEdge['instructionKey']>, string> = {
+    admin_enter_upper_staircase: 'Enter the Administrative Block and walk toward the upper staircase.',
+    admin_steps_into_opening: 'Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.',
+    admin_follow_corridor_to_sanjosh: 'Follow the opening corridor to the Sanjosh Hall entrance.',
+    ab2_kalam_entrance_ahead: 'At the fifth-floor lift lobby, the Kalam Auditorium entrance is straight ahead.',
+    ab1_descend_to_fr_fred: 'Enter Academic Block I, take the stairs down to the basement, and reach the basement landing.',
+    ab1_follow_corridor_to_fr_fred: 'Follow the basement corridor to the Fr Fred Memorial Hall entrance.',
+  };
+  return instructions[key];
 }
 
 /**

@@ -52,14 +52,34 @@ export function adaptLayoutToRouteGraph(
   const generatedAt = options.generatedAt ?? new Date().toISOString();
   const verification = verificationFor(layout, generatedAt);
   const entranceNodeIds = new Set(layout.entrances.map((entrance) => entrance.node_id));
+  const floorById = new Map(layout.floors.map((floor) => [floor.id, floor]));
   const nodes: RouteNode[] = layout.nodes.map((node) => ({
     id: node.id,
     type: routeNodeType(node, entranceNodeIds),
     label: node.checkpoint?.display_name ?? node.label,
     environment: node.kind === 'outdoor_link' ? 'outdoor' : 'indoor',
     ...(node.kind === 'outdoor_link' ? {} : { buildingId: layout.building.id }),
+    ...(layout.building.names.en?.text ? { buildingName: layout.building.names.en.text } : {}),
     ...(node.floor_id ? { floorId: node.floor_id } : {}),
     ...(node.checkpoint ? { qrCheckpointCode: node.checkpoint.id } : {}),
+    ...(node.checkpoint?.facing_bearing_deg === null || node.checkpoint?.facing_bearing_deg === undefined
+      ? {} : { facingBearingDeg: node.checkpoint.facing_bearing_deg }),
+    ...(node.floor_id && floorById.has(node.floor_id) ? {
+      floorOrder: floorById.get(node.floor_id)!.level_order,
+      floorLabel: floorById.get(node.floor_id)!.label,
+    } : {}),
+    ...(node.arrival_view?.opening && node.arrival_view.what ? {
+      arrivalView: { opening: node.arrival_view.opening, what: node.arrival_view.what },
+    } : {}),
+    ...(layout.landmarks.some((landmark) => landmark.near_node === node.id && landmark.side && landmark.durability === 'permanent') ? {
+      landmarks: layout.landmarks
+        .filter((landmark) => landmark.near_node === node.id && landmark.side && landmark.durability === 'permanent')
+        .map(({ id, side, kind, description }) => ({ id, side: side!, kind, description })),
+    } : {}),
+    ...(() => {
+      const space = layout.spaces.find((candidate) => candidate.entrance_node === node.id);
+      return space ? { placeName: space.name_on_sign, ...(space.side_of_corridor ? { placeSide: space.side_of_corridor } : {}) } : {};
+    })(),
     verification,
   }));
   const edges: RouteEdge[] = [];
@@ -77,6 +97,14 @@ export function adaptLayoutToRouteGraph(
       fromNodeId: edge.from,
       toNodeId: edge.to,
       distanceMeters: edge.length_m,
+      ...(edge.bearing_deg === null ? {} : { bearingDeg: edge.bearing_deg }),
+      dimensionQuality: edge.dim_quality,
+      crossesRoad: edge.tags.some((tag) => ['cross_road', 'road_crossing', 'vehicles'].includes(tag)),
+      ...(layout.landmarks.some((landmark) => landmark.near_edge === edge.id && landmark.side && landmark.durability === 'permanent') ? {
+        landmarks: layout.landmarks
+          .filter((landmark) => landmark.near_edge === edge.id && landmark.side && landmark.durability === 'permanent')
+          .map(({ id, side, kind, description }) => ({ id, side: side!, kind, description })),
+      } : {}),
       connectionType: connectionTypeForTags(edge.tags, from?.environment === 'outdoor' || to?.environment === 'outdoor'),
       bidirectional: true,
       ...(edge.step_free === null ? {} : { stepFree: edge.step_free }),
@@ -96,6 +124,13 @@ export function adaptLayoutToRouteGraph(
       // is routable but intentionally excluded from the reported walking distance.
       distanceMeters: 0,
       connectionType,
+      vertical: {
+        floors: connector.floors,
+        ...(connector.flights === null ? {} : { flights: connector.flights }),
+        ...(connector.exit_bearing_deg === null ? {} : { exitBearingDeg: connector.exit_bearing_deg }),
+        ...(connector.landing_turn === null ? {} : { landingTurn: connector.landing_turn }),
+        ...(connector.to_floor_label ? { toFloorLabel: connector.to_floor_label } : {}),
+      },
       bidirectional: true,
       ...(connector.step_free === null ? {} : { stepFree: connector.step_free }),
       isAvailable: true,

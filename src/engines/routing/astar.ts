@@ -10,6 +10,7 @@ import {
   getHeuristicCost,
 } from './costModel';
 import { buildRouteSteps } from './instructions';
+import { generateRouteManeuvers } from './maneuvers';
 
 export interface ComputeRouteOptions {
   walkSpeedMps?: number;
@@ -265,6 +266,8 @@ export function computeRoute(
   }
 
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+  const maneuverGeneration = generateRouteManeuvers(solved.nodeIds, solved.edges, nodeMap);
+  warnings.push(...maneuverGeneration.gaps);
 
   return {
     status: 'ok',
@@ -273,7 +276,7 @@ export function computeRoute(
     preference,
     nodeIds: solved.nodeIds,
     edges: solved.edges,
-    steps: buildRouteSteps(solved.nodeIds, solved.edges, nodeMap),
+    steps: buildRouteSteps(solved.nodeIds, solved.edges, nodeMap, maneuverGeneration),
     totalDistanceMeters,
     estimatedWalkMinutes: estimateWalkMinutes(solved.edges, walkSpeedMps),
     isVerifiedStepFree: quality.isVerifiedStepFree,

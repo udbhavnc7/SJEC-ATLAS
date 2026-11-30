@@ -1,4 +1,4 @@
-import type { LngLat, RouteEdge, RouteInstructionKey } from './atlas';
+import type { LngLat, PlaceLocale, RouteEdge, RouteInstructionKey } from './atlas';
 
 export type RoutePreference =
   | 'fastest'
@@ -7,6 +7,32 @@ export type RoutePreference =
   | 'covered';
 
 export type PositionConfidence = 'confirmed' | 'estimated' | 'unavailable';
+
+export type RouteManeuverKind =
+  | 'walk' | 'turn' | 'stairs' | 'lift' | 'ramp' | 'enter_building'
+  | 'exit_building' | 'junction_hint' | 'landmark_check' | 'cross_road' | 'arrive';
+
+/** Language-neutral route action; messageKey and params drive the sentence localiser. */
+export interface RouteManeuver {
+  id: string;
+  kind: RouteManeuverKind;
+  fromNodeId: string;
+  toNodeId: string;
+  messageKey: string;
+  params: Record<string, string | number>;
+  connectionType?: RouteEdge['connectionType'];
+  instructionKey?: RouteInstructionKey;
+  distanceMeters?: number | null;
+  exactDistanceMeters?: number | null;
+  dimensionQuality?: 'measured' | 'stepped' | 'plan_scaled' | 'unknown';
+  turn?: 'straight' | 'slight_left' | 'left' | 'sharp_left' | 'slight_right' | 'right' | 'sharp_right' | 'around';
+  vertical?: { mode: 'stairs' | 'lift' | 'ramp'; direction: 'up' | 'down' | 'unknown'; floors: number; toFloorLabel?: string };
+  hint?: { opening: 'ahead' | 'left' | 'right'; what: 'corridor' | 'hall' | 'door' | 'open_area' };
+  landmark?: { id: string; side: 'left' | 'right' | 'ahead' | 'behind'; kind: string; description: string };
+  place?: { name: string; side?: 'left' | 'right' | 'ahead' };
+  localizedSlots?: Partial<Record<PlaceLocale, Record<string, string>>>;
+  confidence: 'high' | 'medium' | 'low';
+}
 
 export interface UserPositionState {
   confidence: PositionConfidence;
@@ -35,6 +61,7 @@ export interface RouteStep {
   floorId?: string;
   transitionType?: 'enter_building' | 'exit_building' | 'floor_change' | 'arrive';
   landmarkPhotoUrl?: string;
+  maneuver?: RouteManeuver;
 }
 
 export interface ComputedRoute {

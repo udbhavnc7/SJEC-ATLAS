@@ -1,5 +1,6 @@
 import type { RouteInstructionKey } from '@/types/atlas';
 import type { RouteStep } from '@/types/navigation';
+import { localizeManeuver } from './localizer';
 
 export type DirectionLanguage = 'en' | 'hi' | 'kn' | 'tcy' | 'kok' | 'ml';
 export type ReviewedDirectionLanguage = Exclude<DirectionLanguage, 'tcy' | 'kok'>;
@@ -116,5 +117,9 @@ function applyTemplate(step: RouteStep, language: ReviewedDirectionLanguage): st
 export function translateRouteInstruction(step: RouteStep, language: DirectionLanguage): string {
   const actualLanguage = getDirectionLanguageInUse(language);
   if (step.instructionKey) return curated[actualLanguage][step.instructionKey];
+  if (step.maneuver) {
+    const localized = localizeManeuver(step.maneuver, language);
+    if (localized) return localized;
+  }
   return actualLanguage === 'en' ? step.instruction : applyTemplate(step, actualLanguage) ?? step.instruction;
 }

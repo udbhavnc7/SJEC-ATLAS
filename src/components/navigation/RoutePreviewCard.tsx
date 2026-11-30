@@ -5,7 +5,9 @@ import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
-import { MessageText } from '@/ui-v2/i18n';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { translateRouteInstruction } from '@/engines/routing/directionTranslations';
+import { formatRouteNumber } from '@/engines/routing/localizer';
 
 interface Props {
   route: ComputedRoute;
@@ -14,6 +16,7 @@ interface Props {
 
 export function RoutePreviewCard({ route, onStartNavigation }: Props) {
   const [stepsExpanded, setStepsExpanded] = useState(true);
+  const { locale } = useLocale();
 
   if (route.status === 'same_node') {
     return (
@@ -113,9 +116,12 @@ export function RoutePreviewCard({ route, onStartNavigation }: Props) {
                   {step.index}
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-sm text-ink-primary">{step.instruction}</p>
+                  <p className="text-sm text-ink-primary">{translateRouteInstruction(step, locale)}</p>
+                  {step.maneuver?.confidence === 'low' && <p className="text-[11px] text-amber-700 dark:text-amber-300"><MessageText source={'Connector direction is not fully surveyed. Follow the floor signs.'} /></p>}
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-                    <span className="tabular-nums">{step.distanceMeters} <MessageText source={"m"} /></span>
+                    {(step.maneuver ? step.maneuver.distanceMeters : step.distanceMeters) ? (
+                      <span className="tabular-nums">{formatRouteNumber((step.maneuver ? step.maneuver.distanceMeters : step.distanceMeters)!, locale)} <MessageText source={"m"} /></span>
+                    ) : null}
                     <span className="capitalize">{step.environment}</span>
                     {step.transitionType && (
                       <span className="inline-flex items-center gap-0.5 text-atlas-accent font-medium capitalize">

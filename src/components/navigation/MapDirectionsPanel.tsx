@@ -7,6 +7,7 @@ import { DIRECTION_LANGUAGES, getDirectionLanguageInUse, translateRouteInstructi
 import { buildIndoorRouteOverlays, type IndoorRouteOverlay } from '@/engines/mapping/routeOverlay';
 import { resolvePublicAssetUrl } from '@/lib/utils';
 import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { formatRouteNumber } from '@/engines/routing/localizer';
 
 interface DestinationOption { id: string; label: string; aliases: string[] }
 
@@ -157,8 +158,14 @@ export function MapDirectionsPanel({
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-atlas-accent/10 text-sm font-bold text-atlas-accent">{step.index}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium leading-relaxed text-ink-primary">{translateRouteInstruction(step, language)}</p>
+                  {step.maneuver?.confidence === 'low' && <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300"><MessageText source={'Connector direction is not fully surveyed. Follow the floor signs.'} /></p>}
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-                    <span>{step.distanceMeters} <MessageText source={"m"} /></span>
+                    {(() => {
+                      const distance = step.maneuver ? step.maneuver.distanceMeters : step.distanceMeters;
+                      return distance && distance > 0
+                        ? <span>{formatRouteNumber(distance, language)} <MessageText source={"m"} /></span>
+                        : null;
+                    })()}
                     {step.floorId && <span>· {text.floor(floorLabels.get(step.floorId) ?? '')}</span>}
                     {step.transitionType === 'floor_change' && <span className="rounded-full bg-elevated px-2 py-0.5">{step.connectionType === 'stairs' ? text.stairs : text.lift}</span>}
                   </div>
