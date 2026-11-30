@@ -421,7 +421,7 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 ---
 ## WO-03 — App shell, state machine and bottom-sheet system
 
-**Status:** Local acceptance complete; Pages CI and deployment pending.
+**Status:** Complete and deployed (2026-11-30).
 
 - Added the flag-gated v2 application shell with Explore, Directory, Walk and Saved navigation, a persistent search field, disabled voice placeholder, and URL-derived app modes. The legacy shell remains the default when ui_v2 is off.
 - Added typed guarded mode transitions and read-only adapters for current search, place, building, route and navigation URLs. Existing route serializers and deep links remain unchanged.

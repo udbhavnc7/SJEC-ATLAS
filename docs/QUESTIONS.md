@@ -26,4 +26,4 @@
 
 ## Next dependency
 
-WO-01 is complete after WO-00. WO-02 (design system foundation) is complete and deployed. WO-03 (app shell and state machine) has passed local acceptance and is awaiting Pages CI/deployment. WO-04 (screen migration and declutter) is next. Keep campus geometry/positions and the current 3D scene protected; verify 2D and 3D separately for visual work.
+WO-01 is complete after WO-00. WO-02 (design system foundation) and WO-03 (app shell and state machine) are complete and deployed. WO-04 (screen migration and declutter) is next. Keep campus geometry/positions and the current 3D scene protected; verify 2D and 3D separately for visual work.

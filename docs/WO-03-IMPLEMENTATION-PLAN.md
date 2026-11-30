@@ -1,6 +1,6 @@
 # WO-03 Implementation Plan — App Shell and State Machine
 
-**Status:** Local acceptance complete; awaiting Pages CI and deployment.
+**Status:** Complete and deployed (2026-11-30).
 **Guardrail:** Build the v2 shell alongside the legacy app. `ui_v2` stays off by default; legacy paths and their URLs remain intact.
 
 ## Scope

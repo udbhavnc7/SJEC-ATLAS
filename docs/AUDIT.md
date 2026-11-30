@@ -165,4 +165,4 @@ Local verification on 2026-11-30:
 - Playwright passed all 18 desktop/mobile cases, including visible-control budgets across six URL modes, the legacy Room 3502 deep link, three-snap input, theme accessibility checks and six language/font previews.
 - The full map and shell were visually reviewed locally at desktop and mobile sizes. CI screenshot captures remain on non-WebGL screens because headless Chromium times out reading the active WebGL canvas. The existing >500 KB raw MapLibre and Three.js chunk warning remains.
 
-Pages CI and deployment are pending the WO-03 push.
+GitHub Actions run [46411715373](https://github.com/udbhavnc7/SJEC-ATLAS/actions/runs/46411715373) passed the quality and Pages deploy jobs for the WO-03 implementation. The deployed app is available at https://udbhavnc7.github.io/SJEC-ATLAS/.
