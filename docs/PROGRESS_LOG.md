@@ -550,7 +550,7 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 
 ## WO-08 — Voice I/O layer
 
-**Status:** Implemented; local verification passed (2026-11-30). Deployment will be checked after this phase is pushed.
+**Status:** Complete; deployed successfully (2026-11-30). GitHub Pages workflow run 46460065962 passed.
 
 - Added feature-gated browser voice search with a first-use microphone disclosure, normalized unsupported/offline errors, and transient transcript handling. Voice transcripts are not added to recent searches or the URL.
 - Added an interruptible speech queue with bounded rate, captions, manual route-instruction playback, and opt-in auto-speech. Device language voices are detected at runtime. English, Hindi, Kannada, and Malayalam remain dependent on browser/device support; Tulu and Konkani retain the explicit English text fallback.
@@ -567,6 +567,6 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - `npm run check:bundle-budget` — passed: entry gzip 82,038/90,000 bytes; all JS gzip 644,153/700,000; all JS raw 2,385,859/2,700,000; CSS gzip 22,583/35,000.
 - `npm run check:production-data` — passed; the WO-06 fictional fixture remains excluded from production data and `dist`.
 - Browser review — Search was inspected at 390 px and remained readable. Settings and the local recorder were also inspected. Microphone permission was not granted and recording was not started.
-- Unit and end-to-end suites were not run locally. The first GitHub release workflow (run 46459528293) exposed an existing registry expectation that omitted Kannada; the expectation is updated in a follow-up commit and release validation is rerunning.
+- Unit and end-to-end suites were not run locally. The first GitHub workflow (run 46459528293) exposed a stale registry expectation that omitted Kannada; the existing expectation was updated, and workflow run 46460065962 passed the unit/golden/data checks, Pages build, base-path smoke checks, and deployment.
 
 Real building floor-layout ingestion remains queued until the user supplies each building's PPT/PPTX with slide-to-floor mapping.
