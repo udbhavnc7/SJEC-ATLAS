@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { Building, CampusPlace, PlaceCategory } from '@/types/atlas';
 import { cn } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 const categoryIcons: Record<PlaceCategory, LucideIcon> = {
   food: Utensils,
@@ -191,15 +192,13 @@ export function CampusMapView({
               <ellipse cx={track.x} cy={track.y} rx="64" ry="52" className="fill-orange-600/35 stroke-orange-700/50" strokeWidth="2" />
               <ellipse cx={track.x} cy={track.y} rx="52" ry="40" className="fill-emerald-500/55 stroke-white/80" strokeWidth="1.5" />
               <text x={track.x} y={track.y + 3} textAnchor="middle" className="fill-emerald-950 dark:fill-emerald-100 text-[9px] font-semibold">
-                Sports Ground
-              </text>
+                <MessageText source={"Sports Ground"} /></text>
               <circle cx={amphi.x} cy={amphi.y} r="18" className="fill-stone-50/95 dark:fill-stone-200/90 stroke-stone-500/80" strokeWidth="1.5" />
               <circle cx={amphi.x} cy={amphi.y} r="13.5" fill="none" stroke="#A8A29E" strokeWidth="0.8" opacity="0.9" />
               <circle cx={amphi.x} cy={amphi.y} r="9" fill="none" stroke="#A8A29E" strokeWidth="0.8" opacity="0.85" />
               <rect x={amphi.x - 4} y={amphi.y - 1.6} width="8" height="3.2" rx="0.8" fill="#B9B3A8" />
               <text x={amphi.x} y={amphi.y - 22} textAnchor="middle" className="fill-ink-secondary text-[8.5px] font-medium">
-                Josarena
-              </text>
+                <MessageText source={"Josarena"} /></text>
               <rect x={bb.x - 16} y={bb.y - 12} width="32" height="24" rx="4" className="fill-amber-200/70 stroke-orange-600/60" strokeWidth="1.2" />
             </g>
           );
@@ -213,7 +212,7 @@ export function CampusMapView({
           <circle cx={gatePos.x} cy={gatePos.y} r="6" className="fill-atlas-confirmed/20 stroke-atlas-confirmed" strokeWidth="1.5" />
           <path d={`M ${gatePos.x - 12} ${gatePos.y - 2} v-9 q0-5 5-5 h14 q5 0 5 5 v9`} fill="none" stroke="#9a5527" strokeWidth="3" strokeLinecap="round" />
           <rect x={gatePos.x - 37} y={gatePos.y - 31} width="74" height="15" rx="7" className="fill-surface stroke-subtle" />
-          <text x={gatePos.x} y={gatePos.y - 20} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold">MAIN GATE</text>
+          <text x={gatePos.x} y={gatePos.y - 20} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold"><MessageText source={"MAIN GATE"} /></text>
         </g>
         <g aria-label="Campus Stationery Shop gate">
           <path d={`M ${stationeryGatePos.x - 9} ${stationeryGatePos.y - 8} v16 M ${stationeryGatePos.x + 9} ${stationeryGatePos.y - 8} v16 M ${stationeryGatePos.x - 9} ${stationeryGatePos.y - 4} h18`} fill="none" stroke="#52655a" strokeWidth="2" strokeLinecap="round" />
@@ -222,8 +221,7 @@ export function CampusMapView({
         <g>
           <circle cx={plazaPos.x} cy={plazaPos.y} r="5" className="fill-ink-muted/20 stroke-ink-muted" strokeWidth="1" />
           <text x={plazaPos.x + 12} y={plazaPos.y + 3} className="fill-ink-muted text-[9px]">
-            Central Plaza
-          </text>
+            <MessageText source={"Central Plaza"} /></text>
         </g>
 
         {/* Building footprints (exact OSM polygons when present) */}
@@ -314,7 +312,7 @@ export function CampusMapView({
           <rect x={substationPos.x + 70} y={substationPos.y - 17.5} width="52" height="35" rx="3" className="fill-slate-300/60 stroke-slate-500 dark:fill-slate-700/50" strokeWidth="1.5" />
           <path d={`M ${substationPos.x + 79} ${substationPos.y - 13} v27 M ${substationPos.x + 88} ${substationPos.y - 13} v27 M ${substationPos.x + 97} ${substationPos.y - 13} v27 M ${substationPos.x + 106} ${substationPos.y - 13} v27 M ${substationPos.x + 115} ${substationPos.y - 13} v27`} stroke="#64748b" strokeWidth="1" strokeDasharray="3 3" />
           <rect x={substationPos.x + 65} y={substationPos.y + 20} width="62" height="15" rx="7" className="fill-surface stroke-subtle" />
-          <text x={substationPos.x + 96} y={substationPos.y + 31} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold">PARKING · 2×</text>
+          <text x={substationPos.x + 96} y={substationPos.y + 31} textAnchor="middle" className="fill-ink-primary text-[8px] font-semibold"><MessageText source={"PARKING · 2×"} /></text>
         </g>
 
         {/* Outdoor place markers */}
@@ -393,12 +391,9 @@ export function CampusMapView({
       {/* Schematic badge & legend */}
       <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none">
         <span className="rounded-md bg-surface/90 px-2 py-1 text-[10px] text-ink-muted border border-subtle backdrop-blur-sm">
-          Schematic Campus View (Phase 1)
-        </span>
+          <MessageText source={"Schematic Campus View (Phase 1)"} /></span>
         <div className="flex items-center gap-2 rounded-lg bg-surface/90 px-2.5 py-1 text-[10px] text-ink-muted backdrop-blur-sm border border-subtle">
-          <Building2 className="h-3 w-3" /> Buildings
-          <MapPin className="h-3 w-3 ml-1" /> Places
-        </div>
+          <Building2 className="h-3 w-3" /> <MessageText source={"Buildings"} /><MapPin className="h-3 w-3 ml-1" /> <MessageText source={"Places"} /></div>
       </div>
     </div>
   );

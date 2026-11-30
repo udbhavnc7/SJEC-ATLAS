@@ -20,7 +20,7 @@ export interface SearchIndexInput {
 }
 
 function normalize(str: string): string {
-  return str.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return str.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function levenshtein(a: string, b: string): number {

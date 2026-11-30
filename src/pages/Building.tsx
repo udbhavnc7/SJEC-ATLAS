@@ -17,6 +17,7 @@ import { SvgFloorViewer } from '@/components/buildings/SvgFloorViewer';
 import { RoomPopover } from '@/components/buildings/RoomPopover';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 export default function BuildingPage() {
   const { buildingId } = useParams<{ buildingId: string }>();
@@ -116,8 +117,7 @@ export default function BuildingPage() {
           description="This building record could not be found."
         >
           <Button variant="outline" onClick={() => navigate('/')}>
-            Back to Explore
-          </Button>
+            <MessageText source={"Back to Explore"} /></Button>
         </EmptyState>
       </div>
     );
@@ -132,8 +132,7 @@ export default function BuildingPage() {
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm text-ink-secondary hover:text-ink-primary transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+        <ArrowLeft className="h-4 w-4" /> <MessageText source={"Back"} /></button>
 
       {/* Building Header */}
       <div className="space-y-2.5">
@@ -142,7 +141,7 @@ export default function BuildingPage() {
           <VerificationBadge status={building.verification.status} />
           {building.verification.updatedAt && (
             <span className="text-xs text-ink-muted flex items-center gap-1">
-              <Calendar className="h-3 w-3" /> Updated {building.verification.updatedAt}
+              <Calendar className="h-3 w-3" /> <MessageText source={"Updated"} afterSpace />{building.verification.updatedAt}
             </span>
           )}
         </div>
@@ -155,8 +154,7 @@ export default function BuildingPage() {
               className="min-h-[44px]"
               onClick={() => floorSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
             >
-              <Layers className="h-4 w-4" /> Explore Floors
-            </Button>
+              <Layers className="h-4 w-4" /> <MessageText source={"Explore Floors"} /></Button>
           )}
           {primaryEntranceNodeId && (
             <Button
@@ -164,8 +162,7 @@ export default function BuildingPage() {
               className="min-h-[44px]"
               onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: primaryEntranceNodeId }))}
             >
-              <Navigation className="h-4 w-4" /> Navigate Here
-            </Button>
+              <Navigation className="h-4 w-4" /> <MessageText source={"Navigate Here"} /></Button>
           )}
           <ShareButton title={building.name} size="md" />
         </div>
@@ -173,13 +170,12 @@ export default function BuildingPage() {
 
       {/* Entrances & Accessibility */}
       <Card className="space-y-2">
-        <h2 className="text-sm font-semibold text-ink-primary">Entrances & Accessibility</h2>
+        <h2 className="text-sm font-semibold text-ink-primary"><MessageText source={"Entrances & Accessibility"} /></h2>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge variant="default" className="tabular-nums">
-            <DoorOpen className="h-3 w-3 mr-1" /> {building.entranceNodeIds.length} mapped entrance(s)
-          </Badge>
+            <DoorOpen className="h-3 w-3 mr-1" /> {building.entranceNodeIds.length} <MessageText source={"mapped entrance(s)"} /></Badge>
           {building.accessibleEntranceNodeIds && building.accessibleEntranceNodeIds.length > 0 ? (
-            <Badge variant="confirmed">Step-free entrance verified</Badge>
+            <Badge variant="confirmed"><MessageText source={"Step-free entrance verified"} /></Badge>
           ) : (
             <HonestFallback message="Accessible entrance survey pending" />
           )}
@@ -189,8 +185,7 @@ export default function BuildingPage() {
       {/* Interactive Indoor Floor Explorer */}
       <section ref={floorSectionRef} className="space-y-3">
         <h2 className="text-sm font-semibold text-ink-primary">
-          Floor Directory & Indoor Explorer
-        </h2>
+          <MessageText source={"Floor Directory & Indoor Explorer"} /></h2>
 
         {floors.length > 0 && activeFloor ? (
           <div className="space-y-3">
@@ -230,7 +225,7 @@ export default function BuildingPage() {
       {/* Departments Housed Inside */}
       {departments.length > 0 && (
         <section className="space-y-2.5">
-          <h2 className="text-sm font-semibold text-ink-primary">Departments Inside</h2>
+          <h2 className="text-sm font-semibold text-ink-primary"><MessageText source={"Departments Inside"} /></h2>
           <div className="flex flex-col gap-2">
             {departments.map((d) => (
               <DepartmentCard
@@ -248,7 +243,7 @@ export default function BuildingPage() {
       {places.length > 0 && (
         <section className="space-y-2.5">
           <h2 className="text-sm font-semibold text-ink-primary">
-            Places Inside {building.abbreviation}
+            <MessageText source={"Places Inside"} afterSpace />{building.abbreviation}
           </h2>
           <div className="flex flex-col gap-2">
             {places.map((p) => (

@@ -467,3 +467,29 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - Lighthouse performance comparison remains unmeasured (see `docs/QUESTIONS.md`); no numeric score is claimed.
 
 **Next recommended work order:** WO-05 — i18n infrastructure.
+
+---
+
+## WO-05 — i18n infrastructure (six languages)
+
+**Status:** Complete; release validation passed (2026-11-30).
+
+- Added the live locale provider, browser detection and persistence, ICU-style messages, script font loading, native-script language labels, and visible English fallback counts. Visible JSX copy is covered by a catalog inventory check.
+- English is the complete source catalog. Hindi, Kannada, and Malayalam remain labeled drafts. Tulu and Konkani are English-only until native review; unreviewed route wording was removed and the map route panel explains the fallback.
+- Added additive per-place names, aliases, script metadata, and genitive/dative/locative slots. Reviewed values feed place cards, directory filters, Unicode-aware search, and route destination matching. No place translations were invented.
+- Added reviewer CSV/JSON export/import and CI catalog checks. Import leaves draft states intact; Tulu/Konkani activation requires an explicit reviewer name.
+- Preserved the map, geometry, route graph and existing URLs. Updated only presentation text and localization metadata.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with four existing hook dependency warnings in map rendering components.
+- `npm test` — 34 files, 227 tests passed.
+- `npm run i18n:check` — passed: 236 UI message sources across six locales; no place localization data present.
+- CSV and JSON import/export smoke checks — passed for Hindi and Kannada draft catalogs; tracked localization files restored byte-for-byte after the smoke run.
+- `npm run golden:check` — passed: 32 route cases and 143 search queries unchanged.
+- `npm run validate:data` and `npm run check:production-data` — passed.
+- Pages build and `npm run check:bundle-budget` — passed: entry gzip 80,149/90,000 bytes; all JS gzip 627,805/700,000; all JS raw 2,312,433/2,700,000; CSS gzip 22,491/35,000.
+- `npm run test:e2e -- --workers=1` — 28/28 desktop/mobile checks passed. One initial parallel run had a loading-timeout flake; the sequential full run passed.
+
+**Next recommended work order:** WO-06 — layout ingestion pipeline. The supplied AB-II and AB-III plans remain unverified input; they were not added to floor data in WO-05.

@@ -5,6 +5,7 @@ import { parseQrCheckpointInput } from '@/engines/positioning/confidenceMachine'
 import { Sheet } from '@/components/common/Sheet';
 import { Button } from '@/components/common/Button';
 import { HonestFallback } from '@/components/common/HonestFallback';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   open: boolean;
@@ -39,14 +40,12 @@ export function LostRecoveryModal({ open, nodes, onClose, onConfirmNode }: Props
     <Sheet open={open} onClose={onClose} title="Confirm Your Location">
       <div className="space-y-5">
         <p className="text-xs text-ink-secondary">
-          Indoors or dot drifted? Pick the nearest landmark you see or enter a door QR checkpoint to recalculate your route accurately.
-        </p>
+          <MessageText source={"Indoors or dot drifted? Pick the nearest landmark you see or enter a door QR checkpoint to recalculate your route accurately."} /></p>
 
         {/* QR Checkpoint Entry */}
         <form onSubmit={handleQrSubmit} className="space-y-2">
           <label className="text-xs font-semibold text-ink-primary flex items-center gap-1.5">
-            <QrCode className="h-4 w-4 text-atlas-accent" /> QR Checkpoint Code or Link
-          </label>
+            <QrCode className="h-4 w-4 text-atlas-accent" /> <MessageText source={"QR Checkpoint Code or Link"} /></label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -59,8 +58,7 @@ export function LostRecoveryModal({ open, nodes, onClose, onConfirmNode }: Props
               className="flex-1 rounded-lg border border-subtle bg-elevated px-3 min-h-[44px] text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-atlas-accent/40"
             />
             <Button type="submit" size="sm" className="min-h-[44px]">
-              Confirm
-            </Button>
+              <MessageText source={"Confirm"} /></Button>
           </div>
           {error && <p className="text-xs text-red-500">{error}</p>}
           <HonestFallback message="Camera QR scanner arrives in Phase 5" />
@@ -69,8 +67,7 @@ export function LostRecoveryModal({ open, nodes, onClose, onConfirmNode }: Props
         {/* Landmark Selection */}
         <div className="space-y-2">
           <h3 className="text-xs font-semibold text-ink-primary flex items-center gap-1.5">
-            <MapPin className="h-4 w-4 text-atlas-confirmed" /> Or tap a landmark you are at
-          </h3>
+            <MapPin className="h-4 w-4 text-atlas-confirmed" /> <MessageText source={"Or tap a landmark you are at"} /></h3>
           <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto">
             {nodes.map((node) => (
               <button

@@ -19,6 +19,7 @@ import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
+import { MessageText } from '@/ui-v2/i18n';
 
 const categoryIconMap: Record<PlaceCategory, LucideIcon> = {
   food: Utensils,
@@ -87,10 +88,10 @@ export function SearchResults({ results, onSelectResult }: Props) {
                     </span>
                   )}
                   {result.matchedBy === 'need_tag' && (
-                    <span className="text-[10px] text-atlas-accent">Matched by need</span>
+                    <span className="text-[10px] text-atlas-accent"><MessageText source={"Matched by need"} /></span>
                   )}
                   {result.matchedBy === 'alias' && (
-                    <span className="text-[10px] text-atlas-accent">Alias match</span>
+                    <span className="text-[10px] text-atlas-accent"><MessageText source={"Alias match"} /></span>
                   )}
                 </div>
               </div>
@@ -107,7 +108,7 @@ export function SearchResults({ results, onSelectResult }: Props) {
                 }}
               >
                 <Navigation className="h-4 w-4" />
-                <span className="hidden sm:inline">Directions</span>
+                <span className="hidden sm:inline"><MessageText source={"Directions"} /></span>
               </Button>
             )}
           </div>

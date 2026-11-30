@@ -8,6 +8,7 @@ import { UiV2ShellProvider } from './ShellContext';
 import { LanguageFirstOnboarding } from './LanguageFirstOnboarding';
 import { getOnboardingPreferences } from './languages';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { LocaleProvider, LocaleUseIndicator, MessageText, useLocale } from './i18n';
 import './tokens.css';
 
 const navItems = [
@@ -39,7 +40,7 @@ export function WalkEntry() {
           <EmptyState
             title="Voice guidance is not ready"
             description="Step-by-step guidance will appear here when a supported route is available."
-            action={<NavLink className="atlas-v2-button" to="/">Return to Explore</NavLink>}
+            action={<NavLink className="atlas-v2-button" to="/"><MessageText source="Return to Explore" /></NavLink>}
           />
         </BottomSheet>
       </div>
@@ -48,10 +49,15 @@ export function WalkEntry() {
 }
 
 export default function AppShellV2() {
+  return <LocaleProvider><AppShellV2Content /></LocaleProvider>;
+}
+
+function AppShellV2Content() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { resolved } = useThemeContext();
+  const { locale, translate } = useLocale();
   const isOnline = useOnlineStatus();
   const [reducedMode, dispatch] = useReducer(
     appModeReducer,
@@ -92,18 +98,19 @@ export default function AppShellV2() {
 
   return (
     <UiV2ShellProvider>
-      <div className="atlas-v2 atlas-v2-shell" data-theme={resolved} data-app-mode={mode.type} data-testid="atlas-v2-app-shell">
+      <div className="atlas-v2 atlas-v2-shell" data-theme={resolved} data-locale={locale} lang={locale} data-app-mode={mode.type} data-testid="atlas-v2-app-shell">
         <div className="atlas-v2-shell__chrome" data-immersive={!showChrome} data-testid="atlas-v2-shell-chrome">
           <header className="atlas-v2-shell__header">
-            <div className="atlas-v2-shell__brand" aria-label="SJEC ATLAS, Vamanjoor">
+            <div className="atlas-v2-shell__brand" aria-label={translate('SJEC ATLAS, Vamanjoor')}>
               <MapPin aria-hidden="true" size={20} />
-              <span><strong>SJEC ATLAS</strong><small>Vamanjoor campus</small></span>
+              <span><strong><MessageText source="SJEC ATLAS" /></strong><small><MessageText source="Vamanjoor campus" /></small></span>
             </div>
+            <LocaleUseIndicator />
             {showSearch && (
               <div className="atlas-v2-shell__search">
                 <SearchField
-                  label="Search campus places and rooms"
-                  placeholder="Search blocks, rooms, or services"
+                  label={translate('Search campus places and rooms')}
+                  placeholder={translate('Search blocks, rooms, or services')}
                   value={query}
                   onChange={setQuery}
                   onSubmit={onSearch}
@@ -111,15 +118,15 @@ export default function AppShellV2() {
               </div>
             )}
             {mode.type === 'saved' && (
-              <NavLink className="atlas-v2-shell__settings" to={navHref('/settings', searchParams)} aria-label="Open settings">
+              <NavLink className="atlas-v2-shell__settings" to={navHref('/settings', searchParams)} aria-label={translate('Open settings')}>
                 <Settings aria-hidden="true" size={18} />
-                <span>Settings</span>
+                <span><MessageText source="Settings" /></span>
               </NavLink>
             )}
           </header>
 
           {showChrome && !isWalk && (
-            <nav className="atlas-v2-shell__nav" aria-label="Primary navigation" data-testid="atlas-v2-primary-nav">
+            <nav className="atlas-v2-shell__nav" aria-label={translate('Primary navigation')} data-testid="atlas-v2-primary-nav">
               {navItems.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
@@ -128,7 +135,7 @@ export default function AppShellV2() {
                   className={({ isActive: active }) => `atlas-v2-shell__nav-item${active ? ' is-active' : ''}`}
                 >
                   <Icon aria-hidden="true" size={18} />
-                  <span>{label}</span>
+                <span>{translate(label)}</span>
                 </NavLink>
               ))}
             </nav>
@@ -137,16 +144,16 @@ export default function AppShellV2() {
 
         {!isOnline && (
           <div className="atlas-v2-shell__offline">
-            <OfflineBanner message="Offline — cached campus information remains available; live services may be limited." />
+          <OfflineBanner message={translate('Offline — cached campus information remains available; live services may be limited.')} />
           </div>
         )}
 
         <main className="atlas-v2-shell__main">
           <div className={`atlas-v2-screen atlas-v2-screen--${mode.type}`} data-ui-screen={mode.type}>
-            <Suspense fallback={<div className="atlas-v2-shell__loading" role="status">Loading campus view…</div>}>
+            <Suspense fallback={<div className="atlas-v2-shell__loading" role="status"><MessageText source={"Loading campus view…"} /></div>}>
               {onboardingComplete
                 ? <Outlet />
-                : <div className="atlas-v2-shell__loading" role="status">Choose a preferred guidance language to open the map.</div>}
+                : <div className="atlas-v2-shell__loading" role="status"><MessageText source="Choose a preferred guidance language to open the map." /></div>}
             </Suspense>
           </div>
         </main>

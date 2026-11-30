@@ -13,6 +13,7 @@ import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { OfficialContactBlock } from '@/components/departments/OfficialContactBlock';
 import { StaffCard } from '@/components/departments/StaffCard';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 export default function DepartmentDetails() {
   const { deptId } = useParams<{ deptId: string }>();
@@ -91,8 +92,7 @@ export default function DepartmentDetails() {
           description="This academic department could not be located."
         >
           <Button variant="outline" onClick={() => navigate('/directory')}>
-            Back to Directory
-          </Button>
+            <MessageText source={"Back to Directory"} /></Button>
         </EmptyState>
       </div>
     );
@@ -107,8 +107,7 @@ export default function DepartmentDetails() {
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm text-ink-secondary hover:text-ink-primary transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+        <ArrowLeft className="h-4 w-4" /> <MessageText source={"Back"} /></button>
 
       {/* Header */}
       <div className="space-y-2.5">
@@ -117,7 +116,7 @@ export default function DepartmentDetails() {
           <VerificationBadge status={department.verification.status} />
           {department.verification.updatedAt && (
             <span className="text-xs text-ink-muted flex items-center gap-1">
-              <Calendar className="h-3 w-3" /> Updated {department.verification.updatedAt}
+              <Calendar className="h-3 w-3" /> <MessageText source={"Updated"} afterSpace />{department.verification.updatedAt}
             </span>
           )}
         </div>
@@ -144,7 +143,7 @@ export default function DepartmentDetails() {
                 {building.name}
               </Link>
             ) : (
-              <span className="text-ink-primary font-medium">Department Office</span>
+              <span className="text-ink-primary font-medium"><MessageText source={"Department Office"} /></span>
             )}
             {floor && <span className="text-ink-muted"> · {floor.label}</span>}
             {place?.landmarkNote && (
@@ -165,8 +164,7 @@ export default function DepartmentDetails() {
         <div className="flex flex-wrap gap-2 pt-1">
           {officeRouteNodeId && (
             <Button className="min-h-[44px]" onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: officeRouteNodeId }))}>
-              <Navigation className="h-4 w-4" /> Navigate to Department Office
-            </Button>
+              <Navigation className="h-4 w-4" /> <MessageText source={"Navigate to Department Office"} /></Button>
           )}
           {building && (
             <Button
@@ -174,8 +172,7 @@ export default function DepartmentDetails() {
               className="min-h-[44px]"
               onClick={() => navigate(`/building/${building.id}`)}
             >
-              <Building2 className="h-4 w-4" /> View Building
-            </Button>
+              <Building2 className="h-4 w-4" /> <MessageText source={"View Building"} /></Button>
           )}
           <ShareButton title={`${department.officialName} (${department.abbreviation})`} size="md" />
         </div>
@@ -191,7 +188,7 @@ export default function DepartmentDetails() {
       {/* HOD Highlight Card */}
       {hodMember && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-ink-primary">Head of Department</h2>
+          <h2 className="text-sm font-semibold text-ink-primary"><MessageText source={"Head of Department"} /></h2>
           <StaffCard
             staff={hodMember}
             department={department}
@@ -206,7 +203,7 @@ export default function DepartmentDetails() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink-primary">
-            Faculty & Staff <span className="tabular-nums text-xs font-normal text-ink-muted">({staffList.length})</span>
+            <MessageText source={"Faculty & Staff"} afterSpace /><span className="tabular-nums text-xs font-normal text-ink-muted">({staffList.length})</span>
           </h2>
         </div>
 

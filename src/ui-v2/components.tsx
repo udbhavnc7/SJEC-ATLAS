@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } fr
 import { AlertTriangle, ArrowRight, Check, CircleHelp, MapPin, Mic, Pause, Search, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UI_LANGUAGES, type UiLanguageCode } from './languages';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -16,8 +17,9 @@ export function Button({ variant = 'secondary', className, type = 'button', ...p
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & { 'aria-label': string };
 
 export function IconButton({ 'aria-label': ariaLabel, className, type = 'button', ...props }: IconButtonProps) {
+  const { translate } = useLocale();
   return (
-    <button {...props} type={type} aria-label={ariaLabel} className={cn('atlas-v2-icon-button', className)}>
+    <button {...props} type={type} aria-label={translate(ariaLabel)} className={cn('atlas-v2-icon-button', className)}>
       {props.children}
     </button>
   );
@@ -57,9 +59,10 @@ export function SearchField({
   onSubmit?: () => void;
 }) {
   const id = useId();
+  const { translate } = useLocale();
   return (
     <div className="atlas-v2-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{translate(label)}</label>
       <form
         className="atlas-v2-field-row"
         onSubmit={(event) => {
@@ -72,7 +75,7 @@ export function SearchField({
           className="atlas-v2-input"
           type="search"
           value={value}
-          placeholder={placeholder}
+          placeholder={translate(placeholder)}
           onChange={(event) => onChange(event.currentTarget.value)}
         />
         <IconButton aria-label="Use voice search" onClick={onVoiceRequest} disabled={!onVoiceRequest}>
@@ -98,12 +101,13 @@ const verification = {
 } as const;
 
 export function VerificationBadge({ status }: { status: VerificationState }) {
+  const { translate } = useLocale();
   const item = verification[status];
   const Icon = item.icon;
   return (
     <span className="atlas-v2-badge" data-tone={item.tone}>
       <Icon aria-hidden="true" size={14} />
-      {item.label}
+      {translate(item.label)}
     </span>
   );
 }
@@ -130,7 +134,7 @@ export function PlaceCard({
       <h3 className="atlas-v2-card__title">{name}</h3>
       <p className="atlas-v2-card__meta">{location}</p>
       <VerificationBadge status={status} />
-      <Button variant="primary" onClick={onNavigate}>View on map <ArrowRight aria-hidden="true" size={16} /></Button>
+      <Button variant="primary" onClick={onNavigate}><MessageText source={"View on map"} afterSpace /><ArrowRight aria-hidden="true" size={16} /></Button>
     </article>
   );
 }
@@ -178,8 +182,9 @@ export function FloorSwitcher({
   selected: string;
   onSelect: (floor: string) => void;
 }) {
+  const { translate } = useLocale();
   return (
-    <div className="atlas-v2__row" role="group" aria-label="Building floors">
+    <div className="atlas-v2__row" role="group" aria-label={translate('Building floors')}>
       {floors.map((floor) => (
         <Chip key={floor} selected={selected === floor} onClick={() => onSelect(floor)}>{floor}</Chip>
       ))}
@@ -188,8 +193,9 @@ export function FloorSwitcher({
 }
 
 export function RouteSummary({ origin, destination, summary }: { origin: string; destination: string; summary: string }) {
+  const { translate } = useLocale();
   return (
-    <section className="atlas-v2-card" aria-label="Route summary">
+    <section className="atlas-v2-card" aria-label={translate('Route summary')}>
       <div className="atlas-v2__row"><strong>{origin}</strong><ArrowRight aria-hidden="true" size={16} /><strong>{destination}</strong></div>
       <p className="atlas-v2-card__meta">{summary}</p>
     </section>
@@ -197,11 +203,12 @@ export function RouteSummary({ origin, destination, summary }: { origin: string;
 }
 
 export function InstructionCard({ instruction, nextStep }: { instruction: string; nextStep?: string }) {
+  const { translate } = useLocale();
   return (
-    <article className="atlas-v2-card" aria-label="Route instruction preview">
-      <p className="atlas-v2__eyebrow">Next step</p>
+    <article className="atlas-v2-card" aria-label={translate('Route instruction preview')}>
+      <p className="atlas-v2__eyebrow"><MessageText source={"Next step"} /></p>
       <p className="atlas-v2__copy">{instruction}</p>
-      {nextStep && <p className="atlas-v2__caption">Then: {nextStep}</p>}
+      {nextStep && <p className="atlas-v2__caption"><MessageText source={"Then:"} afterSpace />{nextStep}</p>}
     </article>
   );
 }
@@ -209,6 +216,7 @@ export function InstructionCard({ instruction, nextStep }: { instruction: string
 export type VoicePreviewState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error';
 
 export function VoiceButton({ state = 'idle', onClick }: { state?: VoicePreviewState; onClick?: () => void }) {
+  const { translate } = useLocale();
   const labels: Record<VoicePreviewState, string> = {
     idle: 'Voice preview, idle',
     listening: 'Voice preview, listening',
@@ -217,51 +225,56 @@ export function VoiceButton({ state = 'idle', onClick }: { state?: VoicePreviewS
     error: 'Voice preview, error',
   };
   return (
-    <Button variant={state === 'error' ? 'danger' : 'primary'} aria-label={labels[state]} onClick={onClick} data-state={state}>
-      <Mic aria-hidden="true" size={18} /> {labels[state]}
+    <Button variant={state === 'error' ? 'danger' : 'primary'} aria-label={translate(labels[state])} onClick={onClick} data-state={state}>
+      <Mic aria-hidden="true" size={18} /> {translate(labels[state])}
     </Button>
   );
 }
 
 export function Toast({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
+  const { translate } = useLocale();
   return (
     <div className="atlas-v2-notice" role="status" aria-live="polite">
       <Check aria-hidden="true" size={18} />
-      <span className="atlas-v2__copy">{message}</span>
+      <span className="atlas-v2__copy">{translate(message)}</span>
       {onDismiss && <IconButton aria-label="Dismiss notification" onClick={onDismiss}><span aria-hidden="true">×</span></IconButton>}
     </div>
   );
 }
 
 export function Skeleton({ label = 'Loading preview' }: { label?: string }) {
-  return <div className="atlas-v2-skeleton" role="status" aria-label={label} />;
+  const { translate } = useLocale();
+  return <div className="atlas-v2-skeleton" role="status" aria-label={translate(label)} />;
 }
 
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  const { translate } = useLocale();
   return (
-    <section className="atlas-v2-card" aria-label={title}>
+    <section className="atlas-v2-card" aria-label={translate(title)}>
       <CircleHelp aria-hidden="true" size={22} />
-      <h3 className="atlas-v2-card__title">{title}</h3>
-      <p className="atlas-v2-card__meta">{description}</p>
+      <h3 className="atlas-v2-card__title">{translate(title)}</h3>
+      <p className="atlas-v2-card__meta">{translate(description)}</p>
       {action}
     </section>
   );
 }
 
 export function ErrorState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  const { translate } = useLocale();
   return (
     <section className="atlas-v2-notice" role="alert">
       <AlertTriangle aria-hidden="true" size={20} />
-      <div className="atlas-v2__stack"><strong>{title}</strong><p className="atlas-v2__copy">{description}</p>{action}</div>
+      <div className="atlas-v2__stack"><strong>{translate(title)}</strong><p className="atlas-v2__copy">{translate(description)}</p>{action}</div>
     </section>
   );
 }
 
 export function OfflineBanner({ message }: { message: string }) {
+  const { translate } = useLocale();
   return (
     <div className="atlas-v2-notice" role="status">
       <WifiOff aria-hidden="true" size={18} />
-      <span className="atlas-v2__copy">{message}</span>
+      <span className="atlas-v2__copy">{translate(message)}</span>
     </div>
   );
 }
@@ -270,7 +283,7 @@ export function LanguagePicker({ value, onChange }: { value: UiLanguageCode; onC
   const id = useId();
   return (
     <div className="atlas-v2-field">
-      <label htmlFor={id}>Preview language</label>
+      <label htmlFor={id}><MessageText source={"Preview language"} /></label>
       <select id={id} className="atlas-v2-select" value={value} onChange={(event) => onChange(event.currentTarget.value as UiLanguageCode)}>
         {UI_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.nativeName}</option>)}
       </select>
@@ -304,6 +317,7 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   const id = useId();
+  const { translate } = useLocale();
   const [internalSnap, setInternalSnap] = useState(snap);
   const pointerStartY = useRef<number | null>(null);
   const movedByPointer = useRef(false);
@@ -317,7 +331,7 @@ export function BottomSheet({
       <button
         className="atlas-v2-sheet__handle-button"
         type="button"
-        aria-label={`Change sheet height, currently ${currentSnap}`}
+        aria-label={translate('Change sheet height, currently {snap}', { snap: translate(currentSnap) })}
         aria-expanded={currentSnap !== 'peek'}
         onPointerDown={(event) => {
           pointerStartY.current = event.clientY;
@@ -354,7 +368,7 @@ export function BottomSheet({
       >
         <span className="atlas-v2-sheet__handle" aria-hidden="true" />
       </button>
-      <h3 id={id} className="atlas-v2__section-title">{title}</h3>
+      <h3 id={id} className="atlas-v2__section-title">{translate(title)}</h3>
       {children}
     </section>
   );
@@ -369,11 +383,12 @@ export function ContactActions({
   phone?: string;
   email?: string;
 }) {
+  const { translate } = useLocale();
   if (!approved || (!phone && !email)) return null;
   return (
-    <div className="atlas-v2__actions" role="group" aria-label="Contact options">
-      {phone && <a className="atlas-v2-button" href={`tel:${phone}`}>Call</a>}
-      {email && <a className="atlas-v2-button" href={`mailto:${email}`}>Email</a>}
+    <div className="atlas-v2__actions" role="group" aria-label={translate('Contact options')}>
+      {phone && <a className="atlas-v2-button" href={`tel:${phone}`}><MessageText source={"Call"} /></a>}
+      {email && <a className="atlas-v2-button" href={`mailto:${email}`}><MessageText source={"Email"} /></a>}
     </div>
   );
 }

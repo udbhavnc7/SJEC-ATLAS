@@ -1,7 +1,8 @@
 import type { CampusPlace } from '../types/atlas';
 import { OFFICIAL_SEED_META, SAMPLE_PLACEHOLDER_META } from './seedMeta';
+import placeLocalizations from './place-localizations.json';
 
-export const places: CampusPlace[] = [
+const basePlaces: CampusPlace[] = [
   {
     id: 'plc-lab-3502',
     name: 'CS01 / NoSQL / SSCD Lab (Room 3502)',
@@ -271,3 +272,10 @@ export const places: CampusPlace[] = [
     verification: SAMPLE_PLACEHOLDER_META,
   },
 ];
+
+const placeLocalizationsById = placeLocalizations as Record<string, CampusPlace['localization']>;
+
+export const places: CampusPlace[] = basePlaces.map((place) => ({
+  ...place,
+  ...(placeLocalizationsById[place.id] ? { localization: placeLocalizationsById[place.id] } : {}),
+}));

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Compass, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 const SPLASH_SESSION_KEY = 'atlas-splash-seen';
 
@@ -145,20 +146,17 @@ export function SplashScreen({ forceOpen = false, onClose }: SplashScreenProps) 
         <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-subtle bg-elevated/80 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-ink-secondary uppercase backdrop-blur-sm">
             <MapPin className="h-3 w-3 text-atlas-accent" />
-            St Joseph Engineering College · Vamanjoor
-          </div>
+            <MessageText source={"St Joseph Engineering College · Vamanjoor"} /></div>
           <h1 className="text-4xl font-extrabold tracking-tight text-ink-primary">
-            SJEC ATLAS
-          </h1>
+            <MessageText source={"SJEC ATLAS"} /></h1>
           <p className="text-sm text-ink-secondary leading-relaxed">
-            Every corner of SJEC. One clear direction.
-          </p>
+            <MessageText source={"Every corner of SJEC. One clear direction."} /></p>
         </div>
 
         <div className="flex items-center justify-center gap-3 text-xs text-ink-muted">
-          <span className="tabular-nums rounded-lg bg-elevated/60 px-2.5 py-1">20 Buildings</span>
-          <span className="tabular-nums rounded-lg bg-elevated/60 px-2.5 py-1">70 Floors</span>
-          <span className="rounded-lg bg-elevated/60 px-2.5 py-1">Indoor &amp; Outdoor</span>
+          <span className="tabular-nums rounded-lg bg-elevated/60 px-2.5 py-1"><MessageText source={"20 Buildings"} /></span>
+          <span className="tabular-nums rounded-lg bg-elevated/60 px-2.5 py-1"><MessageText source={"70 Floors"} /></span>
+          <span className="rounded-lg bg-elevated/60 px-2.5 py-1"><MessageText source={"Indoor &amp; Outdoor"} /></span>
         </div>
 
         <button
@@ -170,8 +168,7 @@ export function SplashScreen({ forceOpen = false, onClose }: SplashScreenProps) 
           className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-atlas-accent px-8 min-h-[50px] text-sm font-semibold text-white shadow-lg hover:bg-atlas-accent-hover hover:shadow-xl active:scale-[0.98] transition-all duration-150"
         >
           <Compass className="h-4 w-4" />
-          Enter Campus Map
-          <ArrowRight className="h-4 w-4" />
+          <MessageText source={"Enter Campus Map"} /><ArrowRight className="h-4 w-4" />
         </button>
       </div>
     </div>

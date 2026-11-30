@@ -6,6 +6,10 @@ import malayalamFontUrl from '@fontsource-variable/noto-sans-malayalam/files/not
 export type UiLanguageCode = 'en' | 'hi' | 'kn' | 'tcy' | 'kok' | 'ml';
 export type UiScript = 'latin' | 'devanagari' | 'kannada' | 'malayalam';
 export const ONBOARDING_PREFERENCES_KEY = 'atlas.v2.onboarding';
+export const UI_LOCALE_STORAGE_KEY = 'atlas.v2.locale';
+
+export type LanguageTier = 'stable' | 'beta';
+export type CatalogueStatus = 'stable' | 'draft' | 'not_started';
 
 export interface OnboardingPreferences {
   complete: boolean;
@@ -16,6 +20,8 @@ export interface UiLanguage {
   code: UiLanguageCode;
   nativeName: string;
   script: UiScript;
+  tier: LanguageTier;
+  catalogueStatus: CatalogueStatus;
   fontFamily: string;
   fontUrl: string;
   specimen: string;
@@ -29,6 +35,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'en',
     nativeName: 'English',
     script: 'latin',
+    tier: 'stable',
+    catalogueStatus: 'stable',
     fontFamily: 'Noto Sans Variable',
     fontUrl: latinFontUrl,
     specimen: repeatSpecimen('This sample checks text wrapping, line spacing, and comfortable reading at narrow widths.'),
@@ -37,6 +45,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'hi',
     nativeName: 'हिन्दी',
     script: 'devanagari',
+    tier: 'beta',
+    catalogueStatus: 'draft',
     fontFamily: 'Noto Sans Devanagari Variable',
     fontUrl: devanagariFontUrl,
     specimen: repeatSpecimen('यह नमूना केवल अक्षर आकार, पंक्ति-विराम और पढ़ने की सुविधा जाँचने के लिए है।'),
@@ -45,6 +55,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'kn',
     nativeName: 'ಕನ್ನಡ',
     script: 'kannada',
+    tier: 'beta',
+    catalogueStatus: 'draft',
     fontFamily: 'Noto Sans Kannada Variable',
     fontUrl: kannadaFontUrl,
     specimen: repeatSpecimen('ಈ ಮಾದರಿ ಅಕ್ಷರಗಳ ರೂಪ, ಸಾಲು ಮುರಿತ ಮತ್ತು ಓದುವ ಆರಾಮವನ್ನು ಪರೀಕ್ಷಿಸಲು ಮಾತ್ರ.'),
@@ -53,6 +65,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'tcy',
     nativeName: 'ತುಳು',
     script: 'kannada',
+    tier: 'beta',
+    catalogueStatus: 'not_started',
     fontFamily: 'Noto Sans Kannada Variable',
     fontUrl: kannadaFontUrl,
     specimen: repeatSpecimen('ತುಳು ಲಿಪಿ ಮಾದರಿ ಪರೀಕ್ಷೆ ಮತ್ತು ಪಠ್ಯ ವಿನ್ಯಾಸ ಪರಿಶೀಲನೆ.'),
@@ -62,6 +76,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'kok',
     nativeName: 'ಕೊಂಕಣಿ',
     script: 'kannada',
+    tier: 'beta',
+    catalogueStatus: 'not_started',
     fontFamily: 'Noto Sans Kannada Variable',
     fontUrl: kannadaFontUrl,
     specimen: repeatSpecimen('ಕೊಂಕಣಿ ಲಿಪಿ ಮಾದರಿ ಪರೀಕ್ಷೆ ಮತ್ತು ಪಠ್ಯ ವಿನ್ಯಾಸ ಪರಿಶೀಲನೆ.'),
@@ -71,6 +87,8 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
     code: 'ml',
     nativeName: 'മലയാളം',
     script: 'malayalam',
+    tier: 'beta',
+    catalogueStatus: 'draft',
     fontFamily: 'Noto Sans Malayalam Variable',
     fontUrl: malayalamFontUrl,
     specimen: repeatSpecimen('ഈ മാതൃക അക്ഷരങ്ങളുടെ രൂപവും വരി വിഭജനവും വായനാസൗകര്യവും പരിശോധിക്കാൻ മാത്രമാണ്.'),

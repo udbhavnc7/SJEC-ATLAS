@@ -9,6 +9,8 @@ import { ShareButton } from '@/components/common/ShareButton';
 import { HonestFallback } from '@/components/common/HonestFallback';
 import { resolvePublicAssetUrl } from '@/lib/utils';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 interface Props {
   place: CampusPlace;
@@ -29,6 +31,8 @@ export function PlacePreviewCard({
   onGetDirections,
 }: Props) {
   const navigate = useNavigate();
+  const { locale } = useLocale();
+  const displayName = getLocalizedPlaceName(place, locale);
 
   const navUrl = place.routeNodeId
     ? serializeMapDirectionsUrl({ fromNodeId: startNodeId, toNodeId: place.routeNodeId })
@@ -38,7 +42,7 @@ export function PlacePreviewCard({
     <Card className="space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-base font-semibold text-ink-primary truncate">{place.name}</h3>
+          <h3 className="text-base font-semibold text-ink-primary truncate">{displayName}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Badge variant={place.category as 'food' | 'shop' | 'department' | 'lab' | 'hall' | 'facility'}>
               {place.category}
@@ -57,8 +61,7 @@ export function PlacePreviewCard({
       <div className="flex flex-wrap gap-2">
         {navUrl && (
           <Button size="sm" className="min-h-[44px]" onClick={() => onGetDirections ? onGetDirections() : navigate(navUrl)}>
-            <Navigation className="h-4 w-4" /> Get Directions
-          </Button>
+            <Navigation className="h-4 w-4" /> <MessageText source={"Get Directions"} /></Button>
         )}
         <Button
           variant="outline"
@@ -66,18 +69,16 @@ export function PlacePreviewCard({
           className="min-h-[44px]"
           onClick={() => navigate(`/place/${place.id}`)}
         >
-          <Eye className="h-4 w-4" /> View Details
-        </Button>
+          <Eye className="h-4 w-4" /> <MessageText source={"View Details"} /></Button>
         {onSetAsStart && place.routeNodeId && (
           <Button variant="outline" size="sm" className="min-h-[44px]" onClick={onSetAsStart}>
-            <MapPin className="h-4 w-4 text-atlas-confirmed" /> Set as starting point
-          </Button>
+            <MapPin className="h-4 w-4 text-atlas-confirmed" /> <MessageText source={"Set as starting point"} /></Button>
         )}
         <Button variant="outline" size="sm" className="min-h-[44px]" onClick={onToggleSave}>
           {isSaved ? <BookmarkCheck className="h-4 w-4 text-atlas-accent" /> : <Bookmark className="h-4 w-4" />}
           {isSaved ? 'Saved' : 'Save'}
         </Button>
-        <ShareButton url={`${window.location.origin}${resolvePublicAssetUrl(`place/${place.id}`)}`} title={place.name} />
+        <ShareButton url={`${window.location.origin}${resolvePublicAssetUrl(`place/${place.id}`)}`} title={displayName} />
       </div>
     </Card>
   );

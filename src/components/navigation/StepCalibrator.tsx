@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Footprints, Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { usePreferences } from '@/hooks/usePreferences';
 import { cn } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 type Sensitivity = 'firm' | 'normal' | 'light';
 
@@ -25,15 +26,14 @@ export function StepCalibrator({ stepCount, onManualStep }: Props) {
       >
         <span className="inline-flex items-center gap-1.5">
           <Footprints className="h-4 w-4 text-atlas-accent" />
-          Step Calibration · <span className="tabular-nums">{prefs.stepLengthMeters.toFixed(2)} m</span> ({stepCount} steps)
-        </span>
+          <MessageText source={"Step Calibration ·"} afterSpace /><span className="tabular-nums">{prefs.stepLengthMeters.toFixed(2)} <MessageText source={"m"} /></span> ({stepCount} <MessageText source={"steps)"} /></span>
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
 
       {open && (
         <div className="border-t border-subtle p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-ink-secondary">Step length</span>
+            <span className="text-xs text-ink-secondary"><MessageText source={"Step length"} /></span>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
@@ -45,8 +45,7 @@ export function StepCalibrator({ stepCount, onManualStep }: Props) {
                 <Minus className="h-3.5 w-3.5" />
               </Button>
               <span className="tabular-nums text-sm font-semibold text-ink-primary min-w-[60px] text-center">
-                {prefs.stepLengthMeters.toFixed(2)} m
-              </span>
+                {prefs.stepLengthMeters.toFixed(2)} <MessageText source={"m"} /></span>
               <Button
                 variant="outline"
                 size="sm"
@@ -60,7 +59,7 @@ export function StepCalibrator({ stepCount, onManualStep }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-ink-secondary">Sensitivity</span>
+            <span className="text-xs text-ink-secondary"><MessageText source={"Sensitivity"} /></span>
             <div className="inline-flex rounded-lg border border-subtle bg-elevated p-0.5">
               {(['firm', 'normal', 'light'] as Sensitivity[]).map((s) => (
                 <button
@@ -79,10 +78,9 @@ export function StepCalibrator({ stepCount, onManualStep }: Props) {
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <span className="text-[11px] text-ink-muted">No sensor? Tap manually</span>
+            <span className="text-[11px] text-ink-muted"><MessageText source={"No sensor? Tap manually"} /></span>
             <Button variant="secondary" size="sm" className="min-h-[40px]" onClick={onManualStep}>
-              +1 step
-            </Button>
+              <MessageText source={"+1 step"} /></Button>
           </div>
         </div>
       )}

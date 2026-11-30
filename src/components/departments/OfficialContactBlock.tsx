@@ -1,5 +1,6 @@
 import { Mail, Phone } from 'lucide-react';
 import { HonestFallback } from '@/components/common/HonestFallback';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   officialEmail?: string;
@@ -23,7 +24,7 @@ export function OfficialContactBlock({
 
   return (
     <div className="space-y-2 rounded-card border border-subtle bg-surface p-3.5">
-      <h3 className="text-sm font-semibold text-ink-primary">Official Contact</h3>
+      <h3 className="text-sm font-semibold text-ink-primary"><MessageText source={"Official Contact"} /></h3>
       {hasDirectContact ? (
         <div className="flex flex-wrap gap-2">
           {officialEmail && (

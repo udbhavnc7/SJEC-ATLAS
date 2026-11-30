@@ -3,6 +3,7 @@ import { Plus, Minus, RotateCcw, Layers } from 'lucide-react';
 import type { Floor, Room } from '@/types/atlas';
 import { HonestFallback } from '@/components/common/HonestFallback';
 import { cn, resolvePublicAssetUrl } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   floor: Floor;
@@ -117,7 +118,7 @@ export function SvgFloorViewer({
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-subtle bg-elevated/40 p-8 text-center">
         <Layers className="h-8 w-8 text-ink-muted/50" />
-        <p className="text-sm font-medium text-ink-primary">{floor.label} — Floor plan not yet surveyed</p>
+        <p className="text-sm font-medium text-ink-primary">{floor.label} <MessageText source={"— Floor plan not yet surveyed"} /></p>
         <HonestFallback message="Indoor SVG floor plan pending physical campus survey" />
       </div>
     );
@@ -187,8 +188,7 @@ export function SvgFloorViewer({
       >
         {loading ? (
           <div className="flex h-[280px] items-center justify-center text-xs text-ink-muted animate-pulse">
-            Loading floor plan…
-          </div>
+            <MessageText source={"Loading floor plan…"} /></div>
         ) : svgError || !svgMarkup ? (
           <div className="flex h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
             <HonestFallback message="Unable to load floor plan SVG" />
@@ -271,32 +271,25 @@ export function SvgFloorViewer({
       {/* Visual Legend */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-subtle bg-surface px-3 py-2 text-[11px] text-ink-secondary">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#EDE9FE] border border-[#7C3AED]" /> Labs / Rooms
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#EDE9FE] border border-[#7C3AED]" /> <MessageText source={"Labs / Rooms"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#FFE4E6] border border-[#E11D48]" /> Halls
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#FFE4E6] border border-[#E11D48]" /> <MessageText source={"Halls"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#E2E8F0]" /> Corridors
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#E2E8F0]" /> <MessageText source={"Corridors"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#DBEAFE] border border-[#2563EB]" /> Stairs
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#DBEAFE] border border-[#2563EB]" /> <MessageText source={"Stairs"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#EDE9FE] border border-[#7C3AED]" /> Elevators
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#EDE9FE] border border-[#7C3AED]" /> <MessageText source={"Elevators"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#DCFCE7] border border-[#16A34A]" /> Restrooms
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#DCFCE7] border border-[#16A34A]" /> <MessageText source={"Restrooms"} /></span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-[#2563EB]" /> Exits
-        </span>
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#2563EB]" /> <MessageText source={"Exits"} /></span>
       </div>
 
       {/* Accessible Room Chips */}
       {rooms.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-ink-muted">Rooms on {floor.label}</p>
+          <p className="text-xs font-medium text-ink-muted"><MessageText source={"Rooms on"} afterSpace />{floor.label}</p>
           <div className="flex flex-wrap gap-2">
             {rooms.map((rm) => {
               const active = rm.id === selectedRoomId;

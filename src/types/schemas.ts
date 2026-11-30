@@ -136,6 +136,40 @@ export const CampusPlaceSchema = z.object({
   hasMenu: z.boolean().optional(),
   departmentId: z.string().optional(),
   popular: z.boolean().optional(),
+  localization: z.object({
+    names: z.object({
+      en: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+      hi: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+      kn: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+      ml: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+      tcy: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+      kok: z.object({ text: z.string().min(1), script: z.string().min(1), transliteration: z.string().optional(), pronunciation: z.string().optional() }).optional(),
+    }).optional(),
+    aliases: z.object({
+      en: z.array(z.string().min(1)).optional(),
+      hi: z.array(z.string().min(1)).optional(),
+      kn: z.array(z.string().min(1)).optional(),
+      ml: z.array(z.string().min(1)).optional(),
+      tcy: z.array(z.string().min(1)).optional(),
+      kok: z.array(z.string().min(1)).optional(),
+    }).optional(),
+    inflections: z.object({
+      en: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+      hi: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+      kn: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+      ml: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+      tcy: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+      kok: z.object({ gen: z.string().min(1).optional(), dat: z.string().min(1).optional(), loc: z.string().min(1).optional() }).optional(),
+    }).optional(),
+    reviewStatus: z.object({
+      en: z.enum(['draft', 'native_reviewed']).optional(),
+      hi: z.enum(['draft', 'native_reviewed']).optional(),
+      kn: z.enum(['draft', 'native_reviewed']).optional(),
+      ml: z.enum(['draft', 'native_reviewed']).optional(),
+      tcy: z.enum(['draft', 'native_reviewed']).optional(),
+      kok: z.enum(['draft', 'native_reviewed']).optional(),
+    }).optional(),
+  }).optional(),
   verification: VerificationMetaSchema,
 });
 

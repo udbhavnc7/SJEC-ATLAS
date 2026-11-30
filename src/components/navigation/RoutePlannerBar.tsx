@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { RouteNode } from '@/types/atlas';
 import type { RoutePreference } from '@/types/navigation';
 import { cn } from '@/lib/utils';
-import type { DirectionLanguage } from '@/engines/routing/directionTranslations';
+import { getDirectionLanguageInUse, type DirectionLanguage, type ReviewedDirectionLanguage } from '@/engines/routing/directionTranslations';
 
 interface Props {
   nodes: RouteNode[];
@@ -20,7 +20,7 @@ interface Props {
   onUseMyLocation: () => void;
 }
 
-const labels: Record<DirectionLanguage, {
+const labels: Record<ReviewedDirectionLanguage, {
   origin: string; destination: string; swap: string; location: string; destinationPlaceholder: string;
   fastest: string; noStairs: string; noLifts: string; covered: string; noMatch: (query: string) => string;
   preference: string; preferenceHint: string; unsurveyed: string; from: string;
@@ -29,8 +29,6 @@ const labels: Record<DirectionLanguage, {
   hi: { origin: 'शुरुआती स्थान', destination: 'मंज़िल', swap: 'शुरुआत और मंज़िल बदलें', location: 'मेरी वर्तमान जगह लें', destinationPlaceholder: 'कमरा, कार्यालय या भवन खोजें…', fastest: 'सबसे तेज़', noStairs: 'सीढ़ियाँ न लें', noLifts: 'लिफ्ट न लें', covered: 'ढका हुआ', noMatch: (q) => `“${q}” के लिए मैप किया गया कमरा या कार्यालय नहीं मिला।`, preference: 'मार्ग विकल्प', preferenceHint: 'सीढ़ियाँ न लेने पर लिफ्ट को और लिफ्ट न लेने पर सीढ़ियों को प्राथमिकता मिलेगी, यदि मार्ग मैप है।', unsurveyed: 'जाँच बाकी', from: 'यहाँ से' },
   kn: { origin: 'ಆರಂಭದ ಸ್ಥಳ', destination: 'ಗಮ್ಯಸ್ಥಾನ', swap: 'ಆರಂಭ ಮತ್ತು ಗಮ್ಯಸ್ಥಾನ ಬದಲಿಸಿ', location: 'ನನ್ನ ಈಗಿನ ಸ್ಥಳ ಬಳಸಿ', destinationPlaceholder: 'ಕೊಠಡಿ, ಕಚೇರಿ ಅಥವಾ ಕಟ್ಟಡ ಹುಡುಕಿ…', fastest: 'ಅತಿ ವೇಗ', noStairs: 'ಮೆಟ್ಟಿಲು ಬೇಡ', noLifts: 'ಲಿಫ್ಟ್ ಬೇಡ', covered: 'ಮುಚ್ಚಿದ ದಾರಿ', noMatch: (q) => `“${q}”ಗೆ ಮ್ಯಾಪ್ ಮಾಡಿದ ಕೊಠಡಿ ಅಥವಾ ಕಚೇರಿ ಸಿಗಲಿಲ್ಲ.`, preference: 'ಮಾರ್ಗದ ಆಯ್ಕೆ', preferenceHint: 'ಮೆಟ್ಟಿಲು ಬೇಡ ಎಂದರೆ ಲಿಫ್ಟ್‌ಗೆ; ಲಿಫ್ಟ್ ಬೇಡ ಎಂದರೆ ಮೆಟ್ಟಿಲಿಗೆ ಆದ್ಯತೆ, ಆ ದಾರಿ ಮ್ಯಾಪ್ ಆಗಿದ್ದರೆ.', unsurveyed: 'ಸರ್ವೇ ಬಾಕಿ', from: 'ಇಲ್ಲಿಂದ' },
   ml: { origin: 'തുടങ്ങുന്ന സ്ഥലം', destination: 'ലക്ഷ്യസ്ഥലം', swap: 'തുടക്കവും ലക്ഷ്യവും മാറ്റുക', location: 'എന്റെ ഇപ്പോഴത്തെ സ്ഥലം ഉപയോഗിക്കുക', destinationPlaceholder: 'മുറി, ഓഫീസ്, കെട്ടിടം തിരയുക…', fastest: 'വേഗമേറിയത്', noStairs: 'പടികൾ ഒഴിവാക്കുക', noLifts: 'ലിഫ്റ്റ് ഒഴിവാക്കുക', covered: 'മേൽക്കൂരയുള്ള വഴി', noMatch: (q) => `“${q}” എന്ന പേരിൽ മാപ്പ് ചെയ്ത മുറിയോ ഓഫീസോ ഇല്ല.`, preference: 'വഴി തിരഞ്ഞെടുപ്പ്', preferenceHint: 'പടികൾ ഒഴിവാക്കുമ്പോൾ ലിഫ്റ്റിനും ലിഫ്റ്റ് ഒഴിവാക്കുമ്പോൾ പടികൾക്കും മുൻഗണന; ആ വഴികൾ മാപ്പ് ചെയ്തിട്ടുണ്ടെങ്കിൽ.', unsurveyed: 'പരിശോധിച്ചിട്ടില്ല', from: 'ഇവിടെ നിന്ന്' },
-  kok: { origin: 'सुरवातीची सुवात', destination: 'पावपाची सुवात', swap: 'सुरवात आनी ध्येय बदलात', location: 'म्हजी आतांची सुवात वापरात', destinationPlaceholder: 'खोली, ऑफिस वा इमारत सोदात…', fastest: 'वेगवान', noStairs: 'जिणे टाळात', noLifts: 'लिफ्ट टाळात', covered: 'झाकिल्लो रस्तो', noMatch: (q) => `“${q}” खातीर मॅप केल्ली खोली वा ऑफिस मेळ्ळें ना.`, preference: 'रस्त्याची पसंत', preferenceHint: 'जिणे टाळताना लिफ्ट, लिफ्ट टाळताना जिण्यांक प्राधान्य; तो रस्तो मॅप आसल्यार.', unsurveyed: 'तपासणी बाकी', from: 'हांगासावन' },
-  tcy: { origin: 'ಸುರುತಿನ ಜಾಗ', destination: 'ಪೋಯಿನ ಜಾಗ', swap: 'ಸುರುತಿನ ಆನಿ ಗುರಿ ಜಾಗಲೆ ಬದಲ್ ಮಲ್ಪುಲೆ', location: 'ಈಗಿನ ಜಾಗನ್ ಬಳಕೆ ಮಲ್ಪುಲೆ', destinationPlaceholder: 'ರೂಂ, ಆಫೀಸ್, ಬಿಲ್ಡಿಂಗ್ ಹುಡುಕುಲೆ…', fastest: 'ಬೇಗದ', noStairs: 'ಮೆಟ್ಟಿಲು ಬೇಡ', noLifts: 'ಲಿಫ್ಟ್ ಬೇಡ', covered: 'ಮುಚ್ಚಿದ ದಾರಿ', noMatch: (q) => `“${q}”ಗ್ ಮ್ಯಾಪ್ ಮಲ್ತಿನ ರೂಂ ಬತ್ತ್ ಆಫೀಸ್ ದೆತಿಜ್ಜಿ.`, preference: 'ದಾರಿದ ಆಯ್ಕೆ', preferenceHint: 'ಮೆಟ್ಟಿಲು ಬೇಡ ಅಂದ್ ಲಿಫ್ಟ್‌ಗ್, ಲಿಫ್ಟ್ ಬೇಡ ಅಂದ್ ಮೆಟ್ಟಿಲುಗ್ ಆದ್ಯತೆ; ಆ ದಾರಿ ಮ್ಯಾಪ್ ಮಲ್ತ್ ಇತ್ತಾಂಡ.', unsurveyed: 'ಸರ್ವೇ ಬಾಕಿ', from: 'ಇಂದ್' },
 };
 
 export function RoutePlannerBar({
@@ -47,7 +45,7 @@ export function RoutePlannerBar({
   onChangePreference,
   onUseMyLocation,
 }: Props) {
-  const text = labels[language];
+  const text = labels[getDirectionLanguageInUse(language)];
   const prefChips: Array<{ value: RoutePreference; label: string }> = [
     { value: 'fastest', label: text.fastest },
     { value: 'avoid_stairs', label: text.noStairs },

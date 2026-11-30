@@ -2,6 +2,7 @@ import { Sun, Moon, Sparkles, Monitor, Check } from 'lucide-react';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import { ATLAS_THEMES, type ThemeMode } from '@/hooks/useTheme';
+import { MessageText } from '@/ui-v2/i18n';
 
 const modes: { value: ThemeMode; icon: typeof Sun; label: string }[] = [
   { value: 'light', icon: Sun, label: 'Light' },
@@ -44,7 +45,7 @@ export function ThemeToggle({
       {showPalettes && (
         <div className="space-y-4" role="radiogroup" aria-label="Color theme palette">
           {(['light', 'dark', 'night'] as const).map((family) => <section key={family} className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{family} themes</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{family} <MessageText source={"themes"} /></h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {ATLAS_THEMES.filter((theme) => theme.family === family).map((t) => {
             const active = palette === t.id;

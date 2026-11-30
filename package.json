@@ -17,6 +17,9 @@
     "check:bundle-budget": "tsx scripts/check-bundle-budget.ts",
     "test:e2e": "playwright test",
     "validate:data": "tsx scripts/validate-data.ts",
+    "i18n:check": "tsx scripts/i18n-catalog.ts check",
+    "i18n:export": "tsx scripts/i18n-catalog.ts export",
+    "i18n:import": "tsx scripts/i18n-catalog.ts import",
     "generate:qr": "tsx scripts/generate-qr-checkpoints.ts"
   },
   "dependencies": {

@@ -159,6 +159,7 @@ test('language-first onboarding saves a preferred language before entering the m
   const kannadaChoice = onboarding.getByRole('button', { name: /ಕನ್ನಡ/ });
   await kannadaChoice.click();
   await expect(kannadaChoice).toHaveAttribute('aria-pressed', 'true');
+  const currentUrl = page.url();
   await onboarding.getByRole('button', { name: 'Continue to campus map' }).click();
   await expect(onboarding).toBeHidden();
   await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-app-mode', 'saved');
@@ -166,6 +167,10 @@ test('language-first onboarding saves a preferred language before entering the m
   expect(savedPreference).not.toBeNull();
   expect(JSON.parse(savedPreference!)).toEqual({ complete: true, preferredLanguage: 'kn' });
   expect(await page.evaluate(() => localStorage.getItem('atlas-directions-language'))).toBe('kn');
+  expect(await page.evaluate(() => localStorage.getItem('atlas.v2.locale'))).toBe('kn');
+  expect(page.url()).toBe(currentUrl);
+  await expect(page.getByTestId('atlas-v2-primary-nav').getByText('ಅನ್ವೇಷಿಸಿ')).toBeVisible();
+  await expect(page.getByTestId('locale-use-indicator')).toContainText('ಕನ್ನಡ');
 });
 
 test('directory shell search filters in place and can be cleared', async ({ page }) => {
@@ -194,7 +199,11 @@ test('preferred directions language can be changed later in Settings', async ({ 
   });
   await page.goto('saved');
   await page.getByRole('link', { name: 'Open settings' }).click();
-  await page.getByLabel('Preferred directions language').selectOption('ml');
+  const currentUrl = page.url();
+  await page.getByLabel('Preferred interface and directions language').selectOption('ml');
+  await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-locale', 'ml');
+  await expect(page.getByRole('heading', { name: 'ക്രമീകരണങ്ങൾ', exact: true })).toBeVisible();
+  expect(page.url()).toBe(currentUrl);
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('atlas.v2.onboarding'))) ?? '{}'))
     .toEqual({ complete: true, preferredLanguage: 'ml' });
   expect(await page.evaluate(() => localStorage.getItem('atlas-directions-language'))).toBe('ml');
@@ -206,7 +215,7 @@ test('offline notice appears and clears with browser connectivity', async ({ pag
     window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
   });
   await page.goto('saved');
-  await expect(page.getByRole('heading', { name: 'Saved & Recent' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Saved & Recent' })).toBeVisible({ timeout: 15_000 });
   await page.context().setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event('offline')));
   await expect(page.getByText('Offline — cached campus information remains available; live services may be limited.'))

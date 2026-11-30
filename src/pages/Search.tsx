@@ -4,7 +4,7 @@ import { Clock, Search as SearchIcon, Trash2, X } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import { runUniversalSearch, type SearchIndexInput } from '@/engines/search/searchEngine';
 import type { SearchEntityFilter } from '@/types/search';
-import type { PlaceCategory } from '@/types/atlas';
+import type { PlaceCategory, SearchAlias } from '@/types/atlas';
 import { SearchBar } from '@/components/search/SearchBar';
 import { NeedTagChips } from '@/components/search/NeedTagChips';
 import { SearchResults } from '@/components/search/SearchResults';
@@ -12,6 +12,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/common/Button';
 import { useRecentSearches } from '@/hooks/useRecentSearches';
 import { cn } from '@/lib/utils';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 type FilterPillKey = 'all' | 'building' | 'room' | 'shops_food' | 'department' | 'staff' | 'facilities';
 
@@ -33,6 +35,7 @@ const filterPills: FilterPill[] = [
 ];
 
 export default function SearchPage() {
+  const { locale } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
   const [queryText, setQueryText] = useState(initialQuery);
@@ -50,9 +53,22 @@ export default function SearchPage() {
       dataService.getAllPublicStaff(),
       dataService.getSearchAliases(),
     ]).then(([places, buildings, floors, rooms, departments, staff, aliases]) => {
-      setIndex({ places, buildings, floors, rooms, departments, staff, aliases });
+      const localizedPlaces = places.map((place) => ({ ...place, name: getLocalizedPlaceName(place, locale) }));
+      const localizedAliases: SearchAlias[] = places.flatMap((place) => {
+        const name = getLocalizedPlaceName(place, locale);
+        const aliasesForLocale = getLocalizedPlaceAliases(place, locale);
+        const values = [...(name !== place.name ? [name] : []), ...aliasesForLocale];
+        return values.length ? [{
+          id: `locale-${locale}-${place.id}`,
+          entityType: 'place' as const,
+          entityId: place.id,
+          aliases: values,
+          needTags: [],
+        }] : [];
+      });
+      setIndex({ places: localizedPlaces, buildings, floors, rooms, departments, staff, aliases: [...aliases, ...localizedAliases] });
     });
-  }, []);
+  }, [locale]);
 
   const handleQueryChange = (val: string) => {
     setQueryText(val);
@@ -83,10 +99,9 @@ export default function SearchPage() {
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-5">
       <div className="space-y-1">
-        <h1 className="text-xl font-bold text-ink-primary">Search SJEC</h1>
+        <h1 className="text-xl font-bold text-ink-primary"><MessageText source={"Search SJEC"} /></h1>
         <p className="text-xs text-ink-muted">
-          Try room numbers (&ldquo;3502&rdquo;), abbreviations (&ldquo;CSE&rdquo;, &ldquo;AB3&rdquo;), or needs (&ldquo;printing&rdquo;, &ldquo;lunch&rdquo;).
-        </p>
+          <MessageText source={"Try room numbers (&ldquo;3502&rdquo;), abbreviations (&ldquo;CSE&rdquo;, &ldquo;AB3&rdquo;), or needs (&ldquo;printing&rdquo;, &ldquo;lunch&rdquo;)."} /></p>
       </div>
 
       <SearchBar
@@ -132,8 +147,7 @@ export default function SearchPage() {
           {/* Search by need chips */}
           <section className="space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Quick Needs
-            </h2>
+              <MessageText source={"Quick Needs"} /></h2>
             <NeedTagChips onSelectQuery={handleSelectSuggestion} />
           </section>
 
@@ -142,11 +156,9 @@ export default function SearchPage() {
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                  Recent Searches
-                </h2>
+                  <MessageText source={"Recent Searches"} /></h2>
                 <Button variant="ghost" size="sm" onClick={clearSearches}>
-                  <Trash2 className="h-3.5 w-3.5" /> Clear
-                </Button>
+                  <Trash2 className="h-3.5 w-3.5" /> <MessageText source={"Clear"} /></Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {recentSearches.map((item) => (
@@ -184,14 +196,13 @@ export default function SearchPage() {
         >
           {activeFilter !== 'all' && (
             <Button variant="outline" size="sm" onClick={() => setActiveFilter('all')}>
-              Search all types
-            </Button>
+              <MessageText source={"Search all types"} /></Button>
           )}
         </EmptyState>
       ) : (
         <section className="space-y-2.5">
           <p className="text-xs text-ink-muted">
-            {results.length} result{results.length === 1 ? '' : 's'}
+            {results.length} <MessageText source={"result"} />{results.length === 1 ? '' : 's'}
           </p>
           <SearchResults
             results={results}

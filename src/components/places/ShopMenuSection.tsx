@@ -3,6 +3,7 @@ import type { MenuCategory, MenuItem } from '@/types/atlas';
 import { HonestFallback } from '@/components/common/HonestFallback';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { cn } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   categories: MenuCategory[];
@@ -28,7 +29,7 @@ export function ShopMenuSection({ categories, items }: Props) {
 
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-ink-primary">Menu & Services</h3>
+      <h3 className="text-sm font-semibold text-ink-primary"><MessageText source={"Menu & Services"} /></h3>
 
       {/* Category filter tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
@@ -41,8 +42,7 @@ export function ShopMenuSection({ categories, items }: Props) {
               : 'bg-elevated text-ink-secondary border border-subtle hover:bg-surface'
           )}
         >
-          All
-        </button>
+          <MessageText source={"All"} /></button>
         {categories.map(cat => (
           <button
             key={cat.id}
@@ -85,7 +85,7 @@ export function ShopMenuSection({ categories, items }: Props) {
           </div>
         ))}
         {filteredItems.length === 0 && (
-          <div className="p-4 text-center text-xs text-ink-muted">No items in this category.</div>
+          <div className="p-4 text-center text-xs text-ink-muted"><MessageText source={"No items in this category."} /></div>
         )}
       </div>
     </section>

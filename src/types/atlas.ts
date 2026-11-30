@@ -132,7 +132,25 @@ export interface CampusPlace {
   hasMenu?: boolean;
   departmentId?: string;
   popular?: boolean;
+  localization?: PlaceLocalization;
   verification: VerificationMeta;
+}
+
+export type PlaceLocale = 'en' | 'hi' | 'kn' | 'ml' | 'tcy' | 'kok';
+export type PlaceCaseSlot = 'gen' | 'dat' | 'loc';
+
+export interface LocalizedPlaceName {
+  text: string;
+  script: string;
+  transliteration?: string;
+  pronunciation?: string;
+}
+
+export interface PlaceLocalization {
+  names?: Partial<Record<PlaceLocale, LocalizedPlaceName>>;
+  aliases?: Partial<Record<PlaceLocale, string[]>>;
+  inflections?: Partial<Record<PlaceLocale, Partial<Record<PlaceCaseSlot, string>>>>;
+  reviewStatus?: Partial<Record<PlaceLocale, 'draft' | 'native_reviewed'>>;
 }
 
 export interface MenuCategory {

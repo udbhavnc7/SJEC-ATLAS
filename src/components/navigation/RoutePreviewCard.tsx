@@ -5,6 +5,7 @@ import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/common/EmptyState';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   route: ComputedRoute;
@@ -51,49 +52,42 @@ export function RoutePreviewCard({ route, onStartNavigation }: Props) {
         <div className="space-y-1">
           <div className="flex items-baseline gap-2">
             <span className="tabular-nums text-2xl font-bold text-ink-primary">
-              {route.totalDistanceMeters} m
-            </span>
+              {route.totalDistanceMeters} <MessageText source={"m"} /></span>
             {route.estimatedWalkMinutes !== null && (
               <span className="tabular-nums text-sm text-ink-secondary">
-                · ~{route.estimatedWalkMinutes} min walk
-              </span>
+                · ~{route.estimatedWalkMinutes} <MessageText source={"min walk"} /></span>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs">
             {outdoorSteps > 0 && (
               <Badge variant="default" className="tabular-nums">
-                <Footprints className="h-3 w-3 mr-1" /> {outdoorSteps} outdoor
-              </Badge>
+                <Footprints className="h-3 w-3 mr-1" /> {outdoorSteps} <MessageText source={"outdoor"} /></Badge>
             )}
             {buildingEnters > 0 && (
               <Badge variant="department" className="tabular-nums">
-                <Building2 className="h-3 w-3 mr-1" /> Enter building
-              </Badge>
+                <Building2 className="h-3 w-3 mr-1" /> <MessageText source={"Enter building"} /></Badge>
             )}
             {floorTransitions > 0 && (
               <Badge variant="lab" className="tabular-nums">
-                <Layers className="h-3 w-3 mr-1" /> {floorTransitions} floor change
-              </Badge>
+                <Layers className="h-3 w-3 mr-1" /> {floorTransitions} <MessageText source={"floor change"} /></Badge>
             )}
             {indoorSteps > 0 && (
               <Badge variant="default" className="tabular-nums">
-                {indoorSteps} indoor
-              </Badge>
+                {indoorSteps} <MessageText source={"indoor"} /></Badge>
             )}
-            {route.isVerifiedStepFree && <Badge variant="confirmed">Verified Step-Free</Badge>}
+            {route.isVerifiedStepFree && <Badge variant="confirmed"><MessageText source={"Verified Step-Free"} /></Badge>}
           </div>
         </div>
 
         <Button className="min-h-[46px] w-full sm:w-auto" onClick={onStartNavigation}>
-          <Play className="h-4 w-4" /> Start Navigation
-        </Button>
+          <Play className="h-4 w-4" /> <MessageText source={"Start Navigation"} /></Button>
       </div>
 
       {/* Honest Unverified Segment Notice */}
       {route.hasUnverifiedSegments && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/30 p-2.5 text-xs text-amber-800 dark:text-amber-200">
           <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>Includes sample/unverified route segments pending physical campus survey. Follow campus signage.</span>
+          <span><MessageText source={"Includes sample/unverified route segments pending physical campus survey. Follow campus signage."} /></span>
         </div>
       )}
 
@@ -104,7 +98,7 @@ export function RoutePreviewCard({ route, onStartNavigation }: Props) {
           onClick={() => setStepsExpanded((prev) => !prev)}
           className="flex w-full items-center justify-between text-xs font-semibold text-ink-secondary hover:text-ink-primary min-h-[36px]"
         >
-          <span>Step-by-step directions ({route.steps.length} steps)</span>
+          <span><MessageText source={"Step-by-step directions ("} />{route.steps.length} <MessageText source={"steps)"} /></span>
           {stepsExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
@@ -121,7 +115,7 @@ export function RoutePreviewCard({ route, onStartNavigation }: Props) {
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm text-ink-primary">{step.instruction}</p>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-                    <span className="tabular-nums">{step.distanceMeters} m</span>
+                    <span className="tabular-nums">{step.distanceMeters} <MessageText source={"m"} /></span>
                     <span className="capitalize">{step.environment}</span>
                     {step.transitionType && (
                       <span className="inline-flex items-center gap-0.5 text-atlas-accent font-medium capitalize">

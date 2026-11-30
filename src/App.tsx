@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react';
 import { useEffect, useMemo } from 'react';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
 import { FEATURE_FLAG_NAMES, getFeatureFlags } from '@/config/flags';
+import { MessageText } from '@/ui-v2/i18n';
 
 const Explore = lazy(() => import('@/pages/Explore'));
 const SearchPage = lazy(() => import('@/pages/Search'));
@@ -36,7 +37,7 @@ function Loading() {
   return (
     <div className="flex flex-col items-center justify-center h-32 gap-3">
       <div className="h-6 w-6 rounded-full border-2 border-atlas-accent/30 border-t-atlas-accent animate-spin" />
-      <span className="text-xs text-ink-muted">Loading…</span>
+      <span className="text-xs text-ink-muted"><MessageText source={"Loading…"} /></span>
     </div>
   );
 }

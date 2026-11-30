@@ -13,6 +13,7 @@ import { ShopMenuSection } from '@/components/places/ShopMenuSection';
 import { ContactActions } from '@/components/places/ContactActions';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 export default function PlaceDetails() {
   const { placeId } = useParams<{ placeId: string }>();
@@ -85,8 +86,7 @@ export default function PlaceDetails() {
           description="This place doesn't exist or may have been removed."
         >
           <Button variant="outline" onClick={() => navigate('/')}>
-            Back to Explore
-          </Button>
+            <MessageText source={"Back to Explore"} /></Button>
         </EmptyState>
       </div>
     );
@@ -102,8 +102,7 @@ export default function PlaceDetails() {
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm text-ink-secondary hover:text-ink-primary transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+        <ArrowLeft className="h-4 w-4" /> <MessageText source={"Back"} /></button>
 
       <div className="space-y-2.5">
         <div className="flex h-40 items-center justify-center rounded-card bg-elevated border border-subtle overflow-hidden">
@@ -121,7 +120,7 @@ export default function PlaceDetails() {
           <VerificationBadge status={place.verification.status} />
           {place.verification.updatedAt && (
             <span className="text-xs text-ink-muted flex items-center gap-1">
-              <Calendar className="h-3 w-3" /> Updated {place.verification.updatedAt}
+              <Calendar className="h-3 w-3" /> <MessageText source={"Updated"} afterSpace />{place.verification.updatedAt}
             </span>
           )}
         </div>
@@ -139,7 +138,7 @@ export default function PlaceDetails() {
               )}
               {floor && <span className="text-ink-muted"> · {floor.label}</span>}
               {room?.roomNumber && (
-                <span className="tabular-nums text-ink-muted"> · Room {room.roomNumber}</span>
+                <span className="tabular-nums text-ink-muted"> <MessageText source={"· Room"} afterSpace />{room.roomNumber}</span>
               )}
             </div>
             {place.landmarkNote && <p className="text-xs text-ink-muted">{place.landmarkNote}</p>}
@@ -150,8 +149,7 @@ export default function PlaceDetails() {
       <div className="flex flex-wrap gap-2">
         {place.routeNodeId && (
           <Button className="min-h-[44px]" onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: place.routeNodeId! }))}>
-            <Navigation className="h-4 w-4" /> Get Directions
-          </Button>
+            <Navigation className="h-4 w-4" /> <MessageText source={"Get Directions"} /></Button>
         )}
         <Button className="min-h-[44px]" variant="outline" onClick={() => toggleSave(place.id)}>
           {saved ? <BookmarkCheck className="h-4 w-4 text-atlas-accent" /> : <Bookmark className="h-4 w-4" />}
@@ -167,7 +165,7 @@ export default function PlaceDetails() {
       )}
 
       <div className="space-y-1.5 rounded-card border border-subtle bg-surface p-3">
-        <h3 className="text-sm font-semibold text-ink-primary">Hours</h3>
+        <h3 className="text-sm font-semibold text-ink-primary"><MessageText source={"Hours"} /></h3>
         {!place.hoursConfirmed ? (
           <HonestFallback message="Hours not confirmed" />
         ) : place.hours && place.hours.length > 0 ? (
@@ -190,7 +188,7 @@ export default function PlaceDetails() {
 
       {(place.longDescription || place.shortDescription) && (
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-ink-primary">About</h3>
+          <h3 className="text-sm font-semibold text-ink-primary"><MessageText source={"About"} /></h3>
           <p className="text-sm text-ink-secondary">{place.longDescription ?? place.shortDescription}</p>
         </div>
       )}
@@ -200,8 +198,7 @@ export default function PlaceDetails() {
       {place.departmentId && (
         <div>
           <Link to={`/department/${place.departmentId}`} className="text-sm font-medium text-atlas-accent hover:underline">
-            View Department →
-          </Link>
+            <MessageText source={"View Department →"} /></Link>
         </div>
       )}
     </div>

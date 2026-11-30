@@ -21,6 +21,17 @@ describe('SJEC ATLAS Universal Search Engine', () => {
     expect(ab3.some((r) => r.entityType === 'building' && r.entityId === 'bld-ab3')).toBe(true);
   });
 
+  it('matches reviewed Unicode place names instead of stripping non-Latin letters', () => {
+    const target = places[0]!;
+    const localizedIndex = {
+      ...index,
+      places: [{ ...target, name: 'ಗ್ರಂಥಾಲಯ' }],
+    };
+    const results = runUniversalSearch(localizedIndex, { text: 'ಗ್ರಂಥಾಲಯ', entityFilter: 'place' });
+    expect(results[0]?.entityId).toBe(target.id);
+    expect(results[0]?.title).toBe('ಗ್ರಂಥಾಲಯ');
+  });
+
   it('finds destinations via search-by-need tags ("printing", "lunch", "something to drink", "contact CSE")', () => {
     expect(runUniversalSearch(index, { text: 'printing' }).some((r) => r.entityId === 'plc-stationery')).toBe(true);
     expect(runUniversalSearch(index, { text: 'lunch' }).some((r) => r.entityId === 'plc-canteen')).toBe(true);

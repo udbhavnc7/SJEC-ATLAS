@@ -3,6 +3,7 @@ import type { RouteNode } from '@/types/atlas';
 import { Sheet } from '@/components/common/Sheet';
 import { Button } from '@/components/common/Button';
 import { HonestFallback } from '@/components/common/HonestFallback';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   open: boolean;
@@ -38,8 +39,7 @@ export function StartPointPickerModal({
     <Sheet open={open} onClose={onClose} title="Set Your Starting Point">
       <div className="space-y-4">
         <p className="text-xs text-ink-secondary">
-          GPS off or indoors? Pick a nearby SJEC landmark to anchor your starting location without sharing device GPS.
-        </p>
+          <MessageText source={"GPS off or indoors? Pick a nearby SJEC landmark to anchor your starting location without sharing device GPS."} /></p>
 
         <HonestFallback message="Live GPS & QR camera scan arrive in Phase 5" />
 
@@ -53,8 +53,7 @@ export function StartPointPickerModal({
               onClose();
             }}
           >
-            <X className="h-4 w-4" /> Clear Starting Point
-          </Button>
+            <X className="h-4 w-4" /> <MessageText source={"Clear Starting Point"} /></Button>
         )}
 
         <div className="flex flex-col gap-2 max-h-[55vh] overflow-y-auto">

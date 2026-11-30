@@ -8,6 +8,7 @@ import { HonestFallback } from '@/components/common/HonestFallback';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { cn } from '@/lib/utils';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 export const SHAPE_HEX: Record<string, string> = {
   lab: '#10B981',
@@ -74,7 +75,7 @@ export function FloorSpaceBreakdown({
         <HonestFallback message="Floor layout & room space pending physical campus survey" />
         {rooms.length > 0 && (
           <div className="space-y-1.5 pt-1">
-            <span className="text-[11px] font-medium text-ink-muted">Known rooms on this floor:</span>
+            <span className="text-[11px] font-medium text-ink-muted"><MessageText source={"Known rooms on this floor:"} /></span>
             {rooms.map((rm) => (
               <div
                 key={rm.id}
@@ -101,7 +102,7 @@ export function FloorSpaceBreakdown({
         <div className="flex items-center gap-1.5">
           <Layers className="h-3.5 w-3.5 text-atlas-accent" />
           <span className="text-xs font-semibold text-ink-primary">
-            Rooms &amp; Space ({floor.label})
+            <MessageText source={"Rooms &amp; Space ("} />{floor.label})
           </span>
         </div>
         {layout && (
@@ -163,7 +164,7 @@ export function FloorSpaceBreakdown({
                   </span>
                 </div>
                 <span className="tabular-nums text-[11px] font-medium text-ink-secondary shrink-0">
-                  {shape.widthMeters}×{shape.depthMeters}m ({shape.areaSharePct}%)
+                  {shape.widthMeters}×{shape.depthMeters}<MessageText source={"m ("} />{shape.areaSharePct}%)
                 </span>
               </div>
 
@@ -190,8 +191,7 @@ export function FloorSpaceBreakdown({
                       }}
                     >
                       <Navigation className="h-3.5 w-3.5" />{' '}
-                      Navigate to Room
-                    </Button>
+                      <MessageText source={"Navigate to Room"} /></Button>
                   )}
                   {matchedRoom.placeId && (
                     <Button
@@ -203,8 +203,7 @@ export function FloorSpaceBreakdown({
                         navigate(`/place/${matchedRoom.placeId}`);
                       }}
                     >
-                      <Eye className="h-3.5 w-3.5" /> Details
-                    </Button>
+                      <Eye className="h-3.5 w-3.5" /> <MessageText source={"Details"} /></Button>
                   )}
                 </div>
               )}

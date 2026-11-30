@@ -5,6 +5,7 @@ import { useVoiceRecognition } from '@/hooks/useVoiceRecognition';
 import { parseVoiceIntent } from '@/engines/voice/intentParser';
 import { isSpeechRecognitionSupported } from '@/services/voiceRecognition';
 import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   value: string;
@@ -132,7 +133,7 @@ export function SearchBar({
       )}
       {(voiceError || error) && (
         <span className="sr-only" role="status">
-          Voice error: {voiceError || error}
+          <MessageText source={"Voice error:"} afterSpace />{voiceError || error}
         </span>
       )}
     </form>

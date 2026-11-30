@@ -15,6 +15,7 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { StepCalibrator } from './StepCalibrator';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   route: ComputedRoute;
@@ -65,14 +66,13 @@ export function ActiveNavHUD({
       {/* Top Bar */}
       <header className="flex items-center justify-between gap-2 border-b border-subtle bg-surface px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-wide text-ink-muted">Navigating to</p>
+          <p className="text-[11px] uppercase tracking-wide text-ink-muted"><MessageText source={"Navigating to"} /></p>
           <p className="text-sm font-semibold text-ink-primary truncate">
             {destinationNode?.label ?? route.destinationNodeId}
           </p>
         </div>
         <Button variant="secondary" size="sm" className="min-h-[44px]" onClick={onStop}>
-          <X className="h-4 w-4" /> Stop
-        </Button>
+          <X className="h-4 w-4" /> <MessageText source={"Stop"} /></Button>
       </header>
 
       {/* Main HUD Content */}
@@ -89,7 +89,7 @@ export function ActiveNavHUD({
               {conf.label}
             </Badge>
             <span className="tabular-nums text-xs text-ink-muted">
-              Step {Math.min(stepIdx + 1, steps.length)} of {steps.length}
+              <MessageText source={"Step"} afterSpace />{Math.min(stepIdx + 1, steps.length)} <MessageText source={"of"} afterSpace />{steps.length}
             </span>
           </div>
 
@@ -102,8 +102,7 @@ export function ActiveNavHUD({
                 </div>
                 <div className="min-w-0">
                   <span className="tabular-nums text-xl font-bold text-atlas-accent">
-                    In {currentStep.distanceMeters} m
-                  </span>
+                    <MessageText source={"In"} afterSpace />{currentStep.distanceMeters} <MessageText source={"m"} /></span>
                   {currentStep.transitionType && (
                     <span className="ml-2 inline-block rounded-full bg-elevated px-2.5 py-0.5 text-[11px] font-medium capitalize text-ink-secondary">
                       {currentStep.transitionType.replace('_', ' ')}
@@ -125,7 +124,7 @@ export function ActiveNavHUD({
                     onClick={() => onConfirmFloor(currentStepNode)}
                   >
                     <Compass className="h-4 w-4 text-atlas-confirmed" />
-                    I&apos;m on {currentFloor.label}
+                    <MessageText source={"I&apos;m on"} afterSpace />{currentFloor.label}
                   </Button>
                 )}
 
@@ -147,7 +146,7 @@ export function ActiveNavHUD({
                     disabled={stepIdx >= steps.length - 1}
                     onClick={() => setStepIdx((i) => Math.min(steps.length - 1, i + 1))}
                   >
-                    Next <ChevronRight className="h-4 w-4" />
+                    <MessageText source={"Next"} afterSpace /><ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -177,8 +176,7 @@ export function ActiveNavHUD({
             onClick={onOpenLostModal}
           >
             <HelpCircle className="h-5 w-5 text-atlas-estimated" />
-            I&apos;m lost / Confirm location
-          </Button>
+            <MessageText source={"I&apos;m lost / Confirm location"} /></Button>
         </div>
       </div>
     </div>

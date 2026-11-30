@@ -1,5 +1,6 @@
 import { Phone, MessageCircle, Mail, Globe } from 'lucide-react';
 import type { PlaceContact } from '@/types/atlas';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   contacts: PlaceContact[];
@@ -14,7 +15,7 @@ export function ContactActions({ contacts }: Props) {
 
   return (
     <div className="space-y-1.5">
-      <h3 className="text-sm font-semibold text-ink-primary">Official Contacts</h3>
+      <h3 className="text-sm font-semibold text-ink-primary"><MessageText source={"Official Contacts"} /></h3>
       <div className="flex flex-wrap gap-2">
         {approved.map((contact) => {
           switch (contact.type) {

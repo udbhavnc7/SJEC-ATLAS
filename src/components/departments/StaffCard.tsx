@@ -3,6 +3,7 @@ import { User, MapPin } from 'lucide-react';
 import type { Building, Department, Floor, StaffMember } from '@/types/atlas';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { Badge } from '@/components/common/Badge';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   staff: StaffMember;
@@ -26,7 +27,7 @@ export function StaffCard({ staff, department, building, floor, isHod }: Props) 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-ink-primary truncate">{staff.name}</span>
-          {isHod && <Badge variant="department">HOD</Badge>}
+          {isHod && <Badge variant="department"><MessageText source={"HOD"} /></Badge>}
           <VerificationBadge status={staff.verification.status} compact />
         </div>
         <p className="mt-0.5 text-xs text-ink-secondary truncate">

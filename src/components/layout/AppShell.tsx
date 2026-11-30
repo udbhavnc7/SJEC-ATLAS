@@ -5,6 +5,7 @@ import { useThemeContext } from '@/contexts/ThemeContext';
 import { ATLAS_THEMES } from '@/hooks/useTheme';
 import { SplashScreen } from '@/components/common/SplashScreen';
 import { cn } from '@/lib/utils';
+import { MessageText } from '@/ui-v2/i18n';
 
 const navItems = [
   { to: '/', icon: Compass, label: 'Explore' },
@@ -60,11 +61,9 @@ export function AppShell() {
             {!railCollapsed && (
               <div className="min-w-0">
                 <div className="text-sm font-bold tracking-tight text-ink-primary truncate">
-                  SJEC ATLAS
-                </div>
+                  <MessageText source={"SJEC ATLAS"} /></div>
                 <div className="text-[10px] text-ink-muted tracking-wide uppercase truncate">
-                  Vamanjoor
-                </div>
+                  <MessageText source={"Vamanjoor"} /></div>
               </div>
             )}
           </button>

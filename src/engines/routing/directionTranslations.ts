@@ -2,6 +2,12 @@ import type { RouteInstructionKey } from '@/types/atlas';
 import type { RouteStep } from '@/types/navigation';
 
 export type DirectionLanguage = 'en' | 'hi' | 'kn' | 'tcy' | 'kok' | 'ml';
+export type ReviewedDirectionLanguage = Exclude<DirectionLanguage, 'tcy' | 'kok'>;
+
+/** Languages awaiting native review use English route wording until that review is complete. */
+export function getDirectionLanguageInUse(language: DirectionLanguage): ReviewedDirectionLanguage {
+  return language === 'tcy' || language === 'kok' ? 'en' : language;
+}
 
 export const DIRECTION_LANGUAGES: Array<{ code: DirectionLanguage; label: string }> = [
   { code: 'en', label: 'EN' },
@@ -9,11 +15,11 @@ export const DIRECTION_LANGUAGES: Array<{ code: DirectionLanguage; label: string
   { code: 'hi', label: 'हिन्दी' },
   { code: 'ml', label: 'മലയാളം' },
   { code: 'tcy', label: 'ತುಳು' },
-  { code: 'kok', label: 'कोंकणी' },
+  { code: 'kok', label: 'ಕೊಂಕಣಿ' },
 ];
 
 type Template = (target: string) => string;
-const movement: Record<DirectionLanguage, Record<string, Template>> = {
+const movement: Record<ReviewedDirectionLanguage, Record<string, Template>> = {
   en: {
     head: (to) => `Head toward ${to}`,
     left: (to) => `Turn left toward ${to}`,
@@ -35,17 +41,9 @@ const movement: Record<DirectionLanguage, Record<string, Template>> = {
     head: (to) => `${to} ലക്ഷ്യമാക്കി നീങ്ങുക`, left: (to) => `${to} ലക്ഷ്യമാക്കി ഇടത്തേക്ക് തിരിയുക`, right: (to) => `${to} ലക്ഷ്യമാക്കി വലത്തേക്ക് തിരിയുക`,
     around: (to) => `${to} ലക്ഷ്യമാക്കി തിരിഞ്ഞ് മടങ്ങുക`, straight: (to) => `${to} ലക്ഷ്യമാക്കി നേരെ മുന്നോട്ട് പോകുക`, continue: (to) => `${to} ലക്ഷ്യമാക്കി തുടരുക`, arrive: (to) => `${to} ൽ എത്തിച്ചേരുക`,
   },
-  kok: {
-    head: (to) => `${to} कडेन वचात`, left: (to) => `${to} कडेन दाव्याक वळात`, right: (to) => `${to} कडेन उजव्या वटेन वळात`,
-    around: (to) => `${to} कडेन परत वळात`, straight: (to) => `${to} कडेन सरळ वचात`, continue: (to) => `${to} कडेन फुडें वचात`, arrive: (to) => `${to} मेरेन पावात`,
-  },
-  tcy: {
-    head: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ಪೋಲೆ`, left: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ಎಡತ್ತ್ ತಿರುಗಲೆ`, right: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ಬಲತ್ತ್ ತಿರುಗಲೆ`,
-    around: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ಮಲ್ಲ್ ತಿರುಗಲೆ`, straight: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ನೇರ ಪೋಲೆ`, continue: (to) => `${to} ದಿಕ್ಕ್‍ಗ್ ಮುಲ್ಪು ಪೋಲೆ`, arrive: (to) => `${to}ಗ್ ಸೇರಲೆ`,
-  },
 };
 
-const transitions: Record<DirectionLanguage, {
+const transitions: Record<ReviewedDirectionLanguage, {
   enter: (from: string, to: string) => string;
   exit: (from: string, to: string) => string;
   stairs: (from: string, to: string) => string;
@@ -56,11 +54,9 @@ const transitions: Record<DirectionLanguage, {
   hi: { enter: (a, b) => `${a} से इमारत में प्रवेश करें, फिर ${b} तक जाएँ`, exit: (a, b) => `${a} से इमारत से बाहर निकलें, फिर ${b} की ओर बढ़ें`, stairs: (a, b) => `${a} से ${b} तक सीढ़ियों से जाएँ`, lift: (a, b) => `${a} से ${b} तक लिफ्ट से जाएँ`, ramp: (a, b) => `${a} से ${b} तक रैंप से जाएँ` },
   kn: { enter: (a, b) => `${a} ಮೂಲಕ ಕಟ್ಟಡವನ್ನು ಪ್ರವೇಶಿಸಿ, ನಂತರ ${b}ಗೆ ಸಾಗಿರಿ`, exit: (a, b) => `${a} ಮೂಲಕ ಕಟ್ಟಡದಿಂದ ಹೊರಬಂದು, ನಂತರ ${b} ಕಡೆಗೆ ಸಾಗಿರಿ`, stairs: (a, b) => `${a} ಇಂದ ${b} ವರೆಗೆ ಮೆಟ್ಟಿಲುಗಳಲ್ಲಿ ಹೋಗಿ`, lift: (a, b) => `${a} ಇಂದ ${b} ವರೆಗೆ ಲಿಫ್ಟ್‌ನಲ್ಲಿ ಹೋಗಿ`, ramp: (a, b) => `${a} ಇಂದ ${b} ವರೆಗೆ ರಾಂಪ್ ಮೂಲಕ ಹೋಗಿ` },
   ml: { enter: (a, b) => `${a} വഴി കെട്ടിടത്തിൽ പ്രവേശിച്ച് ${b} ലേക്ക് നീങ്ങുക`, exit: (a, b) => `${a} വഴി കെട്ടിടത്തിൽ നിന്ന് പുറത്തുകടന്ന് ${b} ലക്ഷ്യമാക്കി നീങ്ങുക`, stairs: (a, b) => `${a} ൽ നിന്ന് ${b} വരെ പടികൾ കയറുക`, lift: (a, b) => `${a} ൽ നിന്ന് ${b} വരെ ലിഫ്റ്റിൽ പോകുക`, ramp: (a, b) => `${a} ൽ നിന്ന് ${b} വരെ റാംപിലൂടെ പോകുക` },
-  kok: { enter: (a, b) => `${a} वरवीं इमारतींत वचात, मागीर ${b} मेरेन वचात`, exit: (a, b) => `${a} वरवीं इमारतींतल्यान भायर सरात, मागीर ${b} कडेन वचात`, stairs: (a, b) => `${a} थावन ${b} मेरेन जिन्यांतल्यान वचात`, lift: (a, b) => `${a} थावन ${b} मेरेन लिफ्टीन वचात`, ramp: (a, b) => `${a} थावन ${b} मेरेन रॅम्पाचो वापर करात` },
-  tcy: { enter: (a, b) => `${a} ದ್ವಾರ ಕಟ್ಟಡೊಗು ಒಳ್‍ಪುಲೆ, ಆಮೆ ${b}ಗ್ ಪೋಲೆ`, exit: (a, b) => `${a} ದ್ವಾರ ಕಟ್ಟಡೊಡ್ದ್ ಬರ್ಪುಲೆ, ಆಮೆ ${b} ದಿಕ್ಕ್‍ಗ್ ಪೋಲೆ`, stairs: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ಮೆಟ್ಟಿಲುಡ್ ಪೋಲೆ`, lift: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ಲಿಫ್ಟ್‍ಡ್ ಪೋಲೆ`, ramp: (a, b) => `${a} ದ್ದ್ ${b}ಗ್ ರಾಂಪ್‍ಡ್ ಪೋಲೆ` },
 };
 
-const curated: Record<DirectionLanguage, Record<RouteInstructionKey, string>> = {
+const curated: Record<ReviewedDirectionLanguage, Record<RouteInstructionKey, string>> = {
   en: {
     admin_enter_upper_staircase: 'Enter the Administrative Block and walk toward the upper staircase.',
     admin_steps_into_opening: 'Take the upper staircase. At the top, go through the opening in front of the steps into the corridor.',
@@ -93,25 +89,9 @@ const curated: Record<DirectionLanguage, Record<RouteInstructionKey, string>> = 
     ab1_descend_to_fr_fred: 'Academic Block I-ൽ പ്രവേശിച്ച് പടികളിലൂടെ ബേസ്മെന്റിലേക്ക് ഇറങ്ങി ബേസ്മെന്റ് ലാൻഡിംഗിലെത്തുക.',
     ab1_follow_corridor_to_fr_fred: 'ബേസ്മെന്റ് ഇടനാഴിയിലൂടെ Fr Fred Memorial Hall പ്രവേശന കവാടത്തിലെത്തുക.',
   },
-  kok: {
-    admin_enter_upper_staircase: 'प्रशासकीय ब्लॉकांत वचात आनी वरच्या जिन्यां कडेन चलात.',
-    admin_steps_into_opening: 'वरचे जिने चडात. वयर पावल्या उपरांत, जिन्यां मुखार आशिल्ल्या उगड्या वाटेन कॉरिडोरांत वचात.',
-    admin_follow_corridor_to_sanjosh: 'उगड्या कॉरिडोरांतल्यान Sanjosh Hall च्या प्रवेश दाराक वचात.',
-    ab2_kalam_entrance_ahead: 'पाचव्या मजल्याच्या लिफ्ट लॉबींतल्यान Kalam Auditorium चें प्रवेश दार थेट मुखार आसा.',
-    ab1_descend_to_fr_fred: 'Academic Block I-ांत वचात, जिन्यांनी बेसमेंटांत उतरात आनी बेसमेंट लँडिंग मेरेन पावात.',
-    ab1_follow_corridor_to_fr_fred: 'बेसमेंट कॉरिडोरांतल्यान Fr Fred Memorial Hall च्या प्रवेश दाराक वचात.',
-  },
-  tcy: {
-    admin_enter_upper_staircase: 'ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್‌ಗ್ ಒಳ್‌ಪುಲೆ ಆನಿ ಮೇಲಿನ ಮೆಟ್ಟಿಲು ದಿಕ್ಕ್‌ಗ್ ನಡಪಲೆ.',
-    admin_steps_into_opening: 'ಮೇಲಿನ ಮೆಟ್ಟಿಲುಡ್ ಏರಲೆ. ಮೇಲ್ಗ್ ಸೇರ್ದ್, ಮೆಟ್ಟಿಲುಲೆ ಮುಲ್ಪು ಉಂಡು ತೆರದ ದ್ವಾರದ ಮೂಲಕ ಕಾರಿಡಾರ್‌ಗ್ ಪೋಲೆ.',
-    admin_follow_corridor_to_sanjosh: 'ತೆರೆದ ಕಾರಿಡಾರ್ ದ್ವಾರ Sanjosh Hall ಪ್ರವೇಶ ದ್ವಾರಗ್ ಪೋಲೆ.',
-    ab2_kalam_entrance_ahead: 'ಐದನೇ ಮಹಡಿ ಲಿಫ್ಟ್ ಲಾಬಿದ್ Kalam Auditorium ಪ್ರವೇಶ ದ್ವಾರ ನೇರ ಮುಲ್ಪು ಉಂಡು.',
-    ab1_descend_to_fr_fred: 'Academic Block I-ಗ್ ಒಳ್‌ಪುಲೆ, ಮೆಟ್ಟಿಲುಡ್ ಬೇಸ್‌ಮೆಂಟ್‌ಗ್ ಇಳಿದು ಬೇಸ್‌ಮೆಂಟ್ ಲ್ಯಾಂಡಿಂಗ್‌ಗ್ ಪೋಲೆ.',
-    ab1_follow_corridor_to_fr_fred: 'ಬೇಸ್‌ಮೆಂಟ್ ಕಾರಿಡಾರ್ ದ್ವಾರ Fr Fred Memorial Hall ಪ್ರವೇಶ ದ್ವಾರಗ್ ಪೋಲೆ.',
-  },
 };
 
-function applyTemplate(step: RouteStep, language: DirectionLanguage): string | null {
+function applyTemplate(step: RouteStep, language: ReviewedDirectionLanguage): string | null {
   const text = step.instruction;
   const t = transitions[language];
   const entry = text.match(/^Enter the building at (.*), then continue to (.*)$/);
@@ -134,6 +114,7 @@ function applyTemplate(step: RouteStep, language: DirectionLanguage): string | n
 }
 
 export function translateRouteInstruction(step: RouteStep, language: DirectionLanguage): string {
-  if (step.instructionKey) return curated[language][step.instructionKey];
-  return language === 'en' ? step.instruction : applyTemplate(step, language) ?? step.instruction;
+  const actualLanguage = getDirectionLanguageInUse(language);
+  if (step.instructionKey) return curated[actualLanguage][step.instructionKey];
+  return actualLanguage === 'en' ? step.instruction : applyTemplate(step, actualLanguage) ?? step.instruction;
 }

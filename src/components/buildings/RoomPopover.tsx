@@ -6,6 +6,7 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 interface Props {
   room: Room;
@@ -63,16 +64,14 @@ export function RoomPopover({ room, floorLabel, department, onClose }: Props) {
             className="min-h-[44px]"
             onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: room.entranceNodeId! }))}
           >
-            <Navigation className="h-4 w-4" /> Navigate to Room
-          </Button>
+            <Navigation className="h-4 w-4" /> <MessageText source={"Navigate to Room"} /></Button>
         )}
         {room.placeId && (
           <Link
             to={`/place/${room.placeId}`}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-subtle px-3 min-h-[44px] text-xs font-medium text-ink-primary hover:bg-elevated"
           >
-            <Eye className="h-4 w-4" /> View Full Details
-          </Link>
+            <Eye className="h-4 w-4" /> <MessageText source={"View Full Details"} /></Link>
         )}
       </div>
     </Card>

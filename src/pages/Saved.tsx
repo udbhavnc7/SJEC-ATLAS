@@ -9,6 +9,7 @@ import { Button } from '@/components/common/Button';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { cn } from '@/lib/utils';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 type Tab = 'saved' | 'recent';
 
@@ -29,7 +30,7 @@ export default function Saved() {
 
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-4">
-      <h1 className="text-xl font-bold text-ink-primary">Saved & Recent</h1>
+      <h1 className="text-xl font-bold text-ink-primary"><MessageText source={"Saved & Recent"} /></h1>
 
       <div className="flex gap-2">
         {(['saved', 'recent'] as Tab[]).map((t) => (
@@ -46,11 +47,11 @@ export default function Saved() {
           >
             {t === 'saved' ? (
               <>
-                <BookmarkIcon className="h-4 w-4" /> Saved ({saved.length})
+                <BookmarkIcon className="h-4 w-4" /> <MessageText source={"Saved ("} />{saved.length})
               </>
             ) : (
               <>
-                <Clock className="h-4 w-4" /> Recent ({recent.length})
+                <Clock className="h-4 w-4" /> <MessageText source={"Recent ("} />{recent.length})
               </>
             )}
           </button>
@@ -68,16 +69,14 @@ export default function Saved() {
           }
         >
           <Button variant="outline" size="sm" onClick={() => navigate('/')}>
-            Explore Campus
-          </Button>
+            <MessageText source={"Explore Campus"} /></Button>
         </EmptyState>
       ) : (
         <>
           {tab === 'recent' && (
             <div className="flex justify-end">
               <Button variant="ghost" size="sm" onClick={clearRecent}>
-                <Trash2 className="h-3.5 w-3.5" /> Clear recent
-              </Button>
+                <Trash2 className="h-3.5 w-3.5" /> <MessageText source={"Clear recent"} /></Button>
             </div>
           )}
           <div className="flex flex-col gap-2">
@@ -105,7 +104,7 @@ export default function Saved() {
                     onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: p.routeNodeId! }))}
                   >
                     <Navigation className="h-4 w-4" />
-                    <span className="hidden sm:inline">Directions</span>
+                    <span className="hidden sm:inline"><MessageText source={"Directions"} /></span>
                   </Button>
                 )}
 

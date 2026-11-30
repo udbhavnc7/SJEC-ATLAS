@@ -16,6 +16,8 @@ import type { CampusPlace, PlaceCategory } from '@/types/atlas';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { HonestFallback } from '@/components/common/HonestFallback';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 const catConfig: Record<PlaceCategory, { icon: LucideIcon; bg: string; text: string }> = {
   food: { icon: Utensils, bg: 'bg-orange-100 dark:bg-orange-950/40', text: 'text-orange-600 dark:text-orange-400' },
@@ -37,8 +39,10 @@ interface Props {
 }
 
 export function PlaceCard({ place, isSaved, onToggleSave, compact }: Props) {
+  const { locale, translate } = useLocale();
   const cfg = catConfig[place.category];
   const Icon = cfg.icon;
+  const displayName = getLocalizedPlaceName(place, locale);
 
   return (
     <Link
@@ -61,7 +65,7 @@ export function PlaceCard({ place, isSaved, onToggleSave, compact }: Props) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className={cn('font-medium text-ink-primary truncate', compact ? 'text-[13px]' : 'text-sm')}>
-            {place.name}
+            {displayName}
           </span>
           <VerificationBadge status={place.verification.status} compact className="shrink-0" />
         </div>
@@ -78,7 +82,7 @@ export function PlaceCard({ place, isSaved, onToggleSave, compact }: Props) {
           compact ? 'h-9 w-9' : 'h-11 w-11',
           'hover:bg-elevated active:scale-95'
         )}
-        aria-label={isSaved ? 'Remove from saved' : 'Save place'}
+        aria-label={translate(isSaved ? 'Remove from saved' : 'Save place')}
       >
         {isSaved ? (
           <BookmarkCheck className="h-[18px] w-[18px] text-atlas-accent" />

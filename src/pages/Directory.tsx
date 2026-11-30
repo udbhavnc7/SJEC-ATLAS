@@ -26,6 +26,9 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { useSavedPlaces } from '@/hooks/useSavedPlaces';
 import { cn } from '@/lib/utils';
 import { useUiV2Shell } from '@/ui-v2/ShellContext';
+import { MessageText } from '@/ui-v2/i18n';
+import { useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 interface GroupHeader {
   id: string;
@@ -49,6 +52,7 @@ export default function Directory() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inUiV2Shell = useUiV2Shell();
+  const { locale } = useLocale();
   const { isSaved, toggleSave } = useSavedPlaces();
 
   const [filter, setFilter] = useState(() => searchParams.get('q') ?? '');
@@ -91,17 +95,23 @@ export default function Directory() {
 
   const q = filter.trim().toLowerCase();
 
+  const localizedPlaces = useMemo(
+    () => places.map((place) => ({ ...place, name: getLocalizedPlaceName(place, locale) })),
+    [places, locale]
+  );
+
   const filteredPlaces = useMemo(
     () =>
       q
-        ? places.filter(
+        ? localizedPlaces.filter(
             (p) =>
               p.name.toLowerCase().includes(q) ||
+              getLocalizedPlaceAliases(p, locale).some((alias) => alias.toLowerCase().includes(q)) ||
               (p.shortDescription ?? '').toLowerCase().includes(q) ||
               (p.landmarkNote ?? '').toLowerCase().includes(q)
           )
-        : places,
-    [places, q]
+        : localizedPlaces,
+    [localizedPlaces, q, locale]
   );
 
   const filteredDepartments = useMemo(
@@ -165,10 +175,9 @@ export default function Directory() {
       {/* Header + List/Map toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-ink-primary">Campus Directory</h1>
+          <h1 className="text-xl font-bold text-ink-primary"><MessageText source={"Campus Directory"} /></h1>
           <p className="text-xs text-ink-muted">
-            Browse food outlets, shops, academic departments, faculty, labs, and venues.
-          </p>
+            <MessageText source={"Browse food outlets, shops, academic departments, faculty, labs, and venues."} /></p>
         </div>
         <div className="inline-flex rounded-lg border border-subtle bg-elevated p-1">
           <button
@@ -179,8 +188,7 @@ export default function Directory() {
               viewMode === 'list' ? 'bg-surface text-ink-primary shadow-sm' : 'text-ink-muted'
             )}
           >
-            <List className="h-3.5 w-3.5" /> List
-          </button>
+            <List className="h-3.5 w-3.5" /> <MessageText source={"List"} /></button>
           <button
             type="button"
             onClick={() => handleViewToggle('map')}
@@ -189,8 +197,7 @@ export default function Directory() {
               viewMode === 'map' ? 'bg-surface text-ink-primary shadow-sm' : 'text-ink-muted'
             )}
           >
-            <MapIcon className="h-3.5 w-3.5" /> View on Map
-          </button>
+            <MapIcon className="h-3.5 w-3.5" /> <MessageText source={"View on Map"} /></button>
         </div>
       </div>
 
@@ -324,8 +331,7 @@ export default function Directory() {
                     size="sm"
                     onClick={() => navigate(`/?cat=${group.mapCategories!.join(',')}`)}
                   >
-                    <MapIcon className="h-3.5 w-3.5" /> View on Map
-                  </Button>
+                    <MapIcon className="h-3.5 w-3.5" /> <MessageText source={"View on Map"} /></Button>
                 )}
               </div>
 
@@ -350,8 +356,7 @@ export default function Directory() {
               description={`No directory items match "${filter}".`}
             >
               <Button variant="outline" size="sm" onClick={() => setFilter('')}>
-                Clear filter
-              </Button>
+                <MessageText source={"Clear filter"} /></Button>
             </EmptyState>
           )}
       </div>

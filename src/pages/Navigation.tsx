@@ -16,10 +16,13 @@ import { ActiveNavHUD } from '@/components/navigation/ActiveNavHUD';
 import { LostRecoveryModal } from '@/components/navigation/LostRecoveryModal';
 import { usePreferences } from '@/hooks/usePreferences';
 import { searchAliases } from '@/data/aliases';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 const VALID_MODES = new Set<RoutePreference>(['fastest', 'avoid_stairs', 'avoid_lifts', 'covered']);
 
 export default function NavigationPage() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { prefs } = usePreferences();
@@ -44,7 +47,12 @@ export default function NavigationPage() {
       for (const place of places) {
         if (place.routeNodeId && options.has(place.routeNodeId)) {
           const current = options.get(place.routeNodeId)!;
-          options.set(place.routeNodeId, { ...current, label: place.name });
+          const localizedName = getLocalizedPlaceName(place, locale);
+          options.set(place.routeNodeId, {
+            ...current,
+            label: localizedName,
+            aliases: [...current.aliases, ...(localizedName !== place.name ? [place.name] : []), ...getLocalizedPlaceAliases(place, locale)],
+          });
         }
       }
       for (const alias of searchAliases) {
@@ -58,7 +66,7 @@ export default function NavigationPage() {
       setDestinationOptions([...options.values()]);
       setLoading(false);
     });
-  }, []);
+  }, [locale]);
 
   const defaultOrigin = 'node-main-gate';
   const defaultDest = 'node-ab3-rm-3502';
@@ -136,9 +144,8 @@ export default function NavigationPage() {
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm text-ink-secondary hover:text-ink-primary transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
-        <h1 className="text-lg font-bold text-ink-primary">Campus Directions</h1>
+          <ArrowLeft className="h-4 w-4" /> <MessageText source={"Back"} /></button>
+        <h1 className="text-lg font-bold text-ink-primary"><MessageText source={"Campus Directions"} /></h1>
         <div className="w-12" />
       </div>
 

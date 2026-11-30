@@ -40,11 +40,14 @@ import { MapDirectionsPanel } from '@/components/navigation/MapDirectionsPanel';
 import type { ComputedRoute, RoutePreference } from '@/types/navigation';
 import type { DirectionLanguage } from '@/engines/routing/directionTranslations';
 import { useUiV2Shell } from '@/ui-v2/ShellContext';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
+import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 
 type MobileSheetSnap = 'collapsed' | 'half' | 'full';
 
 export default function Explore() {
   const navigate = useNavigate();
+  const { locale } = useLocale();
   const { nightMode } = useThemeContext();
   const inUiV2Shell = useUiV2Shell();
   const {
@@ -119,7 +122,12 @@ export default function Explore() {
       for (const place of plcs) {
         if (!place.routeNodeId || !destinations.has(place.routeNodeId)) continue;
         const current = destinations.get(place.routeNodeId)!;
-        destinations.set(place.routeNodeId, { ...current, label: place.name });
+        const localizedName = getLocalizedPlaceName(place, locale);
+        destinations.set(place.routeNodeId, {
+          ...current,
+          label: localizedName,
+          aliases: [...current.aliases, ...(localizedName !== place.name ? [place.name] : []), ...getLocalizedPlaceAliases(place, locale)],
+        });
       }
       for (const alias of searchAliases) {
         const place = plcs.find((item) => item.id === alias.entityId || item.id === `plc-${alias.entityId}`);
@@ -134,7 +142,7 @@ export default function Explore() {
       setRouteDestinations([...destinations.values()]);
       setLoading(false);
     });
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     if (urlState.placeId) {
@@ -319,8 +327,7 @@ export default function Explore() {
             onClick={() => handleSelectBuilding(undefined)}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-atlas-accent hover:underline min-h-[36px]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> All Campus
-          </button>
+            <ArrowLeft className="h-3.5 w-3.5" /> <MessageText source={"All Campus"} /></button>
           <VerificationBadge status={selectedBuilding.verification.status} compact />
         </div>
 
@@ -334,7 +341,7 @@ export default function Explore() {
         {/* Floor Buttons */}
         <div className="space-y-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-            Mapped levels ({buildingFloors.length})
+            <MessageText source={"Mapped levels ("} />{buildingFloors.length})
           </span>
           {buildingFloors.length > 0 ? (
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Building floors">
@@ -365,7 +372,7 @@ export default function Explore() {
               })}
             </div>
           ) : (
-            <p className="text-xs text-ink-muted italic">Indoor floor plans pending campus survey.</p>
+            <p className="text-xs text-ink-muted italic"><MessageText source={"Indoor floor plans pending campus survey."} /></p>
           )}
         </div>
 
@@ -393,8 +400,7 @@ export default function Explore() {
               )
             }
           >
-            <Building2 className="h-4 w-4" /> Full Floor View
-          </Button>
+            <Building2 className="h-4 w-4" /> <MessageText source={"Full Floor View"} /></Button>
           {selectedBuilding.entranceNodeIds[0] && (
             <Button
               variant="outline"
@@ -402,15 +408,14 @@ export default function Explore() {
               className="min-h-[42px]"
               onClick={() => openDirections(selectedBuilding.entranceNodeIds[0])}
             >
-              <Navigation className="h-4 w-4" /> Directions
-            </Button>
+              <Navigation className="h-4 w-4" /> <MessageText source={"Directions"} /></Button>
           )}
         </div>
 
         {buildingPlaces.length > 0 && (
           <div className="space-y-1.5 pt-2 border-t border-subtle">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-              Destinations in {selectedBuilding.abbreviation}
+              <MessageText source={"Destinations in"} afterSpace />{selectedBuilding.abbreviation}
             </span>
             <div className="flex flex-col gap-1.5">
               {buildingPlaces.map((bp) => (
@@ -451,8 +456,7 @@ export default function Explore() {
           className="py-8"
         >
           <Button variant="outline" size="sm" onClick={clearCategories}>
-            Show all places
-          </Button>
+            <MessageText source={"Show all places"} /></Button>
         </EmptyState>
       );
     }
@@ -461,8 +465,7 @@ export default function Explore() {
         {buildings.length > 0 && (
           <div className="space-y-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-              Campus Blocks (Inspect Floors)
-            </span>
+              <MessageText source={"Campus Blocks (Inspect Floors)"} /></span>
             <div className="flex flex-wrap gap-1.5">
               {buildings.slice(0, 10).map((b) => (
                 <button
@@ -476,8 +479,7 @@ export default function Explore() {
                       : 'border-subtle bg-surface text-ink-secondary hover:bg-elevated'
                   )}
                 >
-                  {b.abbreviation} · {b.storeyCount ?? b.floorIds.length}F
-                </button>
+                  {b.abbreviation} · {b.storeyCount ?? b.floorIds.length}<MessageText source={"F"} /></button>
               ))}
             </div>
           </div>
@@ -539,8 +541,7 @@ export default function Explore() {
           <div className={cn('pointer-events-auto flex flex-wrap items-center justify-between gap-2', inUiV2Shell && 'atlas-v2-map-toolbar__row')}>
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               {!inUiV2Shell && <h1 className="text-base font-bold text-ink-primary tracking-tight lg:hidden rounded-xl bg-surface/90 px-2.5 py-1 shadow-sm backdrop-blur-md border border-subtle">
-                SJEC ATLAS
-              </h1>}
+                <MessageText source={"SJEC ATLAS"} /></h1>}
               {startNode ? (
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50/95 dark:border-green-800/60 dark:bg-green-950/80 px-2.5 py-1 text-xs font-medium text-atlas-confirmed shadow-sm backdrop-blur-md">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -578,8 +579,7 @@ export default function Explore() {
                 onClick={() => openDirections()}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-subtle bg-surface/90 px-3 text-xs font-semibold text-ink-primary shadow-sm backdrop-blur-md hover:border-atlas-accent/50"
               >
-                <Navigation className="h-3.5 w-3.5 text-atlas-accent" /> Directions
-              </button>
+                <Navigation className="h-3.5 w-3.5 text-atlas-accent" /> <MessageText source={"Directions"} /></button>
               {inUiV2Shell ? (
                 <button
                   type="button"
@@ -599,8 +599,7 @@ export default function Explore() {
                     viewMode === '3d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
-                  <Box className="h-3.5 w-3.5" /> 3D Campus
-                </button>
+                  <Box className="h-3.5 w-3.5" /> <MessageText source={"3D Campus"} /></button>
                 <button
                   type="button"
                   onClick={() => setViewMode('2d')}
@@ -609,8 +608,7 @@ export default function Explore() {
                     viewMode === '2d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
-                  <MapIcon className="h-3.5 w-3.5" /> 2D Map
-                </button>
+                  <MapIcon className="h-3.5 w-3.5" /> <MessageText source={"2D Map"} /></button>
               </div>}
 
               <ThemeModeSwitch />
@@ -623,8 +621,7 @@ export default function Explore() {
                   className="hidden lg:inline-flex min-h-[38px] shadow-sm backdrop-blur-md"
                   aria-label="Open discovery panel"
                 >
-                  <PanelRightOpen className="h-4 w-4" /> Panel
-                </Button>
+                  <PanelRightOpen className="h-4 w-4" /> <MessageText source={"Panel"} /></Button>
               )}
             </div>
           </div>
@@ -636,7 +633,7 @@ export default function Explore() {
               className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle/80 glass px-4 min-h-[48px] text-left shadow-lg transition-all hover:shadow-xl hover:border-subtle lg:hidden"
             >
               <Search className="h-5 w-5 text-ink-muted shrink-0" />
-              <span className="text-sm text-ink-muted">Where do you want to go?</span>
+              <span className="text-sm text-ink-muted"><MessageText source={"Where do you want to go?"} /></span>
             </button>
           )}
 
@@ -705,13 +702,12 @@ export default function Explore() {
                   <Building2 className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="truncate text-[15px] font-bold tracking-tight text-ink-primary">SJEC ATLAS</h1>
-                  <p className="text-[11px] text-ink-muted">Vamanjoor · Campus guide</p>
+                  <h1 className="truncate text-[15px] font-bold tracking-tight text-ink-primary"><MessageText source={"SJEC ATLAS"} /></h1>
+                  <p className="text-[11px] text-ink-muted"><MessageText source={"Vamanjoor · Campus guide"} /></p>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#22c55e]" /> Live
-              </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#22c55e]" /> <MessageText source={"Live"} /></span>
             </div>}
             {!inUiV2Shell && (
               <button
@@ -720,7 +716,7 @@ export default function Explore() {
                 className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl border border-subtle/80 bg-canvas/85 px-3.5 text-left shadow-inner transition-colors hover:border-atlas-accent/40"
               >
                 <Search className="h-4 w-4 text-ink-muted" />
-                <span className="flex-1 text-xs text-ink-muted">Search campus places</span>
+                <span className="flex-1 text-xs text-ink-muted"><MessageText source={"Search campus places"} /></span>
               </button>
             )}
             {!selectedBuilding && isDesktopLayout && (
@@ -753,7 +749,7 @@ export default function Explore() {
           <div className="flex items-center justify-between gap-2 px-4 py-3">
             <div className="min-w-0">
               <h2 className="truncate text-sm font-semibold text-ink-primary">{listTitle}</h2>
-              <p className="mt-0.5 text-[10px] text-ink-muted">Explore places and campus blocks</p>
+              <p className="mt-0.5 text-[10px] text-ink-muted"><MessageText source={"Explore places and campus blocks"} /></p>
             </div>
             <button
               type="button"
@@ -791,7 +787,7 @@ export default function Explore() {
             <span className="inline-flex items-center gap-1 text-xs text-atlas-accent font-medium shrink-0">
               {mobileSnap === 'full' ? (
                 <>
-                  Collapse <ChevronDown className="h-4 w-4" />
+                  <MessageText source={"Collapse"} afterSpace /><ChevronDown className="h-4 w-4" />
                 </>
               ) : (
                 <>

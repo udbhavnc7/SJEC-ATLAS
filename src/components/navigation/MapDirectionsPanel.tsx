@@ -3,9 +3,10 @@ import { Route, X } from 'lucide-react';
 import type { Floor, RouteNode } from '@/types/atlas';
 import type { ComputedRoute, RoutePreference } from '@/types/navigation';
 import { RoutePlannerBar } from './RoutePlannerBar';
-import { DIRECTION_LANGUAGES, translateRouteInstruction, type DirectionLanguage } from '@/engines/routing/directionTranslations';
+import { DIRECTION_LANGUAGES, getDirectionLanguageInUse, translateRouteInstruction, type DirectionLanguage, type ReviewedDirectionLanguage } from '@/engines/routing/directionTranslations';
 import { buildIndoorRouteOverlays, type IndoorRouteOverlay } from '@/engines/mapping/routeOverlay';
 import { resolvePublicAssetUrl } from '@/lib/utils';
+import { MessageText, useLocale } from '@/ui-v2/i18n';
 
 interface DestinationOption { id: string; label: string; aliases: string[] }
 
@@ -26,13 +27,11 @@ interface Props {
   onClose: () => void;
 }
 
-const copy: Record<DirectionLanguage, { title: string; steps: string; distance: string; minutes: string; floor: (label: string) => string; unavailable: string; survey: string; stairs: string; lift: string; language: string; floorMap: string }> = {
-  en: { title: 'Campus directions', steps: 'Step-by-step', distance: 'total', minutes: 'min walk', floor: (f) => f, unavailable: 'No connected mapped route is available for this destination yet.', survey: 'Some parts of this route still need an on-campus survey. Check campus signs as you walk.', stairs: 'Stairs', lift: 'Lift', language: 'Directions language', floorMap: 'Indoor floor route' },
-  hi: { title: 'कैंपस दिशा-निर्देश', steps: 'चरण-दर-चरण', distance: 'कुल', minutes: 'मिनट पैदल', floor: (f) => f, unavailable: 'इस स्थान के लिए अभी जुड़ा हुआ मार्ग उपलब्ध नहीं है।', survey: 'इस मार्ग के कुछ हिस्सों का परिसर में सर्वे बाकी है। चलते समय परिसर के संकेत देखें।', stairs: 'सीढ़ियाँ', lift: 'लिफ्ट', language: 'दिशा-निर्देश की भाषा', floorMap: 'अंदरूनी मंज़िल का मार्ग' },
-  kn: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿಗಳು', steps: 'ಹಂತ ಹಂತದ ದಾರಿ', distance: 'ಒಟ್ಟು', minutes: 'ನಿಮಿಷ ನಡಿಗೆ', floor: (f) => f, unavailable: 'ಈ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿತ ಮಾರ್ಗ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.', survey: 'ಈ ಮಾರ್ಗದ ಕೆಲವು ಭಾಗಗಳ ಸಮೀಕ್ಷೆ ಇನ್ನೂ ಆಗಿಲ್ಲ. ನಡೆಯುವಾಗ ಸೂಚನಾ ಫಲಕಗಳನ್ನು ಗಮನಿಸಿ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆಯ ಭಾಷೆ', floorMap: 'ಒಳಾಂಗಣ ಮಹಡಿಯ ದಾರಿ' },
-  ml: { title: 'ക്യാമ്പസ് വഴികൾ', steps: 'ഓരോ ഘട്ടവും', distance: 'ആകെ', minutes: 'മിനിറ്റ് നടത്തം', floor: (f) => f, unavailable: 'ഈ സ്ഥലത്തേക്ക് ബന്ധിപ്പിച്ച വഴി ഇപ്പോൾ ലഭ്യമല്ല.', survey: 'ഈ വഴിയിലെ ചില ഭാഗങ്ങൾ ക്യാമ്പസിൽ സർവേ ചെയ്യേണ്ടതുണ്ട്. നടക്കുമ്പോൾ അടയാളങ്ങൾ ശ്രദ്ധിക്കുക.', stairs: 'പടികൾ', lift: 'ലിഫ്റ്റ്', language: 'ദിശാ നിർദ്ദേശങ്ങളുടെ ഭാഷ', floorMap: 'അകത്തെ നിലയിലേക്കുള്ള വഴി' },
-  kok: { title: 'कॅम्पसाचो रस्तो', steps: 'पावलां-पावलांनी', distance: 'एकूण', minutes: 'मिनटां चलप', floor: (f) => f, unavailable: 'ह्या सुवातेर जोडिल्लो रस्तो अजून उपलब्ध ना.', survey: 'ह्या रस्त्याचो कांय भाग अजून सर्वे करपाक जाय. चलताना कॅम्पसाचीं चिन्हां पळयात.', stairs: 'जिणे', lift: 'लिफ्ट', language: 'दिशा भाषेची निवड', floorMap: 'इमारतीच्या मजल्याचो रस्तो' },
-  tcy: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿ', steps: 'ಒಂಜಿ ಒಂಜಿ ಹೆಜ್ಜೆ', distance: 'ಮಾತ', minutes: 'ನಡತ್ ನಿಮಿಷ', floor: (f) => f, unavailable: 'ಈ ಜಾಗೊಗು ಸಂಪರ್ಕದ ದಾರಿ ಇನಿ ಲಭ್ಯ ಇಜ್ಜಿ.', survey: 'ಈ ದಾರಿದ ಕೆಲ ಭಾಗೊಲೆ ಸರ್ವೇ ಮಲ್ಪುಲೆ ಬಾಕಿ ಉಂಡು. ನಡಪುನಗ ಸೂಚನಾ ಫಲಕಲೆ ಗಮನಿಸಲೆ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆದ ಬಾಸೆ', floorMap: 'ಒಳಗಿನ ಮಹಡಿ ದಾರಿ' },
+const copy: Record<ReviewedDirectionLanguage, { title: string; steps: string; distance: string; minutes: string; floor: (label: string) => string; unavailable: string; survey: string; stairs: string; lift: string; language: string; floorMap: string; translationStatus: string }> = {
+  en: { title: 'Campus directions', steps: 'Step-by-step', distance: 'total', minutes: 'min walk', floor: (f) => f, unavailable: 'No connected mapped route is available for this destination yet.', survey: 'Some parts of this route still need an on-campus survey. Check campus signs as you walk.', stairs: 'Stairs', lift: 'Lift', language: 'Directions language', floorMap: 'Indoor floor route', translationStatus: 'Draft route text · verify with campus staff.' },
+  hi: { title: 'कैंपस दिशा-निर्देश', steps: 'चरण-दर-चरण', distance: 'कुल', minutes: 'मिनट पैदल', floor: (f) => f, unavailable: 'इस स्थान के लिए अभी जुड़ा हुआ मार्ग उपलब्ध नहीं है।', survey: 'इस मार्ग के कुछ हिस्सों का परिसर में सर्वे बाकी है। चलते समय परिसर के संकेत देखें।', stairs: 'सीढ़ियाँ', lift: 'लिफ्ट', language: 'दिशा-निर्देश की भाषा', floorMap: 'अंदरूनी मंज़िल का मार्ग', translationStatus: 'मार्ग अनुवाद प्रारूप में है · परिसर के कर्मचारियों से पुष्टि करें।' },
+  kn: { title: 'ಕ್ಯಾಂಪಸ್ ದಾರಿಗಳು', steps: 'ಹಂತ ಹಂತದ ದಾರಿ', distance: 'ಒಟ್ಟು', minutes: 'ನಿಮಿಷ ನಡಿಗೆ', floor: (f) => f, unavailable: 'ಈ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿತ ಮಾರ್ಗ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.', survey: 'ಈ ಮಾರ್ಗದ ಕೆಲವು ಭಾಗಗಳ ಸಮೀಕ್ಷೆ ಇನ್ನೂ ಆಗಿಲ್ಲ. ನಡೆಯುವಾಗ ಸೂಚನಾ ಫಲಕಗಳನ್ನು ಗಮನಿಸಿ.', stairs: 'ಮೆಟ್ಟಿಲು', lift: 'ಲಿಫ್ಟ್', language: 'ದಾರಿ ಸೂಚನೆಯ ಭಾಷೆ', floorMap: 'ಒಳಾಂಗಣ ಮಹಡಿಯ ದಾರಿ', translationStatus: 'ದಾರಿ ಅನುವಾದ ಕರಡು · ಕ್ಯಾಂಪಸ್ ಸಿಬ್ಬಂದಿಯಿಂದ ದೃಢಪಡಿಸಿ.' },
+  ml: { title: 'ക്യാമ്പസ് വഴികൾ', steps: 'ഓരോ ഘട്ടവും', distance: 'ആകെ', minutes: 'മിനിറ്റ് നടത്തം', floor: (f) => f, unavailable: 'ഈ സ്ഥലത്തേക്ക് ബന്ധിപ്പിച്ച വഴി ഇപ്പോൾ ലഭ്യമല്ല.', survey: 'ഈ വഴിയിലെ ചില ഭാഗങ്ങൾ ക്യാമ്പസിൽ സർവേ ചെയ്യേണ്ടതുണ്ട്. നടക്കുമ്പോൾ അടയാളങ്ങൾ ശ്രദ്ധിക്കുക.', stairs: 'പടികൾ', lift: 'ലിഫ്റ്റ്', language: 'ദിശാ നിർദ്ദേശങ്ങളുടെ ഭാഷ', floorMap: 'അകത്തെ നിലയിലേക്കുള്ള വഴി', translationStatus: 'വഴി വിവർത്തനം കരടിലാണ് · ക്യാമ്പസ് ജീവനക്കാരുമായി സ്ഥിരീകരിക്കുക.' },
 };
 
 function IndoorFloorRoutePreview({ floor, overlay }: { floor: Floor; overlay: IndoorRouteOverlay }) {
@@ -81,7 +80,11 @@ export function MapDirectionsPanel({
   onOriginChange, onDestinationChange, onPreferenceChange, onLanguageChange,
   onUseMyLocation, onClose,
 }: Props) {
-  const text = copy[language];
+  const { locale: interfaceLocale } = useLocale();
+  const actualLanguage = getDirectionLanguageInUse(language);
+  const text = copy[actualLanguage];
+  const isEnglishReviewFallback = language === 'tcy' || language === 'kok'
+    || (language === 'en' && (interfaceLocale === 'tcy' || interfaceLocale === 'kok'));
   const floorLabels = new Map(floors.map((floor) => [floor.id, floor.shortLabel || floor.label]));
   const hasCoveredEdges = route?.edges.some((edge) => edge.covered) ?? false;
   const indoorRouteMaps = route?.status === 'ok'
@@ -103,6 +106,14 @@ export function MapDirectionsPanel({
           <button type="button" aria-label="Close directions" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated"><X className="h-4 w-4" /></button>
         </div>
       </header>
+
+      {isEnglishReviewFallback ? (
+        <p role="status" className="border-b border-subtle bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+          <MessageText source={'This language has no native-reviewed route instructions yet. Showing English instructions.'} />
+        </p>
+      ) : language !== 'en' ? (
+        <p role="status" className="border-b border-subtle bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{text.translationStatus}</p>
+      ) : null}
 
       <div className="shrink-0 border-b border-subtle px-3 py-3">
         <RoutePlannerBar
@@ -127,7 +138,7 @@ export function MapDirectionsPanel({
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
-              <p className="text-2xl font-bold tabular-nums text-ink-primary">{route.totalDistanceMeters} m</p>
+              <p className="text-2xl font-bold tabular-nums text-ink-primary">{route.totalDistanceMeters} <MessageText source={"m"} /></p>
               <p className="text-[11px] text-ink-muted">{text.distance} · {route.estimatedWalkMinutes ?? '—'} {text.minutes}</p>
             </div>
             <span className="rounded-full bg-atlas-accent/10 px-2.5 py-1 text-[11px] font-semibold text-atlas-accent">{route.steps.length} {text.steps}</span>
@@ -147,7 +158,7 @@ export function MapDirectionsPanel({
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium leading-relaxed text-ink-primary">{translateRouteInstruction(step, language)}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-                    <span>{step.distanceMeters} m</span>
+                    <span>{step.distanceMeters} <MessageText source={"m"} /></span>
                     {step.floorId && <span>· {text.floor(floorLabels.get(step.floorId) ?? '')}</span>}
                     {step.transitionType === 'floor_change' && <span className="rounded-full bg-elevated px-2 py-0.5">{step.connectionType === 'stairs' ? text.stairs : text.lift}</span>}
                   </div>

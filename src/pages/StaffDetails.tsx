@@ -12,6 +12,7 @@ import { ShareButton } from '@/components/common/ShareButton';
 import { VerificationBadge } from '@/components/common/VerificationBadge';
 import { OfficialContactBlock } from '@/components/departments/OfficialContactBlock';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { MessageText } from '@/ui-v2/i18n';
 
 export default function StaffDetails() {
   const { staffId } = useParams<{ staffId: string }>();
@@ -76,8 +77,7 @@ export default function StaffDetails() {
           description="This profile was not found or is not marked for public directory listing."
         >
           <Button variant="outline" onClick={() => navigate('/directory')}>
-            Back to Directory
-          </Button>
+            <MessageText source={"Back to Directory"} /></Button>
         </EmptyState>
       </div>
     );
@@ -95,8 +95,7 @@ export default function StaffDetails() {
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1.5 min-h-[44px] px-1 text-sm text-ink-secondary hover:text-ink-primary transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> Back
-      </button>
+        <ArrowLeft className="h-4 w-4" /> <MessageText source={"Back"} /></button>
 
       {/* Profile Header */}
       <div className="flex items-start gap-3.5">
@@ -114,7 +113,7 @@ export default function StaffDetails() {
             <VerificationBadge status={member.verification.status} />
             {member.verification.updatedAt && (
               <span className="text-xs text-ink-muted flex items-center gap-1">
-                <Calendar className="h-3 w-3" /> Updated {member.verification.updatedAt}
+                <Calendar className="h-3 w-3" /> <MessageText source={"Updated"} afterSpace />{member.verification.updatedAt}
               </span>
             )}
           </div>
@@ -172,8 +171,7 @@ export default function StaffDetails() {
         <div className="flex flex-wrap gap-2 pt-1">
           {officePath && (
             <Button className="min-h-[44px]" onClick={() => navigate(officePath)}>
-              <Building2 className="h-4 w-4" /> Locate Office
-            </Button>
+              <Building2 className="h-4 w-4" /> <MessageText source={"Locate Office"} /></Button>
           )}
           {officeRouteNodeId && (
             <Button
@@ -181,8 +179,7 @@ export default function StaffDetails() {
               className="min-h-[44px]"
               onClick={() => navigate(serializeMapDirectionsUrl({ toNodeId: officeRouteNodeId }))}
             >
-              <Navigation className="h-4 w-4" /> Get Directions
-            </Button>
+              <Navigation className="h-4 w-4" /> <MessageText source={"Get Directions"} /></Button>
           )}
           <ShareButton title={member.name} size="md" />
         </div>
@@ -200,7 +197,7 @@ export default function StaffDetails() {
       {/* Specializations */}
       {member.specializations && member.specializations.length > 0 && (
         <Card className="space-y-2">
-          <h2 className="text-sm font-semibold text-ink-primary">Specializations</h2>
+          <h2 className="text-sm font-semibold text-ink-primary"><MessageText source={"Specializations"} /></h2>
           <div className="flex flex-wrap gap-1.5">
             {member.specializations.map((spec) => (
               <Badge key={spec} variant="default">
