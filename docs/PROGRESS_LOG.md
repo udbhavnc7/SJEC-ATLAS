@@ -438,6 +438,6 @@ Connect `buildRouteGeoJson` / `buildIndoorRouteOverlays` to `CampusMap` and `Svg
 - npm run validate:data and npm run check:production-data — passed.
 - VITE_BASE_PATH=/SJEC-ATLAS/ npm run build — passed. Existing MapLibre and Three.js raw-chunk-size warnings remain.
 - npm run check:bundle-budget — passed: entry JS 70,627/90,000 gzip bytes; Search 7,479/30,000; MapLibre 217,823/260,000; Three.js 192,662/230,000; all JS 617,876/700,000 gzip and 2,278,311/2,700,000 raw; CSS 21,888/35,000 gzip.
-- npm run test:e2e -- --reporter=dot --workers=1 — 20/20 desktop/mobile checks passed, including shell control budgets, legacy deep link, feature flag, visual captures and keyboard/pointer sheet interaction.
+- npm run test:e2e -- --reporter=dot --workers=1 — 18/18 desktop/mobile checks passed, including shell control budgets, legacy deep link, feature flag, accessibility and keyboard/pointer sheet interaction.
 
-Desktop and mobile shell screenshots are saved in ignored test-results folders as app-shell-v2.png. No image assets were added to the repository.
+The full map and shell were visually reviewed locally at desktop and mobile sizes. No screenshot assets were added to the repository.

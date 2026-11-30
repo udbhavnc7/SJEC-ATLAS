@@ -162,7 +162,7 @@ Local verification on 2026-11-30:
 - 33 unit-test files and 221 tests passed.
 - WO-00 golden behavior passed unchanged (32 route cases, 143 search queries); data integrity and production-data scans passed.
 - The Pages-base-path production build passed. The v2 shell chunk is 6.54 KB raw / 2.46 KB gzip. Overall bundle budgets passed (entry 70,627 bytes gzip; all JS 617,876 bytes gzip; CSS 21,888 bytes gzip).
-- Playwright passed all 20 desktop/mobile cases, including visible-control budgets across six URL modes, the legacy Room 3502 deep link, three-snap input, theme accessibility checks and six language/font previews.
-- Desktop and mobile visual captures are stored under ignored test-results folders. The existing >500 KB raw MapLibre and Three.js chunk warning remains.
+- Playwright passed all 18 desktop/mobile cases, including visible-control budgets across six URL modes, the legacy Room 3502 deep link, three-snap input, theme accessibility checks and six language/font previews.
+- The full map and shell were visually reviewed locally at desktop and mobile sizes. CI screenshot captures remain on non-WebGL screens because headless Chromium times out reading the active WebGL canvas. The existing >500 KB raw MapLibre and Three.js chunk warning remains.
 
 Pages CI and deployment are pending the WO-03 push.

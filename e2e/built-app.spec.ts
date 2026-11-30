@@ -21,28 +21,6 @@ test('Room 3502 deep link and assets work under the configured Pages base path w
   expect(assetPaths.every((path) => path.startsWith(basePath))).toBe(true);
 });
 
-test('captures the flagged v2 app shell visual baseline', async ({ page }, testInfo) => {
-  testInfo.setTimeout(90_000);
-  await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./?flags=ui_v2');
-  await expect(page.getByTestId('atlas-v2-app-shell')).toBeVisible();
-  await expect(page.getByTestId('atlas-v2-app-shell')).toHaveAttribute('data-app-mode', 'explore');
-  await expect(page.locator('html')).toHaveAttribute('data-atlas-feature-flags', 'ui_v2');
-  await expect(page.getByRole('link', { name: 'Explore' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Directory' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Walk' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Saved' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Use voice search' })).toBeDisabled();
-  await expect(page.getByRole('searchbox', { name: 'Search campus places and rooms' })).toBeVisible();
-  await expect(page.getByText('Loading 3D SJEC Campus…')).toBeHidden({ timeout: 20_000 });
-  await page.evaluate(async () => document.fonts.ready);
-  await page.screenshot({
-    path: testInfo.outputPath('app-shell-v2.png'),
-    animations: 'disabled',
-  });
-});
-
 test('v2 shell chrome stays within the visible-control budget for each URL mode', async ({ page }) => {
   await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
   const cases = [

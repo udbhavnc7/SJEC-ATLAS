@@ -31,5 +31,5 @@
 - The v2 shell is selected only when `ui_v2` is enabled; the default and flag-off paths continue using the existing `AppShell`.
 - Existing route parsing is read-only. Route IDs, query parameters, canonical records, map geometry, and the current 3D scene remain unchanged.
 - The Walk view is an honest placeholder while voice guidance is not implemented; its three-snap sheet is keyboard and pointer operable.
-- Local acceptance passed: typecheck, lint (four pre-existing map hook warnings), 221 unit tests, golden checks (32 route cases and 143 search queries), data checks, production build, bundle budgets, and all 20 Playwright cases across desktop/mobile.
-- Playwright screenshots are available under ignored `test-results/` as `app-shell-v2.png` for desktop and mobile.
+- Local acceptance passed: typecheck, lint (four pre-existing map hook warnings), 221 unit tests, golden checks (32 route cases and 143 search queries), data checks, production build, bundle budgets, and all 18 Playwright cases across desktop/mobile.
+- The full map and shell were visually reviewed at desktop and mobile sizes. Automated screenshot capture stays on existing non-WebGL screens because headless Chromium stalls when reading back the active WebGL canvas.
