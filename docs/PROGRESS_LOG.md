@@ -493,3 +493,32 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - `npm run test:e2e -- --workers=1` — 28/28 desktop/mobile checks passed. One initial parallel run had a loading-timeout flake; the sequential full run passed.
 
 **Next recommended work order:** WO-06 — layout ingestion pipeline. The supplied AB-II and AB-III plans remain unverified input; they were not added to floor data in WO-05.
+
+---
+
+## WO-06 — Layout ingestion pipeline
+
+**Status:** Complete; local release checks passed (2026-11-30).
+
+- Added a strict YAML/JSON layout schema, matching JSON Schema, canonical building/place reference checks, dimension and connectivity validation, connector checks, provenance checks, and explicit warnings for geometry/photo/signage quality.
+- Added a pure bearing helper using the documented plan-up clockwise convention and a conservative walkthrough parser that emits unresolved questions instead of filling missing directions.
+- Added an additive graph adapter for the existing `RouteNode`/`RouteEdge` API. It preserves canonical outdoor nodes, omits unknown-length edges, and reports unresolved outdoor references; it never edits `src/data/routeGraph.ts`.
+- Added draft route instruction and intake report generation, including slide-per-floor source coverage, distance tiers, unreachable destinations, reverse-route gaps, connector arrival details, and unresolved checks.
+- Added a printable layout QR generator gated by `QR_BASE_URL`; it rejects fictional layouts and warns for GitHub Pages URLs.
+- Copied only the explicitly fictional Admin-to-Sanjosh fixture into `fixtures/layouts/` for tests. The AB-II/AB-III plan images and all existing building/floor/map geometry remain unchanged. No PPT/PPTX deck was present in the workspace; per-floor slide provenance is part of the intake format for future building decks.
+- Added CI layout validation and a built-bundle guard that fails if the fictional fixture markers enter `dist`.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with four existing React hook dependency warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`.
+- `npm test -- --reporter=dot` — 35 files, 260 tests passed, including 32 layout engine tests and validation failure cases.
+- `npm run golden:check` — passed: 32 route cases and 143 search queries unchanged.
+- `npm run validate:data` and `npm run layout:validate` — passed; fixture reports only three expected missing decision-photo warnings.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed; fixture was excluded from the production bundle. Existing MapLibre/Three.js large-chunk warning remains.
+- `npm run check:production-data` — passed and confirmed no fixture markers in `dist`.
+- `npm run check:bundle-budget` — passed: entry gzip 80,149/90,000 bytes; all JS gzip 627,805/700,000; all JS raw 2,312,433/2,700,000; CSS gzip 22,491/35,000.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run test:e2e -- --reporter=dot --workers=1` — 28/28 desktop/mobile checks passed.
+- `npm run layout:report` generated graph, draft route instructions, and intake report in a temporary directory. The QR command was confirmed to stop before writing when `QR_BASE_URL` is absent.
+
+**Next recommended work order:** WO-07 — instruction generator and localiser. Real building floor ingestion should wait for each building's PPT/PPTX, exact slide-to-floor mapping, and clarification of unreadable or ambiguous plan details.

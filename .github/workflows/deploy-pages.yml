@@ -39,6 +39,7 @@ jobs:
           npm test
           npm run golden:check
           npm run validate:data
+          npm run layout:validate
           npm run check:production-data
           npm run i18n:check
 

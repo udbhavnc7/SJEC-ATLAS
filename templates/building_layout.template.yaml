@@ -1,0 +1,40 @@
+# One file per canonical building. Keep each floor as its own record.
+# For PPT plans, record the source deck and the exact slide for EACH floor.
+# Similar floor plans do not imply identical rooms; enter each slide's labels.
+# Unknown values stay null. Do not mark verified without a verification walk.
+schema_version: 1
+fictional: false
+source:
+  file: null # e.g. "AB-III-floor-plans.pptx"
+  kind: powerpoint
+  sha256: null
+
+building:
+  id: null # existing canonical ID only
+  names:
+    en: { text: null }
+  survey:
+    surveyed_by: null
+    surveyed_on: null
+    verified_by: null
+    verified_on: null
+    review_status: draft
+
+floors:
+  - id: null
+    label: null # exact sign/plan text
+    level_order: 0
+    height_m: null
+    plan_asset: null
+    plan_source:
+      file: null
+      slide_number: null
+      slide_title: null
+      source_hash: null
+
+nodes: [] # trace corridor, entrances, stairs/lifts, and room doors from the slide
+edges: []
+connectors: []
+entrances: [] # outdoor_node_ref must point to the existing canonical graph
+spaces: [] # place_id must be an existing canonical place ID
+landmarks: []

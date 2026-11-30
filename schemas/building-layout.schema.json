@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sjec-atlas.example/schema/building-layout-v1.json",
+  "title": "SJEC ATLAS Building Layout",
+  "description": "Floor-specific indoor navigation data with explicit source provenance. Unknown measurements stay null.",
+  "type": "object",
+  "required": ["schema_version", "fictional", "building", "floors", "nodes", "edges", "connectors", "entrances", "spaces", "landmarks"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "fictional": { "type": "boolean" },
+    "source": {
+      "type": ["object", "null"],
+      "required": ["file", "kind"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["powerpoint", "pdf", "walkthrough", "survey", "other"] },
+        "sha256": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "building": {
+      "type": "object",
+      "required": ["id", "names", "survey"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "names": { "type": "object", "additionalProperties": { "type": "object", "required": ["text"], "properties": { "text": { "type": ["string", "null"] } } } },
+        "georef": { "type": ["object", "null"], "required": ["origin_lat", "origin_lon", "plan_north_offset_deg"], "properties": { "origin_lat": { "type": ["number", "null"] }, "origin_lon": { "type": ["number", "null"] }, "plan_north_offset_deg": { "$ref": "#/$defs/bearing" } } },
+        "survey": {
+          "type": "object",
+          "required": ["surveyed_by", "surveyed_on", "review_status"],
+          "properties": {
+            "surveyed_by": { "type": ["string", "null"] },
+            "surveyed_on": { "type": ["string", "null"], "format": "date" },
+            "verified_by": { "type": ["string", "null"] },
+            "verified_on": { "type": ["string", "null"], "format": "date" },
+            "stride_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "review_status": { "enum": ["draft", "surveyed", "verified"] }
+          }
+        }
+      }
+    },
+    "floors": { "type": "array", "items": { "$ref": "#/$defs/floor" } },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "connectors": { "type": "array", "items": { "$ref": "#/$defs/connector" } },
+    "entrances": { "type": "array", "items": { "$ref": "#/$defs/entrance" } },
+    "spaces": { "type": "array", "items": { "$ref": "#/$defs/space" } },
+    "landmarks": { "type": "array", "items": { "$ref": "#/$defs/landmark" } }
+  },
+  "$defs": {
+    "bearing": { "type": ["number", "null"], "minimum": 0, "exclusiveMaximum": 360 },
+    "floor": {
+      "type": "object", "required": ["id", "label", "level_order", "height_m", "plan_asset"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 }, "label": { "type": "string", "minLength": 1 }, "level_order": { "type": "integer" },
+        "height_m": { "type": ["number", "null"], "exclusiveMinimum": 0 }, "plan_asset": { "type": ["string", "null"] },
+        "plan_source": { "type": ["object", "null"], "required": ["file", "slide_number", "slide_title"], "properties": { "file": { "type": "string" }, "slide_number": { "type": "integer", "minimum": 1 }, "slide_title": { "type": ["string", "null"] }, "source_hash": { "type": ["string", "null"] } } }
+      }
+    },
+    "node": {
+      "type": "object", "required": ["id", "floor_id", "kind", "label"],
+      "properties": {
+        "id": { "type": "string" }, "floor_id": { "type": ["string", "null"] },
+        "kind": { "enum": ["entrance", "junction", "corridor_end", "door", "stair_landing", "lift_lobby", "room_door", "checkpoint", "outdoor_link"] },
+        "label": { "type": "string" }, "xy_m": { "type": ["array", "null"], "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+        "landmark_ids": { "type": "array", "items": { "type": "string" } },
+        "checkpoint": { "type": ["object", "null"], "required": ["id", "facing_bearing_deg", "facing_description", "display_name"], "properties": { "id": { "type": "string" }, "facing_bearing_deg": { "$ref": "#/$defs/bearing" }, "facing_description": { "type": ["string", "null"] }, "display_name": { "type": "string" } } },
+        "arrival_view": { "type": ["object", "null"], "required": ["opening", "what", "text"], "properties": { "opening": { "enum": ["ahead", "left", "right", null] }, "what": { "enum": ["corridor", "hall", "door", "open_area", null] }, "text": { "type": ["string", "null"] } } }
+      }
+    },
+    "edge": {
+      "type": "object", "required": ["id", "from", "to", "length_m", "dim_quality", "bearing_deg", "tags", "covered", "step_free"],
+      "properties": {
+        "id": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" }, "length_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "dim_quality": { "enum": ["measured", "stepped", "plan_scaled", "unknown"] }, "bearing_deg": { "$ref": "#/$defs/bearing" },
+        "bearing_source": { "enum": ["plan", "derived_from_narrative", null] }, "width_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "tags": { "type": "array", "items": { "type": "string" } }, "covered": { "type": ["boolean", "null"] }, "step_free": { "type": ["boolean", "null"] }, "notes": { "type": ["string", "null"] }, "override_reason": { "type": ["string", "null"] }
+      }
+    },
+    "connector": { "type": "object", "required": ["id", "kind", "node_bottom", "node_top", "floors"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["stairs", "lift", "ramp"] }, "node_bottom": { "type": "string" }, "node_top": { "type": "string" }, "floors": { "type": "integer", "minimum": 1 }, "flights": { "type": ["integer", "null"], "minimum": 1 }, "landing_turn": { "enum": ["none", "left", "right", "u_turn", null] }, "exit_bearing_deg": { "$ref": "#/$defs/bearing" }, "step_free": { "type": ["boolean", "null"] }, "to_floor_label": { "type": ["string", "null"] }, "notes": { "type": ["string", "null"] } } },
+    "entrance": { "type": "object", "required": ["id", "node_id", "label", "outdoor_node_ref", "accessible"], "properties": { "id": { "type": "string" }, "node_id": { "type": "string" }, "label": { "type": "string" }, "outdoor_node_ref": { "type": ["string", "null"] }, "accessible": { "type": ["boolean", "null"] } } },
+    "space": { "type": "object", "required": ["id", "place_id", "floor_id", "name_on_sign", "room_no", "entrance_node", "side_of_corridor", "spoken_variants"], "properties": { "id": { "type": "string" }, "place_id": { "type": ["string", "null"] }, "floor_id": { "type": "string" }, "name_on_sign": { "type": "string" }, "room_no": { "type": ["string", "null"] }, "entrance_node": { "type": "string" }, "side_of_corridor": { "enum": ["left", "right", "ahead", null] }, "spoken_variants": { "type": "array", "items": { "type": "string" } } } },
+    "landmark": { "type": "object", "required": ["id", "floor_id", "near_node", "near_edge", "side", "kind", "durability", "description", "photo"], "properties": { "id": { "type": "string" }, "floor_id": { "type": "string" }, "near_node": { "type": ["string", "null"] }, "near_edge": { "type": ["string", "null"] }, "side": { "enum": ["left", "right", "ahead", "behind", null] }, "kind": { "type": "string" }, "durability": { "enum": ["permanent", "semi", "temporary"] }, "description": { "type": "string" }, "photo": { "type": ["string", "null"] } } }
+  }
+}
