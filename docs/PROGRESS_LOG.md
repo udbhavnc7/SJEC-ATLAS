@@ -575,7 +575,7 @@ Real building floor-layout ingestion remains queued until the user supplies each
 
 ## WO-09 - NLU, lexicon and dialogue manager
 
-**Status:** Complete; local release checks passed (2026-11-30). Tag `wo-09-done`.
+**Status:** Complete; deployed successfully (2026-11-30). GitHub Pages workflow run 46475604241 passed. Tag `wo-09-done`.
 
 - Added a build-time lexicon derived only from canonical `places`, `buildings`, `rooms`, `departments`, `searchAliases`, and `routeNodes`. No place names, native translations, routes, or contacts were invented.
 - Added script-independent normalisation using ISO-15919-lite transliteration, folded phonetic keys, and consonant skeletons. English, Hindi, Kannada, and Malayalam utterances can match the same canonical records across scripts and Romanised input.
@@ -600,5 +600,7 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - `npm run check:bundle-budget` - passed: entry gzip 82,087/90,000 bytes; search 24,951/30,000; MapLibre 217,825/260,000; Three.js 192,662/230,000; all JS gzip 663,717/700,000; all JS raw 2,448,717/2,700,000; CSS gzip 22,665/35,000.
 - `npm run check:production-data` - passed; no fictional fixture markers in production data or `dist`.
 - `npm run test:e2e` - 30/30 desktop/mobile checks passed, including the new voice NLU confirm → directions URL → local report export/clear flow. The suite runs against the base-path build, so the `VITE_BASE_PATH` build above must be produced first.
+- GitHub Pages deployment - pushed `main` and tag `wo-09-done`; workflow run 46475604241 passed both the quality and deploy jobs.
+- Live site check - `https://udbhavnc7.github.io/SJEC-ATLAS/` returned HTTP 200 and served the WO-09 search and wrong-phrase report bundles from the deployed build.
 
 **Next recommended work order:** WO-10 - walk-with-me mode (`walk_mode`). Native Tulu/Konkani phrase review and real building layouts remain external data gates, not implementation blockers for WO-10.
