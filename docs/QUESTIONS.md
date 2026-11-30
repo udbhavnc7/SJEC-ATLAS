@@ -17,6 +17,12 @@
 | Persisted/build artifact capture for mobile and desktop | The browser tool allowed visual inspection at 390×844 and 1440×900, but offered no supported local image-save path. | Keep the written viewport inventory. Do not claim PNG/JPG baselines exist. A later environment with a supported artifact-export mechanism can store them. |
 | Lighthouse performance scores | Lighthouse was not available in this environment. | Leave numeric performance scores unknown; use bundle sizes as the recorded baseline. |
 
+## WO-01 security finding
+
+| ID | Finding | Protected area / reason | Safe default |
+| --- | --- | --- | --- |
+| Q-WO01-SEC-1 | `npm audit --omit=dev` reports production advisories for MapLibre GL JS (critical sanitizer bypass), React Router (moderate redirect/SSR issues) and Zod (high memory exhaustion). The registry currently offers fixes only through MapLibre 6, Router 7 and Zod 4, which cross the existing pinned major versions. | MapLibre integration, URL/deep-link behavior and canonical schema validation are protected modules. A major migration needs compatibility tests and a separate explicit work order. | Keep the current major versions for WO-01; do not run `npm audit fix --force`. Track a dedicated dependency-security migration and re-run all route, map, schema and Pages checks before upgrading. |
+
 ## Next dependency
 
-The dependency map names WO-01 (safety net, CI and feature flags) next. The handoff asks for one work order per session, so keep WO-01 separate. For subsequent visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.
+WO-01 is the current dependency after WO-00. Once its Pages quality job passes, WO-02 (design system foundation) is next. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.

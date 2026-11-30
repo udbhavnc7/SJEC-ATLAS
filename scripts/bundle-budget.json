@@ -1,0 +1,9 @@
+{
+  "entryJsGzipBytes": 90000,
+  "searchJsGzipBytes": 30000,
+  "mapLibreJsGzipBytes": 260000,
+  "threeJsGzipBytes": 230000,
+  "allJsGzipBytes": 700000,
+  "allJsRawBytes": 2700000,
+  "allCssGzipBytes": 35000
+}

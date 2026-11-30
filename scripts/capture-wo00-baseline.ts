@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   buildings as allBuildings,
@@ -28,6 +28,7 @@ import {
 import type { SearchIndexInput } from '../src/engines/search/searchEngine';
 
 const outputRoot = join(process.cwd(), 'tests', 'golden');
+const checkOnly = process.argv.includes('--check');
 const activeBuildings = allBuildings.filter((building) => building.id !== 'bld-depot');
 const activeBuildingIds = new Set(activeBuildings.map((building) => building.id));
 const activeFloors = allFloors.filter((floor) => activeBuildingIds.has(floor.buildingId));
@@ -50,8 +51,16 @@ const searchIndex: SearchIndexInput = {
 
 function writeJson(relativePath: string, value: unknown) {
   const path = join(outputRoot, relativePath);
+  const generated = `${JSON.stringify(value, null, 2)}\n`;
+  if (checkOnly) {
+    const existing = readFileSync(path, 'utf8');
+    if (JSON.stringify(JSON.parse(existing)) !== JSON.stringify(value)) {
+      throw new Error(`Golden mismatch: ${relativePath}. Inspect the diff before running npm run golden:update.`);
+    }
+    return;
+  }
   mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  writeFileSync(path, generated, 'utf8');
 }
 
 const nodeLabels = new Map(activeNodes.map((node) => [node.id, node.label]));
@@ -245,6 +254,7 @@ writeJson('persistence-keys/baseline.json', {
     { key: 'atlas-palette', owner: 'src/hooks/useTheme.ts', purpose: 'Selected palette.' },
     { key: 'atlas-directions-language', owner: 'src/pages/Explore.tsx', purpose: 'Directions language selection.' },
     { key: 'atlas-preferences', owner: 'src/hooks/usePreferences.ts', purpose: 'Route preference, step length and reduced-motion setting.' },
+    { key: 'atlas.v2.flags', owner: 'src/config/flags.ts', purpose: 'Optional QA-only feature flag overrides; new namespaced key.' },
     { key: 'atlas-recent-searches', owner: 'src/hooks/useRecentSearches.ts', purpose: 'Recent search strings, capped at eight.' },
     { key: 'atlas-saved-places', owner: 'src/hooks/useSavedPlaces.ts', purpose: 'Saved canonical place IDs.' },
     { key: 'atlas-recent-views', owner: 'src/hooks/useSavedPlaces.ts', purpose: 'Recent canonical place IDs, capped at twenty.' },
@@ -263,4 +273,4 @@ writeJson('persistence-keys/baseline.json', {
   ],
 });
 
-console.log(`Wrote WO-00 baselines to ${outputRoot} (${routeCases.length} route cases, ${searchCases.size} search queries).`);
+console.log(`${checkOnly ? 'Verified' : 'Wrote'} WO-00 baselines (${routeCases.length} route cases, ${searchCases.size} search queries).`);

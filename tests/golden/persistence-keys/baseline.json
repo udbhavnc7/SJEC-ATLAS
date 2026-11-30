@@ -22,6 +22,11 @@
       "purpose": "Route preference, step length and reduced-motion setting."
     },
     {
+      "key": "atlas.v2.flags",
+      "owner": "src/config/flags.ts",
+      "purpose": "Optional QA-only feature flag overrides; new namespaced key."
+    },
+    {
       "key": "atlas-recent-searches",
       "owner": "src/hooks/useRecentSearches.ts",
       "purpose": "Recent search strings, capped at eight."

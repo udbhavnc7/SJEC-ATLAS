@@ -1,9 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { AppErrorBoundary } from '@/components/common/AppErrorBoundary';
 import { SplashScreen } from '@/components/common/SplashScreen';
 import { lazy, Suspense } from 'react';
+import { useEffect, useMemo } from 'react';
 import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { FEATURE_FLAG_NAMES, getFeatureFlags } from '@/config/flags';
 
 const Explore = lazy(() => import('@/pages/Explore'));
 const SearchPage = lazy(() => import('@/pages/Search'));
@@ -35,27 +38,42 @@ function Loading() {
   );
 }
 
+function FeatureFlagDiagnostics() {
+  const flags = useMemo(() => getFeatureFlags(), []);
+
+  useEffect(() => {
+    document.documentElement.dataset.atlasFeatureFlags = FEATURE_FLAG_NAMES
+      .filter((name) => flags[name])
+      .join(',');
+  }, [flags]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
+      <FeatureFlagDiagnostics />
       <SplashScreen />
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route index element={<Explore />} />
-              <Route path="search" element={<SearchPage />} />
-              <Route path="directory" element={<Directory />} />
-              <Route path="saved" element={<Saved />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="place/:placeId" element={<PlaceDetails />} />
-              <Route path="building/:buildingId" element={<Building />} />
-              <Route path="department/:deptId" element={<DepartmentDetails />} />
-              <Route path="staff/:staffId" element={<StaffDetails />} />
-              <Route path="navigate" element={<LegacyNavigationRedirect />} />
-            </Route>
-          </Routes>
-        </Suspense>
+        <AppErrorBoundary>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route index element={<Explore />} />
+                <Route path="search" element={<SearchPage />} />
+                <Route path="directory" element={<Directory />} />
+                <Route path="saved" element={<Saved />} />
+                <Route path="settings" element={<Settings />} />
+                <Route path="place/:placeId" element={<PlaceDetails />} />
+                <Route path="building/:buildingId" element={<Building />} />
+                <Route path="department/:deptId" element={<DepartmentDetails />} />
+                <Route path="staff/:staffId" element={<StaffDetails />} />
+                <Route path="navigate" element={<LegacyNavigationRedirect />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </AppErrorBoundary>
       </BrowserRouter>
     </ThemeProvider>
   );

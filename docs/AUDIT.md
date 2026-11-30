@@ -18,7 +18,7 @@ flowchart LR
   MapView --> Tiles[OpenFreeMap style and OSM attribution]
   SW[Service worker] --> UI
   SW --> Assets[Same-origin shell, hashed assets and survey files]
-  QA[Vitest, data validator and WO-00 goldens] --> Local
+  QA[Vitest, Playwright, lint, golden, data and bundle gates] --> Local
   QA --> Engines
 ```
 
@@ -93,7 +93,7 @@ These are the checked-in deployment artifacts before final WO-00 validation. A l
 
 - A Lighthouse mobile score was not available in the current environment. Bundle sizes above are measurable input for a later performance pass; no Lighthouse score is estimated.
 - No axe or screen-reader audit was run. The browser accessibility tree was used to inspect visible route content during the visual review, but that is not a formal accessibility baseline.
-- The NPM manifest does not currently include an axe audit package or a browser E2E screenshot tool.
+- At WO-00 capture time, the manifest had no browser E2E screenshot tool; WO-01 adds Playwright screenshot artifacts for core screens.
 - Final `npm run build` succeeded with `VITE_BASE_PATH=/SJEC-ATLAS/`. Vite emitted its existing >500 kB chunk warning for the separately emitted MapLibre and Three.js bundles.
 
 ## Deployed visual review
@@ -122,3 +122,21 @@ Final checks after the audit artifacts were written:
 - `VITE_BASE_PATH=/SJEC-ATLAS/ npm run build` — passed, and `dist/index.html` references `/SJEC-ATLAS/assets/`.
 
 No application source file or deployment artifact is intentionally modified by WO-00. `dist/` is ignored; the checked-in deployment build remains untouched.
+
+## WO-01 safety net verification
+
+WO-01 adds a Pages quality gate before deploy: ESLint, TypeScript, Vitest, WO-00 golden snapshots, canonical data validation, fictional-marker scans, a production build, bundle budgets, and Playwright checks against the built app. Playwright covers the configured `/SJEC-ATLAS/` base path, the Room 3502 deep link, query-based feature flag overrides, and screenshot artifacts for Search, Directory and Settings on desktop (1440×900) and mobile (390×844). The current runtime routes, data, map geometry and 3D scene are preserved.
+
+Local verification on 2026-11-30:
+
+- `npm run lint` — passed with 4 existing exhaustive-dependency warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`; no map code was changed to silence them.
+- `npm run typecheck` — passed.
+- `npm test -- --reporter=dot` — 30 files and 210 tests passed.
+- `npm run golden:check` — passed (32 route cases, 143 search queries).
+- `npm run validate:data` — passed schema, referential integrity, privacy and SVG binding checks.
+- `VITE_BASE_PATH=/SJEC-ATLAS/ npm run build` — passed; Playwright confirmed the base path and deep link.
+- `npm run check:production-data` — passed against source data and `dist/`.
+- `npm run check:bundle-budget` — passed: entry JS 70,298/90,000 gzip bytes; Search 7,498/30,000; MapLibre 217,825/260,000; Three.js 192,662/230,000; all JS 607,607/700,000 gzip and 2,250,519/2,700,000 raw; CSS 18,330/35,000 gzip.
+- `npm run test:e2e -- --reporter=dot --workers=1` — 8 desktop/mobile checks passed. PNGs are saved under ignored `test-results/` locally and the Pages workflow uploads them as a CI artifact.
+
+`npm audit --omit=dev` still reports advisories in the pinned MapLibre GL JS, React Router and Zod major versions. The compatible fixes cross protected major-version boundaries; details and the safe follow-up are tracked as Q-WO01-SEC-1 in `docs/QUESTIONS.md`.
