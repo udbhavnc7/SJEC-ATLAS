@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { Download, Minus, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { RoutePreference } from '@/types/navigation';
@@ -14,6 +14,12 @@ import { getFeatureFlags, setFeatureFlagOverride } from '@/config/flags';
 import { isSpeechRecognitionSupported, isSpeechSynthesisSupported, listSynthesisVoices } from '@/services/voiceRecognition';
 import { VOICE_LANGUAGE_ORDER, getVoiceLanguage } from '@/engines/voice/languageRegistry';
 import { useVoicePreferences } from '@/hooks/useVoicePreferences';
+import {
+  clearWrongPhraseReports,
+  exportWrongPhraseReports,
+  readWrongPhraseReports,
+  WRONG_PHRASE_LIMIT,
+} from '@/features/voice/nlu/wrongPhraseLog';
 
 const routeOptions: Array<{ value: RoutePreference; label: string; description: string }> = [
   { value: 'fastest', label: 'Fastest', description: 'Shortest walking time across campus paths' },
@@ -29,6 +35,7 @@ export default function SettingsPage() {
   const { locale, setLocale, translate } = useLocale();
   const [voiceEnabled, setVoiceEnabled] = useState(() => getFeatureFlags().voice);
   const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [wrongPhraseCount, setWrongPhraseCount] = useState(0);
 
   useEffect(() => {
     const loadVoices = () => setDeviceVoices(listSynthesisVoices());
@@ -37,6 +44,26 @@ export default function SettingsPage() {
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
     return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
   }, []);
+
+  useEffect(() => {
+    setWrongPhraseCount(readWrongPhraseReports().length);
+  }, []);
+
+  const exportWrongPhrases = () => {
+    const payload = exportWrongPhraseReports();
+    if (typeof URL.createObjectURL !== 'function') return;
+    const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sjec-atlas-voice-phrase-reports.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const clearWrongPhrases = () => {
+    clearWrongPhraseReports();
+    setWrongPhraseCount(0);
+  };
 
   const hasDeviceVoice = (code: (typeof VOICE_LANGUAGE_ORDER)[number]) =>
     deviceVoices.some((voice) => voice.lang.toLowerCase().startsWith(getVoiceLanguage(code).bcp47.split('-')[0]));
@@ -151,6 +178,30 @@ export default function SettingsPage() {
           })}
         </div>
         <Link to="/voice-recording" className="inline-flex min-h-10 items-center rounded-lg border border-subtle px-3 text-sm font-medium text-atlas-accent hover:bg-elevated"><MessageText source="Open local voice recorder" /></Link>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-ink-primary"><MessageText source="Voice phrase reports" /></h2>
+          <p className="text-xs text-ink-muted"><MessageText source="Reports are stored only on this device. They contain transcripts, never audio." /></p>
+        </div>
+        <p className="text-sm text-ink-secondary">
+          <strong className="tabular-nums">{wrongPhraseCount}</strong> / {WRONG_PHRASE_LIMIT} <MessageText source="Saved" />
+        </p>
+        {wrongPhraseCount === 0 ? (
+          <p className="text-xs text-ink-muted"><MessageText source="No reports yet." /></p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={exportWrongPhrases} className="min-h-[44px]">
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <MessageText source="Export reports" />
+            </Button>
+            <Button variant="outline" size="sm" onClick={clearWrongPhrases} className="min-h-[44px]">
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <MessageText source="Clear reports" />
+            </Button>
+          </div>
+        )}
       </Card>
 
       {/* Default Routing Preference */}

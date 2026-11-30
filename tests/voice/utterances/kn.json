@@ -1,0 +1,469 @@
+{
+  "language": "kn",
+  "reviewStatus": "draft",
+  "utterances": [
+    {
+      "id": "kn-nav-001",
+      "text": "ನಾನು ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಿಂದ ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-002",
+      "text": "ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಿಂದ ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-003",
+      "text": "ನಾನು ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ ನಲ್ಲಿ ಇದ್ದೇನೆ, ಕ್ಯಾಂಟೀನ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-library-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-004",
+      "text": "ನಾನು ಮೇನ್ ಗೇಟ್‌ನಲ್ಲಿ ಇದ್ದೇನೆ, ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ",
+      "intent": "navigate",
+      "originNode": "node-main-gate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-005",
+      "text": "ಕಲಾಮ್ ಆಡಿಟೋರಿಯಂನಿಂದ ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-ab2-kalam-entrance",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-006",
+      "text": "ನಾನು ಪಿಎನ್‌ಬಿ ಬ್ಯಾಂಕ್ ಹತ್ತಿರ ಇದ್ದೇನೆ, ಕ್ಯಾಂಟೀನ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-pnb-bank-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-007",
+      "text": "ನಾನು ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಲ್ಲಿ ಇದ್ದೇನೆ, ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-nav-008",
+      "text": "ಎಬಿ-III ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಿಂದ 3502 ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "originNode": "node-ab3-main-ent",
+      "destinationNode": "node-ab3-rm-3502",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "kn-dest-001",
+      "text": "ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-dest-002",
+      "text": "ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-dest-003",
+      "text": "ಕಲಾಮ್ ಆಡಿಟೋರಿಯಂಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-dest-004",
+      "text": "ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-dest-005",
+      "text": "ಕ್ಯಾಂಟೀನ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-dest-006",
+      "text": "ಮೇನ್ ಗೇಟ್‌ಗೆ ದಾರಿ ತೋರಿಸಿ",
+      "intent": "navigate",
+      "destinationNode": "node-main-gate",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-origin-001",
+      "text": "ನಾನು ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ ನಲ್ಲಿ ಇದ್ದೇನೆ",
+      "intent": "set_origin",
+      "originNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "kn-origin-002",
+      "text": "ನಾನು ಕ್ಯಾಂಟೀನ್ ನಲ್ಲಿ ಇದ್ದೇನೆ",
+      "intent": "set_origin",
+      "originNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "kn-origin-003",
+      "text": "ನಾನು ಮೇನ್ ಗೇಟ್‌ನಲ್ಲಿ ಇದ್ದೇನೆ",
+      "intent": "set_origin",
+      "originNode": "node-main-gate",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "kn-origin-004",
+      "text": "ನಾನು ಪಿಎನ್‌ಬಿ ಬ್ಯಾಂಕ್ ಹತ್ತಿರ ಇದ್ದೇನೆ",
+      "intent": "set_origin",
+      "originNode": "node-pnb-bank-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "kn-origin-005",
+      "text": "ನಾನು ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಲ್ಲಿ ಇದ್ದೇನೆ",
+      "intent": "set_origin",
+      "originNode": "node-admin-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "kn-bare-001",
+      "text": "ಸಂಜೋಶ್ ಹಾಲ್",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "medium",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-bare-002",
+      "text": "ಕಲಾಮ್ ಆಡಿಟೋರಿಯಂ",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-bare-003",
+      "text": "ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-bare-004",
+      "text": "ಕ್ಯಾಂಟೀನ್",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-bare-005",
+      "text": "ಸ್ಪೂರ್ತಿ ಕಾನ್ಫರೆನ್ಸ್ ಹಾಲ್",
+      "intent": "navigate",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "kn-info-001",
+      "text": "ಸಂಜೋಶ್ ಹಾಲ್ ಎಲ್ಲಿದೆ",
+      "intent": "place_info",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-info-002",
+      "text": "ಸೆಂಟ್ರಲ್ ಲೈಬ್ರರಿ ಎಲ್ಲಿದೆ",
+      "intent": "place_info",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-info-003",
+      "text": "ಕಲಾಮ್ ಆಡಿಟೋರಿಯಂ ಬಗ್ಗೆ ಹೇಳಿ",
+      "intent": "place_info",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-info-004",
+      "text": "ಕ್ಯಾಂಟೀನ್ ತೋರಿಸಿ",
+      "intent": "place_info",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-info-005",
+      "text": "ಪಿಎನ್‌ಬಿ ಬ್ಯಾಂಕ್ ಹುಡುಕಿ",
+      "intent": "place_info",
+      "destinationNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-info-006",
+      "text": "ಸ್ಪೂರ್ತಿ ಕಾನ್ಫರೆನ್ಸ್ ಹಾಲ್ ಎಲ್ಲಿದೆ",
+      "intent": "place_info",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "kn-nearest-001",
+      "text": "ಹತ್ತಿರದ ಶೌಚಾಲಯ ಎಲ್ಲಿದೆ",
+      "intent": "find_nearest",
+      "category": "washroom",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "kn-nearest-002",
+      "text": "ಹತ್ತಿರದ ಊಟ ಎಲ್ಲಿದೆ",
+      "intent": "find_nearest",
+      "category": "food",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "kn-nearest-003",
+      "text": "ಹತ್ತಿರದ ಎಟಿಎಂ ಎಲ್ಲಿದೆ",
+      "intent": "find_nearest",
+      "category": "bank",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "kn-command-001",
+      "text": "ಮತ್ತೆ ಹೇಳಿ",
+      "intent": "repeat",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-002",
+      "text": "ಮುಂದಿನ ಹೆಜ್ಜೆ",
+      "intent": "next",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-003",
+      "text": "ಹಿಂದಿನ ಹೆಜ್ಜೆ",
+      "intent": "back",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-004",
+      "text": "ನಿಧಾನವಾಗಿ ಹೇಳಿ",
+      "intent": "slower",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-005",
+      "text": "ವೇಗವಾಗಿ ಹೇಳಿ",
+      "intent": "faster",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-006",
+      "text": "ನಿಲ್ಲಿಸಿ",
+      "intent": "stop",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-007",
+      "text": "ನಾನು ಎಲ್ಲಿದ್ದೇನೆ",
+      "intent": "where_am_i",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-008",
+      "text": "ನಾನು ದಾರಿ ತಪ್ಪಿದ್ದೇನೆ",
+      "intent": "lost",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-009",
+      "text": "ಸಹಾಯ ಮಾಡಿ",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-010",
+      "text": "ಹೌದು",
+      "intent": "confirm_yes",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-command-011",
+      "text": "ಬೇಡ",
+      "intent": "confirm_no",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "kn-language-001",
+      "text": "ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ",
+      "intent": "change_language",
+      "languageTarget": "en",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "kn-unknown-001",
+      "text": "zzz qqq",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "kn-unknown-002",
+      "text": "ವಿಚಿತ್ರ ಪದಗಳು",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "kn-disamb-001",
+      "text": "ಆಡಿಟೋರಿಯಮ್",
+      "intent": "navigate",
+      "expectBand": "medium",
+      "expectAmbiguous": true,
+      "minCandidates": 2,
+      "tags": [
+        "disambiguation"
+      ]
+    },
+    {
+      "id": "kn-mixed-001",
+      "text": "ನನ್ನನ್ನು Sanjosh Hall ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "code_mixed"
+      ]
+    },
+    {
+      "id": "kn-noisy-001",
+      "text": "ನಾನು ಆಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಮೇನ್ ಎಂಟ್ರೆನ್ಸ್‌ನಿಂದ ಸಂಜೋಶ ಹಾಲ್‌ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "noisy_asr"
+      ]
+    }
+  ]
+}

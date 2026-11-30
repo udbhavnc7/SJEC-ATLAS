@@ -44,6 +44,11 @@
     "landmark.right": "{landmark} आपकी दाईं ओर है।",
     "landmark.ahead": "{landmark} सामने है।",
     "cross.road": "सावधानी से सड़क पार करें; इस सड़क पर वाहन चलते हैं।",
-    "arrive.entrance": "आप {place} के प्रवेश द्वार पर पहुँच गए हैं।"
+    "arrive.entrance": "आप {place} के प्रवेश द्वार पर पहुँच गए हैं।",
+    "ready.prompt": "{origin} से {destination} तक। क्या मैं शुरू करूँ?",
+    "nlu.ask_origin": "आप कहाँ से शुरू कर रहे हैं? मेरे पास गंतव्य {destination} है।",
+    "nlu.ask_destination": "आप {origin} से कहाँ जाना चाहते हैं?",
+    "nlu.choose_place": "आपका मतलब कौन सा स्थान था?",
+    "nlu.not_understood": "मुझे कोई स्थान या आदेश समझ नहीं आया। “मुझे संजोश हॉल ले चलो” कहकर देखें।"
   }
 }

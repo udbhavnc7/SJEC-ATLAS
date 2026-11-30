@@ -25,6 +25,7 @@
     "i18n:check": "tsx scripts/i18n-catalog.ts check",
     "i18n:export": "tsx scripts/i18n-catalog.ts export",
     "i18n:import": "tsx scripts/i18n-catalog.ts import",
+    "voice:eval": "tsx scripts/voice-nlu-report.ts",
     "generate:qr": "tsx scripts/generate-qr-checkpoints.ts"
   },
   "dependencies": {

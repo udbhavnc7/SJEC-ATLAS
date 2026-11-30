@@ -1,0 +1,467 @@
+{
+  "language": "ml",
+  "reviewStatus": "draft",
+  "utterances": [
+    {
+      "id": "ml-nav-001",
+      "text": "ഞാൻ അഡ്മിൻ ബ്ലോക്ക് മെയിൻ എൻട്രൻസിൽ നിന്ന് സൻജോഷ് ഹാളിലേക്ക് പോകണം",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-002",
+      "text": "അഡ്മിൻ ബ്ലോക്ക് മെയിൻ എൻട്രൻസിൽ നിന്ന് സൻജോഷ് ഹാളിലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-003",
+      "text": "ഞാൻ സെൻട്രൽ ലൈബ്രറിയിൽ ഉണ്ട്, കാന്റീനിലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "originNode": "node-library-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-004",
+      "text": "ഞാൻ മെയിൻ ഗേറ്റിൽ ഉണ്ട്, സൻജോഷ് ഹാളിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "originNode": "node-main-gate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-005",
+      "text": "കലാം ഓഡിറ്റോറിയത്തിൽ നിന്ന് സൻജോഷ് ഹാളിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "originNode": "node-ab2-kalam-entrance",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-006",
+      "text": "ഞാൻ പിഎൻബി ബാങ്കിന് സമീപം ഉണ്ട്, കാന്റീനിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "originNode": "node-pnb-bank-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-007",
+      "text": "ഞാൻ അഡ്മിൻ ബ്ലോക്ക് മെയിൻ എൻട്രൻസിൽ ഉണ്ട്, സെൻട്രൽ ലൈബ്രറിയിലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-nav-008",
+      "text": "എബി-III മെയിൻ എൻട്രൻസിൽ നിന്ന് 3502 ലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "originNode": "node-ab3-main-ent",
+      "destinationNode": "node-ab3-rm-3502",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "ml-dest-001",
+      "text": "സൻജോഷ് ഹാളിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-dest-002",
+      "text": "സൻജോഷ് ഹാളിലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-dest-003",
+      "text": "കലാം ഓഡിറ്റോറിയത്തിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-dest-004",
+      "text": "സെൻട്രൽ ലൈബ്രറി വഴി പറയൂ",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-dest-005",
+      "text": "കാന്റീനിലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-dest-006",
+      "text": "മെയിൻ ഗേറ്റിലേക്ക് വഴി പറയൂ",
+      "intent": "navigate",
+      "destinationNode": "node-main-gate",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-origin-001",
+      "text": "ഞാൻ സെൻട്രൽ ലൈബ്രറിയിൽ ഉണ്ട്",
+      "intent": "set_origin",
+      "originNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "ml-origin-002",
+      "text": "ഞാൻ കാന്റീനിൽ ഉണ്ട്",
+      "intent": "set_origin",
+      "originNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "ml-origin-003",
+      "text": "ഞാൻ മെയിൻ ഗേറ്റിൽ ഉണ്ട്",
+      "intent": "set_origin",
+      "originNode": "node-main-gate",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "ml-origin-004",
+      "text": "ഞാൻ പിഎൻബി ബാങ്കിന് സമീപം ഉണ്ട്",
+      "intent": "set_origin",
+      "originNode": "node-pnb-bank-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "ml-origin-005",
+      "text": "ഞാൻ അഡ്മിൻ ബ്ലോക്ക് മെയിൻ എൻട്രൻസിൽ ഉണ്ട്",
+      "intent": "set_origin",
+      "originNode": "node-admin-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "ml-bare-001",
+      "text": "സൻജോഷ് ഹാൾ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "medium",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-bare-002",
+      "text": "കലാം ഓഡിറ്റോറിയം",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-bare-003",
+      "text": "സെൻട്രൽ ലൈബ്രറി",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-bare-004",
+      "text": "കാന്റീൻ",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-bare-005",
+      "text": "സ്പൂർത്തി കോൺഫറൻസ് ഹാൾ",
+      "intent": "navigate",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "ml-info-001",
+      "text": "സൻജോഷ് ഹാൾ എവിടെയാണ്",
+      "intent": "place_info",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-info-002",
+      "text": "സെൻട്രൽ ലൈബ്രറി എവിടെയാണ്",
+      "intent": "place_info",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-info-003",
+      "text": "കലാം ഓഡിറ്റോറിയത്തെക്കുറിച്ച് പറയൂ",
+      "intent": "place_info",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-info-004",
+      "text": "കാന്റീൻ കാണിച്ചു തരൂ",
+      "intent": "place_info",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-info-005",
+      "text": "പിഎൻബി ബാങ്ക് തിരയൂ",
+      "intent": "place_info",
+      "destinationNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-info-006",
+      "text": "സ്പൂർത്തി കോൺഫറൻസ് ഹാൾ എവിടെയാണ്",
+      "intent": "place_info",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "ml-nearest-001",
+      "text": "ഏറ്റവും അടുത്ത ശുചിമുറി എവിടെയാണ്",
+      "intent": "find_nearest",
+      "category": "washroom",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "ml-nearest-002",
+      "text": "ഏറ്റവും അടുത്ത ഭക്ഷണം എവിടെയാണ്",
+      "intent": "find_nearest",
+      "category": "food",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "ml-nearest-003",
+      "text": "ഏറ്റവും അടുത്ത എടിഎം എവിടെയാണ്",
+      "intent": "find_nearest",
+      "category": "bank",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "ml-command-001",
+      "text": "വീണ്ടും പറയൂ",
+      "intent": "repeat",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-002",
+      "text": "അടുത്ത ഘട്ടം",
+      "intent": "next",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-003",
+      "text": "മുൻപത്തെ",
+      "intent": "back",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-004",
+      "text": "പതുക്കെ പറയൂ",
+      "intent": "slower",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-005",
+      "text": "വേഗം പറയൂ",
+      "intent": "faster",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-006",
+      "text": "നിർത്തുക",
+      "intent": "stop",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-007",
+      "text": "ഞാൻ എവിടെയാണ്",
+      "intent": "where_am_i",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-008",
+      "text": "ഞാൻ വഴി തെറ്റി",
+      "intent": "lost",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-009",
+      "text": "സഹായിക്കൂ",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-010",
+      "text": "അതെ",
+      "intent": "confirm_yes",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-command-011",
+      "text": "വേണ്ട",
+      "intent": "confirm_no",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "ml-language-001",
+      "text": "ഇംഗ്ലീഷ് ഭാഷ മാറ്റൂ",
+      "intent": "change_language",
+      "languageTarget": "en",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "ml-unknown-001",
+      "text": "zzz qqq",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "ml-unknown-002",
+      "text": "വിചിത്രമായ വാക്കുകൾ",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "ml-disamb-001",
+      "text": "ഓഡിറ്റോറിയം",
+      "intent": "navigate",
+      "expectBand": "medium",
+      "expectAmbiguous": true,
+      "minCandidates": 2,
+      "tags": [
+        "disambiguation"
+      ]
+    },
+    {
+      "id": "ml-mixed-001",
+      "text": "എന്നെ Sanjosh Hall ലേക്ക് കൊണ്ടുപോകൂ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "code_mixed"
+      ]
+    },
+    {
+      "id": "ml-noisy-001",
+      "text": "ഞാൻ അഡ്മിൻ ബ്ലോക്ക് മെയിൻ എൻട്രൻസിൽ നിന്ന് സന്ജോഷ് ഹാളിലേക്ക് പോകണം",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "noisy_asr"
+      ]
+    }
+  ]
+}

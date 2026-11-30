@@ -1,0 +1,460 @@
+{
+  "language": "hi",
+  "reviewStatus": "draft",
+  "utterances": [
+    {
+      "id": "hi-nav-001",
+      "text": "मुझे एडमिन ब्लॉक मेन एंट्रेंस से संजोश हॉल तक ले चलो",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-002",
+      "text": "एडमिन ब्लॉक मेन एंट्रेंस से संजोश हॉल का रास्ता बताओ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-003",
+      "text": "मैं सेंट्रल लाइब्रेरी में हूँ, कैंटीन का रास्ता बताओ",
+      "intent": "navigate",
+      "originNode": "node-library-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-004",
+      "text": "मैं मेन गेट पर हूँ, संजोश हॉल ले चलो",
+      "intent": "navigate",
+      "originNode": "node-main-gate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-005",
+      "text": "कलाम ऑडिटोरियम से संजोश हॉल तक ले चलो",
+      "intent": "navigate",
+      "originNode": "node-ab2-kalam-entrance",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-006",
+      "text": "मैं पीएनबी बैंक के पास हूँ, कैंटीन का रास्ता बताओ",
+      "intent": "navigate",
+      "originNode": "node-pnb-bank-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-nav-007",
+      "text": "मैं एडमिन ब्लॉक मेन एंट्रेंस पर हूँ, लाइब्रेरी का रास्ता बताओ",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "hi-origin-001",
+      "text": "मैं एडमिन ब्लॉक मेन एंट्रेंस पर हूँ",
+      "intent": "set_origin",
+      "originNode": "node-admin-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "hi-origin-002",
+      "text": "मैं सेंट्रल लाइब्रेरी के पास हूँ",
+      "intent": "set_origin",
+      "originNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "hi-origin-003",
+      "text": "मैं कैंटीन में हूँ",
+      "intent": "set_origin",
+      "originNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "hi-origin-004",
+      "text": "मैं मेन गेट से",
+      "intent": "set_origin",
+      "originNode": "node-main-gate",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "hi-origin-005",
+      "text": "मैं पीएनबी बैंक पर हूँ",
+      "intent": "set_origin",
+      "originNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "hi-dest-001",
+      "text": "मुझे संजोश हॉल ले चलो",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-dest-002",
+      "text": "संजोश हॉल का रास्ता बताओ",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-dest-003",
+      "text": "मुझे कलाम ऑडिटोरियम जाना है",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-dest-004",
+      "text": "सेंट्रल लाइब्रेरी कैसे जाऊँ",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-dest-005",
+      "text": "कैंटीन का रास्ता बताइए",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-dest-006",
+      "text": "मेन गेट ले चलो",
+      "intent": "navigate",
+      "destinationNode": "node-main-gate",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-bare-001",
+      "text": "संजोश हॉल",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "medium",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-bare-002",
+      "text": "कलाम ऑडिटोरियम",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-bare-003",
+      "text": "सेंट्रल लाइब्रेरी",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-bare-004",
+      "text": "स्पूर्थी कॉन्फ्रेंस हॉल",
+      "intent": "navigate",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-bare-005",
+      "text": "पीएनबी बैंक",
+      "intent": "navigate",
+      "destinationNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "hi-info-001",
+      "text": "संजोश हॉल कहाँ है",
+      "intent": "place_info",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-info-002",
+      "text": "सेंट्रल लाइब्रेरी कहाँ है",
+      "intent": "place_info",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-info-003",
+      "text": "कलाम ऑडिटोरियम के बारे में बताओ",
+      "intent": "place_info",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-info-004",
+      "text": "सेंट्रल लाइब्रेरी की जानकारी दो",
+      "intent": "place_info",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-info-005",
+      "text": "कैंटीन दिखाओ",
+      "intent": "place_info",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-info-006",
+      "text": "पीएनबी बैंक ढूंढो",
+      "intent": "place_info",
+      "destinationNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "hi-nearest-001",
+      "text": "सबसे नज़दीकी शौचालय कहाँ है",
+      "intent": "find_nearest",
+      "category": "washroom",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "hi-nearest-002",
+      "text": "पास का खाना कहाँ है",
+      "intent": "find_nearest",
+      "category": "food",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "hi-nearest-003",
+      "text": "नज़दीकी एटीएम",
+      "intent": "find_nearest",
+      "category": "bank",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "hi-command-001",
+      "text": "फिर से बोलो",
+      "intent": "repeat",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-002",
+      "text": "अगला कदम",
+      "intent": "next",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-003",
+      "text": "पिछला कदम",
+      "intent": "back",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-004",
+      "text": "धीरे बोलो",
+      "intent": "slower",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-005",
+      "text": "तेज़ बोलो",
+      "intent": "faster",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-006",
+      "text": "बंद करो",
+      "intent": "stop",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-007",
+      "text": "मैं कहाँ हूँ",
+      "intent": "where_am_i",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-008",
+      "text": "मैं खो गया",
+      "intent": "lost",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-009",
+      "text": "मदद",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-010",
+      "text": "क्या कर सकते हो",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-command-011",
+      "text": "हाँ",
+      "intent": "confirm_yes",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "hi-command-012",
+      "text": "नहीं",
+      "intent": "confirm_no",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "hi-language-001",
+      "text": "अंग्रेज़ी में बोलो",
+      "intent": "change_language",
+      "languageTarget": "en",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "hi-unknown-001",
+      "text": "zzz qqq",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "hi-unknown-002",
+      "text": "अजीब अजीब शब्द",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "hi-disamb-001",
+      "text": "ऑडिटोरियम",
+      "intent": "navigate",
+      "expectBand": "medium",
+      "expectAmbiguous": true,
+      "minCandidates": 2,
+      "tags": [
+        "disambiguation"
+      ]
+    },
+    {
+      "id": "hi-mixed-001",
+      "text": "मुझे Sanjosh Hall तक ले चलो",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "code_mixed"
+      ]
+    },
+    {
+      "id": "hi-noisy-001",
+      "text": "मुझे एडमिन ब्लाक मेन एंट्रेंस से संजोश हॉल तक ले चलो",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "noisy_asr"
+      ]
+    }
+  ]
+}

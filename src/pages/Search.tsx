@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Clock, Search as SearchIcon, Trash2, X } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Clock, Flag, Search as SearchIcon, Trash2, X } from 'lucide-react';
 import { dataService } from '@/services/dataService';
 import { runUniversalSearch, type SearchIndexInput } from '@/engines/search/searchEngine';
 import type { SearchEntityFilter } from '@/types/search';
@@ -15,6 +15,23 @@ import { cn } from '@/lib/utils';
 import { MessageText, useLocale } from '@/ui-v2/i18n';
 import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
 import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
+import {
+  answerConfirmation,
+  applyNluResult,
+  createDialogueState,
+  resetDialogue,
+  selectDialogueCandidate,
+  setDialogueNode,
+  type DialogueAction,
+  type DialogueState,
+  type DialogueTurn,
+  type DisambiguationSlot,
+  type NluResult,
+  type VoiceLexiconEntry,
+} from '@/engines/voice/nlu';
+import { serializeMapDirectionsUrl } from '@/engines/mapping/urlState';
+import { recordWrongPhrase } from '@/features/voice/nlu/wrongPhraseLog';
+import { VoiceNluCard } from '@/features/voice/nlu/VoiceNluCard';
 
 type FilterPillKey = 'all' | 'building' | 'room' | 'shops_food' | 'department' | 'staff' | 'facilities';
 
@@ -36,13 +53,19 @@ const filterPills: FilterPill[] = [
 ];
 
 export default function SearchPage() {
-  const { locale } = useLocale();
+  const { locale, setLocale } = useLocale();
+  const routerNavigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
   const [queryText, setQueryText] = useState(initialQuery);
   const [activeFilter, setActiveFilter] = useState<FilterPillKey>('all');
   const [index, setIndex] = useState<SearchIndexInput | null>(null);
   const { recentSearches, addSearch, removeSearch, clearSearches } = useRecentSearches();
+  const voiceLanguage = locale as VoiceLanguageCode;
+  const [voiceDialogue, setVoiceDialogue] = useState<DialogueState>(() => createDialogueState(voiceLanguage));
+  const [voiceActions, setVoiceActions] = useState<DialogueAction[]>([]);
+  const [voiceResult, setVoiceResult] = useState<NluResult | null>(null);
+  const [voiceReported, setVoiceReported] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -97,6 +120,92 @@ export default function SearchPage() {
     addSearch(q);
   };
 
+  const applyVoiceTurn = (turn: DialogueTurn) => {
+    setVoiceDialogue(turn.state);
+    setVoiceActions(turn.actions);
+    const routeAction = turn.actions.find((action) => action.type === 'navigate');
+    if (routeAction) {
+      setVoiceActions([]);
+      routerNavigate(
+        serializeMapDirectionsUrl({
+          fromNodeId: routeAction.fromNodeId,
+          toNodeId: routeAction.toNodeId,
+        })
+      );
+    }
+    const languageAction = turn.actions.find((action) => action.type === 'change_language');
+    if (languageAction) setLocale(languageAction.language);
+  };
+
+  const clearVoiceResult = () => {
+    setVoiceActions([]);
+    setVoiceResult(null);
+    setVoiceReported(false);
+    setVoiceDialogue((current) => resetDialogue(voiceLanguage, current));
+  };
+
+  const handleVoiceNlu = (result: NluResult) => {
+    setVoiceResult(result);
+    setVoiceReported(false);
+    if (result.intent === 'place_info' || result.intent === 'find_nearest') {
+      // Search results remain the place-details/nearest surface; do not route.
+      setVoiceActions([]);
+      return;
+    }
+    applyVoiceTurn(applyNluResult(voiceDialogue, result));
+  };
+
+  const handleVoiceConfirm = () => {
+    applyVoiceTurn(answerConfirmation(voiceDialogue, true));
+    setVoiceResult(null);
+    setVoiceReported(false);
+  };
+
+  const handleVoiceCancel = () => {
+    applyVoiceTurn(answerConfirmation(voiceDialogue, false));
+    setVoiceResult(null);
+    setVoiceReported(false);
+  };
+
+  const handleVoiceCandidate = (entryId: string) => {
+    applyVoiceTurn(selectDialogueCandidate(voiceDialogue, entryId));
+  };
+
+  const handleVoiceSlot = (slot: DisambiguationSlot, entry: VoiceLexiconEntry) => {
+    if (!entry.routeNodeId) return;
+    applyVoiceTurn(
+      setDialogueNode(voiceDialogue, slot, {
+        entryId: entry.id,
+        nodeId: entry.routeNodeId,
+        label: entry.label,
+      })
+    );
+  };
+
+  const handleVoiceReport = () => {
+    if (!voiceResult) return;
+    const saved = recordWrongPhrase({
+      transcript: voiceResult.transcript,
+      normalized: voiceResult.normalized,
+      language: voiceResult.language,
+      intent: voiceResult.intent,
+      confidence: voiceResult.confidence,
+    });
+    if (saved) setVoiceReported(true);
+  };
+
+  const voiceCardVisible = voiceActions.some(
+    (action) =>
+      action.type === 'confirm' ||
+      action.type === 'disambiguate' ||
+      action.type === 'ask_origin' ||
+      action.type === 'ask_destination'
+  );
+  const voiceNoticeVisible =
+    Boolean(voiceResult) &&
+    !voiceCardVisible &&
+    (voiceResult?.intent === 'unknown' || voiceResult?.band === 'low');
+
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-5">
       <div className="space-y-1">
@@ -110,11 +219,54 @@ export default function SearchPage() {
         voiceLanguage={locale as VoiceLanguageCode}
         onChange={handleQueryChange}
         onVoiceTranscript={setQueryText}
+        onVoiceNlu={handleVoiceNlu}
         onSubmit={(source) => {
           if (source === 'typed' && queryText.trim()) addSearch(queryText);
         }}
         autoFocus
       />
+
+      {(voiceCardVisible || voiceNoticeVisible) && (
+        <div className="space-y-2">
+          {voiceCardVisible && (
+            <VoiceNluCard
+              state={voiceDialogue}
+              actions={voiceActions}
+              reported={voiceReported}
+              onConfirm={handleVoiceConfirm}
+              onCancel={handleVoiceCancel}
+              onSelectCandidate={handleVoiceCandidate}
+              onSelectSlot={handleVoiceSlot}
+              onReport={handleVoiceReport}
+              onDismiss={clearVoiceResult}
+            />
+          )}
+          {voiceNoticeVisible && voiceResult && (
+            <div
+              role="status"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-subtle bg-elevated/50 px-3 py-2.5"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-ink-secondary">
+                  <MessageText source="Use voice search" />
+                </p>
+                <p dir="auto" className="truncate text-sm text-ink-primary" title={voiceResult.transcript}>
+                  {voiceResult.transcript}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleVoiceReport}
+                disabled={voiceReported}
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-xs text-ink-muted hover:text-ink-primary disabled:opacity-70"
+              >
+                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                {voiceReported ? <MessageText source="Saved on this device" /> : <MessageText source="Report a wrong phrase" />}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Entity filter pills */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="Filter search results">

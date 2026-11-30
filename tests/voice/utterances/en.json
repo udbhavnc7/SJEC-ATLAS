@@ -1,0 +1,496 @@
+{
+  "language": "en",
+  "reviewStatus": "source",
+  "utterances": [
+    {
+      "id": "en-nav-001",
+      "text": "Take me from the Admin Block main entrance to Sanjosh Hall",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-002",
+      "text": "From Admin main entrance to Sanjosh Hall",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-003",
+      "text": "Navigate from the Central Library to the Canteen",
+      "intent": "navigate",
+      "originNode": "node-library-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-004",
+      "text": "I am at the Main Gate, take me to Sanjosh Hall",
+      "intent": "navigate",
+      "originNode": "node-main-gate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-005",
+      "text": "From the canteen to the Central Library",
+      "intent": "navigate",
+      "originNode": "node-canteen-main-ent",
+      "destinationNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-006",
+      "text": "Take me from Kalam Auditorium to Sanjosh Hall",
+      "intent": "navigate",
+      "originNode": "node-ab2-kalam-entrance",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-007",
+      "text": "I am near the PNB Bank. How do I get to the stationery shop?",
+      "intent": "navigate",
+      "originNode": "node-pnb-bank-main-ent",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-008",
+      "text": "Take me from Academic Block III main entrance to 3502",
+      "intent": "navigate",
+      "originNode": "node-ab3-main-ent",
+      "destinationNode": "node-ab3-rm-3502",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-009",
+      "text": "Guide me to the library",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-nav-010",
+      "text": "I am at Admin entrance, lead me to the library",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "navigate_compound"
+      ]
+    },
+    {
+      "id": "en-origin-001",
+      "text": "I am at the Administrative Block main entrance",
+      "intent": "set_origin",
+      "originNode": "node-admin-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "en-origin-002",
+      "text": "I am near the Central Library",
+      "intent": "set_origin",
+      "originNode": "node-library-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "en-origin-003",
+      "text": "I am in the canteen",
+      "intent": "set_origin",
+      "originNode": "node-canteen-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "en-origin-004",
+      "text": "Start from the Main Gate",
+      "intent": "set_origin",
+      "originNode": "node-main-gate",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "en-origin-005",
+      "text": "My location is the PNB Bank",
+      "intent": "set_origin",
+      "originNode": "node-pnb-bank-main-ent",
+      "expectBand": "high",
+      "tags": [
+        "origin_only"
+      ]
+    },
+    {
+      "id": "en-dest-001",
+      "text": "Take me to Sanjosh Hall",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-dest-002",
+      "text": "How do I get to the library?",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-dest-003",
+      "text": "I want to go to Kalam Auditorium",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-dest-004",
+      "text": "Directions to the canteen",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-dest-005",
+      "text": "Route to the stationery shop",
+      "intent": "navigate",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-001",
+      "text": "Sanjosh Hall",
+      "intent": "navigate",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "medium",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-002",
+      "text": "Kalam Auditorium",
+      "intent": "navigate",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-003",
+      "text": "Spoorthi Conference Hall",
+      "intent": "navigate",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-004",
+      "text": "Prerana Hall",
+      "intent": "navigate",
+      "destinationNode": "node-ab3-prerana",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-005",
+      "text": "Central Library",
+      "intent": "navigate",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-bare-006",
+      "text": "SJEC Sports Ground",
+      "intent": "navigate",
+      "destinationNode": "node-sports-ground",
+      "tags": [
+        "destination_only"
+      ]
+    },
+    {
+      "id": "en-info-001",
+      "text": "Where is Sanjosh Hall?",
+      "intent": "place_info",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-info-002",
+      "text": "Where is the Central Library?",
+      "intent": "place_info",
+      "destinationNode": "node-library-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-info-003",
+      "text": "Tell me about Kalam Auditorium",
+      "intent": "place_info",
+      "destinationNode": "node-ab2-kalam-entrance",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-info-004",
+      "text": "Show me the canteen",
+      "intent": "place_info",
+      "destinationNode": "node-canteen-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-info-005",
+      "text": "Find the PNB Bank",
+      "intent": "place_info",
+      "destinationNode": "node-pnb-bank-main-ent",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-info-006",
+      "text": "What is Spoorthi Conference Hall?",
+      "intent": "place_info",
+      "destinationNode": "node-ab3-spoorthi-hall",
+      "tags": [
+        "place_info"
+      ]
+    },
+    {
+      "id": "en-nearest-001",
+      "text": "Where is the nearest washroom?",
+      "intent": "find_nearest",
+      "category": "washroom",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "en-nearest-002",
+      "text": "Find the closest food",
+      "intent": "find_nearest",
+      "category": "food",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "en-nearest-003",
+      "text": "Nearest ATM",
+      "intent": "find_nearest",
+      "category": "bank",
+      "tags": [
+        "nearest"
+      ]
+    },
+    {
+      "id": "en-command-001",
+      "text": "Repeat that",
+      "intent": "repeat",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-002",
+      "text": "Next step",
+      "intent": "next",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-003",
+      "text": "Go back",
+      "intent": "back",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-004",
+      "text": "Slow down",
+      "intent": "slower",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-005",
+      "text": "Speed up",
+      "intent": "faster",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-006",
+      "text": "Stop navigation",
+      "intent": "stop",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-007",
+      "text": "Where am I?",
+      "intent": "where_am_i",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-008",
+      "text": "I am lost",
+      "intent": "lost",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-009",
+      "text": "Help",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-010",
+      "text": "What can you do?",
+      "intent": "help",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-command-011",
+      "text": "Yes",
+      "intent": "confirm_yes",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "en-command-012",
+      "text": "No",
+      "intent": "confirm_no",
+      "tags": [
+        "confirm"
+      ]
+    },
+    {
+      "id": "en-language-001",
+      "text": "Switch to Hindi",
+      "intent": "change_language",
+      "languageTarget": "hi",
+      "tags": [
+        "commands"
+      ]
+    },
+    {
+      "id": "en-unknown-001",
+      "text": "the quick brown fox jumps over the lazy dog now",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "en-unknown-002",
+      "text": "zzz qqq",
+      "intent": "unknown",
+      "tags": [
+        "unknown"
+      ]
+    },
+    {
+      "id": "en-disamb-001",
+      "text": "hall",
+      "intent": "navigate",
+      "expectBand": "medium",
+      "expectAmbiguous": true,
+      "minCandidates": 2,
+      "tags": [
+        "disambiguation"
+      ]
+    },
+    {
+      "id": "en-mixed-001",
+      "text": "From Admin block main entrance to ಸಂಜೋಶ್ ಹಾಲ್",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "code_mixed"
+      ]
+    },
+    {
+      "id": "en-noisy-001",
+      "text": "Take me from Admin Block main entrence to Sanjosh Hall",
+      "intent": "navigate",
+      "originNode": "node-admin-main-ent",
+      "destinationNode": "node-admin-sanjosh-hall",
+      "expectBand": "high",
+      "tags": [
+        "noisy_asr"
+      ]
+    }
+  ]
+}

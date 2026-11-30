@@ -226,6 +226,65 @@ test('offline notice appears and clears with browser connectivity', async ({ pag
     .toBeHidden();
 });
 
+test('voice NLU confirms a canonical route and logs an opt-in phrase report locally', async ({ page }, testInfo) => {
+  const transcript = 'Take me from the Admin Block main entrance to Sanjosh Hall';
+  await page.addInitScript((spoken) => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+    window.localStorage.setItem('atlas.voice.disclosure.v1', 'accepted');
+    class FakeSpeechRecognition {
+      lang = 'en-IN';
+      continuous = false;
+      interimResults = true;
+      maxAlternatives = 1;
+      onresult: ((event: unknown) => void) | null = null;
+      onerror: ((event: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        window.setTimeout(() => {
+          this.onresult?.({
+            resultIndex: 0,
+            results: [{ 0: { transcript: spoken, confidence: 0.96 }, isFinal: true }],
+          });
+          window.setTimeout(() => this.onend?.(), 10);
+        }, 30);
+      }
+      stop() { this.onend?.(); }
+      abort() { /* no-op */ }
+    }
+    (window as unknown as { SpeechRecognition: typeof FakeSpeechRecognition }).SpeechRecognition = FakeSpeechRecognition;
+  }, transcript);
+
+  await page.goto('search?flags=ui_v2,voice');
+  await expect(page.getByRole('heading', { name: 'Search SJEC', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Start voice input' }).click();
+
+  const card = page.getByRole('region', { name: 'Directions' });
+  await expect(card.getByRole('heading', { name: 'Directions', exact: true })).toBeVisible();
+  await expect(card.getByText('Administrative Block', { exact: true })).toBeVisible();
+  await expect(card.getByText('Sanjosh Hall', { exact: true })).toBeVisible();
+  await expect(card.getByText(/Shall I start\?/)).toBeVisible();
+
+  await card.getByRole('button', { name: 'Report a wrong phrase' }).click();
+  await expect(card.getByRole('button', { name: 'Saved on this device' })).toBeVisible();
+  const reports = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas.voice.wrongPhrases.v1') ?? '[]'));
+  expect(reports).toHaveLength(1);
+  expect(reports[0].transcript).toBe(transcript);
+
+  await page.evaluate(async () => document.fonts.ready);
+  await page.screenshot({ path: testInfo.outputPath('voice-nlu.png'), fullPage: true, animations: 'disabled' });
+
+  await card.getByRole('button', { name: 'Start Navigation' }).click();
+  await expect(page).toHaveURL(/directions=1/);
+  await expect(page).toHaveURL(/routeFrom=node-admin-main-ent/);
+  await expect(page).toHaveURL(/routeTo=node-admin-sanjosh-hall/);
+
+  await page.goto('settings?flags=ui_v2,voice');
+  await expect(page.getByRole('heading', { name: 'Voice phrase reports', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export reports' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear reports' })).toBeVisible();
+});
+
 test('captures the language-first onboarding visual baseline', async ({ page }, testInfo) => {
   await page.addInitScript(() => window.sessionStorage.setItem('atlas-splash-seen', '1'));
   await page.emulateMedia({ reducedMotion: 'reduce' });

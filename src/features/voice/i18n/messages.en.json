@@ -46,6 +46,10 @@
     "cross.road": "Cross carefully; vehicles use this road.",
     "arrive.entrance": "You have reached the entrance of {place}.",
     "ready.prompt": "From {origin} to {destination}. Shall I start?",
+    "nlu.ask_origin": "Where are you starting from? I have {destination} as the destination.",
+    "nlu.ask_destination": "Where do you want to go from {origin}?",
+    "nlu.choose_place": "Which place did you mean?",
+    "nlu.not_understood": "I did not catch a place or command. Try “take me to Sanjosh Hall”.",
     "lost.prompt": "Let's find where you are. Do you see any of these, or can you scan a nearby QR code?",
     "no_route": "I don't have a verified route for this yet. I can show you where it is on the map."
   }

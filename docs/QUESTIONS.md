@@ -17,7 +17,9 @@
 | Persisted/build artifact capture for mobile and desktop | The browser tool allowed visual inspection at 390×844 and 1440×900, but offered no supported local image-save path. | Keep the written viewport inventory. Do not claim PNG/JPG baselines exist. A later environment with a supported artifact-export mechanism can store them. |
 | Lighthouse performance scores | Lighthouse was not available in this environment. | Leave numeric performance scores unknown; use bundle sizes as the recorded baseline. |
 | Official SJEC brand palette values | The supplied entrance photograph contains the campus signage but no authoritative colour values or logo asset. | Use the sampled warm red as a provisional accent; revise only if the owner supplies official brand values. |
-| Native review for complete language coverage | Hindi, Kannada, and Malayalam catalogs are partial drafts; Tulu and Konkani are still English-only. No native-reviewed per-place names, aliases, or case forms have been supplied. | Keep English fallback visible, mark route translations as draft, and show place translations only after native review. |
+| Native review for complete language coverage | Hindi, Kannada, and Malayalam catalogs and WO-09 NLU corpora are drafts; Tulu and Konkani are still English-only. No native-reviewed per-place names, aliases, case forms, or free-speech command corpora have been supplied. | Keep English fallback visible, mark route translations and corpora as draft, show place translations only after native review, and keep Tulu/Konkani at command-level proxy plus canonical touch chips. |
+| Real Admin-to-Sanjosh route and floor layout | WO-09 acceptance uses the fictional Admin-to-Sanjosh fixture. Campus route nodes and edges are unverified, and no real building floor layout or slide-to-floor mapping has been supplied. | Confirm and preview canonical route nodes but do not claim the path is physically surveyed; keep the fixture test-only and exclude it from production builds. |
+| Native-speaker reviewed NLU phrase coverage | The English corpus is source-reviewed; Hindi, Kannada, and Malayalam corpora are draft. Tulu and Konkani corpora are intentionally absent because no native reviewer has verified the phrases. | Keep `voice:eval` explicit about review status and the Tulu/Konkani block; do not add machine-generated native commands. |
 
 ## WO-01 security finding
 
@@ -27,4 +29,4 @@
 
 ## Next dependency
 
-WO-01 is complete after WO-00. WO-02 (design system foundation), WO-03 (app shell and state machine), WO-04 (screen migration and declutter), and WO-05 (i18n infrastructure) are complete. WO-06 (layout ingestion pipeline) is next. Keep campus geometry/positions and the current 3D scene protected; verify 2D and 3D separately for visual work.
+WO-09 (NLU, lexicon and dialogue manager) is complete on top of WO-06, WO-07, and WO-08. WO-10 (walk-with-me mode) is next. Keep campus geometry/positions, the current 3D scene, and the legacy voice parser contract protected; verify 2D and 3D separately for visual work.

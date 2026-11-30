@@ -410,9 +410,45 @@
     "ready.prompt": {
       "context": "Confirm before starting",
       "en": "From {origin} to {destination}. Shall I start?",
-      "hi": null,
-      "kn": null,
-      "ml": null,
+      "hi": "{origin} से {destination} तक। क्या मैं शुरू करूँ?",
+      "kn": "{origin} ನಿಂದ {destination} ಗೆ. ನಾನು ಪ್ರಾರಂಭಿಸಲೇ?",
+      "ml": "{origin} മുതൽ {destination} വരെ. ഞാൻ തുടങ്ങട്ടെ?",
+      "tcy": null,
+      "kok": null
+    },
+    "nlu.ask_origin": {
+      "context": "NLU dialogue asks for the starting point",
+      "en": "Where are you starting from? I have {destination} as the destination.",
+      "hi": "आप कहाँ से शुरू कर रहे हैं? मेरे पास गंतव्य {destination} है।",
+      "kn": "ನೀವು ಎಲ್ಲಿಂದ ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೀರಿ? ನನ್ನ ಬಳಿ ಗಮ್ಯಸ್ಥಾನ {destination} ಇದೆ.",
+      "ml": "നിങ്ങൾ എവിടെ നിന്ന് ആരംഭിക്കുന്നു? എന്റെ പക്കൽ ലക്ഷ്യം {destination} ആണ്.",
+      "tcy": null,
+      "kok": null
+    },
+    "nlu.ask_destination": {
+      "context": "NLU dialogue asks for the destination",
+      "en": "Where do you want to go from {origin}?",
+      "hi": "आप {origin} से कहाँ जाना चाहते हैं?",
+      "kn": "ನೀವು {origin} ನಿಂದ ಎಲ್ಲಿಗೆ ಹೋಗಲು ಬಯಸುತ್ತೀರಿ?",
+      "ml": "നിങ്ങൾ {origin} മുതൽ എവിടെയ്ക്ക് പോകണം?",
+      "tcy": null,
+      "kok": null
+    },
+    "nlu.choose_place": {
+      "context": "NLU dialogue asks which canonical place the user meant",
+      "en": "Which place did you mean?",
+      "hi": "आपका मतलब कौन सा स्थान था?",
+      "kn": "ನೀವು ಯಾವ ಸ್ಥಳವನ್ನು ಹೇಳುತ್ತಿದ್ದೀರಿ?",
+      "ml": "നിങ്ങൾ ഏത് സ്ഥലമാണ് ഉദ്ദേശിച്ചത്?",
+      "tcy": null,
+      "kok": null
+    },
+    "nlu.not_understood": {
+      "context": "NLU dialogue could not resolve a place or command",
+      "en": "I did not catch a place or command. Try “take me to Sanjosh Hall”.",
+      "hi": "मुझे कोई स्थान या आदेश समझ नहीं आया। “मुझे संजोश हॉल ले चलो” कहकर देखें।",
+      "kn": "ನನಗೆ ಸ್ಥಳ ಅಥವಾ ಆದೇಶ ಅರ್ಥವಾಗಲಿಲ್ಲ. “ನನ್ನನ್ನು ಸಂಜೋಶ್ ಹಾಲ್‌ಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ” ಎಂದು ಹೇಳಿ ನೋಡಿ.",
+      "ml": "എനിക്ക് സ്ഥലമോ നിർദ്ദേശമോ മനസ്സിലായില്ല. “എന്നെ സൻജോഷ് ഹാളിലേക്ക് കൊണ്ടുപോകൂ” എന്ന് പറഞ്ഞു നോക്കൂ.",
       "tcy": null,
       "kok": null
     },

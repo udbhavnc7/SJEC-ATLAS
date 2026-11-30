@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useVoiceRecognition } from '@/hooks/useVoiceRecognition';
 import { parseVoiceIntent } from '@/engines/voice/intentParser';
+import { parseNlu, type NluResult } from '@/engines/voice/nlu';
 import { getSpeechRecognitionErrorMessage, isOnlineForVoice, isSpeechRecognitionSupported } from '@/services/voiceRecognition';
 import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
 import { MessageText } from '@/ui-v2/i18n';
@@ -21,8 +22,14 @@ interface Props {
   voiceEnabled?: boolean;
   /** Language used for speech recognition. Defaults to English (India). */
   voiceLanguage?: VoiceLanguageCode;
-  /** Optional callback when a voice command is recognised. */
+  /** Optional callback when a voice command is recognised by the legacy keyword parser. */
   onVoiceIntent?: (intent: ReturnType<typeof parseVoiceIntent>) => void;
+  /**
+   * Optional additive NLU callback. Receives the full transcript result so the
+   * page can offer confirmation/disambiguation while the legacy parser keeps
+   * driving the search text exactly as before.
+   */
+  onVoiceNlu?: (result: NluResult) => void;
 }
 
 export function SearchBar({
@@ -36,6 +43,7 @@ export function SearchBar({
   voiceEnabled = true,
   voiceLanguage = 'en',
   onVoiceIntent,
+  onVoiceNlu,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const voiceTranscriptRef = useRef(false);
@@ -51,10 +59,12 @@ export function SearchBar({
   const onChangeRef = useRef(onChange);
   const onVoiceTranscriptRef = useRef(onVoiceTranscript);
   const onVoiceIntentRef = useRef(onVoiceIntent);
+  const onVoiceNluRef = useRef(onVoiceNlu);
   useEffect(() => {
     onChangeRef.current = onChange;
     onVoiceTranscriptRef.current = onVoiceTranscript;
     onVoiceIntentRef.current = onVoiceIntent;
+    onVoiceNluRef.current = onVoiceNlu;
   });
 
   const { listening, transcript, error, start, stop } = useVoiceRecognition({
@@ -65,6 +75,13 @@ export function SearchBar({
       const intent = parseVoiceIntent(result.transcript, voiceLanguage);
       voiceTranscriptRef.current = true;
       onVoiceIntentRef.current?.(intent);
+      if (onVoiceNluRef.current) {
+        try {
+          onVoiceNluRef.current(parseNlu(result.transcript, voiceLanguage));
+        } catch {
+          // NLU is additive; a parser failure must never block the legacy voice search.
+        }
+      }
       if (intent.type === 'search' || intent.type === 'navigate') {
         const transcript = intent.query ?? result.transcript;
         if (onVoiceTranscriptRef.current) onVoiceTranscriptRef.current(transcript);

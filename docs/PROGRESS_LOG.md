@@ -570,3 +570,35 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - Unit and end-to-end suites were not run locally. The first GitHub workflow (run 46459528293) exposed a stale registry expectation that omitted Kannada; the existing expectation was updated, and workflow run 46460065962 passed the unit/golden/data checks, Pages build, base-path smoke checks, and deployment.
 
 Real building floor-layout ingestion remains queued until the user supplies each building's PPT/PPTX with slide-to-floor mapping.
+
+---
+
+## WO-09 - NLU, lexicon and dialogue manager
+
+**Status:** Complete; local release checks passed (2026-11-30). Tag `wo-09-done`.
+
+- Added a build-time lexicon derived only from canonical `places`, `buildings`, `rooms`, `departments`, `searchAliases`, and `routeNodes`. No place names, native translations, routes, or contacts were invented.
+- Added script-independent normalisation using ISO-15919-lite transliteration, folded phonetic keys, and consonant skeletons. English, Hindi, Kannada, and Malayalam utterances can match the same canonical records across scripts and Romanised input.
+- Added per-language cue grammars for navigation, origin/destination slots, commands, nearest-place queries, place information, and language switching. Compound utterances resolve origin and destination separately.
+- Added confidence bands and a dialogue state machine: high/medium results read the canonical pair back before starting, ambiguous results ask the user to choose, missing slots ask for the other endpoint, and low/unknown results fall back to search. No route is created unless both endpoints are canonical route nodes.
+- Added the command set (repeat, next, back, slower, faster, stop, where am I, lost, help, yes/no, change language) and Tulu/Konkani command-level proxies through Kannada/Hindi recognition plus canonical touch chips. No Tulu/Konkani free-speech content was authored.
+- Added 53 English, 50 Hindi, 50 Kannada, and 50 Malayalam tagged utterances covering compound navigation, origin-only, destination-only, nearest, commands, confirmation, disambiguation, code-mixed, and noisy-ASR cases. Tulu/Konkani corpora remain explicitly blocked pending native-speaker review.
+- Added `onVoiceNlu` to the existing search bar without changing the legacy `parseVoiceIntent` contract. Search now renders a route confirmation card, disambiguation choices, slot touch chips, and a local wrong-phrase report action. Settings can export or clear the capped local report log.
+- Added `npm run voice:eval`, unit/component/corpus tests, and a desktop+mobile end-to-end flow using a stubbed browser recogniser. No microphone audio is recorded or uploaded.
+
+### Verification Evidence
+
+- `npm run typecheck` - passed.
+- `npm run lint` - passed with four pre-existing React hook dependency warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`; no new warnings.
+- `npm test` - 44 files, 559 tests passed, including 216 NLU corpus assertions and component coverage for confirmation, disambiguation, and touch chips.
+- `npm run voice:eval` - 203/203 corpus checks and 4/4 acceptance checks passed. All four languages parse “Admin block main entrance → Sanjosh Hall” as `node-admin-main-ent → node-admin-sanjosh-hall`, band high, not ambiguous. Bands: 129 high, 66 medium, 8 low.
+- `npm run golden:check` - passed: 32 route cases and 143 search queries unchanged.
+- `npm run validate:data` - passed all schema, referential integrity, privacy, and SVG binding checks.
+- `npm run layout:validate` - passed; the fictional Admin-to-Sanjosh fixture reports only its three expected missing decision-photo warnings.
+- `npm run i18n:check` - passed: 297 UI messages across six locales; zero localized places.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` - passed; existing MapLibre/Three.js large-chunk warning remains.
+- `npm run check:bundle-budget` - passed: entry gzip 82,087/90,000 bytes; search 24,951/30,000; MapLibre 217,825/260,000; Three.js 192,662/230,000; all JS gzip 663,717/700,000; all JS raw 2,448,717/2,700,000; CSS gzip 22,665/35,000.
+- `npm run check:production-data` - passed; no fictional fixture markers in production data or `dist`.
+- `npm run test:e2e` - 30/30 desktop/mobile checks passed, including the new voice NLU confirm → directions URL → local report export/clear flow. The suite runs against the base-path build, so the `VITE_BASE_PATH` build above must be produced first.
+
+**Next recommended work order:** WO-10 - walk-with-me mode (`walk_mode`). Native Tulu/Konkani phrase review and real building layouts remain external data gates, not implementation blockers for WO-10.
