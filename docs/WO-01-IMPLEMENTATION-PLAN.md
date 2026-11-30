@@ -1,6 +1,6 @@
 # WO-01 Implementation Plan — Safety Net, CI and Feature Flags
 
-**Status:** Implemented; Pages quality job pending
+**Status:** Complete; Pages quality and deployment passed (run `46362579774`)
 **Guardrail:** Preserve existing IDs, URLs, data, route behavior, map layout and the current 3D scene.
 
 ## Files to add or change
@@ -33,4 +33,4 @@ No canonical campus records, public data shapes, graph edges, route instructions
 - Playwright passed all 8 desktop/mobile checks, including query flag resolution and the Room 3502 deep link. Search, Directory and Settings screenshots were written to ignored `test-results/` and are configured as a CI artifact.
 - `npm audit --omit=dev` reports advisories requiring major upgrades to protected MapLibre, Router and Zod dependencies. Tracked as Q-WO01-SEC-1; no force upgrade was made.
 
-The final status and WO-01 tag are contingent on the GitHub Pages quality job passing after push.
+GitHub Actions run `46362579774` passed its quality job, uploaded the Playwright artifacts and deployed the Pages artifact.

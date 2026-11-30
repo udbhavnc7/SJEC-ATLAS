@@ -25,4 +25,4 @@
 
 ## Next dependency
 
-WO-01 is the current dependency after WO-00. Once its Pages quality job passes, WO-02 (design system foundation) is next. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.
+WO-01 is complete after WO-00. WO-02 (design system foundation) is next. For visual work, treat campus geometry/positions and the current 3D scene as protected inputs; prefer presentation-layer improvements and verify 2D and 3D separately.

@@ -140,3 +140,5 @@ Local verification on 2026-11-30:
 - `npm run test:e2e -- --reporter=dot --workers=1` — 8 desktop/mobile checks passed. PNGs are saved under ignored `test-results/` locally and the Pages workflow uploads them as a CI artifact.
 
 `npm audit --omit=dev` still reports advisories in the pinned MapLibre GL JS, React Router and Zod major versions. The compatible fixes cross protected major-version boundaries; details and the safe follow-up are tracked as Q-WO01-SEC-1 in `docs/QUESTIONS.md`.
+
+GitHub Actions run [`46362579774`](https://github.com/udbhavnc7/SJEC-ATLAS/actions/runs/46362579774) passed the quality job, uploaded the Playwright artifacts, and deployed the Pages build.
