@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUp,
   ChevronLeft,
@@ -16,6 +16,18 @@ import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { StepCalibrator } from './StepCalibrator';
 import { MessageText } from '@/ui-v2/i18n';
+import { useLocale } from '@/ui-v2/i18n';
+import { translateRouteInstruction, type DirectionLanguage } from '@/engines/routing/directionTranslations';
+import { localizeManeuver } from '@/engines/routing/localizer';
+import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
+import { getVoiceLanguage } from '@/engines/voice/languageRegistry';
+import { useVoiceSynthesis } from '@/hooks/useVoiceSynthesis';
+import { useVoicePreferences } from '@/hooks/useVoicePreferences';
+import { isFeatureEnabled } from '@/config/flags';
+import { useScreenWakeLock } from '@/features/voice/hooks/useScreenWakeLock';
+import { vibrateForManeuver } from '@/features/voice/haptics';
+import { VoiceButton } from '@/features/voice/components/VoiceButton';
+import { VoiceCaption } from '@/features/voice/components/VoiceCaption';
 
 interface Props {
   route: ComputedRoute;
@@ -44,6 +56,11 @@ export function ActiveNavHUD({
 }: Props) {
   const [stepIdx, setStepIdx] = useState(0);
   const [manualSteps, setManualSteps] = useState(0);
+  const { locale } = useLocale();
+  const { preferences: voicePreferences } = useVoicePreferences();
+  const voiceEnabled = isFeatureEnabled('voice');
+  const { speaking, lastResult, speak, cancel } = useVoiceSynthesis();
+  const wakeLock = useScreenWakeLock(voiceEnabled && voicePreferences.keepScreenAwake);
 
   const steps = route.steps;
   const currentStep = steps[Math.min(stepIdx, Math.max(0, steps.length - 1))];
@@ -56,6 +73,43 @@ export function ActiveNavHUD({
     ? nodes.find((n) => n.id === currentStep.toNodeId)
     : undefined;
   const destinationNode = nodes.find((n) => n.id === route.destinationNodeId);
+  const directionLanguage = locale as DirectionLanguage;
+  const spokenText = currentStep ? translateRouteInstruction(currentStep, directionLanguage) : '';
+  const fallbackText = currentStep
+    ? currentStep.maneuver ? localizeManeuver(currentStep.maneuver, 'en') ?? currentStep.instruction
+      : translateRouteInstruction(currentStep, 'en')
+    : '';
+  const requestedVoiceLanguage: VoiceLanguageCode = locale === 'kn' || locale === 'hi' || locale === 'ml' || locale === 'kok' || locale === 'tcy' ? locale : 'en';
+  const voiceLanguage: VoiceLanguageCode = currentStep
+    && requestedVoiceLanguage !== 'en'
+    && requestedVoiceLanguage !== 'tcy'
+    && requestedVoiceLanguage !== 'kok'
+    && spokenText === currentStep.instruction
+    ? 'en'
+    : requestedVoiceLanguage;
+  const phraseKey = requestedVoiceLanguage === 'tcy' || requestedVoiceLanguage === 'kok'
+    ? undefined
+    : currentStep?.maneuver?.messageKey;
+
+  useEffect(() => {
+    cancel();
+  }, [route.originNodeId, route.destinationNodeId, stepIdx, currentStep?.index, cancel]);
+
+  useEffect(() => {
+    if (currentStep?.index === undefined || !voiceEnabled || !voicePreferences.autoSpeakDirections || voicePreferences.captionsOnly) return;
+    void speak(spokenText, voiceLanguage, {
+      fallbackText,
+      fallbackLanguage: voiceLanguage === 'en' ? undefined : 'en',
+      phraseKey,
+      rate: voicePreferences.speechRate,
+    });
+  }, [route.destinationNodeId, stepIdx, currentStep?.index, voiceEnabled, voicePreferences.autoSpeakDirections, voicePreferences.captionsOnly, voicePreferences.speechRate, spokenText, fallbackText, voiceLanguage, phraseKey, speak]);
+
+  useEffect(() => {
+    if (stepIdx > 0 && voiceEnabled && voicePreferences.hapticsEnabled) vibrateForManeuver(currentStep?.maneuver);
+  }, [stepIdx, voiceEnabled, voicePreferences.hapticsEnabled, currentStep?.maneuver]);
+
+  useEffect(() => () => cancel(), [cancel]);
 
   return (
     <div
@@ -92,6 +146,11 @@ export function ActiveNavHUD({
               <MessageText source={"Step"} afterSpace />{Math.min(stepIdx + 1, steps.length)} <MessageText source={"of"} afterSpace />{steps.length}
             </span>
           </div>
+          {voiceEnabled && voicePreferences.keepScreenAwake && (
+            <p className="text-center text-xs text-ink-muted" role="status">
+              {wakeLock.active ? <MessageText source="Screen wake lock is active for this route." /> : !wakeLock.supported ? <MessageText source="Screen wake lock is not supported here. Keep the screen on manually." /> : <MessageText source="Requesting screen wake lock…" />}
+            </p>
+          )}
 
           {/* Primary Direction Card */}
           {currentStep && (
@@ -111,9 +170,30 @@ export function ActiveNavHUD({
                 </div>
               </div>
 
-              <h2 className="text-xl font-bold leading-snug text-ink-primary">
-                {currentStep.instruction}
-              </h2>
+              <VoiceCaption
+                text={spokenText}
+                spokenLanguage={lastResult?.spokenLanguage ? getVoiceLanguage(lastResult.spokenLanguage).nativeName : undefined}
+                className="text-xl font-bold leading-snug"
+              />
+              {voiceEnabled && !voicePreferences.captionsOnly && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <VoiceButton
+                    state={speaking ? 'speaking' : lastResult?.status === 'captions_only' ? 'unsupported' : 'idle'}
+                    label={speaking ? 'Stop spoken instruction' : 'Read instruction aloud'}
+                    onClick={() => {
+                      if (speaking) cancel();
+                      else void speak(spokenText, voiceLanguage, {
+                        fallbackText,
+                        fallbackLanguage: voiceLanguage === 'en' ? undefined : 'en',
+                        phraseKey,
+                        rate: voicePreferences.speechRate,
+                      });
+                    }}
+                  />
+                  {lastResult?.status === 'captions_only' && <p className="text-xs text-ink-muted"><MessageText source="No matching device voice or reviewed audio clip is available. Read the caption above." /></p>}
+                  {lastResult?.status === 'fallback_voice' && <p className="text-xs text-ink-muted"><MessageText source="This instruction was spoken in English because the selected language voice is not installed." /></p>}
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 {currentFloor && currentStepNode && (

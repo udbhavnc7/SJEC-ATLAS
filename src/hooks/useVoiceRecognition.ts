@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   detectSpeechRecognition,
   isSpeechRecognitionSupported,
+  normalizeSpeechRecognitionError,
   type SpeechRecognitionLike,
 } from '../services/voiceRecognition';
 import type { VoiceLanguageCode } from '../engines/voice/languageRegistry';
@@ -84,8 +85,9 @@ export function useVoiceRecognition(
     };
 
     recognition.onerror = (event) => {
-      setError(event.error);
-      onErrorRef.current?.(event.error);
+      const normalized = normalizeSpeechRecognitionError(event.error);
+      setError(normalized);
+      onErrorRef.current?.(normalized);
     };
 
     recognition.onend = () => {
@@ -112,8 +114,9 @@ export function useVoiceRecognition(
     try {
       recognition.start();
       setListening(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'start_failed');
+    } catch {
+      setError('start_failed');
+      onErrorRef.current?.('start_failed');
     }
   }, []);
 

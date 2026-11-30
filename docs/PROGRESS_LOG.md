@@ -527,7 +527,7 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 
 ## WO-07 — Route instruction generator and localiser
 
-**Status:** Implemented; local verification passed (2026-11-30). Deployment will be checked after this phase is pushed.
+**Status:** Complete; deployed successfully (2026-11-30). GitHub Pages workflow run 46450056574 passed.
 
 - Added a maneuver model and generator for straight walks, turns, stairs/lifts/ramps, floor transitions, road crossings, corridor landmarks, and arrival hints. Collinear edges merge, distances round by quality tier, and missing direction or distance data stays explicitly unknown.
 - Added an English source phrase pack and generated English, Hindi, Kannada, and Malayalam catalogs. Hindi/Kannada/Malayalam route text remains draft. Tulu/Konkani use an explicit English fallback until reviewed by native speakers; missing inflected place forms also fall back safely.
@@ -545,3 +545,28 @@ The full map and shell were visually reviewed locally at desktop and mobile size
 - `npm run validate:data` and `npm run layout:validate` — passed; the fictional fixture has three expected missing decision-photo warnings.
 - `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed; fictional data excluded from production. Existing MapLibre/Three.js large-chunk warning remains; bundle budgets passed (entry JS gzip 80,168/90,000 bytes, all JS gzip 635,748/700,000, all JS raw 2,356,364/2,700,000, CSS gzip 22,491/35,000).
 - `npm run test:e2e -- --workers=1` — passed; Playwright recorded no failed tests across desktop/mobile coverage.
+
+---
+
+## WO-08 — Voice I/O layer
+
+**Status:** Implemented; local verification passed (2026-11-30). Deployment will be checked after this phase is pushed.
+
+- Added feature-gated browser voice search with a first-use microphone disclosure, normalized unsupported/offline errors, and transient transcript handling. Voice transcripts are not added to recent searches or the URL.
+- Added an interruptible speech queue with bounded rate, captions, manual route-instruction playback, and opt-in auto-speech. Device language voices are detected at runtime. English, Hindi, Kannada, and Malayalam remain dependent on browser/device support; Tulu and Konkani retain the explicit English text fallback.
+- Added an empty, same-origin audio-pack manifest that accepts only reviewed exact-key clips. No recordings or invented audio were shipped. Added an optional local native-clip recorder with in-memory preview and explicit download; nothing uploads or autosaves.
+- Added opt-in haptics and screen wake lock with graceful unsupported behavior, plus voice, caption, rate, and privacy controls in Settings. No campus geometry, route graph, floor layout, or place data changed.
+- Added the native-language recording/intake page. Device/microphone behavior and native-speaker phrase review still require physical devices and reviewers; these were not claimed as validated in the browser preview.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed with four existing hook dependency warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`; no new lint warnings.
+- `npm run i18n:check` — passed: 287 UI messages across six locales; zero localized places.
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed; existing MapLibre/Three.js large-chunk warning remains.
+- `npm run check:bundle-budget` — passed: entry gzip 82,038/90,000 bytes; all JS gzip 644,153/700,000; all JS raw 2,385,859/2,700,000; CSS gzip 22,583/35,000.
+- `npm run check:production-data` — passed; the WO-06 fictional fixture remains excluded from production data and `dist`.
+- Browser review — Search was inspected at 390 px and remained readable. Settings and the local recorder were also inspected. Microphone permission was not granted and recording was not started.
+- Unit and end-to-end test suites were not run for this phase.
+
+Real building floor-layout ingestion remains queued until the user supplies each building's PPT/PPTX with slide-to-floor mapping.

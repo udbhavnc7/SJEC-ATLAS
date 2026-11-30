@@ -1,5 +1,5 @@
 /**
- * Registry of the five languages requested for SJEC ATLAS voice features.
+ * Registry of the six languages requested for SJEC ATLAS voice features.
  *
  * Honesty rules:
  *  - Browser support for SpeechRecognition / speechSynthesis is detected at
@@ -11,7 +11,7 @@
  *    so students are never told a feature works when it does not.
  */
 
-export type VoiceLanguageCode = 'en' | 'hi' | 'kok' | 'tcy' | 'ml';
+export type VoiceLanguageCode = 'en' | 'hi' | 'kn' | 'kok' | 'tcy' | 'ml';
 
 export interface VoiceLanguage {
   code: VoiceLanguageCode;
@@ -43,7 +43,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguageCode, VoiceLanguage> = {
     fallback: 'en',
     recognitionAvailableInBrowsers: true,
     synthesisAvailableInBrowsers: true,
-    honestyNote: 'Fully supported for voice input and spoken directions in Chrome, Edge, and Safari.',
+    honestyNote: 'Browser speech input is attempted on request; spoken output depends on an English voice installed on the device.',
   },
   hi: {
     code: 'hi',
@@ -54,7 +54,18 @@ export const VOICE_LANGUAGES: Record<VoiceLanguageCode, VoiceLanguage> = {
     fallback: 'en',
     recognitionAvailableInBrowsers: true,
     synthesisAvailableInBrowsers: true,
-    honestyNote: 'Voice input and TTS available in Chrome and Edge; quality varies by device.',
+    honestyNote: 'Browser speech input is attempted on request; spoken output depends on a Hindi voice installed on the device.',
+  },
+  kn: {
+    code: 'kn',
+    nativeName: 'ಕನ್ನಡ',
+    englishName: 'Kannada',
+    bcp47: 'kn-IN',
+    iso639_3: 'kan',
+    fallback: 'en',
+    recognitionAvailableInBrowsers: true,
+    synthesisAvailableInBrowsers: true,
+    honestyNote: 'Browser speech input is attempted on request; spoken output depends on a Kannada voice installed on the device.',
   },
   ml: {
     code: 'ml',
@@ -65,7 +76,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguageCode, VoiceLanguage> = {
     fallback: 'en',
     recognitionAvailableInBrowsers: true,
     synthesisAvailableInBrowsers: true,
-    honestyNote: 'Voice input available in Chrome; TTS voices depend on the device/OS language pack.',
+    honestyNote: 'Browser speech input is attempted on request; spoken output depends on a Malayalam voice installed on the device.',
   },
   kok: {
     code: 'kok',
@@ -93,7 +104,7 @@ export const VOICE_LANGUAGES: Record<VoiceLanguageCode, VoiceLanguage> = {
   },
 };
 
-export const VOICE_LANGUAGE_ORDER: VoiceLanguageCode[] = ['en', 'hi', 'ml', 'kok', 'tcy'];
+export const VOICE_LANGUAGE_ORDER: VoiceLanguageCode[] = ['en', 'hi', 'kn', 'ml', 'kok', 'tcy'];
 
 export function getVoiceLanguage(code: VoiceLanguageCode): VoiceLanguage {
   return VOICE_LANGUAGES[code];
@@ -137,7 +148,9 @@ export function resolveSynthesisLanguage(
   while (!visited.has(current)) {
     visited.add(current);
     const language = VOICE_LANGUAGES[current];
-    if (available.has(language.bcp47.toLowerCase())) return current;
+    const requested = language.bcp47.toLowerCase();
+    const languagePrefix = requested.split('-')[0];
+    if ([...available].some((tag) => tag === requested || tag.split('-')[0] === languagePrefix)) return current;
     if (language.fallback === current) break;
     current = language.fallback;
   }

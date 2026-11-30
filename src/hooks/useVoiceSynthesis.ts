@@ -1,74 +1,63 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  isSpeechSynthesisSupported,
-  listSynthesisVoices,
-} from '../services/voiceRecognition';
-import { resolveSynthesisLanguage } from '../engines/voice/languageRegistry';
-import type { VoiceLanguageCode } from '../engines/voice/languageRegistry';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
+import { voiceOutputManager, type VoiceOutputResult } from '@/features/voice/tts/VoiceOutputManager';
+import { isSpeechSynthesisSupported } from '@/services/voiceRecognition';
+
+export interface VoiceSynthesisOptions {
+  fallbackText?: string;
+  fallbackLanguage?: VoiceLanguageCode;
+  phraseKey?: string;
+  rate?: number;
+}
 
 export interface UseVoiceSynthesisReturn {
   supported: boolean;
   speaking: boolean;
-  speak: (text: string, language?: VoiceLanguageCode) => void;
+  lastResult: VoiceOutputResult | null;
+  speak: (text: string, language?: VoiceLanguageCode, options?: VoiceSynthesisOptions) => Promise<VoiceOutputResult>;
   cancel: () => void;
 }
 
 export function useVoiceSynthesis(): UseVoiceSynthesisReturn {
   const [speaking, setSpeaking] = useState(false);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [lastResult, setLastResult] = useState<VoiceOutputResult | null>(null);
+  const requestId = useRef(0);
   const supported = isSpeechSynthesisSupported();
 
   useEffect(() => {
-    if (!supported) return;
-    const loadVoices = () => setVoices(listSynthesisVoices());
-    loadVoices();
-    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
-  }, [supported]);
+    const handleVisibility = () => {
+      if (document.hidden) voiceOutputManager.pause();
+      else voiceOutputManager.resume();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
 
   const cancel = useCallback(() => {
-    if (!supported) return;
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Ignore.
-    }
+    requestId.current += 1;
+    voiceOutputManager.interrupt();
     setSpeaking(false);
-  }, [supported]);
+    setLastResult(null);
+  }, []);
 
-  const speak = useCallback(
-    (text: string, language: VoiceLanguageCode = 'en') => {
-      if (!supported || !text.trim()) return;
-      const resolved = resolveSynthesisLanguage(language, voices);
-      const tag =
-        resolved === 'en'
-          ? 'en-IN'
-          : resolved === 'hi'
-            ? 'hi-IN'
-            : resolved === 'ml'
-              ? 'ml-IN'
-              : resolved === 'kok'
-                ? 'hi-IN'
-                : 'en-IN';
-
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = tag;
-        const voice = voices.find((candidate) =>
-          candidate.lang.toLowerCase().startsWith(tag.toLowerCase().split('-')[0])
-        );
-        if (voice) utterance.voice = voice;
-        utterance.onstart = () => setSpeaking(true);
-        utterance.onend = () => setSpeaking(false);
-        utterance.onerror = () => setSpeaking(false);
-        window.speechSynthesis.speak(utterance);
-      } catch {
+  const speak = useCallback((
+    text: string,
+    language: VoiceLanguageCode = 'en',
+    options: VoiceSynthesisOptions = {}
+  ): Promise<VoiceOutputResult> => {
+    if (!text.trim()) return Promise.resolve({ status: 'captions_only' });
+    requestId.current += 1;
+    const thisRequest = requestId.current;
+    setLastResult(null);
+    setSpeaking(true);
+    return voiceOutputManager.speak({ text, language, ...options }).then((result) => {
+      if (thisRequest === requestId.current) {
+        setLastResult(result);
         setSpeaking(false);
       }
-    },
-    [supported, voices]
-  );
+      return result;
+    });
+  }, []);
 
-  return { supported, speaking, speak, cancel };
+  return { supported, speaking, lastResult, speak, cancel };
 }

@@ -14,6 +14,7 @@ import { useRecentSearches } from '@/hooks/useRecentSearches';
 import { cn } from '@/lib/utils';
 import { MessageText, useLocale } from '@/ui-v2/i18n';
 import { getLocalizedPlaceAliases, getLocalizedPlaceName } from '@/ui-v2/i18n/placeLocalization';
+import type { VoiceLanguageCode } from '@/engines/voice/languageRegistry';
 
 type FilterPillKey = 'all' | 'building' | 'room' | 'shops_food' | 'department' | 'staff' | 'facilities';
 
@@ -106,9 +107,11 @@ export default function SearchPage() {
 
       <SearchBar
         value={queryText}
+        voiceLanguage={locale as VoiceLanguageCode}
         onChange={handleQueryChange}
-        onSubmit={() => {
-          if (queryText.trim()) addSearch(queryText);
+        onVoiceTranscript={setQueryText}
+        onSubmit={(source) => {
+          if (source === 'typed' && queryText.trim()) addSearch(queryText);
         }}
         autoFocus
       />

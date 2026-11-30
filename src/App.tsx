@@ -14,6 +14,7 @@ const SearchPage = lazy(() => import('@/pages/Search'));
 const Directory = lazy(() => import('@/pages/Directory'));
 const Saved = lazy(() => import('@/pages/Saved'));
 const Settings = lazy(() => import('@/pages/Settings'));
+const VoiceRecording = lazy(() => import('@/pages/VoiceRecording'));
 const PlaceDetails = lazy(() => import('@/pages/PlaceDetails'));
 const Building = lazy(() => import('@/pages/Building'));
 const DepartmentDetails = lazy(() => import('@/pages/DepartmentDetails'));
@@ -74,6 +75,7 @@ export default function App() {
                 <Route path="directory" element={<Directory />} />
                 <Route path="saved" element={<Saved />} />
                 <Route path="settings" element={<Settings />} />
+                <Route path="voice-recording" element={<VoiceRecording />} />
                 <Route path="place/:placeId" element={<PlaceDetails />} />
                 <Route path="building/:buildingId" element={<Building />} />
                 <Route path="department/:deptId" element={<DepartmentDetails />} />
