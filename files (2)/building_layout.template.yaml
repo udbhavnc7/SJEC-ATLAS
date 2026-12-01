@@ -1,0 +1,113 @@
+# ============================================================================
+# SJEC ATLAS — Building Layout Template (one file per building)
+# Save as: data/layouts/<building_id>.layout.yaml
+#
+# RULES
+#  - Leave a field null if you do not know it. NEVER guess.
+#  - Use the building/place IDs that already exist in ATLAS (ask the agent to list them).
+#  - Bearings: plan-up = 0, clockwise. East = 90, South = 180, West = 270.
+#    If you do not know bearings, give turns in the walkthrough template instead.
+#  - dim_quality: measured | stepped | plan_scaled | unknown
+#  - review_status: draft | surveyed | verified
+# ============================================================================
+schema_version: 1
+fictional: false            # must stay false for real data
+
+building:
+  id: null                  # EXISTING canonical building ID, e.g. the Admin Block ID already in ATLAS
+  names:
+    en: { text: null }
+    hi: { text: null }
+    kn: { text: null }
+    ml: { text: null }
+    tcy: { text: null }     # Tulu (Kannada script), native speaker only
+    kok: { text: null }     # Konkani, native speaker only
+  georef:
+    origin_lat: null
+    origin_lon: null
+    plan_north_offset_deg: null   # angle between plan-up and true north, if known
+  survey:
+    surveyed_by: null
+    surveyed_on: null       # YYYY-MM-DD
+    verified_by: null
+    verified_on: null
+    stride_m: null          # your calibrated step length, if you used stepped distances
+    review_status: draft
+
+floors:
+  - id: null                # e.g. <building>-f0
+    label: null             # EXACTLY as on SJEC signage (Ground / First / Basement ...)
+    level_order: 0          # integer, basement negative
+    height_m: null
+    plan_asset: null        # path to SVG/PNG plan, if available
+
+nodes:
+  - id: null                # permanent ID, e.g. <building>-gf-main-entrance
+    floor_id: null
+    kind: entrance          # entrance|junction|corridor_end|door|stair_landing|lift_lobby|room_door|checkpoint|outdoor_link
+    label: null             # human label, e.g. "Main entrance"
+    xy_m: null              # optional [x, y] plan metres
+    checkpoint:             # include only if a QR checkpoint is (or will be) placed here
+      id: null              # permanent checkpoint ID
+      facing_bearing_deg: null
+      facing_description: null   # e.g. "facing the reception desk"
+      display_name: null
+    landmark_ids: []
+    arrival_view:           # what a person sees on ARRIVING at this node (optional but very useful)
+      opening: null         # ahead|left|right  (e.g. a corridor opening in that direction)
+      what: null            # corridor|hall|door|open_area
+      text: null            # free text in your words, e.g. "long corridor with stairs on the right"
+
+edges:
+  - id: null
+    from: null
+    to: null
+    length_m: null          # metres; null if unknown
+    dim_quality: unknown
+    bearing_deg: null       # direction of travel from -> to
+    width_m: null
+    tags: []                # corridor|open_area|veranda|outdoor_covered|slippery_when_wet|narrow|low_light|crosses_road
+    covered: null
+    step_free: null
+    notes: null             # original words from your walkthrough, if any
+
+connectors:
+  - id: null
+    kind: stairs            # stairs|lift|ramp
+    node_bottom: null
+    node_top: null
+    floors: 1               # number of floors it climbs
+    flights: null
+    landing_turn: null      # none|left|right|u_turn
+    exit_bearing_deg: null  # direction you face on arrival at the top
+    step_free: null
+    to_floor_label: null    # label of the floor you arrive on, as on signage
+    notes: null
+
+entrances:
+  - id: null
+    node_id: null
+    label: null
+    outdoor_node_ref: null  # existing outdoor graph node ID
+    accessible: null
+
+spaces:                      # rooms, halls, labs, offices
+  - id: null
+    place_id: null          # EXISTING canonical place ID
+    floor_id: null
+    name_on_sign: null
+    room_no: null
+    entrance_node: null
+    side_of_corridor: null  # left|right|ahead (relative to approach direction)
+    spoken_variants: []     # how people actually say it
+
+landmarks:
+  - id: null
+    floor_id: null
+    near_node: null
+    near_edge: null
+    side: null              # left|right|ahead|behind (relative to travel direction)
+    kind: null              # notice_board|statue|water_cooler|signboard|door_sign|...
+    durability: permanent   # permanent|semi|temporary  (only 'permanent' is used in P0 instructions)
+    description: null
+    photo: null

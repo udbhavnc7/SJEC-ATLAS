@@ -1,0 +1,102 @@
+# ============================================================================
+# FICTIONAL TEST FIXTURE — NOT SURVEYED DATA — NEVER SHIP
+# The numbers mirror the owner's illustrative example (25 m, left, stairs,
+# corridor opening, 10 m, stairs, arrival). Floor labels, bearings and stair
+# directions are placeholders chosen only to exercise the engine.
+# CI must fail if any production data directory contains `fictional: true`.
+# ============================================================================
+schema_version: 1
+fictional: true
+
+building:
+  id: fx-admin
+  names:
+    en: { text: "Administrative Block (FICTIONAL TEST)" }
+  survey:
+    surveyed_by: null
+    review_status: draft
+
+floors:
+  - { id: fx-admin-f0, label: "Ground", level_order: 0, height_m: null }
+  - { id: fx-admin-f1, label: "First",  level_order: 1, height_m: null }
+  - { id: fx-admin-f2, label: "Second", level_order: 2, height_m: null }
+
+nodes:
+  - id: fx-admin-main-entrance
+    floor_id: fx-admin-f0
+    kind: checkpoint
+    label: "Main entrance"
+    checkpoint:
+      id: fx-cp-admin-main
+      facing_bearing_deg: 0
+      facing_description: "facing into the building"
+      display_name: "Admin Block main entrance"
+  - { id: fx-admin-stairA-foot, floor_id: fx-admin-f0, kind: stair_landing, label: "Stairs A (bottom)" }
+  - id: fx-admin-stairA-top
+    floor_id: fx-admin-f1
+    kind: stair_landing
+    label: "Stairs A (top)"
+    arrival_view: { opening: ahead, what: corridor }   # what the user sees on arriving here (drives 'A corridor opens straight ahead')
+  - { id: fx-admin-stairB-foot, floor_id: fx-admin-f1, kind: stair_landing, label: "Corridor stairs (bottom)" }
+  - id: fx-admin-sanjosh-entrance
+    floor_id: fx-admin-f2
+    kind: room_door
+    label: "Sanjosh Hall entrance (FICTIONAL placement)"
+
+edges:
+  - id: fx-e1
+    from: fx-admin-main-entrance
+    to: fx-admin-stairA-foot
+    length_m: 25
+    dim_quality: measured        # fixture only
+    bearing_deg: 0
+    tags: [corridor]
+  - id: fx-e2
+    from: fx-admin-stairA-top
+    to: fx-admin-stairB-foot
+    length_m: 10
+    dim_quality: measured        # fixture only
+    bearing_deg: 270
+    tags: [corridor]
+
+connectors:
+  - id: fx-stairsA
+    kind: stairs
+    node_bottom: fx-admin-stairA-foot
+    node_top: fx-admin-stairA-top
+    floors: 1
+    flights: 1
+    landing_turn: none
+    exit_bearing_deg: 270        # user turned left at the foot (0 -> 270)
+    to_floor_label: "First"
+  - id: fx-stairsB
+    kind: stairs
+    node_bottom: fx-admin-stairB-foot
+    node_top: fx-admin-sanjosh-entrance
+    floors: 1
+    flights: 1
+    landing_turn: none
+    exit_bearing_deg: 270
+    to_floor_label: "Second"
+
+entrances:
+  - { id: fx-ent-main, node_id: fx-admin-main-entrance, label: "Main entrance", outdoor_node_ref: null, accessible: null }
+
+spaces:
+  - id: fx-sanjosh
+    place_id: fx-place-sanjosh-hall
+    floor_id: fx-admin-f2
+    name_on_sign: "Sanjosh Hall (FICTIONAL)"
+    entrance_node: fx-admin-sanjosh-entrance
+    side_of_corridor: ahead
+    spoken_variants: ["Sanjosh Hall"]
+
+landmarks: []
+
+# Expected English output (golden test, rounding rules from docs/04 §7.4):
+#  1. Walk 25 metres straight ahead.
+#  2. Turn left and take the stairs up to the next floor.
+#  3. A corridor opens straight ahead of you.          (from arrival_view; omitted when arrival_view is null)
+#  4. Walk 10 metres along it.
+#  5. Take the stairs up to the next floor.
+#  6. You have reached the entrance of Sanjosh Hall.

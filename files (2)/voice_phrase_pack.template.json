@@ -1,0 +1,141 @@
+{
+  "_readme": "Starter phrase catalogue. en is the source of truth. hi/kn/ml are DRAFTS and need native-speaker review before the Stable label. tcy (Tulu) and kok (Konkani) are intentionally null: they must be authored or reviewed by native speakers and must never be machine-guessed. Placeholders in {braces} are supplied by the localiser; case-inflected slots (*_gen, *_dat, *_loc) come from per-place/per-floor i18n data.",
+  "meta": {
+    "schema": 1,
+    "languages": ["en", "hi", "kn", "ml", "tcy", "kok"],
+    "review_status": { "en": "source", "hi": "draft", "kn": "draft", "ml": "draft", "tcy": "not_started", "kok": "not_started" },
+    "tier": { "en": "stable", "hi": "stable", "kn": "stable", "ml": "stable", "tcy": "beta", "kok": "beta" },
+    "fallback_chain": { "tcy": ["kn", "en"], "kok": ["kn", "hi", "en"], "kn": ["en"], "ml": ["en"], "hi": ["en"] }
+  },
+  "placeholders": {
+    "distance": "integer metres after rounding rules (docs/04 section 7.4)",
+    "floor_ref": "phrase such as 'the next floor' or 'the first floor'",
+    "floor_ref_dat": "floor_ref in dative/directional form (needed for kn, ml, tcy, kok)",
+    "place": "place name (nominative)",
+    "place_gen": "place name in genitive ('of the place')",
+    "landmark": "landmark description"
+  },
+  "messages": {
+    "walk.straight": {
+      "context": "Straight segment with a known distance",
+      "en": "Walk {distance} metres straight ahead.",
+      "hi": "सीधे {distance} मीटर चलिए।",
+      "kn": "ನೇರವಾಗಿ {distance} ಮೀಟರ್ ನಡೆಯಿರಿ.",
+      "ml": "നേരെ {distance} മീറ്റർ നടക്കുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "walk.straight.unknown": {
+      "context": "Straight segment, distance unknown (never guess a number)",
+      "en": "Walk straight ahead along the corridor.",
+      "hi": "गलियारे में सीधे चलते रहिए।",
+      "kn": "ಕಾರಿಡಾರ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ನಡೆಯುತ್ತಿರಿ.",
+      "ml": "ഇടനാഴിയിലൂടെ നേരെ നടക്കുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "walk.along": {
+      "context": "Follows a junction hint: 'Walk N metres along it.'",
+      "en": "Walk {distance} metres along it.",
+      "hi": "उसमें {distance} मीटर चलिए।",
+      "kn": "ಅದರಲ್ಲಿ {distance} ಮೀಟರ್ ನಡೆಯಿರಿ.",
+      "ml": "അതിലൂടെ {distance} മീറ്റർ നടക്കുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "turn.left": {
+      "context": "Left turn, no other action",
+      "en": "Turn left.",
+      "hi": "बाएँ मुड़िए।",
+      "kn": "ಎಡಕ್ಕೆ ತಿರುಗಿ.",
+      "ml": "ഇടത്തോട്ട് തിരിയുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "turn.right": {
+      "context": "Right turn, no other action",
+      "en": "Turn right.",
+      "hi": "दाएँ मुड़िए।",
+      "kn": "ಬಲಕ್ಕೆ ತಿರುಗಿ.",
+      "ml": "വലത്തോട്ട് തിരിയുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "turn.left_stairs_up": {
+      "context": "Combined: left turn then stairs up (one instruction)",
+      "en": "Turn left and take the stairs up to {floor_ref}.",
+      "hi": "बाएँ मुड़िए और {floor_ref} के लिए सीढ़ियाँ चढ़िए।",
+      "kn": "ಎಡಕ್ಕೆ ತಿರುಗಿ, {floor_ref_dat} ಮೆಟ್ಟಿಲುಗಳನ್ನು ಹತ್ತಿ.",
+      "ml": "ഇടത്തോട്ട് തിരിഞ്ഞ് പടികൾ കയറി {floor_ref_dat} പോകുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "stairs.up": {
+      "context": "Stairs up, no preceding turn",
+      "en": "Take the stairs up to {floor_ref}.",
+      "hi": "{floor_ref} के लिए सीढ़ियाँ चढ़िए।",
+      "kn": "{floor_ref_dat} ಮೆಟ್ಟಿಲುಗಳನ್ನು ಹತ್ತಿ.",
+      "ml": "പടികൾ കയറി {floor_ref_dat} പോകുക.",
+      "tcy": null,
+      "kok": null
+    },
+    "junction.opening_ahead": {
+      "context": "Arrival view: corridor opening straight ahead (from node.arrival_view)",
+      "en": "A corridor opens straight ahead of you.",
+      "hi": "आपके सामने एक गलियारा खुलता है।",
+      "kn": "ನಿಮ್ಮ ಎದುರಿಗೆ ಒಂದು ಕಾರಿಡಾರ್ ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ.",
+      "ml": "നിങ്ങളുടെ മുന്നിൽ ഒരു ഇടനാഴി തുറക്കും.",
+      "tcy": null,
+      "kok": null
+    },
+    "arrive.entrance": {
+      "context": "Arrival at a destination entrance",
+      "en": "You have reached the entrance of {place}.",
+      "hi": "आप {place} के प्रवेश द्वार पर पहुँच गए हैं।",
+      "kn": "ನೀವು {place_gen} ಪ್ರವೇಶದ್ವಾರದಲ್ಲಿದ್ದೀರಿ.",
+      "ml": "നിങ്ങൾ {place_gen} പ്രവേശന കവാടത്തിൽ എത്തി.",
+      "tcy": null,
+      "kok": null
+    },
+    "ready.prompt": {
+      "context": "Confirm before starting",
+      "en": "From {origin} to {destination}. Shall I start?",
+      "hi": null,
+      "kn": null,
+      "ml": null,
+      "tcy": null,
+      "kok": null
+    },
+    "lost.prompt": {
+      "context": "User said they are lost",
+      "en": "Let's find where you are. Do you see any of these, or can you scan a nearby QR code?",
+      "hi": null,
+      "kn": null,
+      "ml": null,
+      "tcy": null,
+      "kok": null
+    },
+    "no_route": {
+      "context": "No verified route available — never improvise steps",
+      "en": "I don't have a verified route for this yet. I can show you where it is on the map.",
+      "hi": null,
+      "kn": null,
+      "ml": null,
+      "tcy": null,
+      "kok": null
+    }
+  },
+  "audio_pack_manifest_example": {
+    "_note": "One manifest per language under public/audio/<lang>/manifest.json. Record natively; do not synthesise unreviewed Tulu/Konkani.",
+    "lang": "tcy",
+    "speaker": null,
+    "review_status": "not_started",
+    "clips": {
+      "walk.straight": null,
+      "numbers": { "5": null, "10": null, "15": null, "20": null, "25": null },
+      "unit.metres": null,
+      "floor.next": null,
+      "place.<canonical-place-id>": null
+    }
+  }
+}
