@@ -604,3 +604,114 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - Live site check - `https://udbhavnc7.github.io/SJEC-ATLAS/` returned HTTP 200 and served the WO-09 search and wrong-phrase report bundles from the deployed build.
 
 **Next recommended work order:** WO-10 - walk-with-me mode (`walk_mode`). Native Tulu/Konkani phrase review and real building layouts remain external data gates, not implementation blockers for WO-10.
+
+## 2026-12-01 - Campus 3D Road Network, Roofs & Realistic Trees Rebuild
+
+**Status:** Complete; verified via typecheck, unit tests, production build, and Playwright captures.
+
+### Road network (grounded in real OSM, zero fabrication)
+
+- Fresh Overpass fetch (91 ways) re-confirmed the scene roads are real OSM centerlines; the hand-authored "connector" roads were the broken part.
+- `getCampusRoadNetwork()` (geojsonBuilders.ts) now builds a welded network: endpoint clustering (8 m, never into building/track/amphi rings), T-junction snapping onto host vertices or mid-segment splits, hairpin trimming for mutual snaps, orphan-stub dropping, continuation merging (same class, direction within 40 degrees), and junction emission. 2D map shares it via `getClippedCampusRoads`.
+- Fixed a serious welder bug found by instrumentation: exact-hit snaps appended duplicate loop points to host roads (spine/plaza/tertiary corruption) and rawChunks indices were used against a filtered array.
+- Weld tolerance lowered 9 m to 8 m after gap analysis: real shared-node chains sit at 3.5-7.9 m; the two distinct junctions west of AB-I sit at 8.5 m and must not collapse.
+- Scene JSON surgery: un-flagged 7 real OSM residential/service ways wrongly marked `isPedestrian` (they rendered as thin footpaths); deleted 3 fabricated roads that duplicated real OSM corridors or sliced empty grass/plowed through IDEA-Lab ("Bethania to Boys Hostel Road", "Cafeteria Connector", "AB-I Road Connector"); re-anchored "Bethania to Substation and Parking" to the real (19,130) junction (now one continuous welded road from Bethania's door to the parking lot).
+- Result: 31 welded roads, 23 junctions at real OSM nodes; Bethania -> Boys Hostel spine merges into one continuous 203 m road; no near-miss gaps remain.
+
+### 3D road rendering (Campus3DCanvas.tsx)
+
+- Replaced per-segment quads with mitered ribbon geometry, verge shoulders, dashed center lines on vehicle roads (width >= 6), round end caps, and junction patches above the ribbons to mask seams. Night-mode aware materials. Scene JSON cache-bust bumped to v2 (also in CampusMap.tsx).
+
+### Roofs
+
+- AB-II: proper hip roof - ridge inset so both hip ends are real triangles (was degenerate slivers), eaves overlap the wall top instead of floating.
+- Canteen: proper gable roof with wall-coloured gable-end triangles at the wall plane.
+- Rooftop service rooms only on footprints with long side >= 30 m, sized as a fraction of the roof and centered - no more boxes hanging off small buildings.
+
+### Trees
+
+- Hidden all bundled GLB Palm/Tree/Shrub meshes (~4,200 instances from a uniform 6.8 x 6.4 m scatter grid - the "AI forest").
+- Planted deterministic procedural trees (~500-600): avenue rows along road verges (alternating sides, ~11 m), grove clusters on open lawns, boundary fringe; obstacle-checked against buildings (+3.4 m), courts/plazas/parking/track/amphi and road surfaces. Four InstancedMeshes: canopy trunks + 3-lobed crowns, curved palm trunk tubes + radial frond crowns with coconuts, per-instance colour variation.
+
+### Verification Evidence
+
+- `npx tsc --noEmit` - passed (after fixing two trivial pre-existing unused-symbol errors in the untracked walk feature that broke `tsc -b`).
+- `npm test` - 46 files, 588 tests passed (roads GeoJSON assertion `> 20` satisfied with 31 welded roads).
+- `npm run build` - passed.
+- Playwright (port 5199): canvas renders, no console errors; captures saved as `sjec-v2-full.png`, `sjec-v2-zoom.png`, `sjec-v2-orbit.png` in the project root for visual review. Pixel-class audit: 24% green, 4% terracotta roofs, 13.5% asphalt in the wide shot; consistent shifts in zoom/orbit shots.
+- Road audits: zero remaining near-miss endpoint pairs (0.35-8 m); no isolated chunks; welded network matches real OSM junction geometry.
+
+### 2026-12-01 (later) - User-Verified Campus Corrections: Pathways, L-Roads, Stage Wall, Realistic Trees
+
+**Status:** Complete; verified via typecheck, unit tests, production build, and Playwright captures.
+
+- **White tiled pathways, not roads:** per user ground truth, SJEC is a pedestrian campus - all 38 internal OSM residential/service ways reclassified as pathways and rendered as warm-white tile walks (day `#EAE3D2`). Only the real vehicle ring (tertiary), trunk highway, secondary, and unclassified boundary roads remain asphalt (with center dashes); pixel audit: internal asphalt share fell 13.5% -> 5.1%.
+- **AB-II <-> AB-IV:** the real OSM way 1538919059 (world (30,-52) -> (43,-37) -> (43,6)) runs exactly between the two blocks and is now a white pathway (previously mis-rendered as an asphalt road).
+- **Cafeteria <-> chapel road:** added the "Cafeteria to Chapel Road" footway (world (70,-67) -> (60,-72)); the welder snapped its end onto OSM way 1538919038 (the chapel road) at a new junction (60,-72), and its other end is a doorstep apron at the cafeteria west door.
+- **Canteen road is L-shaped:** "IDEA-Lab to Canteen Road" re-routed (world (-78,-22) -> (-163,-22) -> (-163,5)) - west along the existing corridor, then south to the canteen/PNB doorstep, clearing both footprints.
+- **Stage wall:** added the stone boundary wall behind the Josarena stage (NE of the stage, in the open seating gap) running north toward AB-IV's south face (~47 m, 1.9 m tall); trees keep 3.2 m clear of its line so it reads continuous.
+- **Realistic trees (no more "green cloud on a stick"):** two canopy species replace the single blob - Species A (broad rain tree: thick tapering trunk with 4 branches reaching into a wide flat-bottomed crown of 11 overlapping lobes, detail-2 spheres) and Species B (upright tree: slim tall trunk with a 4-layer offset lobe stack); palms got 9 droop-varied fronds and a taller curved trunk. Avenue rows now line ALL walks and roads (alternating allee every ~9.5 m), groves raised to 380, scales enlarged. Six InstancedMeshes, `frustumCulled = false` for correct visibility.
+- Scene JSON cache-bust bumped to v3 in Campus3DCanvas.tsx and CampusMap.tsx.
+
+### Verification Evidence (round 2)
+
+- `npx tsc --noEmit` - clean (added optional `stageDirDeg` to the scene payload type).
+- `npm test` - 46 files, 588 tests passed.
+- `npm run build` - passed.
+- Welded network audit: 30 roads (23 pathways + 7 vehicle), 24 junctions; new cafeteria junction welded exactly on the chapel road; L-road and AB-II/AB-IV pathway verified clean.
+- Playwright captures: `sjec-v3-full.png`, `sjec-v3-zoom.png`, `sjec-v3-orbit.png` in the project root; no console errors.
+
+### 2026-12-01 (round 3) - Roof Cleanup, Road Hierarchy, Tiled Plazas & Shimmer Fix
+
+**Status:** Complete; verified via typecheck, unit tests, production build, and Playwright captures.
+
+- **Floating roofs retired:** every GLB `RoofPart_*` duplicate slab is removed at load (`retiredRoofMeshPrefix`) and the real `*_Roof` meshes stay; procedural shells for Admin, Canteen, Bethania, Mech complex, AB-II and AB-III use measured GLB wall tops (`GLB_WALL_SPECS`) so eaves sit on the walls at Mech, AB-II, Civil and the Canteen. No hovering slabs remain in the wide/zoom captures.
+- **Road hierarchy corrected:** 54 scene roads now split 47 pedestrian / 7 vehicle. The only asphalt is the public highway (5 clipped fragments) plus two real service roads: "Main Gate to Admin and Canteen Road" (5.5 m, gate → Admin south face → IDEA-Lab north edge → Canteen) and "Club to Bethania Road" (3.4 m). The old gate spur and the fabricated "IDEA-Lab to Canteen Road" were deleted; every other internal OSM way is a 3.0 m pedestrian tile walk.
+- **Boundary wall beside/in front of the amphitheatre:** the old stage-back wall was replaced by two merged stone arcs at radius 22.6 m outside the seating bowl (front opening left clear, pillars at the gap), 1.9 m tall; tree clearance now respects the arc line.
+- **Pathways read as built tile walks:** a canvas paver texture (4 x 4 tiles, muted grout, per-tile shade/speckle) is UV-authored in metres so joints run continuously across welded arms; mitered ribbons, verge shoulders, edging ribbons and junction patches (`halfWidth + 0.16`) sit at 0.118-0.163 m with polygonOffset. Surveyed `plaza_pavement` polygons (Student Square, Admin forecourt, AB-III entrance, chapel steps) now render as tiled plazas at y = 0.146 with the same world-space paver UVs, replacing the flat baked GLB slab look.
+- **Court paint cleanup:** the GLB's saturated court fill polygons (neon yellow/orange/blue marking zones, key boxes, circles) read like spilt paint; they are hidden while the white `CourtMark_*` lines and original court surfaces remain.
+- **Trees:** grove cap raised to 520 (5,200 placement tries), 6 m tree spacing, avenues re-spaced 7.4-9.6 m, boundary fringe step 12; procedural species A/B and palms cover lawns, avenue rows and the boundary.
+- **Shimmer/fuzz fix:** renderer pixel ratio capped for night (1.25) vs day (2), camera near plane raised to 1.2, shadow `normalBias` 0.35 with bias -0.00015, and every flat surface uses polygonOffset; no z-fighting shimmer while orbiting.
+- Scene JSON cache-bust bumped to `2026-12-01-campus-pathway-rebuild-v4` in both `Campus3DCanvas.tsx` and `CampusMap.tsx`.
+
+### Verification Evidence (round 3)
+
+- `npx tsc --noEmit` - clean.
+- `npm test -- --run` - 46 files, 588 tests passed.
+- `npm run build` - passed (Vite chunk-size warning only, pre-existing).
+- Playwright (port 5199): final captures `sjec-v4-full.png`, `sjec-v4-zoom.png`, `sjec-v4-orbit.png` in the project root; wide shot shows the full campus, tiled Student Square, white walk network and the two asphalt spines; no console errors. A raycast probe on the dark Club-to-Bethania corridor confirmed it is `CampusRoad_Club_to_Bethania_Road` at y = 0.15, not a geometry hole.
+
+### 2026-12-01 (round 4) - Campus-Wide Tree Densification (7.2x)
+
+**Status:** Complete; verified via typecheck, unit tests, production build, and Playwright captures.
+
+- **Tree count:** measured baseline was 784 procedural trees (avenues + groves + boundary fringe). The same deterministic scene now plants **5,639 trees - 7.2x the baseline**, above the requested 5x.
+- **Lawn fill:** a jittered 5.4 x 5.0 m lattice covers the entire walled campus with a 3.2 m minimum tree spacing. Each candidate is rejected on building footprints (+3.4 m), running track, football pitch, courts, parking, plazas, the architectural monument, the amphitheatre bowl (+4.5 m), and every welded walk/road.
+- **Perimeter belt:** a 30 m belt outside the boundary wall on a 6.4 m lattice (4.4 m spacing) removes the bare green horizon; raw OSM road clearances keep the highway and approach roads open.
+- **Performance:** proximity checks now use an 8 m spatial hash instead of scanning the full planted list, so thousands of placements stay fast and deterministic. A new low-poly Species C filler (tapered 2.9 m trunk, five-lobe crown) renders as two instanced draw calls with shadows disabled; the detailed avenue and grove species are unchanged.
+- **Intentionally clear:** the running track and football pitch, courts, parking, tiled plazas, building roofs, and the highway remain open; every other patch inside the wall is planted.
+
+### Verification Evidence (round 4)
+
+- `npx tsc --noEmit` - clean.
+- `npm test -- --run` - 46 files, 588 tests passed.
+- `npm run build` - passed (pre-existing Vite chunk-size warning only).
+- Playwright (port 5199): 5,639 trees counted at runtime, zero console errors; refreshed `sjec-v4-full.png`, `sjec-v4-zoom.png`, `sjec-v4-orbit.png` show continuous canopy across the lawns, no bare horizon outside the wall, and no planting on roads, courts, plazas or the track.
+
+### 2026-12-01 (round 5) - Tree Densification Rebalance, Variety, Mobile Performance, Student Square Fix
+
+**Status:** Complete; verified via typecheck, unit tests, production build, and Playwright captures.
+
+- **Tree count rebalanced:** round 4's 5,639 trees were ~20% too dense and read as a flat green carpet. Spacing opened up (fill 6.2 x 5.75 m, grove cap 360, outer belt 7.0 m step, 5.0 m min clearance) and the count now sits at **4,520** - a 19.8% reduction, still 5.8x the original 784, satisfying the "more than five times" requirement while leaving the sports field, courts, parking, plazas and roads clear.
+- **Species variety (six types):** added two new low-poly silhouettes - a tall columnar tree (8 m, narrow crown) and a wide umbrella/acacia (5.5 m, broad flat crown) - alongside the existing rain tree, upright tree, palm and compact filler. Lawn placement now mixes filler 40% / tall 20% / umbrella 20% / rain tree 8% / upright 8% / palm 4%, so adjacent trees no longer share one shape.
+- **Colour variety:** replaced the single base colour plus +/-0.03 jitter with ten discrete crown shade bands spanning deep forest, blue-green, mid, yellow-green and light lime, plus separate palm, trunk and palm-trunk palettes. Per-tree height (0.72-1.52) and spread (0.78-1.2) are now non-uniform, so silhouettes differ in length and width, not just position.
+- **Mobile-first performance:** compact viewports cap the device pixel ratio at 1.5 and the shadow map at 1024x1024; filler, tall, umbrella, canopy B and palm meshes no longer cast or receive shadows, and crown lobe counts were trimmed (rain tree 11 -> 8, filler 5 -> 4, tall 5 -> 4, umbrella 5 -> 4, palm fronds 9 -> 7). Main-pass tree geometry is ~1.9M triangles with only the canopy A species in the shadow pass.
+- **Student Square corrected:** the 3D label was sitting on the basketball court (world (−11, 20)). It now anchors to the tiled plaza just north of the court, near the Admin block (world (−12, −8)), i.e. the small Student Square apron connected to the basketball court. The 2D route graph node and court record were left untouched (they were already 16 m apart).
+- **Debug cleanup:** removed the temporary `__treeCount`, `__treeKinds` and `__renderInfo` window hooks; no temporary code remains.
+
+### Verification Evidence (round 5)
+
+- `npx tsc --noEmit` - clean.
+- `npm test -- --run` - 46 files, 588 tests passed.
+- `npm run build` - passed (pre-existing Vite chunk-size warning only).
+- Playwright (port 5199): 4,520 trees at runtime, zero console errors; `sjec-v4-full.png` (wide), `sjec-v4-zoom.png` (Admin / Student Square / court close view), `sjec-v4-orbit.png` (night mode) and `sjec-v4-mobile.png` (390 x 844) refreshed. The Student Square label now sits on the apron north of the basketball court, the canopy shows distinct dark / mid / light and columnar / umbrella silhouettes, and night mode renders a lit scene.

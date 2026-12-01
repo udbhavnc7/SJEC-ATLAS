@@ -166,7 +166,7 @@ export function CampusMap({
         if (!map) return;
         if (!sceneGeoCache) {
           try {
-            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-11-29-campus-road-roof-rebuild-v1'));
+            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-01-campus-pathway-rebuild-v4'));
             if (res.ok) {
               const payload = (await res.json()) as CampusSceneJsonPayload;
               sceneGeoCache = buildCampusSceneGeoJson(payload);
