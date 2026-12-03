@@ -1,7 +1,5 @@
 # SJEC ATLAS
 
-SJEC ATLAS 
-
 Indoor + outdoor campus map, wayfinding, shop/menu discovery, and official department/staff directory for **St Joseph Engineering College (SJEC), Mangaluru**.
 
 Start locally with `npm install && npm run dev`, or build the static bundle (`npm run build`) for Vercel, Netlify, or GitHub Pages. Live deployment: https://udbhavnc7.github.io/SJEC-ATLAS/. Pick a starting point and destination on the map, or tap any building footprint to explore its floors inside.
