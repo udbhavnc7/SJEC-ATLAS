@@ -18,6 +18,7 @@ import {
   createSurroundingCountryside,
   createTerracottaTileTexture,
 } from './campusSceneVisuals';
+import { addCampusMicroRealism, enhanceAcademicBlock } from './campusArchitectureDetails';
 
 const HERO_BLOCK_CODES: Record<string, string> = {
   'bld-admin': 'A',
@@ -42,8 +43,10 @@ const retiredRoofMeshPrefix = 'RoofPart_';
 // replace a handful of GLB blocks, so they must use the same base and height
 // as the geometry they stand in for - otherwise their roofs float or sink.
 const GLB_WALL_SPECS: Record<string, { base: number; height: number }> = {
-  'bld-ab2': { base: 0.8, height: 19.0 },
-  'bld-ab3': { base: 0.8, height: 26.6 },
+  'bld-ab1': { base: 0.85, height: 15.2 },
+  'bld-ab2': { base: 0.85, height: 19.0 },
+  'bld-ab3': { base: 0.85, height: 26.6 },
+  'bld-ab4': { base: 0.85, height: 19.0 },
   'bld-admin': { base: 0.8, height: 7.6 },
   'bld-canteen': { base: 0.8, height: 7.6 },
   'bld-bethania': { base: 0.8, height: 11.4 },
@@ -570,10 +573,14 @@ export function Campus3DCanvas({
               obj.name.startsWith('Josarena_') ||
               obj.name.includes('Administrative Block') ||
               obj.name.includes('Maintenance Depot') ||
+              obj.name.startsWith('AB_I_') ||
               obj.name.startsWith('AB_II_') ||
               obj.name.startsWith('AB_III_') ||
+              obj.name.startsWith('AB_IV_') ||
+              obj.name.includes('AB-I') ||
               obj.name.includes('AB-II') ||
-              obj.name.includes('AB-III');
+              obj.name.includes('AB-III') ||
+              obj.name.includes('AB-IV');
             if (isRetired) {
               retiredGlbNodes.push(obj);
               return;
@@ -977,6 +984,13 @@ export function Campus3DCanvas({
                   oppContextGroup.add(bGroup);
                 }
                 campusGroup.add(oppContextGroup);
+                addCampusMicroRealism({
+                  THREE,
+                  group: campusGroup,
+                  oppositeStructures,
+                  highwayFacingYaw,
+                  nightMode,
+                });
               }
 
               // ---- procedural trees (avenue rows, groves, boundary fringe) ----
@@ -1747,10 +1761,14 @@ export function Campus3DCanvas({
                 }
               };
               plantTrees();
+            })
+            .catch(() => undefined)
+            .finally(() => {
+              if (disposed) return;
+              setGlbReady(true);
               sceneStateRef.current?.markShadowDirty?.();
               sceneStateRef.current?.requestRender?.(true);
-            })
-            .catch(() => undefined);
+            });
           const arenaCenter = toCampusMeters(74.899424, 12.911408);
           const arenaGroup = new THREE.Group();
           arenaGroup.name = 'Josarena_Relocated_Amphitheatre';
@@ -1883,7 +1901,6 @@ export function Campus3DCanvas({
           stageBack.position.set(arenaCenter[0] + stageX, 1.02, arenaCenter[1] - stageNorthing);
           arenaGroup.add(stageBack);
           campusGroup.add(arenaGroup);
-          setGlbReady(true);
           sceneStateRef.current?.markShadowDirty?.();
           sceneStateRef.current?.requestRender?.(true);
         },
@@ -2385,7 +2402,7 @@ export function Campus3DCanvas({
         st.staticBuildingInteractives.push(mesh);
         st.buildingHighlightMeshes.set(b.id, mesh);
 
-          if (b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen') {
+          if (b.id === 'bld-ab1' || b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-ab4' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen') {
             const spec = GLB_WALL_SPECS[b.id];
             const storyCount = spec
               ? Math.max(1, Math.round(spec.height / 3.8))
@@ -2394,14 +2411,17 @@ export function Campus3DCanvas({
             const buildingShape = shapeForFootprint(ring);
             const wallBaseY = spec ? spec.base : 0.72;
             const isAdmin = b.id === 'bld-admin';
+            const isAb1 = b.id === 'bld-ab1';
             const isAb2 = b.id === 'bld-ab2';
+            const isAb3 = b.id === 'bld-ab3';
+            const isAb4 = b.id === 'bld-ab4';
             const isLibrary = b.id === 'bld-library';
             const isPnb = b.id === 'bld-pnb-bank';
             const isBethania = b.id === 'bld-bethania';
             const isCanteen = b.id === 'bld-canteen';
             const isMech = b.id === 'bld-mech-complex';
             const wallMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#DFD8C8' : isAb2 ? '#DED5C6' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : '#DCDCD4',
+              color: isAdmin ? '#DFD8C8' : isAb1 ? '#EAE1D0' : isAb2 ? '#DED5C6' : isAb3 ? '#ECEAE0' : isAb4 ? '#E7DFCF' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : '#DCDCD4',
               map: plasterTexture,
               roughness: 0.88,
             });
@@ -2473,7 +2493,31 @@ export function Campus3DCanvas({
               return roof;
             };
 
-            if (isAb2) {
+            if (isAb1 || isAb2 || isAb3 || isAb4) {
+              const academicPtsM = ring.map((point) => toCampusMeters(point.lng, point.lat));
+              enhanceAcademicBlock({
+                THREE,
+                group: staticBuildingsGroup,
+                buildingId: b.id,
+                ptsM: academicPtsM,
+                wallBaseY,
+                height,
+                roofY,
+                centerX,
+                centerZ,
+                minX,
+                maxX,
+                minZ,
+                maxZ,
+                plasterTexture,
+                terracottaTexture,
+                nightMode,
+              });
+            }
+
+            if (isAb1 || isAb4) {
+              // Roof & skybridge already sculpted in enhanceAcademicBlock; close off block slab cleanly.
+            } else if (isAb2) {
               // Proper hip roof: eaves overhang the walls and slightly overlap
               // the wall top, the ridge is inset so both hip ends are real
               // triangles instead of degenerate slivers.
@@ -2576,25 +2620,6 @@ export function Campus3DCanvas({
                   serviceRoom.position.set(centerX, roofY + 1.46, centerZ);
                   serviceRoom.castShadow = true;
                   staticBuildingsGroup.add(serviceRoom);
-                }
-
-                // Rooftop photovoltaic solar array on AB-III's flat concrete deck
-                if (b.id === 'bld-ab3') {
-                  const solarMat = new THREE.MeshStandardMaterial({
-                    color: '#192942',
-                    roughness: 0.16,
-                    metalness: 0.55,
-                    envMapIntensity: 1.25,
-                  });
-                  for (const rowOff of [-10.5, 10.5]) {
-                    for (const colOff of [-6.2, 6.2]) {
-                      const panel = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.12, 3.8), solarMat);
-                      panel.position.set(centerX + rowOff, roofY + 0.85, centerZ + colOff);
-                      panel.rotation.x = 0.24;
-                      panel.castShadow = false;
-                      staticBuildingsGroup.add(panel);
-                    }
-                  }
                 }
               }
 

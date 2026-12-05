@@ -751,3 +751,10 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - **Outside-Campus Woodland & Opposite-Highway Buildings (`Campus3DCanvas.tsx`):**
   - Added 4 pitched-roof Vamanjoor neighborhood buildings facing the campus across Solapur–Mangalore Highway (NH-169) opposite Main Gate, kept the Main Gate highway entrance corridor open, and filled all surrounding empty off-campus green spaces evenly with trees seated strictly on flat `TerrainBase` (`x: -258..338, z: -345..216`).
 - **Navigator-Inspired UI Layout (`Explore.tsx`, `Campus3DCanvas.tsx`, `en.json`):** Docked the desktop discovery panel cleanly on the left edge alongside full-bleed 3D/2D canvas (`leftInsetPx=0`), added two-tier marker pills (`A`/`I`/`II`/`III` vs compact dark slate facility labels), and added a bottom-center Quick Block Switcher bar.
+
+### 2026-12-05 (late evening) - Academic Blocks I–IV Architectural Redesign & Campus Micro-Realism
+
+**Status:** Architectural refinement & scenery complete; verified via lint, typecheck, production build, bundle budgets, Playwright E2E, and visual QA captures.
+
+- **Academic Blocks I–IV Redesign (`campusArchitectureDetails.ts`, `Campus3DCanvas.tsx`):** Replaced plain GLB `AB-I` and `AB-IV` shells and enriched all four academic blocks (`bld-ab1`, `bld-ab2`, `bld-ab3`, `bld-ab4`) with batched vertical structural pilasters (`InstancedMesh`), terracotta spandrel trim bands, recessed full-height glazed staircase/lift curtain-wall towers, columned stone entrance porticos, covered Admin–AB-I skybridge, sculpted multi-wing Mangalore terracotta hipped roofs (`AB-I`, `AB-II`, `AB-IV`), and `AB-III`'s 7-storey HVAC plant enclosure, pergola, and 8-panel tilted solar PV farm.
+- **Campus Micro-Realism (`campusArchitectureDetails.ts`, `Campus3DCanvas.tsx`):** Added instanced white dashed NH-169 highway lane markings, window glazing & base plinths on the 4 opposite-highway buildings, Student Square boulevard lamp bollards and timber courtyard benches, football stadium touchlines/center circle and white goalposts, and delayed `glbReady` transition until roads and woodland trees finish assembling cleanly.
