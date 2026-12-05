@@ -22,15 +22,23 @@ const retiredRoofMeshPrefix = 'RoofPart_';
 // replace a handful of GLB blocks, so they must use the same base and height
 // as the geometry they stand in for - otherwise their roofs float or sink.
 const GLB_WALL_SPECS: Record<string, { base: number; height: number }> = {
-  'bld-ab2': { base: 0.8, height: 26.6 },
-  'bld-ab3': { base: 0.8, height: 30.4 },
-  'bld-admin': { base: 0.8, height: 11.4 },
+  'bld-ab2': { base: 0.8, height: 19.0 },
+  'bld-ab3': { base: 0.8, height: 26.6 },
+  'bld-admin': { base: 0.8, height: 7.6 },
   'bld-canteen': { base: 0.8, height: 7.6 },
   'bld-bethania': { base: 0.8, height: 11.4 },
   'bld-mech-complex': { base: 0.8, height: 19.0 },
 };
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
+// One source of truth for the opening framing and the Reset button. The wide
+// three-quarter view shows the gate, academic core and track together instead
+// of filling the foreground with the Library roof.
+const DEFAULT_CAMERA_POSITION = [152, 150, 228] as const;
+const DEFAULT_CAMERA_TARGET = [8, 0, -16] as const;
+const CAMERA_MAX_DISTANCE = 460;
+// A portrait phone would otherwise see a ~110 m slice of a 390 m campus.
+const COMPACT_CAMERA_SCALE = 1.22;
 
 function toCampusMeters(lng: number, lat: number): [number, number] {
   const x = (lng - ORIGIN_LNG) * M_PER_LNG;
@@ -89,6 +97,7 @@ export interface Campus3DCanvasProps {
   onSelectRoom: (roomId: string) => void;
   onOpenStartPicker: () => void;
   onSwitchTo2DMap: () => void;
+  leftInsetPx?: number;
   nightMode?: boolean;
   className?: string;
 }
@@ -109,6 +118,7 @@ export function Campus3DCanvas({
   onSelectRoom,
   onOpenStartPicker,
   onSwitchTo2DMap,
+  leftInsetPx = 0,
   nightMode = false,
   className,
 }: Campus3DCanvasProps) {
@@ -116,6 +126,8 @@ export function Campus3DCanvas({
   const [webgl] = useState(detectWebGL);
   const [glbReady, setGlbReady] = useState(false);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
+  const leftInsetRef = useRef(leftInsetPx);
+  leftInsetRef.current = leftInsetPx;
 
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneStateRef = useRef<{
@@ -127,6 +139,15 @@ export function Campus3DCanvas({
     cutawayGroup: THREE_NS.Group;
     markerGroup: THREE_NS.Group;
     interactiveMeshes: THREE_NS.Object3D[];
+    buildingOccluders: Array<{
+      id: string;
+      minX: number;
+      maxX: number;
+      minY: number;
+      maxY: number;
+      minZ: number;
+      maxZ: number;
+    }>;
     anchorMeta: Array<{
       id: string;
       title: string;
@@ -187,10 +208,12 @@ export function Campus3DCanvas({
       scene.background = new THREE.Color(skyColor);
       scene.fog = new THREE.FogExp2(skyColor, nightMode ? 0.0018 : 0.0014);
 
-      const camera = new THREE.PerspectiveCamera(42, w / h, 1.2, 1200);
-      camera.position.set(108, 96, 138);
-
       const compactScreen = window.matchMedia('(max-width: 768px)').matches;
+      const camera = new THREE.PerspectiveCamera(compactScreen ? 52 : 42, w / h, 1.2, 1200);
+      const homeTarget = new THREE.Vector3(...DEFAULT_CAMERA_TARGET);
+      const homeOffset = new THREE.Vector3(...DEFAULT_CAMERA_POSITION).sub(homeTarget);
+      if (compactScreen) homeOffset.multiplyScalar(COMPACT_CAMERA_SCALE);
+      camera.position.copy(homeTarget).add(homeOffset);
       const renderer = new THREE.WebGLRenderer({ antialias: !nightMode, powerPreference: 'high-performance' });
       // Mobile-first: a phone at DPR 3 would otherwise render nearly 3 MP of
       // foliage. Capping the compact viewport at 1.5 keeps text and edges
@@ -212,8 +235,8 @@ export function Campus3DCanvas({
       controls.dampingFactor = 0.075;
       controls.maxPolarAngle = Math.PI * 0.46;
       controls.minDistance = 16;
-      controls.maxDistance = 340;
-      controls.target.set(8, 5, 4);
+      controls.maxDistance = CAMERA_MAX_DISTANCE;
+      controls.target.copy(homeTarget);
       controls.update();
 
       // Cinematic 3-point outdoor campus lighting
@@ -424,17 +447,92 @@ export function Campus3DCanvas({
         cutawayGroup,
         markerGroup,
         interactiveMeshes: [],
+        buildingOccluders: [],
         anchorMeta: [],
         skyMat,
       };
 
       const loader = new GLTFLoader();
+
+      // The imported terrain is a single very pale slab. Replace it (and the
+      // baked lawn materials) with a mottled coastal-green turf so the campus
+      // reads as a real landscaped ground instead of a blank canvas.
+      const createTurfTexture = (): THREE_NS.CanvasTexture => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const texture = new THREE.CanvasTexture(canvas);
+        if (!ctx) return texture;
+        ctx.fillStyle = '#7F9B5E';
+        ctx.fillRect(0, 0, 256, 256);
+        // Mowing stripes: a maintained campus lawn reads as broad alternating
+        // bands, not a flat fill. The texture repeats every 9 m, so two bands
+        // per repeat give roughly 4.5 m wide passes.
+        for (let band = 0; band < 2; band++) {
+          ctx.fillStyle = band === 0 ? 'rgba(255, 255, 240, 0.055)' : 'rgba(32, 58, 24, 0.05)';
+          ctx.fillRect(band * 128, 0, 128, 256);
+        }
+        for (let blob = 0; blob < 190; blob++) {
+          const x = (blob * 73 + (blob % 11) * 31) % 256;
+          const y = (blob * 41 + (blob % 7) * 53) % 256;
+          const radius = 6 + ((blob * 13) % 26);
+          const tone = 84 + ((blob * 17) % 34);
+          ctx.fillStyle = `rgba(${tone - 24}, ${tone + 26}, ${tone - 40}, 0.16)`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, radius, radius * 0.6, (blob % 9) * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let blade = 0; blade < 900; blade++) {
+          const x = (blade * 59 + (blade % 13) * 19) % 256;
+          const y = (blade * 37 + (blade % 17) * 11) % 256;
+          const tone = 66 + ((blade * 7) % 42);
+          ctx.strokeStyle = `rgba(${tone}, ${tone + 38}, ${tone - 28}, 0.34)`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + ((blade % 3) - 1) * 1.5, y - 2 - (blade % 4));
+          ctx.stroke();
+        }
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return texture;
+      };
+      const turfTexture = createTurfTexture();
+
+      const applyPlanarGrassUvs = (mesh: THREE_NS.Mesh, metresPerRepeat: number) => {
+        const geometry = mesh.geometry;
+        const position = geometry.getAttribute('position');
+        if (!position) return;
+        let minX = Number.POSITIVE_INFINITY;
+        let minZ = Number.POSITIVE_INFINITY;
+        for (let index = 0; index < position.count; index++) {
+          minX = Math.min(minX, position.getX(index));
+          minZ = Math.min(minZ, position.getZ(index));
+        }
+        const uvs = new Float32Array(position.count * 2);
+        for (let index = 0; index < position.count; index++) {
+          uvs[index * 2] = (position.getX(index) - minX) / metresPerRepeat;
+          uvs[index * 2 + 1] = (position.getZ(index) - minZ) / metresPerRepeat;
+        }
+        geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      };
+
       loader.load(
         resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-campus-road-roof-rebuild-v1'),
         (gltf) => {
           if (disposed) return;
           gltf.scene.updateMatrixWorld(true);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
+          const turfMaterial = new THREE.MeshStandardMaterial({
+            color: '#FFFFFF',
+            map: turfTexture,
+            roughness: 1,
+          });
+          const isTurfMaterial = (material: THREE_NS.Material) =>
+            /CampusTerrain|RoundaboutLawn|CampusInnerLawn|AmphiTurf/i.test(material.name);
           gltf.scene.traverse((obj) => {
             // The bundled GLB forest is a uniform 6.8x6.4 m scatter grid that
             // reads as fake "AI scenery"; procedural trees replace it below.
@@ -457,6 +555,12 @@ export function Campus3DCanvas({
               obj.name.includes('AB-II') || obj.name.includes('AB-III')
             ) obj.visible = false;
             if ((obj as THREE_NS.Mesh).isMesh) {
+              const mesh = obj as THREE_NS.Mesh;
+              const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+              if (materials.some(isTurfMaterial)) {
+                mesh.material = turfMaterial;
+                applyPlanarGrassUvs(mesh, 9);
+              }
               obj.castShadow = true;
               obj.receiveShadow = true;
             }
@@ -507,18 +611,10 @@ export function Campus3DCanvas({
                 return texture;
               };
               const paverTexture = createPaverTexture();
-              const asphaltMaterial = new THREE.MeshStandardMaterial({
-                color: nightMode ? '#22262A' : '#31363B',
-                roughness: 0.9,
-                side: THREE.DoubleSide,
-                polygonOffset: true,
-                polygonOffsetFactor: -1,
-                polygonOffsetUnits: -1,
-              });
               const paverMaterial = new THREE.MeshStandardMaterial({
                 // Tiled campus pathways: SJEC is a pedestrian campus of white
                 // tile walks, not internal asphalt roads.
-                color: nightMode ? '#8D8778' : '#FFFFFF',
+                color: nightMode ? '#8D8778' : '#FFFDF6',
                 map: nightMode ? null : paverTexture,
                 roughness: 0.8,
                 side: THREE.DoubleSide,
@@ -526,19 +622,20 @@ export function Campus3DCanvas({
                 polygonOffsetFactor: -2,
                 polygonOffsetUnits: -2,
               });
+              // Vehicle access ways keep a warm stone tone for legibility but
+              // are drawn under the pedestrian walks, never as black asphalt.
+              const vehiclePaverMaterial = new THREE.MeshStandardMaterial({
+                color: nightMode ? '#7D7668' : '#E8DFCE',
+                map: nightMode ? null : paverTexture,
+                roughness: 0.86,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: -1,
+                polygonOffsetUnits: -1,
+              });
               const paverEdgeMaterial = new THREE.MeshStandardMaterial({
                 color: nightMode ? '#6E6758' : '#BDB29C',
                 roughness: 0.9,
-                side: THREE.DoubleSide,
-              });
-              const shoulderMaterial = new THREE.MeshStandardMaterial({
-                color: nightMode ? '#4A4536' : '#6E6752',
-                roughness: 0.96,
-                side: THREE.DoubleSide,
-              });
-              const lanePaintMaterial = new THREE.MeshStandardMaterial({
-                color: nightMode ? '#B8B3A2' : '#D8D3C2',
-                roughness: 0.7,
                 side: THREE.DoubleSide,
               });
 
@@ -606,48 +703,6 @@ export function Campus3DCanvas({
                 return geometry;
               };
 
-              // Dashed centre line for vehicle roads, built as one merged mesh.
-              const buildCenterDashes = (
-                worldPoints: ReadonlyArray<readonly [number, number]>,
-                y: number
-              ): THREE_NS.BufferGeometry | null => {
-                const positions: number[] = [];
-                const dashLength = 2.6;
-                const gapLength = 3.4;
-                const halfLane = 0.09;
-                let carried = gapLength / 2;
-                for (let i = 1; i < worldPoints.length; i++) {
-                  const [ax, az] = worldPoints[i - 1];
-                  const [bx, bz] = worldPoints[i];
-                  const dx = bx - ax;
-                  const dz = bz - az;
-                  const segLength = Math.hypot(dx, dz);
-                  if (segLength < 0.01) continue;
-                  const ux = dx / segLength;
-                  const uz = dz / segLength;
-                  let cursor = carried;
-                  while (cursor < segLength) {
-                    const dashStart = cursor;
-                    const dashEnd = Math.min(cursor + dashLength, segLength);
-                    const sx = ax + ux * dashStart;
-                    const sz = az + uz * dashStart;
-                    const ex = ax + ux * dashEnd;
-                    const ez = az + uz * dashEnd;
-                    positions.push(
-                      sx - uz * halfLane, y, sz + ux * halfLane, sx + uz * halfLane, y, sz - ux * halfLane, ex - uz * halfLane, y, ez + ux * halfLane,
-                      sx + uz * halfLane, y, sz - ux * halfLane, ex + uz * halfLane, y, ez - ux * halfLane, ex - uz * halfLane, y, ez + ux * halfLane
-                    );
-                    cursor += dashLength + gapLength;
-                  }
-                  carried = cursor - segLength;
-                }
-                if (positions.length === 0) return null;
-                const geometry = new THREE.BufferGeometry();
-                geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-                geometry.computeVertexNormals();
-                return geometry;
-              };
-
               const addFlatCircle = (x: number, z: number, y: number, radius: number, segments: number, material: THREE_NS.Material, name: string) => {
                 const geometry = new THREE.CircleGeometry(radius, segments);
                 geometry.rotateX(-Math.PI / 2);
@@ -666,46 +721,35 @@ export function Campus3DCanvas({
                 campusGroup.add(mesh);
               };
 
-              for (const road of networkRoads) {
+              // Vehicle rights-of-way are drawn first so any walk that shares
+              // the same corridor paints its white tile surface on top. Every
+              // internal way is a pedestrian walk at SJEC; there is no black
+              // asphalt ribbon waiting to cut across the tiled paths.
+              const orderedRoads = networkRoads
+                .slice()
+                .sort((a, b) => Number(a.pedestrian) - Number(b.pedestrian));
+
+              for (const road of orderedRoads) {
                 const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
                 const halfWidth = Math.max(1.1, road.width / 2);
-                const surfaceMaterial = road.pedestrian ? paverMaterial : asphaltMaterial;
+                const surfaceMaterial = road.pedestrian ? paverMaterial : vehiclePaverMaterial;
 
-                if (road.pedestrian) {
-                  // A darker soldier-course edge frames the white tile walks so
-                  // they read as constructed paths, not poured paint.
-                  const edging = buildRibbonGeometry(worldPoints, halfWidth + 0.22, 0.118);
-                  if (edging) {
-                    const edgingMesh = new THREE.Mesh(edging, paverEdgeMaterial);
-                    edgingMesh.name = `CampusPathEdging_${road.name.replaceAll(' ', '_')}`;
-                    edgingMesh.receiveShadow = true;
-                    campusGroup.add(edgingMesh);
-                  }
-                } else {
-                  const shoulder = buildRibbonGeometry(worldPoints, halfWidth + 0.75, 0.12);
-                  if (shoulder) {
-                    const shoulderMesh = new THREE.Mesh(shoulder, shoulderMaterial);
-                    shoulderMesh.name = `CampusRoadShoulder_${road.name.replaceAll(' ', '_')}`;
-                    shoulderMesh.receiveShadow = true;
-                    campusGroup.add(shoulderMesh);
-                  }
+                // A darker soldier-course edge frames the white tile walks so
+                // they read as constructed paths, not poured paint.
+                const edging = buildRibbonGeometry(worldPoints, halfWidth + 0.22, 0.118);
+                if (edging) {
+                  const edgingMesh = new THREE.Mesh(edging, paverEdgeMaterial);
+                  edgingMesh.name = `CampusPathEdging_${road.name.replaceAll(' ', '_')}`;
+                  edgingMesh.receiveShadow = true;
+                  campusGroup.add(edgingMesh);
                 }
 
-                const surface = buildRibbonGeometry(worldPoints, halfWidth, road.pedestrian ? 0.155 : 0.15);
+                const surface = buildRibbonGeometry(worldPoints, halfWidth, road.pedestrian ? 0.156 : 0.151);
                 if (surface) {
                   const surfaceMesh = new THREE.Mesh(surface, surfaceMaterial);
                   surfaceMesh.name = `CampusRoad_${road.name.replaceAll(' ', '_')}`;
                   surfaceMesh.receiveShadow = true;
                   campusGroup.add(surfaceMesh);
-                }
-
-                if (!road.pedestrian && road.width >= 6) {
-                  const dashes = buildCenterDashes(worldPoints, 0.168);
-                  if (dashes) {
-                    const dashMesh = new THREE.Mesh(dashes, lanePaintMaterial);
-                    dashMesh.name = `CampusRoadDashes_${road.name.replaceAll(' ', '_')}`;
-                    campusGroup.add(dashMesh);
-                  }
                 }
 
                 // Round end caps at dead-ends (junction points get their own patches).
@@ -728,7 +772,7 @@ export function Campus3DCanvas({
                   junction.pedestrian ? 0.163 : 0.158,
                   junction.halfWidth + 0.16,
                   20,
-                  junction.pedestrian ? paverMaterial : asphaltMaterial,
+                  junction.pedestrian ? paverMaterial : vehiclePaverMaterial,
                   'CampusRoadJunction'
                 );
               }
@@ -897,27 +941,30 @@ export function Campus3DCanvas({
                 // budget on mobile.
                 const pickLawnKind = (): PlantedTree['kind'] => {
                   const roll = rand();
-                  if (roll < 0.4) return 'filler';
-                  if (roll < 0.6) return 'tall';
-                  if (roll < 0.8) return 'umbrella';
-                  if (roll < 0.88) return 'canopyA';
-                  if (roll < 0.95) return 'canopyB';
+                  if (roll < 0.26) return 'canopyA';
+                  if (roll < 0.4) return 'canopyB';
+                  if (roll < 0.64) return 'filler';
+                  if (roll < 0.81) return 'umbrella';
+                  if (roll < 0.94) return 'tall';
                   return 'palm';
                 };
                 const pickOuterKind = (): PlantedTree['kind'] => {
                   const roll = rand();
-                  if (roll < 0.5) return 'filler';
-                  if (roll < 0.8) return 'tall';
-                  if (roll < 0.95) return 'umbrella';
+                  if (roll < 0.18) return 'canopyA';
+                  if (roll < 0.32) return 'canopyB';
+                  if (roll < 0.58) return 'filler';
+                  if (roll < 0.78) return 'tall';
+                  if (roll < 0.92) return 'umbrella';
                   return 'palm';
                 };
 
-                // Avenue rows along every walk and road verge, alternating
-                // sides - the classic campus allee shading the tiled paths.
+                // Avenue rows along every walk and road verge. Both sides are
+                // planted at a steady spacing so the walks read as formal
+                // tree-lined allees instead of a random zigzag of singles.
                 for (const road of networkRoads) {
                   const pts = road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]);
-                  const verge = Math.max(1.1, road.width / 2) + 2.2;
-                  let side = rand() > 0.5 ? 1 : -1;
+                  const verge = Math.max(1.1, road.width / 2) + 2.3;
+                  const palmAvenue = /main gate|access|entrance/i.test(road.name);
                   let spacing = verge;
                   for (let i = 1; i < pts.length; i++) {
                     const [ax, az] = pts[i - 1];
@@ -932,27 +979,36 @@ export function Campus3DCanvas({
                     while (cursor < len) {
                       const px = ax + ux * cursor;
                       const pz = az + uz * cursor;
-                      const tx = px - uz * verge * side;
-                      const tz = pz + ux * verge * side;
-                      if (clearOfSurfaces(tx, tz) && clearOfRoads(tx, tz, 1.1)) {
+                      for (const side of [-1, 1]) {
+                        const tx = px - uz * verge * side;
+                        const tz = pz + ux * verge * side;
+                        if (!clearOfSurfaces(tx, tz) || !clearOfRoads(tx, tz, 1.0)) continue;
+                        const kind: PlantedTree['kind'] = palmAvenue
+                          ? 'palm'
+                          : rand() < 0.5
+                            ? 'canopyA'
+                            : rand() < 0.6
+                              ? 'canopyB'
+                              : 'umbrella';
                         plantTree({
                           x: tx, z: tz,
-                          kind: rand() < 0.3 ? 'palm' : rand() < 0.55 ? 'canopyA' : 'canopyB',
-                          scale: 0.9 + rand() * 0.5,
-                          height: 0.85 + rand() * 0.45,
-                          spread: 0.85 + rand() * 0.3,
+                          kind,
+                          scale: 0.94 + rand() * 0.5,
+                          height: 0.9 + rand() * 0.4,
+                          spread: 0.9 + rand() * 0.3,
                           rotY: rand() * Math.PI * 2,
                           shade: rand(),
-                        }, 5.5);
+                        }, 4.6);
                       }
-                      side = -side;
-                      cursor += 7.4 + rand() * 2.2;
+                      cursor += 8.6 + rand() * 1.6;
                     }
                     spacing = cursor - len;
                   }
                 }
 
-                // Grove clusters across open lawns.
+                // Grove clusters across open lawns. Real campuses plant trees
+                // in loose groups; a pure scatter of singles was what made the
+                // old canopy read as confetti.
                 if (boundaryW) {
                   const xsW = boundaryW.map((p) => p[0]);
                   const zsW = boundaryW.map((p) => p[1]);
@@ -960,50 +1016,64 @@ export function Campus3DCanvas({
                   const maxX = Math.max(...xsW);
                   const minZ = Math.min(...zsW);
                   const maxZ = Math.max(...zsW);
-                  let groveTries = 4500;
+                  let groveTries = 1400;
                   let groveCount = 0;
-                  while (groveTries-- > 0 && groveCount < 360) {
-                    const x = minX + rand() * (maxX - minX);
-                    const z = minZ + rand() * (maxZ - minZ);
-                    if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 3)) continue;
-                    if (plantTree({
-                      x, z,
-                      kind: rand() < 0.22 ? 'palm' : rand() < 0.55 ? 'canopyA' : 'canopyB',
-                      scale: 0.9 + rand() * 0.6,
-                      height: 0.85 + rand() * 0.5,
-                      spread: 0.85 + rand() * 0.35,
-                      rotY: rand() * Math.PI * 2,
-                      shade: rand(),
-                    }, 6)) groveCount += 1;
+                  while (groveTries-- > 0 && groveCount < 30) {
+                    const gx = minX + rand() * (maxX - minX);
+                    const gz = minZ + rand() * (maxZ - minZ);
+                    if (!clearOfSurfaces(gx, gz) || !clearOfRoads(gx, gz, 4.2)) continue;
+                    if (planted.some((tree) => Math.hypot(tree.x - gx, tree.z - gz) < 9)) continue;
+                    const groveSize = 5 + Math.floor(rand() * 7);
+                    for (let tree = 0; tree < groveSize; tree++) {
+                      const angle = rand() * Math.PI * 2;
+                      const radius = Math.sqrt(rand()) * (5.5 + rand() * 5.5);
+                      const x = gx + Math.cos(angle) * radius;
+                      const z = gz + Math.sin(angle) * radius;
+                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.4)) continue;
+                      const roll = rand();
+                      plantTree({
+                        x, z,
+                        kind: roll < 0.36 ? 'canopyA' : roll < 0.56 ? 'canopyB' : roll < 0.74 ? 'umbrella' : roll < 0.9 ? 'tall' : 'palm',
+                        scale: 0.95 + rand() * 0.5,
+                        height: 0.92 + rand() * 0.48,
+                        spread: 0.95 + rand() * 0.35,
+                        rotY: rand() * Math.PI * 2,
+                        shade: rand(),
+                      }, 3.6);
+                    }
+                    groveCount += 1;
                   }
 
-                  // Boundary fringe just inside the campus wall.
-                  for (let i = 0; i < boundaryW.length; i++) {
-                    const [ax, az] = boundaryW[i];
-                    const [bx, bz] = boundaryW[(i + 1) % boundaryW.length];
-                    const segLen = Math.hypot(bx - ax, bz - az);
-                    if (segLen < 6) continue;
-                    const steps = Math.max(1, Math.floor(segLen / 12));
-                    const cx = (ax + bx) / 2;
-                    const cz = (az + bz) / 2;
-                    for (let s = 1; s < steps; s++) {
-                      const t = s / steps;
-                      const px = ax + (bx - ax) * t;
-                      const pz = az + (bz - az) * t;
-                      const inwardX = (cx - px) / (Math.hypot(cx - px, cz - pz) || 1);
-                      const inwardZ = (cz - pz) / (Math.hypot(cx - px, cz - pz) || 1);
-                      const tx = px + inwardX * 5;
-                      const tz = pz + inwardZ * 5;
-                      if (clearOfSurfaces(tx, tz) && clearOfRoads(tx, tz, 2.2)) {
+                  // Boundary fringe just inside the campus wall. Two staggered
+                  // ranks hide the hard edge of the terrain and frame the site.
+                  for (let rank = 0; rank < 2; rank++) {
+                    const inset = 4.5 + rank * 5.5;
+                    for (let i = 0; i < boundaryW.length; i++) {
+                      const [ax, az] = boundaryW[i];
+                      const [bx, bz] = boundaryW[(i + 1) % boundaryW.length];
+                      const segLen = Math.hypot(bx - ax, bz - az);
+                      if (segLen < 6) continue;
+                      const steps = Math.max(1, Math.floor(segLen / 9));
+                      const cx = (ax + bx) / 2;
+                      const cz = (az + bz) / 2;
+                      for (let s = 0; s < steps; s++) {
+                        const t = (s + (rank % 2) * 0.5) / steps;
+                        const px = ax + (bx - ax) * t;
+                        const pz = az + (bz - az) * t;
+                        const inwardX = (cx - px) / (Math.hypot(cx - px, cz - pz) || 1);
+                        const inwardZ = (cz - pz) / (Math.hypot(cx - px, cz - pz) || 1);
+                        const tx = px + inwardX * inset;
+                        const tz = pz + inwardZ * inset;
+                        if (!clearOfSurfaces(tx, tz) || !clearOfRoads(tx, tz, 1.8)) continue;
                         plantTree({
                           x: tx, z: tz,
-                          kind: rand() < 0.45 ? 'palm' : rand() < 0.5 ? 'canopyA' : 'canopyB',
-                          scale: 0.85 + rand() * 0.45,
-                          height: 0.85 + rand() * 0.45,
-                          spread: 0.85 + rand() * 0.3,
+                          kind: rand() < 0.35 ? 'palm' : rand() < 0.55 ? 'canopyA' : rand() < 0.75 ? 'canopyB' : 'tall',
+                          scale: 0.9 + rand() * 0.5,
+                          height: 0.9 + rand() * 0.45,
+                          spread: 0.9 + rand() * 0.3,
                           rotY: rand() * Math.PI * 2,
                           shade: rand(),
-                        }, 6);
+                        }, 4.8);
                       }
                     }
                   }
@@ -1012,27 +1082,24 @@ export function Campus3DCanvas({
                   // another random scatter: random sampling always leaves bald
                   // pockets, while a lattice plus per-cell jitter covers every
                   // lawn patch between buildings, walks and the boundary.
-                  // These are the smaller filler trees; the detailed avenue
-                  // species still line the paths.
-                  // Spacing was opened up from 5.4 x 5.0 m to remove roughly
-                  // a fifth of the fill trees while keeping the lawn evenly
-                  // covered; canopy size and colour now carry the density.
-                  const fillStepX = 6.2;
-                  const fillStepZ = 5.75;
+                  // Crowns are now much wider than the old lollipops, so the
+                  // canopy closes without needing a tree in every square metre.
+                  const fillStepX = 6.4;
+                  const fillStepZ = 6.0;
                   for (let gz = minZ + 3; gz <= maxZ - 3; gz += fillStepZ) {
                     for (let gx = minX + 3; gx <= maxX - 3; gx += fillStepX) {
-                      const x = gx + (rand() - 0.5) * 2.0;
-                      const z = gz + (rand() - 0.5) * 2.0;
-                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.0)) continue;
+                      const x = gx + (rand() - 0.5) * 2.2;
+                      const z = gz + (rand() - 0.5) * 2.2;
+                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.1)) continue;
                       plantTree({
                         x, z,
                         kind: pickLawnKind(),
-                        scale: 0.72 + rand() * 0.52,
-                        height: 0.72 + rand() * 0.72,
-                        spread: 0.78 + rand() * 0.42,
+                        scale: 0.8 + rand() * 0.55,
+                        height: 0.78 + rand() * 0.66,
+                        spread: 0.88 + rand() * 0.38,
                         rotY: rand() * Math.PI * 2,
                         shade: rand(),
-                      }, 3.2);
+                      }, 3.7);
                     }
                   }
 
@@ -1040,16 +1107,16 @@ export function Campus3DCanvas({
                   // A surrounding belt of filler trees closes that empty
                   // horizon. Raw OSM roads (not just the clipped campus ones)
                   // are used for clearance so the approach highway stays open.
-                  const outerBand = 30;
-                  const outerStep = 7.0;
+                  const outerBand = 32;
+                  const outerStep = 6.6;
                   const rawRoadsW = (payload.roads ?? []).map((road) => ({
                     pts: road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
                     clearance: Math.max(1.2, (road.width ?? 3) / 2) + 2.4,
                   }));
                   for (let gz = minZ - outerBand; gz <= maxZ + outerBand; gz += outerStep) {
                     for (let gx = minX - outerBand; gx <= maxX + outerBand; gx += outerStep) {
-                      const x = gx + (rand() - 0.5) * 2.4;
-                      const z = gz + (rand() - 0.5) * 2.4;
+                      const x = gx + (rand() - 0.5) * 2.6;
+                      const z = gz + (rand() - 0.5) * 2.6;
                       if (pointInRingW(x, z, boundaryW)) continue;
                       const wallDistance = distToRingW(x, z, boundaryW);
                       if (wallDistance < 4.5 || wallDistance > outerBand) continue;
@@ -1058,22 +1125,79 @@ export function Campus3DCanvas({
                       plantTree({
                         x, z,
                         kind: pickOuterKind(),
-                        scale: 0.78 + rand() * 0.55,
-                        height: 0.78 + rand() * 0.7,
-                        spread: 0.8 + rand() * 0.38,
+                        scale: 0.82 + rand() * 0.58,
+                        height: 0.8 + rand() * 0.72,
+                        spread: 0.85 + rand() * 0.4,
                         rotY: rand() * Math.PI * 2,
                         shade: rand(),
-                      }, 5.0);
+                      }, 4.4);
                     }
                   }
                 }
 
                 const canopyATrees = planted.filter((p) => p.kind === 'canopyA');
                 const canopyBTrees = planted.filter((p) => p.kind === 'canopyB');
-                const palmTrees = planted.filter((p) => p.kind === 'palm');
+                const palmTrees = planted
+                  .filter((p) => p.kind === 'palm')
+                  .map((tree) => ({
+                    ...tree,
+                    // Slimmer palms: the shared instance scale was turning the
+                    // frond star into a 7 m-wide umbrella.
+                    spread: tree.spread * 0.62,
+                    height: tree.height * 0.86,
+                  }));
                 const fillerTrees = planted.filter((p) => p.kind === 'filler');
                 const tallTrees = planted.filter((p) => p.kind === 'tall');
                 const umbrellaTrees = planted.filter((p) => p.kind === 'umbrella');
+
+                // Organic crown shaping. A perfectly smooth ellipsoid reads as
+                // a balloon at every zoom level; modulating each vertex by a
+                // cheap sine field gives the crown a clumped, leafy silhouette.
+                const deformCrown = (geometry: THREE_NS.BufferGeometry, amount: number, phase: number) => {
+                  const position = geometry.getAttribute('position');
+                  for (let index = 0; index < position.count; index++) {
+                    const x = position.getX(index);
+                    const y = position.getY(index);
+                    const z = position.getZ(index);
+                    const noise =
+                      Math.sin(x * 2.7 + phase) * 0.5 +
+                      Math.sin(y * 4.1 + z * 2.3 + phase * 1.9) * 0.32 +
+                      Math.sin(z * 6.7 - x * 3.9 + phase * 2.6) * 0.18;
+                    const factor = 1 + noise * amount;
+                    position.setXYZ(index, x * factor, y * (1 + noise * amount * 0.55), z * factor);
+                  }
+                  position.needsUpdate = true;
+                  geometry.computeVertexNormals();
+                };
+
+                // A baked vertical gradient darkens the underside of each
+                // crown and catches the light on top, so canopies have volume
+                // even when the sun is behind them. Instance colours still
+                // multiply on top for per-tree variation.
+                const shadeCanopyVertices = (geometry: THREE_NS.BufferGeometry) => {
+                  const position = geometry.getAttribute('position');
+                  let minY = Number.POSITIVE_INFINITY;
+                  let maxY = Number.NEGATIVE_INFINITY;
+                  for (let index = 0; index < position.count; index++) {
+                    const y = position.getY(index);
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                  }
+                  const span = Math.max(1, maxY - minY);
+                  const colors = new Float32Array(position.count * 3);
+                  for (let index = 0; index < position.count; index++) {
+                    const x = position.getX(index);
+                    const y = position.getY(index);
+                    const z = position.getZ(index);
+                    const t = (y - minY) / span;
+                    const clump = Math.sin(x * 1.9 + z * 2.3) * 0.05 + Math.cos(y * 2.7) * 0.03;
+                    const brightness = Math.max(0.5, Math.min(1.12, 0.56 + t * 0.5 + clump));
+                    colors[index * 3] = brightness;
+                    colors[index * 3 + 1] = brightness;
+                    colors[index * 3 + 2] = brightness * 0.96;
+                  }
+                  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                };
 
                 // Species A: broad rain tree - thick tapering trunk with
                 // branches that reach into a wide, flat-bottomed, irregular
@@ -1098,14 +1222,14 @@ export function Campus3DCanvas({
                 const lobeUnitA = new THREE.IcosahedronGeometry(1, 1);
                 const crownAParts: THREE_NS.BufferGeometry[] = [];
                 const mainA = lobeUnitA.clone();
-                mainA.scale(2.45, 1.35, 2.45);
-                mainA.translate(0.15, 4.05, -0.1);
+                mainA.scale(2.7, 1.45, 2.7);
+                mainA.translate(0.15, 4.15, -0.1);
                 crownAParts.push(mainA);
                 for (let lobe = 0; lobe < 5; lobe++) {
                   const angle = (lobe / 5) * Math.PI * 2 + rand() * 0.5;
-                  const radius = 1.9 + rand() * 0.55;
+                  const radius = 2.05 + rand() * 0.6;
                   const lobeGeometry = lobeUnitA.clone();
-                  const size = 0.95 + rand() * 0.5;
+                  const size = 1.05 + rand() * 0.5;
                   lobeGeometry.scale(size, size * 0.82, size);
                   lobeGeometry.translate(Math.cos(angle) * radius, 3.35 + rand() * 0.95, Math.sin(angle) * radius);
                   crownAParts.push(lobeGeometry);
@@ -1119,6 +1243,8 @@ export function Campus3DCanvas({
                 }
                 const crownAGeometry = mergeGeometries(crownAParts);
                 if (!crownAGeometry) return;
+                deformCrown(crownAGeometry, 0.12, 1.7);
+                shadeCanopyVertices(crownAGeometry);
 
                 // Species B: upright tree - a taller slim trunk and a
                 // stack of offset lobes that reads as a shaggy oval crown.
@@ -1139,10 +1265,10 @@ export function Campus3DCanvas({
                 const lobeUnitB = new THREE.IcosahedronGeometry(1, 1);
                 const crownBParts: THREE_NS.BufferGeometry[] = [];
                 const bStack = [
-                  { y: 3.7, size: 1.35, x: 0.0, z: 0.0 },
-                  { y: 4.45, size: 1.2, x: 0.45, z: -0.3 },
-                  { y: 5.15, size: 1.0, x: -0.4, z: 0.35 },
-                  { y: 5.8, size: 0.72, x: 0.1, z: -0.15 },
+                  { y: 3.8, size: 1.5, x: 0.0, z: 0.0 },
+                  { y: 4.55, size: 1.32, x: 0.45, z: -0.3 },
+                  { y: 5.3, size: 1.1, x: -0.4, z: 0.35 },
+                  { y: 5.95, size: 0.78, x: 0.1, z: -0.15 },
                 ];
                 for (const layer of bStack) {
                   const lobeGeometry = lobeUnitB.clone();
@@ -1152,29 +1278,45 @@ export function Campus3DCanvas({
                 }
                 const crownBGeometry = mergeGeometries(crownBParts);
                 if (!crownBGeometry) return;
+                deformCrown(crownBGeometry, 0.1, 3.4);
+                shadeCanopyVertices(crownBGeometry);
 
                 // Palm: curved trunk tube plus a radial frond crown with coconuts.
+                // Kept compact: the old 5 m trunk with 2.8 m fronds read as a
+                // giant spider once the avenue rows multiplied it.
                 const trunkCurve = new THREE.CatmullRomCurve3([
                   new THREE.Vector3(0, 0, 0),
-                  new THREE.Vector3(0.3, 1.8, 0.12),
-                  new THREE.Vector3(0.14, 3.6, 0.06),
-                  new THREE.Vector3(-0.18, 5.15, 0),
+                  new THREE.Vector3(0.22, 1.4, 0.1),
+                  new THREE.Vector3(0.12, 2.8, 0.05),
+                  new THREE.Vector3(-0.14, 3.9, 0),
                 ]);
-                const palmTrunkGeometry = new THREE.TubeGeometry(trunkCurve, 10, 0.18, 6, false);
+                const palmTrunkGeometry = new THREE.TubeGeometry(trunkCurve, 10, 0.14, 6, false);
                 const palmParts: THREE_NS.BufferGeometry[] = [];
-                for (let frond = 0; frond < 7; frond++) {
-                  const angle = (frond / 9) * Math.PI * 2 + (frond % 2) * 0.22;
-                  const frondGeometry = new THREE.ConeGeometry(0.22, 2.8, 5);
-                  frondGeometry.translate(0, 1.4, 0);
-                  frondGeometry.rotateX(Math.PI / 2.2 + (frond % 2) * 0.12);
+                for (let frond = 0; frond < 9; frond++) {
+                  const angle = (frond / 9) * Math.PI * 2 + (frond % 2) * 0.2;
+                  const frondGeometry = new THREE.ConeGeometry(0.14, 2.05, 4);
+                  frondGeometry.translate(0, 1.02, 0);
+                  frondGeometry.rotateX(1.52 + (frond % 3) * 0.1);
                   frondGeometry.rotateY(angle);
-                  frondGeometry.translate(0, 5.2, 0);
+                  frondGeometry.translate(0, 3.92, 0);
                   palmParts.push(frondGeometry);
                 }
+                for (let frond = 0; frond < 5; frond++) {
+                  const angle = (frond / 5) * Math.PI * 2 + 0.35;
+                  const frondGeometry = new THREE.ConeGeometry(0.11, 1.35, 4);
+                  frondGeometry.translate(0, 0.67, 0);
+                  frondGeometry.rotateX(0.9);
+                  frondGeometry.rotateY(angle);
+                  frondGeometry.translate(0, 3.96, 0);
+                  palmParts.push(frondGeometry);
+                }
+                const spear = new THREE.ConeGeometry(0.09, 1.0, 4);
+                spear.translate(0, 4.28, 0);
+                palmParts.push(spear);
                 for (let nut = 0; nut < 3; nut++) {
-                  const nutGeometry = new THREE.SphereGeometry(0.22, 6, 5);
+                  const nutGeometry = new THREE.SphereGeometry(0.16, 6, 5);
                   const nutAngle = (nut / 3) * Math.PI * 2;
-                  nutGeometry.translate(Math.cos(nutAngle) * 0.34, 4.95, Math.sin(nutAngle) * 0.34);
+                  nutGeometry.translate(Math.cos(nutAngle) * 0.26, 3.72, Math.sin(nutAngle) * 0.26);
                   palmParts.push(nutGeometry);
                 }
                 const palmCrownGeometry = mergeGeometries(palmParts);
@@ -1183,27 +1325,29 @@ export function Campus3DCanvas({
                 // Species C: compact filler tree. Low-poly on purpose - these
                 // are planted by the thousand to close the canopy between the
                 // detailed avenue trees, so keeping each one cheap matters.
-                const fillerTrunk = new THREE.CylinderGeometry(0.12, 0.26, 2.9, 5);
-                fillerTrunk.translate(0, 1.45, 0);
+                const fillerTrunk = new THREE.CylinderGeometry(0.14, 0.3, 3.2, 5);
+                fillerTrunk.translate(0, 1.6, 0);
                 const fillerTrunkGeometry = mergeGeometries([fillerTrunk]);
                 if (!fillerTrunkGeometry) return;
                 const fillerLobeUnit = new THREE.IcosahedronGeometry(1, 1);
                 const fillerCrownParts: THREE_NS.BufferGeometry[] = [];
                 const fillerMain = fillerLobeUnit.clone();
-                fillerMain.scale(2.0, 1.35, 2.0);
-                fillerMain.translate(0, 3.45, 0);
+                fillerMain.scale(2.3, 1.55, 2.3);
+                fillerMain.translate(0, 3.75, 0);
                 fillerCrownParts.push(fillerMain);
                 for (let lobe = 0; lobe < 3; lobe++) {
                   const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.6;
-                  const radius = 1.05 + rand() * 0.4;
-                  const size = 1.05 + rand() * 0.45;
+                  const radius = 1.3 + rand() * 0.45;
+                  const size = 1.2 + rand() * 0.45;
                   const lobeGeometry = fillerLobeUnit.clone();
                   lobeGeometry.scale(size, size * 0.82, size);
-                  lobeGeometry.translate(Math.cos(angle) * radius, 3.2 + rand() * 0.8, Math.sin(angle) * radius);
+                  lobeGeometry.translate(Math.cos(angle) * radius, 3.35 + rand() * 0.8, Math.sin(angle) * radius);
                   fillerCrownParts.push(lobeGeometry);
                 }
                 const fillerCrownGeometry = mergeGeometries(fillerCrownParts);
                 if (!fillerCrownGeometry) return;
+                deformCrown(fillerCrownGeometry, 0.15, 5.6);
+                shadeCanopyVertices(fillerCrownGeometry);
 
                 // Species D: tall columnar tree. A straight trunk carries a
                 // narrow stack of stretched lobes that rises above the general
@@ -1216,8 +1360,8 @@ export function Campus3DCanvas({
                 const tallLobeUnit = new THREE.IcosahedronGeometry(1, 1);
                 const tallCrownParts: THREE_NS.BufferGeometry[] = [];
                 const tallMain = tallLobeUnit.clone();
-                tallMain.scale(1.35, 2.7, 1.35);
-                tallMain.translate(0, 5.9, 0);
+                tallMain.scale(1.55, 2.9, 1.55);
+                tallMain.translate(0, 6.0, 0);
                 tallCrownParts.push(tallMain);
                 for (let lobe = 0; lobe < 3; lobe++) {
                   const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.5;
@@ -1238,6 +1382,8 @@ export function Campus3DCanvas({
                 tallCrownParts.push(tallTop);
                 const tallCrownGeometry = mergeGeometries(tallCrownParts);
                 if (!tallCrownGeometry) return;
+                deformCrown(tallCrownGeometry, 0.1, 7.4);
+                shadeCanopyVertices(tallCrownGeometry);
 
                 // Species E: umbrella tree. Short trunk, wide flattened crown -
                 // a broad low silhouette that contrasts with the round and
@@ -1259,24 +1405,26 @@ export function Campus3DCanvas({
                 const umbrellaLobeUnit = new THREE.IcosahedronGeometry(1, 1);
                 const umbrellaCrownParts: THREE_NS.BufferGeometry[] = [];
                 const umbrellaMain = umbrellaLobeUnit.clone();
-                umbrellaMain.scale(3.1, 0.72, 3.1);
-                umbrellaMain.translate(0, 4.5, 0);
+                umbrellaMain.scale(3.5, 0.8, 3.5);
+                umbrellaMain.translate(0, 4.6, 0);
                 umbrellaCrownParts.push(umbrellaMain);
                 for (let lobe = 0; lobe < 3; lobe++) {
                   const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.4;
-                  const radius = 1.7 + rand() * 0.5;
-                  const size = 1.1 + rand() * 0.4;
+                  const radius = 1.9 + rand() * 0.55;
+                  const size = 1.25 + rand() * 0.4;
                   const lobeGeometry = umbrellaLobeUnit.clone();
                   lobeGeometry.scale(size, size * 0.42, size);
                   lobeGeometry.translate(
                     Math.cos(angle) * radius,
-                    4.25 + rand() * 0.4,
+                    4.3 + rand() * 0.4,
                     Math.sin(angle) * radius
                   );
                   umbrellaCrownParts.push(lobeGeometry);
                 }
                 const umbrellaCrownGeometry = mergeGeometries(umbrellaCrownParts);
                 if (!umbrellaCrownGeometry) return;
+                deformCrown(umbrellaCrownGeometry, 0.1, 9.2);
+                shadeCanopyVertices(umbrellaCrownGeometry);
 
                 // Discrete shade bands instead of one base colour with tiny
                 // jitter. From far away the old trees collapsed into a single
@@ -1296,12 +1444,12 @@ export function Campus3DCanvas({
                   { h: 0.2, s: 0.48, l: 0.45 },
                 ];
                 const palmShades = [
-                  { h: 0.28, s: 0.5, l: 0.25 },
-                  { h: 0.32, s: 0.45, l: 0.29 },
-                  { h: 0.24, s: 0.52, l: 0.33 },
-                  { h: 0.35, s: 0.4, l: 0.35 },
-                  { h: 0.21, s: 0.52, l: 0.4 },
-                  { h: 0.29, s: 0.46, l: 0.44 },
+                  { h: 0.28, s: 0.5, l: 0.2 },
+                  { h: 0.32, s: 0.45, l: 0.23 },
+                  { h: 0.24, s: 0.52, l: 0.27 },
+                  { h: 0.35, s: 0.4, l: 0.3 },
+                  { h: 0.21, s: 0.52, l: 0.33 },
+                  { h: 0.29, s: 0.46, l: 0.36 },
                 ];
                 const trunkShades = [
                   { h: 0.08, s: 0.3, l: 0.22 },
@@ -1317,7 +1465,11 @@ export function Campus3DCanvas({
 
                 const trunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.94 });
                 const palmTrunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.92 });
-                const crownMaterial = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+                const crownMaterial = new THREE.MeshStandardMaterial({
+                  roughness: 0.9,
+                  vertexColors: true,
+                  flatShading: true,
+                });
                 const palmFrondMaterial = new THREE.MeshStandardMaterial({ roughness: 0.88 });
 
                 const addInstancedForest = (
@@ -1372,6 +1524,54 @@ export function Campus3DCanvas({
                 addInstancedForest(tallTrees, tallCrownGeometry, crownMaterial, canopyShades.slice(0, 6), 0, false, false);
                 addInstancedForest(umbrellaTrees, umbrellaTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
                 addInstancedForest(umbrellaTrees, umbrellaCrownGeometry, crownMaterial, canopyShades.slice(3, 9), 0, false, false);
+
+                // Soft contact shadows under every tree. The sun shadow map is
+                // deliberately limited to the hero species for mobile cost, so
+                // these cheap instanced discs ground the fill canopy instead of
+                // leaving trees floating on the lawn.
+                const shadowCanvas = document.createElement('canvas');
+                shadowCanvas.width = 64;
+                shadowCanvas.height = 64;
+                const shadowCtx = shadowCanvas.getContext('2d');
+                if (shadowCtx) {
+                  const gradient = shadowCtx.createRadialGradient(32, 32, 2, 32, 32, 31);
+                  gradient.addColorStop(0, 'rgba(22, 34, 16, 0.55)');
+                  gradient.addColorStop(0.55, 'rgba(22, 34, 16, 0.28)');
+                  gradient.addColorStop(1, 'rgba(22, 34, 16, 0)');
+                  shadowCtx.fillStyle = gradient;
+                  shadowCtx.fillRect(0, 0, 64, 64);
+                }
+                const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+                const shadowMaterial = new THREE.MeshBasicMaterial({
+                  map: shadowTexture,
+                  transparent: true,
+                  opacity: 0.5,
+                  depthWrite: false,
+                  polygonOffset: true,
+                  polygonOffsetFactor: -1,
+                  polygonOffsetUnits: -1,
+                });
+                const shadowGeometry = new THREE.CircleGeometry(1, 12);
+                shadowGeometry.rotateX(-Math.PI / 2);
+                if (planted.length > 0) {
+                  const contactShadows = new THREE.InstancedMesh(shadowGeometry, shadowMaterial, planted.length);
+                  const shadowMatrix = new THREE.Matrix4();
+                  const shadowPosition = new THREE.Vector3();
+                  const shadowScale = new THREE.Vector3();
+                  const shadowQuaternion = new THREE.Quaternion();
+                  planted.forEach((tree, index) => {
+                    const radius = Math.max(1.4, tree.scale * tree.spread * 2.5);
+                    shadowPosition.set(tree.x, 0.185, tree.z);
+                    shadowScale.set(radius, 1, radius);
+                    shadowMatrix.compose(shadowPosition, shadowQuaternion, shadowScale);
+                    contactShadows.setMatrixAt(index, shadowMatrix);
+                  });
+                  contactShadows.instanceMatrix.needsUpdate = true;
+                  contactShadows.renderOrder = 1;
+                  contactShadows.frustumCulled = false;
+                  contactShadows.name = 'CampusTreeContactShadows';
+                  campusGroup.add(contactShadows);
+                }
 
                 // Boundary wall on the audience side of the amphi: two arcs
                 // beside the open bowl with a central entry gap, set outside
@@ -1647,21 +1847,57 @@ export function Campus3DCanvas({
         if (labelTick % 3 === 0 && mountRef.current) {
           const cw = mountRef.current.clientWidth;
           const ch = mountRef.current.clientHeight;
+          const leftGuard = leftInsetRef.current > 0 ? leftInsetRef.current + 52 : 46;
+          const isOccluded = (anchorId: string, pos: THREE_NS.Vector3): boolean => {
+            const dx = pos.x - camera.position.x;
+            const dy = pos.y - camera.position.y;
+            const dz = pos.z - camera.position.z;
+            for (const box of st.buildingOccluders) {
+              if (box.id === anchorId) continue;
+              let tmin = 0.05;
+              let tmax = 0.92;
+              const checkAxis = (orig: number, dir: number, minB: number, maxB: number) => {
+                if (Math.abs(dir) < 1e-6) return orig >= minB && orig <= maxB;
+                let t1 = (minB - orig) / dir;
+                let t2 = (maxB - orig) / dir;
+                if (t1 > t2) [t1, t2] = [t2, t1];
+                tmin = Math.max(tmin, t1);
+                tmax = Math.min(tmax, t2);
+                return tmin <= tmax;
+              };
+              if (
+                checkAxis(camera.position.x, dx, box.minX, box.maxX) &&
+                checkAxis(camera.position.y, dy, box.minY, box.maxY) &&
+                checkAxis(camera.position.z, dz, box.minZ, box.maxZ)
+              ) {
+                return true;
+              }
+            }
+            return false;
+          };
           const nextLabels: ProjectedLabel[] = st.anchorMeta.map((a) => {
             projVec.copy(a.pos).project(camera);
+            const x = ((projVec.x + 1) / 2) * cw;
+            const y = ((-projVec.y + 1) / 2) * ch;
+            // A label whose anchor is near the frame edge or under the open
+            // desktop discovery panel renders clipped ("B-I / floors"). Drop it
+            // unless it is the current selection, which always stays discoverable.
+            const nearEdge = x < leftGuard || x > cw - 52 || y < 32 || y > ch - 28;
+            const occluded = !a.selected && a.kind !== 'room' && isOccluded(a.id, a.pos);
             const visible =
               projVec.z < 1 &&
               projVec.x > -1.02 &&
               projVec.x < 1.02 &&
               projVec.y > -1.02 &&
-              projVec.y < 1.02;
+              projVec.y < 1.02 &&
+              ((!nearEdge && !occluded) || Boolean(a.selected));
             return {
               id: a.id,
               title: a.title,
               subtitle: a.subtitle,
               kind: a.kind,
-              x: ((projVec.x + 1) / 2) * cw,
-              y: ((-projVec.y + 1) / 2) * ch,
+              x,
+              y,
               visible,
               selected: a.selected,
             };
@@ -1709,6 +1945,7 @@ export function Campus3DCanvas({
     while (cutawayGroup.children.length) cutawayGroup.remove(cutawayGroup.children[0]);
     while (markerGroup.children.length) markerGroup.remove(markerGroup.children[0]);
     st.interactiveMeshes = [];
+    st.buildingOccluders = [];
     st.anchorMeta = [];
 
     const shapeForFootprint = (ring: NonNullable<Building['footprintPolygon']>) => {
@@ -1906,6 +2143,19 @@ export function Campus3DCanvas({
         const h = wallSpec
           ? wallSpec.base + wallSpec.height + 1.8
           : levels * 3.8 + 1.8;
+
+        if (ring.length >= 3 && levels >= 2) {
+          const ptsM = ring.map((pt) => toCampusMeters(pt.lng, pt.lat));
+          st.buildingOccluders.push({
+            id: b.id,
+            minX: Math.min(...ptsM.map(([px]) => px)),
+            maxX: Math.max(...ptsM.map(([px]) => px)),
+            minY: 0.4,
+            maxY: wallSpec ? wallSpec.base + wallSpec.height : levels * 3.8 + 0.8,
+            minZ: Math.min(...ptsM.map(([, pz]) => pz)),
+            maxZ: Math.max(...ptsM.map(([, pz]) => pz)),
+          });
+        }
 
         if (nightMode && !['bld-ab2', 'bld-ab3', 'bld-admin', 'bld-library'].includes(b.id)) {
           const mappedLevels = new Set(
@@ -2265,14 +2515,15 @@ export function Campus3DCanvas({
         ]);
 
         if (primaryBldIds.has(b.id) || b.id === selectedBuildingId) {
+          const displayFloors = b.storeyCount ?? levels;
           st.anchorMeta.push({
             id: b.id,
             title: b.abbreviation,
             subtitle: b.hasIndoorMap
-              ? `${levels} floors · Indoor`
-              : `${levels} floor${levels === 1 ? '' : 's'}`,
+              ? `${displayFloors} floors · Indoor`
+              : `${displayFloors} floor${displayFloors === 1 ? '' : 's'}`,
             kind: 'building',
-            pos: new THREE.Vector3(cx, h + (b.id === 'bld-admin' ? 9 : 3.2), cz),
+            pos: new THREE.Vector3(cx, h + (b.id === 'bld-admin' ? 10.6 : 3.2), cz),
             selected: b.id === selectedBuildingId,
           });
         } else {
@@ -2314,25 +2565,36 @@ export function Campus3DCanvas({
         markerGroup.add(circleCurb);
 
         const [ax, az] = toCampusMeters(admin.center.lng, admin.center.lat);
-        const roofHeight = 0.72 + (admin.storeyCount ?? 2) * 3.8 + 0.38;
+        const adminSpec = GLB_WALL_SPECS['bld-admin'];
+        const roofDeckY = (adminSpec?.base ?? 0.8) + (adminSpec?.height ?? (admin.storeyCount ?? 2) * 3.8) + 0.24;
         const domeRadius = 7.4;
+        const drumHeight = 0.85;
+        const domeBaseY = roofDeckY + drumHeight;
+        const drum = new THREE.Mesh(
+          new THREE.CylinderGeometry(domeRadius + 0.28, domeRadius + 0.45, drumHeight, 36),
+          new THREE.MeshStandardMaterial({ color: '#D6D0C2', roughness: 0.78 })
+        );
+        drum.position.set(ax, roofDeckY + drumHeight / 2 - 0.05, az);
+        drum.castShadow = true;
+        drum.receiveShadow = true;
+        markerGroup.add(drum);
         const dome = new THREE.Mesh(
           new THREE.SphereGeometry(domeRadius, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2),
           new THREE.MeshPhysicalMaterial({ color: '#A9D7E5', roughness: 0.18, metalness: 0.18, transmission: 0.45, transparent: true, opacity: 0.82 })
         );
-        dome.position.set(ax, roofHeight + domeRadius * 0.08, az);
+        dome.position.set(ax, domeBaseY + domeRadius * 0.04, az);
         dome.userData = { kind: 'building', id: admin.id };
         markerGroup.add(dome);
         st.interactiveMeshes.push(dome);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(domeRadius, 0.28, 10, 48), new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.45, metalness: 0.35 }));
         rim.rotation.x = Math.PI / 2;
-        rim.position.set(ax, roofHeight, az);
+        rim.position.set(ax, domeBaseY, az);
         markerGroup.add(rim);
         const finial = new THREE.Mesh(
           new THREE.ConeGeometry(0.34, 1.15, 8),
           new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.38, metalness: 0.45 })
         );
-        finial.position.set(ax, roofHeight + domeRadius + 0.55, az);
+        finial.position.set(ax, domeBaseY + domeRadius + 0.55, az);
         markerGroup.add(finial);
 
         const domeFrameMaterial = new THREE.MeshStandardMaterial({ color: '#D9C395', roughness: 0.42, metalness: 0.38 });
@@ -2343,7 +2605,7 @@ export function Campus3DCanvas({
             const theta = (sample / 20) * (Math.PI / 2);
             points.push(new THREE.Vector3(
               ax + domeRadius * Math.sin(theta) * Math.cos(phi),
-              roofHeight + domeRadius * Math.cos(theta),
+              domeBaseY + domeRadius * Math.cos(theta),
               az + domeRadius * Math.sin(theta) * Math.sin(phi)
             ));
           }
@@ -2356,16 +2618,18 @@ export function Campus3DCanvas({
         }
       }
 
-      const stationery = places.find((p) => p.id === 'plc-stationery')?.coordinates;
-      if (stationery) {
-        const [gx, gz] = toCampusMeters(stationery.lng, stationery.lat);
+      // Simple two-post gate across the west approach road beside Stationery & Canteen
+      {
+        const gx = -163;
+        const gz = -4.5;
         for (const side of [-1, 1]) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.8, 0.65), new THREE.MeshStandardMaterial({ color: '#E8E0D2', roughness: 0.65 }));
-          post.position.set(gx + side * 5.5, 1.4, gz);
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.6, 0.55), new THREE.MeshStandardMaterial({ color: '#E8E0D2', roughness: 0.65 }));
+          post.position.set(gx + side * 2.9, 1.3, gz);
+          post.castShadow = true;
           markerGroup.add(post);
         }
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(11, 0.18, 0.2), new THREE.MeshStandardMaterial({ color: '#8E9B90', metalness: 0.35, roughness: 0.5 }));
-        bar.position.set(gx, 1.5, gz);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: '#9E331E', metalness: 0.25, roughness: 0.45 }));
+        bar.position.set(gx, 1.35, gz);
         markerGroup.add(bar);
       }
 
@@ -2582,16 +2846,18 @@ export function Campus3DCanvas({
   const cleanLabels = (() => {
     const labelPriority = (l: ProjectedLabel) => l.selected ? 0 : l.kind === 'building' ? 1 : l.kind === 'landmark' ? 2 : 3;
     const ordered = [...labels].filter((l) => l.visible).sort((a, b) => labelPriority(a) - labelPriority(b));
-    const accepted: ProjectedLabel[] = [];
+    const accepted: Array<{ label: ProjectedLabel; x0: number; x1: number; y0: number; y1: number }> = [];
     for (const label of ordered) {
-      const width = Math.max(72, label.title.length * 7 + 18);
-      const collides = accepted.some((other) => {
-        const otherWidth = Math.max(72, other.title.length * 7 + 18);
-        return Math.abs(label.x - other.x) < (width + otherWidth) / 2 && Math.abs(label.y - other.y) < 35;
-      });
-      if (!collides || label.selected) accepted.push(label);
+      const w = Math.max(92, label.title.length * 7.6 + 24, (label.subtitle?.length ?? 0) * 5.6 + 20);
+      const h = label.subtitle ? 42 : 28;
+      const x0 = label.x - w / 2 - 6;
+      const x1 = label.x + w / 2 + 6;
+      const y0 = label.y - h - 4;
+      const y1 = label.y + 4;
+      const collides = accepted.some((other) => x0 < other.x1 && x1 > other.x0 && y0 < other.y1 && y1 > other.y0);
+      if (!collides || label.selected) accepted.push({ label, x0, x1, y0, y1 });
     }
-    return new Set(accepted.map((label) => label.id));
+    return new Set(accepted.map((item) => item.label.id));
   })();
 
   if (!webgl) {
@@ -2658,7 +2924,7 @@ export function Campus3DCanvas({
                   ? 'border-atlas-accent bg-atlas-accent text-white'
                   : lbl.kind === 'building'
                   ? 'border-subtle bg-surface/90 text-ink-primary'
-                  : 'border-subtle/80 bg-surface/88 text-ink-primary'
+                  : 'border-subtle/80 bg-surface/90 text-ink-primary'
               )}
             >
               <div className="text-[11px] font-bold leading-tight whitespace-nowrap">{lbl.title}</div>
@@ -2700,7 +2966,7 @@ export function Campus3DCanvas({
               const st = sceneStateRef.current;
               if (!st) return;
               const offset = st.camera.position.clone().sub(st.controls.target);
-              const nextLen = Math.min(320, offset.length() * 1.28);
+              const nextLen = Math.min(CAMERA_MAX_DISTANCE, offset.length() * 1.28);
               offset.setLength(nextLen);
               st.cameraGoal = {
                 pos: st.controls.target.clone().add(offset),
@@ -2738,9 +3004,12 @@ export function Campus3DCanvas({
               onSelectBuilding(undefined);
             } else if (sceneStateRef.current) {
               const st = sceneStateRef.current;
+              const target = new st.THREE.Vector3(...DEFAULT_CAMERA_TARGET);
+              const offset = new st.THREE.Vector3(...DEFAULT_CAMERA_POSITION).sub(target);
+              if (st.camera.aspect < 0.8) offset.multiplyScalar(COMPACT_CAMERA_SCALE);
               st.cameraGoal = {
-                pos: new st.THREE.Vector3(108, 96, 138),
-                target: new st.THREE.Vector3(8, 5, 4),
+                pos: target.clone().add(offset),
+                target,
               };
             }
           }}
@@ -2794,7 +3063,7 @@ export function Campus3DCanvas({
             ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
           : 'Tap a building to inspect it · labels stay clear as you explore'}
         </span>
-        <span className="hidden md:inline-flex items-center gap-2 rounded-xl border border-subtle bg-surface/88 px-2.5 py-1.5 text-[10px] text-ink-secondary backdrop-blur-md">
+        <span className="hidden md:inline-flex items-center gap-2 rounded-xl border border-subtle bg-surface/90 px-2.5 py-1.5 text-[10px] text-ink-secondary backdrop-blur-md shadow-sm">
           {floorLayout ? (
             <>
               <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-blue-500 inline-block" /> <MessageText source={"Class"} /></span>
