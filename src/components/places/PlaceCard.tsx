@@ -48,7 +48,7 @@ export function PlaceCard({ place, isSaved, onToggleSave, compact }: Props) {
     <Link
       to={`/place/${place.id}`}
       className={cn(
-        'group flex items-center gap-3 rounded-card border border-subtle bg-surface transition-all duration-150',
+        'group flex items-center gap-3 rounded-card border border-subtle bg-surface transition-[transform,border-color,box-shadow] duration-150',
         'hover:border-atlas-accent/30 hover:shadow-sm hover:-translate-y-[1px]',
         compact ? 'p-2.5' : 'p-3.5'
       )}

@@ -41,7 +41,7 @@ export function createNaturalTurfTexture(
     ctx.fillRect(0, 0, 256, 256);
 
     // Broad organic soil & clover patches (wrapped across edges)
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 80; i++) {
       const x = (i * 79 + (i % 13) * 29) % 256;
       const y = (i * 53 + (i % 11) * 37) % 256;
       const rx = 10 + ((i * 19) % 28);
@@ -61,7 +61,7 @@ export function createNaturalTurfTexture(
     }
 
     // Fine grass tuft grain & shadowed micro-blades
-    for (let i = 0; i < 1500; i++) {
+    for (let i = 0; i < 550; i++) {
       const x = (i * 61 + (i % 17) * 19) % 256;
       const y = (i * 43 + (i % 19) * 13) % 256;
       const tone = 56 + ((i * 11) % 48);
@@ -254,8 +254,8 @@ export function createSurroundingCountryside(
 
   const pos = geo.getAttribute('position');
   const colors = new Float32Array(pos.count * 3);
-  const lowColor = new THREE.Color(nightMode ? '#142118' : isDark ? '#1F3120' : '#4E6B33');
-  const ridgeColor = new THREE.Color(nightMode ? '#1E3124' : isDark ? '#2B422B' : '#3E5929');
+  const lowColor = new THREE.Color(nightMode ? '#142118' : isDark ? '#1F3120' : '#496531');
+  const ridgeColor = new THREE.Color(nightMode ? '#1E3124' : isDark ? '#2B422B' : '#3C5628');
   const mistColor = new THREE.Color(nightMode ? '#121D31' : isDark ? '#18222C' : '#D4E1E4');
   const temp = new THREE.Color();
 
