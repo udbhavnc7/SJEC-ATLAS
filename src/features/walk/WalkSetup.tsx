@@ -240,7 +240,7 @@ export function WalkSetup({
             <>
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-3xl font-bold tabular-nums">{route.totalDistanceMeters} <span className="text-base font-semibold text-ink-muted">m</span></p>
+                  <p className="text-3xl font-bold tabular-nums">{route.totalDistanceMeters} <span className="text-base font-semibold text-ink-muted"><MessageText source="m" /></span></p>
                   <p className="mt-1 text-xs text-ink-muted">
                     <MessageText source="About {minutes} min walk · {steps} instructions" params={{ minutes: route.estimatedWalkMinutes ?? '-', steps: route.steps.length }} />
                   </p>
