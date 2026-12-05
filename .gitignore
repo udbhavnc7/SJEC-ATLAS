@@ -9,3 +9,6 @@ test-results
 
 # Local SITU design tooling drop; vendored plugin assets, not app code
 public/plugins/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
