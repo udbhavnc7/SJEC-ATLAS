@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { Building, CampusPlace, PlaceCategory, RouteEdge, RouteNode } from '@/types/atlas';
+import type { Building, CampusPlace, PlaceCategory, RouteNode } from '@/types/atlas';
 import {
   DEFAULT_CAMPUS_CENTER,
   DEFAULT_CAMPUS_ZOOM,
@@ -10,7 +10,6 @@ import {
   buildCampusSceneGeoJson,
   buildEntrancesGeoJson,
   buildOfflineFallbackStyle,
-  buildPathwaysGeoJson,
   buildPlacesGeoJson,
   buildStartPointGeoJson,
   type CampusSceneJsonPayload,
@@ -27,7 +26,6 @@ export interface CampusMapProps {
   buildings: Building[];
   places: CampusPlace[];
   routeNodes: RouteNode[];
-  routeEdges: RouteEdge[];
   selectedCategories: PlaceCategory[];
   selectedPlaceId?: string;
   selectedBuildingId?: string;
@@ -59,7 +57,6 @@ const SRC_SCENE_AREAS = 'sjec-scene-areas';
 const SRC_SCENE_ROADS = 'sjec-scene-roads';
 const SRC_SCENE_MARKS = 'sjec-scene-marks';
 const SRC_BUILDINGS = 'sjec-buildings';
-const SRC_PATHWAYS = 'sjec-pathways';
 const SRC_ENTRANCES = 'sjec-entrances';
 const SRC_PLACES = 'sjec-places';
 const SRC_START = 'sjec-start';
@@ -67,12 +64,21 @@ const SRC_ROUTE = 'sjec-active-route';
 
 const PITCH_3D = 50;
 const BEARING_3D = -15;
+// A zero-height fill-extrusion is culled by MapLibre, which made every campus
+// building disappear in the default top-down view. A few centimetres of
+// height keeps the footprint visible while still reading as a flat plan.
+const FLAT_BUILDING_HEIGHT = 0.4;
+const MAP_FONT = ['Noto Sans Regular'];
+// Portrait phones need a wider opening frame than the desktop 17.3 zoom;
+// otherwise only the Admin/Library cluster fits on screen.
+const compactViewport = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches;
+const openingZoom = () => (compactViewport() ? 16.0 : DEFAULT_CAMPUS_ZOOM);
 
 export function CampusMap({
   buildings,
   places,
   routeNodes,
-  routeEdges,
   selectedCategories,
   selectedPlaceId,
   selectedBuildingId,
@@ -91,6 +97,7 @@ export function CampusMap({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const ensureLayersRef = useRef<(() => void) | null>(null);
 
   const onSelectPlaceRef = useRef(onSelectPlace);
   const onSelectBuildingRef = useRef(onSelectBuilding);
@@ -107,10 +114,6 @@ export function CampusMap({
     () => buildBuildingsGeoJson(buildings, selectedBuildingId),
     [buildings, selectedBuildingId]
   );
-  const pathwaysFc = useMemo(
-    () => buildPathwaysGeoJson(routeNodes, routeEdges),
-    [routeNodes, routeEdges]
-  );
   const entrancesFc = useMemo(
     () => buildEntrancesGeoJson(buildings, routeNodes),
     [buildings, routeNodes]
@@ -125,8 +128,8 @@ export function CampusMap({
     [activeRoute, routeNodes]
   );
 
-  const dataRef = useRef({ buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc });
-  dataRef.current = { buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc };
+  const dataRef = useRef({ buildingsFc, entrancesFc, placesFc, startFc, routeFc });
+  dataRef.current = { buildingsFc, entrancesFc, placesFc, startFc, routeFc };
 
   const resolveStyle = (): string | maplibregl.StyleSpecification => {
     if (offlineFallback) {
@@ -151,7 +154,7 @@ export function CampusMap({
         container: containerRef.current,
         style: resolveStyle(),
         center: [DEFAULT_CAMPUS_CENTER.lng, DEFAULT_CAMPUS_CENTER.lat],
-        zoom: DEFAULT_CAMPUS_ZOOM,
+        zoom: openingZoom(),
         pitch: is3DRef.current ? PITCH_3D : 0,
         bearing: is3DRef.current ? BEARING_3D : 0,
         maxPitch: 68,
@@ -177,6 +180,10 @@ export function CampusMap({
         }
         if (!sceneGeoCache || !map) return;
 
+        // Scene layers belong under the interactive building extrusions so
+        // labels, outlines and selected states always read above the ground.
+        const beforeBuildings = () => (map?.getLayer('sjec-buildings-3d') ? 'sjec-buildings-3d' : undefined);
+
         if (!map.getSource(SRC_SCENE_AREAS)) {
           map.addSource(SRC_SCENE_AREAS, { type: 'geojson', data: sceneGeoCache.areasFc as GeoJSON.FeatureCollection });
           map.addLayer(
@@ -189,7 +196,7 @@ export function CampusMap({
                 'fill-opacity': ['case', ['==', ['get', 'kind'], 'campus_lawn'], 0.55, 0.85],
               },
             },
-            'sjec-pathways-line'
+            beforeBuildings()
           );
           map.addLayer({
             id: 'sjec-amphitheatre-outline',
@@ -201,7 +208,7 @@ export function CampusMap({
               'line-width': 1.5,
               'line-opacity': 0.9,
             },
-          }, 'sjec-pathways-line');
+          }, beforeBuildings());
         }
 
         if (!map.getSource(SRC_SCENE_MARKS)) {
@@ -217,7 +224,7 @@ export function CampusMap({
                 'line-opacity': 0.9,
               },
             },
-            'sjec-pathways-line'
+            beforeBuildings()
           );
         }
 
@@ -230,12 +237,14 @@ export function CampusMap({
               source: SRC_SCENE_ROADS,
               layout: { 'line-cap': 'round', 'line-join': 'round' },
               paint: {
-                'line-color': '#F8F6EF',
-                'line-width': ['case', ['get', 'pedestrian'], 5.2, 8],
-                'line-opacity': 0.96,
+                // A quiet stone edging keeps the walks legible on the base map
+                // without painting a second set of black roads on top of it.
+                'line-color': '#D8CDB8',
+                'line-width': ['case', ['get', 'pedestrian'], 5.6, 7.0],
+                'line-opacity': 0.92,
               },
             },
-            'sjec-pathways-line'
+            beforeBuildings()
           );
           map.addLayer({
             id: 'sjec-scene-roads-line',
@@ -243,17 +252,32 @@ export function CampusMap({
             source: SRC_SCENE_ROADS,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
-              'line-color': ['case', ['get', 'pedestrian'], '#C9BFAF', '#30363B'],
-              'line-width': ['case', ['get', 'pedestrian'], 3.2, 5.3],
+              'line-color': ['case', ['get', 'pedestrian'], '#F8F2E4', '#C8BBA1'],
+              'line-width': ['case', ['get', 'pedestrian'], 4.0, 4.9],
               'line-opacity': 1,
             },
-          }, 'sjec-pathways-line');
+          }, beforeBuildings());
         }
       };
 
       const ensureSourcesAndLayers = () => {
         if (!map) return;
-        const { buildingsFc: bFc, pathwaysFc: pFc, entrancesFc: eFc, placesFc: plFc, startFc: sFc, routeFc: rFc } = dataRef.current;
+        const { buildingsFc: bFc, entrancesFc: eFc, placesFc: plFc, startFc: sFc, routeFc: rFc } = dataRef.current;
+
+        // The base styles ship a dense layer of POI pins and OSM building
+        // shells that duplicate the canonical campus labels and footprints.
+        // Campus data is authoritative here, so hide only those base layers;
+        // every `sjec-*` layer added below stays visible.
+        for (const layer of map.getStyle().layers ?? []) {
+          const sourceLayer = (layer as { 'source-layer'?: string })['source-layer'];
+          if (layer.id.startsWith('sjec-')) continue;
+          if (layer.type === 'symbol' && sourceLayer === 'poi') {
+            map.setLayoutProperty(layer.id, 'visibility', 'none');
+          }
+          if ((layer.type === 'fill' || layer.type === 'fill-extrusion') && sourceLayer === 'building') {
+            map.setLayoutProperty(layer.id, 'visibility', 'none');
+          }
+        }
 
         // Directional Apple/Google Maps style sunlight for crisp 3D extrusion shading
         map.setLight({
@@ -263,20 +287,6 @@ export function CampusMap({
           position: [1.5, 135, 35],
         });
 
-        if (!map.getSource(SRC_PATHWAYS)) {
-          map.addSource(SRC_PATHWAYS, { type: 'geojson', data: pFc as GeoJSON.FeatureCollection });
-          map.addLayer({
-            id: 'sjec-pathways-line',
-            type: 'line',
-            source: SRC_PATHWAYS,
-            paint: {
-              'line-color': '#64748B',
-              'line-width': 3,
-              'line-dasharray': [2, 2],
-            },
-          });
-        }
-
         if (!map.getSource(SRC_BUILDINGS)) {
           map.addSource(SRC_BUILDINGS, { type: 'geojson', data: bFc as GeoJSON.FeatureCollection });
           map.addLayer({
@@ -284,10 +294,10 @@ export function CampusMap({
             type: 'fill-extrusion',
             source: SRC_BUILDINGS,
             paint: {
-              'fill-extrusion-color': ['case', ['get', 'selected'], '#9E331E', '#C4B39B'],
-              'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : 0,
+              'fill-extrusion-color': ['case', ['get', 'selected'], '#9E331E', '#BBA689'],
+              'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : FLAT_BUILDING_HEIGHT,
               'fill-extrusion-base': 0,
-              'fill-extrusion-opacity': 0.92,
+              'fill-extrusion-opacity': 0.95,
             },
           });
           map.addLayer({
@@ -295,8 +305,8 @@ export function CampusMap({
             type: 'line',
             source: SRC_BUILDINGS,
             paint: {
-              'line-color': ['case', ['get', 'selected'], '#7C2614', '#57534E'],
-              'line-width': ['case', ['get', 'selected'], 2.5, 1.4],
+              'line-color': ['case', ['get', 'selected'], '#7C2614', '#4A443B'],
+              'line-width': ['case', ['get', 'selected'], 2.5, 1.6],
             },
           });
           map.addLayer({
@@ -305,6 +315,7 @@ export function CampusMap({
             source: SRC_BUILDINGS,
             layout: {
               'text-field': ['get', 'label'],
+              'text-font': MAP_FONT,
               'text-size': 12,
               'text-offset': [0, -0.5],
             },
@@ -340,6 +351,7 @@ export function CampusMap({
             id: 'sjec-places-pulse',
             type: 'circle',
             source: SRC_PLACES,
+            minzoom: 17.6,
             filter: ['==', ['get', 'selected'], true],
             paint: {
               'circle-radius': 15,
@@ -351,6 +363,9 @@ export function CampusMap({
             id: 'sjec-places-circle',
             type: 'circle',
             source: SRC_PLACES,
+            // Overview zoom is for the building plan; individual shop/food
+            // pins appear once the user zooms into the core.
+            minzoom: 17.6,
             paint: {
               'circle-radius': ['case', ['get', 'selected'], 9, 7],
               'circle-color': ['get', 'color'],
@@ -362,8 +377,10 @@ export function CampusMap({
             id: 'sjec-places-label',
             type: 'symbol',
             source: SRC_PLACES,
+            minzoom: 17.6,
             layout: {
               'text-field': ['get', 'name'],
+              'text-font': MAP_FONT,
               'text-size': 11,
               'text-offset': [0, 1.4],
               'text-anchor': 'top',
@@ -395,6 +412,7 @@ export function CampusMap({
             source: SRC_START,
             layout: {
               'text-field': ['get', 'label'],
+              'text-font': MAP_FONT,
               'text-size': 11,
               'text-offset': [0, -1.4],
               'text-anchor': 'bottom',
@@ -426,6 +444,7 @@ export function CampusMap({
         }
       };
 
+      ensureLayersRef.current = ensureSourcesAndLayers;
       map.on('style.load', ensureSourcesAndLayers);
       map.on('error', () => {
         if (!offlineFallback) {
@@ -464,16 +483,26 @@ export function CampusMap({
 
     return () => {
       disposed = true;
+      ensureLayersRef.current = null;
       map?.remove();
       mapRef.current = null;
     };
   }, [webglSupported]);
 
-  // Sync MapLibre style when theme or manual style changes
+  // Sync MapLibre style when theme or manual style changes. setStyle drops
+  // every custom source/layer, so restore the campus data as soon as the new
+  // style finishes loading; otherwise the map goes blank after a theme switch.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const restore = () => ensureLayersRef.current?.();
     map.setStyle(resolveStyle() as maplibregl.StyleSpecification | string);
+    map.once('style.load', restore);
+    map.once('idle', restore);
+    return () => {
+      map.off('style.load', restore);
+      map.off('idle', restore);
+    };
   }, [activeStyleMode, offlineFallback]);
 
   // Sync 2D/3D pitch & extrusion heights smoothly
@@ -486,7 +515,11 @@ export function CampusMap({
       duration: 500,
     });
     if (map.getLayer('sjec-buildings-3d')) {
-      map.setPaintProperty('sjec-buildings-3d', 'fill-extrusion-height', is3D ? ['get', 'height'] : 0);
+      map.setPaintProperty(
+        'sjec-buildings-3d',
+        'fill-extrusion-height',
+        is3D ? ['get', 'height'] : FLAT_BUILDING_HEIGHT
+      );
     }
   }, [is3D]);
 
@@ -499,12 +532,11 @@ export function CampusMap({
       if (src) src.setData(fc as GeoJSON.FeatureCollection);
     };
     setData(SRC_BUILDINGS, buildingsFc);
-    setData(SRC_PATHWAYS, pathwaysFc);
     setData(SRC_ENTRANCES, entrancesFc);
     setData(SRC_PLACES, placesFc);
     setData(SRC_START, startFc);
     setData(SRC_ROUTE, routeFc);
-  }, [buildingsFc, pathwaysFc, entrancesFc, placesFc, startFc, routeFc]);
+  }, [buildingsFc, entrancesFc, placesFc, startFc, routeFc]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -544,7 +576,7 @@ export function CampusMap({
         onRecenter={() =>
           mapRef.current?.flyTo({
             center: [DEFAULT_CAMPUS_CENTER.lng, DEFAULT_CAMPUS_CENTER.lat],
-            zoom: DEFAULT_CAMPUS_ZOOM,
+            zoom: openingZoom(),
             pitch: is3D ? PITCH_3D : 0,
             bearing: is3D ? BEARING_3D : 0,
           })

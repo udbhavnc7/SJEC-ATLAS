@@ -642,6 +642,7 @@ export default function Explore() {
               selected={urlState.categories}
               onToggle={toggleCategory}
               onClearAll={clearCategories}
+              scroll
             />
           </div>}
         </div>
@@ -668,6 +669,7 @@ export default function Explore() {
               onSelectRoom={(rid) => setSelectedRoomId(rid)}
               onOpenStartPicker={() => setStartPickerOpen(true)}
               onSwitchTo2DMap={() => setViewMode('2d')}
+              leftInsetPx={desktopPanelOpen && isDesktopLayout ? 390 : 0}
               nightMode={nightMode}
             />
           ) : (
@@ -675,7 +677,6 @@ export default function Explore() {
               buildings={buildings}
               places={places}
               routeNodes={routeNodes}
-              routeEdges={routeEdges}
               activeRoute={directionsOpen ? activeRoute : null}
               selectedCategories={urlState.categories}
               selectedPlaceId={urlState.placeId}

@@ -843,7 +843,12 @@ export function buildCampusSceneGeoJson(scene: CampusSceneJsonPayload): {
     });
   }
 
-  const roadFeatures = getClippedCampusRoads(scene).map((road, roadIndex) => ({
+  // Vehicles first, pedestrian walks last: when a service road and a walk
+  // share a corridor the white tile walk must win instead of a black stripe.
+  const roadFeatures = getClippedCampusRoads(scene)
+    .slice()
+    .sort((a, b) => Number(a.pedestrian) - Number(b.pedestrian))
+    .map((road, roadIndex) => ({
       type: 'Feature' as const,
       id: `road-${roadIndex}`,
       geometry: { type: 'LineString' as const, coordinates: road.pointsM.map(toLL) },

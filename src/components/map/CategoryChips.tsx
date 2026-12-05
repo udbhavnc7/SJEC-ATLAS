@@ -31,17 +31,28 @@ interface Props {
   selected: PlaceCategory[];
   onToggle: (cat: PlaceCategory) => void;
   onClearAll: () => void;
+  /** Keep the row on one line and let it scroll on narrow map overlays. */
+  scroll?: boolean;
 }
 
-export function CategoryChips({ selected, onToggle, onClearAll }: Props) {
+export function CategoryChips({ selected, onToggle, onClearAll, scroll = false }: Props) {
   const isAll = selected.length === 0;
 
   return (
-    <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label="Filter places by category">
+    <div
+      className={cn(
+        'flex gap-1.5 pb-1',
+        scroll
+          ? 'overflow-x-auto scrollbar-hide [mask-image:linear-gradient(to_right,black_calc(100%-26px),transparent)]'
+          : 'flex-wrap'
+      )}
+      role="group"
+      aria-label="Filter places by category"
+    >
       {chips.map(({ key, label, icon: Icon }) => {
         const active = key === 'all' ? isAll : selected.includes(key as PlaceCategory);
         const chipClass = cn(
-          'shrink-0 inline-flex items-center gap-1.5 min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 whitespace-nowrap shadow-sm active:scale-95',
+          'shrink-0 inline-flex items-center gap-1 min-h-[36px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-all duration-150 whitespace-nowrap shadow-sm active:scale-95',
           active
             ? 'bg-atlas-accent text-white shadow-md'
             : 'glass text-ink-secondary hover:text-ink-primary hover:bg-surface border border-subtle/80'
@@ -54,7 +65,7 @@ export function CategoryChips({ selected, onToggle, onClearAll }: Props) {
             onClick={() => key === 'all' ? onClearAll() : onToggle(key)}
             className={chipClass}
           >
-            <Icon className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-white' : 'text-ink-muted')} />
+            <Icon className={cn('h-3 w-3 shrink-0', active ? 'text-white' : 'text-ink-muted')} />
             {label}
           </button>
         );
