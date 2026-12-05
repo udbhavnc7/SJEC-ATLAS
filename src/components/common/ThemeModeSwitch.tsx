@@ -16,7 +16,7 @@ export function ThemeModeSwitch({ className }: { className?: string }) {
     <div
       role="group"
       aria-label="Map appearance"
-      className={cn('inline-flex items-center gap-0.5 rounded-full border border-subtle/80 bg-surface/90 p-1 shadow-lg backdrop-blur-xl', className)}
+      className={cn('inline-flex items-center gap-0.5 rounded-full border border-subtle bg-surface p-1 shadow-md', className)}
     >
       {modes.map(({ id, label, icon: Icon }) => {
         const active = activeMode === id;

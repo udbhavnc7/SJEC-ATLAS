@@ -63,11 +63,11 @@ export function PlaceCard({ place, isSaved, onToggleSave, compact }: Props) {
         <Icon className={cn('shrink-0', compact ? 'h-4 w-4' : 'h-5 w-5', cfg.text)} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className={cn('font-medium text-ink-primary truncate', compact ? 'text-[13px]' : 'text-sm')}>
+        <div className="flex items-start gap-1.5">
+          <span className={cn('font-medium text-ink-primary leading-snug line-clamp-2', compact ? 'text-[13px]' : 'text-sm')}>
             {displayName}
           </span>
-          <VerificationBadge status={place.verification.status} compact className="shrink-0" />
+          <VerificationBadge status={place.verification.status} compact className="mt-0.5 shrink-0" />
         </div>
         <p className="mt-0.5 text-xs text-ink-muted truncate">
           {place.landmarkNote ?? place.shortDescription ?? place.category}

@@ -19,6 +19,18 @@ import {
   createTerracottaTileTexture,
 } from './campusSceneVisuals';
 
+const HERO_BLOCK_CODES: Record<string, string> = {
+  'bld-admin': 'A',
+  'bld-ab1': 'I',
+  'bld-ab2': 'II',
+  'bld-ab3': 'III',
+};
+const QUICK_SWITCH_BLOCKS: Array<{ id: string; short: string }> = [
+  { id: 'bld-admin', short: 'Admin' },
+  { id: 'bld-ab1', short: 'AB-I' },
+  { id: 'bld-ab2', short: 'AB-II' },
+  { id: 'bld-ab3', short: 'AB-III' },
+];
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
 // The GLB carries a second, older set of flat roof slabs (`RoofPart_*`) that
@@ -39,12 +51,12 @@ const GLB_WALL_SPECS: Record<string, { base: number; height: number }> = {
 };
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
-// One source of truth for the opening framing and the Reset button. The wide
-// three-quarter view shows the gate, academic core and track together instead
-// of filling the foreground with the Library roof.
-const DEFAULT_CAMERA_POSITION = [152, 150, 228] as const;
-const DEFAULT_CAMERA_TARGET = [8, 0, -16] as const;
-const CAMERA_MAX_DISTANCE = 460;
+// One source of truth for the opening framing and the Reset button. The elevated
+// three-quarter architectural view fills the frame cleanly from Main Gate to Track
+// without exposing blank horizon haze.
+const DEFAULT_CAMERA_POSITION = [118, 162, 188] as const;
+const DEFAULT_CAMERA_TARGET = [6, 0, -14] as const;
+const CAMERA_MAX_DISTANCE = 440;
 // A portrait phone would otherwise see a ~110 m slice of a 390 m campus.
 const COMPACT_CAMERA_SCALE = 1.22;
 
@@ -168,6 +180,7 @@ export function Campus3DCanvas({
     }>;
     cameraGoal?: { pos: THREE_NS.Vector3; target: THREE_NS.Vector3 };
     skyMat?: THREE_NS.ShaderMaterial;
+    requestRender?: (forceLabels?: boolean) => void;
   } | null>(null);
 
   const callbacksRef = useRef({ onSelectPlace, onSelectBuilding, onSelectRoom });
@@ -217,26 +230,24 @@ export function Campus3DCanvas({
       const skyTop = nightMode ? '#070E1C' : isDark ? '#0E1926' : '#5897D2';
       const skyHorizon = nightMode ? '#16233A' : isDark ? '#1B2632' : '#DCE5E6';
       scene.background = new THREE.Color(skyHorizon);
-      scene.fog = new THREE.FogExp2(skyHorizon, nightMode ? 0.0014 : 0.00105);
+      scene.fog = new THREE.FogExp2(skyHorizon, nightMode ? 0.00095 : 0.00048);
 
       const compactScreen = window.matchMedia('(max-width: 768px)').matches;
-      const camera = new THREE.PerspectiveCamera(compactScreen ? 52 : 42, w / h, 1.2, 1400);
+      const camera = new THREE.PerspectiveCamera(compactScreen ? 50 : 42, w / h, 1.2, 1400);
       const homeTarget = new THREE.Vector3(...DEFAULT_CAMERA_TARGET);
       const homeOffset = new THREE.Vector3(...DEFAULT_CAMERA_POSITION).sub(homeTarget);
       if (compactScreen) homeOffset.multiplyScalar(COMPACT_CAMERA_SCALE);
       camera.position.copy(homeTarget).add(homeOffset);
       const renderer = new THREE.WebGLRenderer({ antialias: !nightMode, powerPreference: 'high-performance' });
-      // Mobile-first: a phone at DPR 3 would otherwise render nearly 3 MP of
-      // foliage. Capping the compact viewport at 1.5 keeps text and edges
-      // crisp without paying for pixels the eye cannot resolve.
+      // Cap pixel ratio cleanly so 2x/3x screens stay silky responsive during UI & orbit interaction.
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, nightMode ? 1.25 : compactScreen ? 1.5 : 2)
+        Math.min(window.devicePixelRatio || 1, nightMode ? 1.2 : compactScreen ? 1.35 : 1.5)
       );
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = !nightMode;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = nightMode ? 0.98 : isDark ? 1.02 : 1.08;
+      renderer.toneMappingExposure = nightMode ? 0.98 : isDark ? 1.0 : 1.04;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const envTex = createSkyEnvironment(THREE, renderer, nightMode, isDark);
       scene.environment = envTex;
@@ -245,29 +256,29 @@ export function Campus3DCanvas({
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.075;
-      controls.maxPolarAngle = Math.PI * 0.455;
+      controls.dampingFactor = 0.09;
+      controls.maxPolarAngle = Math.PI * 0.415;
       controls.minDistance = 16;
       controls.maxDistance = CAMERA_MAX_DISTANCE;
       controls.target.copy(homeTarget);
       controls.update();
 
-      // Natural coastal sunlight + soft sky/foliage bounce
+      // Crisp sunlight + rich Karnataka shadow contrast
       const hemi = new THREE.HemisphereLight(
         nightMode ? '#8DA8DA' : isDark ? '#9BBCE0' : '#DDF0FF',
-        nightMode ? '#14202C' : '#4E613C',
-        nightMode ? 0.56 : isDark ? 0.68 : 0.92
+        nightMode ? '#14202C' : '#3E522D',
+        nightMode ? 0.56 : isDark ? 0.62 : 0.72
       );
       scene.add(hemi);
 
       const sun = new THREE.DirectionalLight(
         nightMode ? '#9AB6EE' : '#FFF1D6',
-        nightMode ? 0.42 : isDark ? 1.18 : 1.85
+        nightMode ? 0.42 : isDark ? 1.25 : 2.1
       );
-      sun.position.set(125, 170, 92);
+      sun.position.set(125, 175, 92);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(compactScreen ? 1024 : 2048, compactScreen ? 1024 : 2048);
-      sun.shadow.bias = -0.00015;
+      sun.shadow.mapSize.set(compactScreen ? 1024 : 1536, compactScreen ? 1024 : 1536);
+      sun.shadow.bias = -0.00018;
       sun.shadow.normalBias = 0.35;
       sun.shadow.camera.near = 20;
       sun.shadow.camera.far = 450;
@@ -278,7 +289,7 @@ export function Campus3DCanvas({
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
 
-      const rimFill = new THREE.DirectionalLight('#CDE2F5', nightMode ? 0.38 : isDark ? 0.32 : 0.42);
+      const rimFill = new THREE.DirectionalLight('#CDE2F5', nightMode ? 0.36 : isDark ? 0.28 : 0.32);
       rimFill.position.set(-120, 75, -105);
       scene.add(rimFill);
 
@@ -447,13 +458,12 @@ export function Campus3DCanvas({
       const campusGroup = new THREE.Group();
       const cutawayGroup = new THREE.Group();
       const markerGroup = new THREE.Group();
-      const maxAniso = renderer.capabilities.getMaxAnisotropy();
-      const turfTexture = createNaturalTurfTexture(THREE, maxAniso);
       campusGroup.add(createSurroundingCountryside(THREE, nightMode, isDark));
       scene.add(campusGroup);
       scene.add(cutawayGroup);
       scene.add(markerGroup);
 
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
       const plasterTexture = createPlasterTexture(THREE, maxAniso);
       const terracottaTexture = createTerracottaTileTexture(THREE, maxAniso);
       const foliageTexture = createFoliageCanopyTexture(THREE, maxAniso);
@@ -475,6 +485,7 @@ export function Campus3DCanvas({
       };
 
       const loader = new GLTFLoader();
+      const turfTexture = createNaturalTurfTexture(THREE, maxAniso);
 
       const applyPlanarGrassUvs = (mesh: THREE_NS.Mesh, metresPerRepeat: number) => {
         const geometry = mesh.geometry;
@@ -504,8 +515,9 @@ export function Campus3DCanvas({
           if (disposed) return;
           gltf.scene.updateMatrixWorld(true);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
+          const glbRoadMeshes: THREE_NS.Mesh[] = [];
           const turfMaterial = new THREE.MeshStandardMaterial({
-            color: nightMode ? '#3D4D3E' : isDark ? '#5A6E4E' : '#F4F7EE',
+            color: nightMode ? '#374936' : isDark ? '#4F6642' : '#DAE7C4',
             map: turfTexture,
             roughness: 0.96,
           });
@@ -516,7 +528,11 @@ export function Campus3DCanvas({
             // reads as fake "AI scenery"; procedural trees replace it below.
             if (/^(Palm|Tree|Shrub)/.test(obj.name)) obj.visible = false;
             if (obj.name.startsWith(retiredRoofMeshPrefix)) retiredRoofMeshes.push(obj);
-            if (/^(Road|Verge)_/.test(obj.name)) obj.visible = false;
+            if (/^Verge_/.test(obj.name)) obj.visible = false;
+            if (/^Road_/.test(obj.name) && (obj as THREE_NS.Mesh).isMesh) {
+              obj.visible = false;
+              glbRoadMeshes.push(obj as THREE_NS.Mesh);
+            }
             if (obj.name.startsWith('PARK_PAV_')) obj.visible = false;
             // The GLB paints court key boxes and circles as large saturated
             // polygons (neon yellow / orange / blue) that read like spilt
@@ -711,10 +727,18 @@ export function Campus3DCanvas({
                 return geometry;
               };
 
-              const addFlatCircle = (x: number, z: number, y: number, radius: number, segments: number, material: THREE_NS.Material, name: string) => {
-                const geometry = new THREE.CircleGeometry(radius, segments);
-                geometry.rotateX(-Math.PI / 2);
-                geometry.translate(x, y, z);
+              const buildFlatCircleGeo = (
+                x: number,
+                z: number,
+                y: number,
+                radius: number,
+                segments: number
+              ): THREE_NS.BufferGeometry => {
+                const raw = new THREE.CircleGeometry(radius, segments);
+                raw.rotateX(-Math.PI / 2);
+                raw.translate(x, y, z);
+                const geometry = raw.index ? raw.toNonIndexed() : raw;
+                raw.dispose();
                 // World-space UVs keep the paver grid continuous across junction patches.
                 const position = geometry.getAttribute('position');
                 const uvs = new Float32Array(position.count * 2);
@@ -723,16 +747,15 @@ export function Campus3DCanvas({
                   uvs[index * 2 + 1] = position.getZ(index);
                 }
                 geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-                const mesh = new THREE.Mesh(geometry, material);
-                mesh.name = name;
-                mesh.receiveShadow = true;
-                campusGroup.add(mesh);
+                geometry.computeVertexNormals();
+                return geometry;
               };
 
-              // Vehicle rights-of-way are drawn first so any walk that shares
-              // the same corridor paints its white tile surface on top. Every
-              // internal way is a pedestrian walk at SJEC; there is no black
-              // asphalt ribbon waiting to cut across the tiled paths.
+              const edgingGeos: THREE_NS.BufferGeometry[] = [];
+              const pedestrianGeos: THREE_NS.BufferGeometry[] = [];
+              const vehicleGeos: THREE_NS.BufferGeometry[] = [];
+              const plazaGeos: THREE_NS.BufferGeometry[] = [];
+
               const orderedRoads = networkRoads
                 .slice()
                 .sort((a, b) => Number(a.pedestrian) - Number(b.pedestrian));
@@ -740,25 +763,13 @@ export function Campus3DCanvas({
               for (const road of orderedRoads) {
                 const worldPoints = road.pointsM.map(([x, northing]) => [x, -northing] as const);
                 const halfWidth = Math.max(1.1, road.width / 2);
-                const surfaceMaterial = road.pedestrian ? paverMaterial : vehiclePaverMaterial;
+                const targetList = road.pedestrian ? pedestrianGeos : vehicleGeos;
 
-                // A darker soldier-course edge frames the white tile walks so
-                // they read as constructed paths, not poured paint.
                 const edging = buildRibbonGeometry(worldPoints, halfWidth + 0.22, 0.118);
-                if (edging) {
-                  const edgingMesh = new THREE.Mesh(edging, paverEdgeMaterial);
-                  edgingMesh.name = `CampusPathEdging_${road.name.replaceAll(' ', '_')}`;
-                  edgingMesh.receiveShadow = true;
-                  campusGroup.add(edgingMesh);
-                }
+                if (edging) edgingGeos.push(edging);
 
                 const surface = buildRibbonGeometry(worldPoints, halfWidth, road.pedestrian ? 0.156 : 0.151);
-                if (surface) {
-                  const surfaceMesh = new THREE.Mesh(surface, surfaceMaterial);
-                  surfaceMesh.name = `CampusRoad_${road.name.replaceAll(' ', '_')}`;
-                  surfaceMesh.receiveShadow = true;
-                  campusGroup.add(surfaceMesh);
-                }
+                if (surface) targetList.push(surface);
 
                 // Round end caps at dead-ends (junction points get their own patches).
                 for (const end of [worldPoints[0], worldPoints[worldPoints.length - 1]]) {
@@ -766,29 +777,41 @@ export function Campus3DCanvas({
                     (junction) => Math.hypot(junction.x - end[0], junction.northing + end[1]) < 0.8
                   );
                   if (!coveredByJunction) {
-                    addFlatCircle(end[0], end[1], road.pedestrian ? 0.156 : 0.151, halfWidth, 12, surfaceMaterial, 'CampusRoadEndCap');
+                    targetList.push(buildFlatCircleGeo(end[0], end[1], road.pedestrian ? 0.156 : 0.151, halfWidth, 12));
                   }
                 }
               }
 
-              // Junction patches tie the welded arms into one continuous
-              // intersection, sitting just above the ribbons to mask seams.
+              // Junction patches tie the welded arms into one continuous intersection.
               for (const junction of junctions) {
-                addFlatCircle(
-                  junction.x,
-                  -junction.northing,
-                  junction.pedestrian ? 0.163 : 0.158,
-                  junction.halfWidth + 0.16,
-                  20,
-                  junction.pedestrian ? paverMaterial : vehiclePaverMaterial,
-                  'CampusRoadJunction'
+                const targetList = junction.pedestrian ? pedestrianGeos : vehicleGeos;
+                targetList.push(
+                  buildFlatCircleGeo(
+                    junction.x,
+                    -junction.northing,
+                    junction.pedestrian ? 0.163 : 0.158,
+                    junction.halfWidth + 0.16,
+                    18
+                  )
                 );
               }
 
-              // Surveyed plaza polygons (Student Square, forecourts, chapel
-              // steps) get the same metre-scaled tile grid as the walks. The
-              // baked GLB plaza is a single flat slab, which read like spilt
-              // paint beside the new paths.
+              const addMergedSurface = (geos: THREE_NS.BufferGeometry[], material: THREE_NS.Material, name: string) => {
+                if (geos.length === 0) return;
+                const merged = mergeGeometries(geos, false);
+                geos.forEach((g) => g.dispose());
+                if (!merged) return;
+                const mesh = new THREE.Mesh(merged, material);
+                mesh.name = name;
+                mesh.receiveShadow = true;
+                campusGroup.add(mesh);
+              };
+
+              addMergedSurface(edgingGeos, paverEdgeMaterial, 'CampusPathEdging');
+              addMergedSurface(vehicleGeos, vehiclePaverMaterial, 'CampusVehicleRoads');
+              addMergedSurface(pedestrianGeos, paverMaterial, 'CampusPedestrianWalks');
+
+              // Surveyed plaza polygons (Student Square, forecourts, chapel steps)
               const plazaMaterial = new THREE.MeshStandardMaterial({
                 color: nightMode ? '#837C6D' : '#F3EDE1',
                 map: nightMode ? null : paverTexture,
@@ -803,11 +826,11 @@ export function Campus3DCanvas({
                 const plazaShape = new THREE.Shape(
                   area.polygonM.map(([x, northing]) => new THREE.Vector2(x, northing))
                 );
-                const plazaGeometry = new THREE.ShapeGeometry(plazaShape);
-                plazaGeometry.rotateX(-Math.PI / 2);
-                plazaGeometry.translate(0, 0.146, 0);
-                // Author UVs in metres so joints stay continuous with the
-                // adjoining paths instead of stretching across the polygon.
+                const rawPlaza = new THREE.ShapeGeometry(plazaShape);
+                rawPlaza.rotateX(-Math.PI / 2);
+                rawPlaza.translate(0, 0.146, 0);
+                const plazaGeometry = rawPlaza.index ? rawPlaza.toNonIndexed() : rawPlaza;
+                rawPlaza.dispose();
                 const plazaPositions = plazaGeometry.getAttribute('position');
                 const plazaUvs = new Float32Array(plazaPositions.count * 2);
                 for (let index = 0; index < plazaPositions.count; index++) {
@@ -815,10 +838,41 @@ export function Campus3DCanvas({
                   plazaUvs[index * 2 + 1] = plazaPositions.getZ(index);
                 }
                 plazaGeometry.setAttribute('uv', new THREE.BufferAttribute(plazaUvs, 2));
-                const plazaMesh = new THREE.Mesh(plazaGeometry, plazaMaterial);
-                plazaMesh.name = `CampusPlaza_${area.id}`;
-                plazaMesh.receiveShadow = true;
-                campusGroup.add(plazaMesh);
+                plazaGeometry.computeVertexNormals();
+                plazaGeos.push(plazaGeometry);
+              }
+              addMergedSurface(plazaGeos, plazaMaterial, 'CampusPlazas');
+
+              // Ground Main Gate into the outer NH-169 approach highway by showing
+              // only GLB road meshes outside the walled campus land boundary.
+              if (payload.boundaryM && glbRoadMeshes.length > 0) {
+                const boundaryCheck = payload.boundaryM.map(([x, northing]) => [x, -northing] as [number, number]);
+                const pointInCampus = (x: number, z: number) => {
+                  let inside = false;
+                  for (let i = 0, j = boundaryCheck.length - 1; i < boundaryCheck.length; j = i++) {
+                    const [xi, zi] = boundaryCheck[i];
+                    const [xj, zj] = boundaryCheck[j];
+                    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+                  }
+                  return inside;
+                };
+                const highwayMaterial = new THREE.MeshStandardMaterial({
+                  color: nightMode ? '#222831' : '#3C424A',
+                  roughness: 0.88,
+                  metalness: 0.04,
+                });
+                const highwayBox = new THREE.Box3();
+                const highwayCenter = new THREE.Vector3();
+                for (const rMesh of glbRoadMeshes) {
+                  highwayBox.setFromObject(rMesh);
+                  highwayBox.getCenter(highwayCenter);
+                  const nearCampus = Math.hypot(highwayCenter.x, highwayCenter.z) <= 520;
+                  if (nearCampus && !pointInCampus(highwayCenter.x, highwayCenter.z)) {
+                    rMesh.material = highwayMaterial;
+                    rMesh.receiveShadow = true;
+                    rMesh.visible = true;
+                  }
+                }
               }
 
               // ---- procedural trees (avenue rows, groves, boundary fringe) ----
@@ -883,14 +937,17 @@ export function Campus3DCanvas({
                 const boundaryW = payload.boundaryM ? worldRing(payload.boundaryM) : null;
 
                 const clearOfSurfaces = (x: number, z: number) => {
+                  // Keep all tree trunks and crowns strictly inside the campus land boundary
+                  // and within the underlying terrain slab so zero trees hang off edges.
+                  if (x < -260 || x > 340 || z < -390 || z > 220) return false;
+                  if (boundaryW && (!pointInRingW(x, z, boundaryW) || distToRingW(x, z, boundaryW) < 4.4)) return false;
                   for (const ring of buildingRings) {
-                    if (pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 3.4) return false;
+                    if (pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 3.6) return false;
                   }
                   for (const ring of blockedAreaRings) {
-                    if (pointInRingW(x, z, ring)) return false;
+                    if (pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 1.8) return false;
                   }
                   if (amphiW && Math.hypot(x - amphiW.x, z - amphiW.z) < amphiW.r + 4.5) return false;
-                  if (boundaryW && !pointInRingW(x, z, boundaryW)) return false;
                   return true;
                 };
                 const clearOfRoads = (x: number, z: number, margin = 2.6) =>
@@ -943,26 +1000,14 @@ export function Campus3DCanvas({
                   return true;
                 };
 
-                // Lawn mix: mostly cheap silhouettes (compact, columnar,
-                // umbrella) with a minority of the detailed species so the
-                // canopy has real variety without multiplying the triangle
-                // budget on mobile.
+                // Lawn mix: lush tropical species kept lightweight so canvas stays fast on mobile & laptop.
                 const pickLawnKind = (): PlantedTree['kind'] => {
                   const roll = rand();
-                  if (roll < 0.26) return 'canopyA';
-                  if (roll < 0.4) return 'canopyB';
-                  if (roll < 0.64) return 'filler';
-                  if (roll < 0.81) return 'umbrella';
+                  if (roll < 0.28) return 'canopyA';
+                  if (roll < 0.44) return 'canopyB';
+                  if (roll < 0.68) return 'filler';
+                  if (roll < 0.84) return 'umbrella';
                   if (roll < 0.94) return 'tall';
-                  return 'palm';
-                };
-                const pickOuterKind = (): PlantedTree['kind'] => {
-                  const roll = rand();
-                  if (roll < 0.18) return 'canopyA';
-                  if (roll < 0.32) return 'canopyB';
-                  if (roll < 0.58) return 'filler';
-                  if (roll < 0.78) return 'tall';
-                  if (roll < 0.92) return 'umbrella';
                   return 'palm';
                 };
 
@@ -1024,121 +1069,89 @@ export function Campus3DCanvas({
                   const maxX = Math.max(...xsW);
                   const minZ = Math.min(...zsW);
                   const maxZ = Math.max(...zsW);
-                  let groveTries = 1400;
+                  let groveTries = 950;
                   let groveCount = 0;
-                  while (groveTries-- > 0 && groveCount < 30) {
+                  while (groveTries-- > 0 && groveCount < 22) {
                     const gx = minX + rand() * (maxX - minX);
                     const gz = minZ + rand() * (maxZ - minZ);
-                    if (!clearOfSurfaces(gx, gz) || !clearOfRoads(gx, gz, 4.2)) continue;
-                    if (planted.some((tree) => Math.hypot(tree.x - gx, tree.z - gz) < 9)) continue;
-                    const groveSize = 5 + Math.floor(rand() * 7);
+                    if (!clearOfSurfaces(gx, gz) || !clearOfRoads(gx, gz, 4.4)) continue;
+                    if (planted.some((tree) => Math.hypot(tree.x - gx, tree.z - gz) < 11)) continue;
+                    const groveSize = 4 + Math.floor(rand() * 4);
                     for (let tree = 0; tree < groveSize; tree++) {
                       const angle = rand() * Math.PI * 2;
-                      const radius = Math.sqrt(rand()) * (5.5 + rand() * 5.5);
+                      const radius = Math.sqrt(rand()) * (5.2 + rand() * 5.0);
                       const x = gx + Math.cos(angle) * radius;
                       const z = gz + Math.sin(angle) * radius;
-                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.4)) continue;
+                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.8)) continue;
                       const roll = rand();
                       plantTree({
                         x, z,
                         kind: roll < 0.36 ? 'canopyA' : roll < 0.56 ? 'canopyB' : roll < 0.74 ? 'umbrella' : roll < 0.9 ? 'tall' : 'palm',
-                        scale: 0.95 + rand() * 0.5,
-                        height: 0.92 + rand() * 0.48,
-                        spread: 0.95 + rand() * 0.35,
+                        scale: 1.0 + rand() * 0.48,
+                        height: 0.92 + rand() * 0.45,
+                        spread: 1.0 + rand() * 0.32,
                         rotY: rand() * Math.PI * 2,
                         shade: rand(),
-                      }, 3.6);
+                      }, 4.8);
                     }
                     groveCount += 1;
                   }
 
-                  // Boundary fringe just inside the campus wall. Two staggered
-                  // ranks hide the hard edge of the terrain and frame the site.
+                  // Boundary fringe strictly inside the campus property wall using the true
+                  // inward normal of each boundary segment so no tree hangs outside the land.
                   for (let rank = 0; rank < 2; rank++) {
-                    const inset = 4.5 + rank * 5.5;
+                    const inset = 5.4 + rank * 6.0;
                     for (let i = 0; i < boundaryW.length; i++) {
                       const [ax, az] = boundaryW[i];
                       const [bx, bz] = boundaryW[(i + 1) % boundaryW.length];
                       const segLen = Math.hypot(bx - ax, bz - az);
-                      if (segLen < 6) continue;
-                      const steps = Math.max(1, Math.floor(segLen / 9));
-                      const cx = (ax + bx) / 2;
-                      const cz = (az + bz) / 2;
+                      if (segLen < 8) continue;
+                      const midX = (ax + bx) / 2;
+                      const midZ = (az + bz) / 2;
+                      const perpX = -(bz - az) / segLen;
+                      const perpZ = (bx - ax) / segLen;
+                      const sign = pointInRingW(midX + perpX * 2.5, midZ + perpZ * 2.5, boundaryW) ? 1 : -1;
+                      const inwardX = perpX * sign;
+                      const inwardZ = perpZ * sign;
+                      const steps = Math.max(1, Math.floor(segLen / 11));
                       for (let s = 0; s < steps; s++) {
-                        const t = (s + (rank % 2) * 0.5) / steps;
+                        const t = (s + 0.35 + (rank % 2) * 0.4) / steps;
                         const px = ax + (bx - ax) * t;
                         const pz = az + (bz - az) * t;
-                        const inwardX = (cx - px) / (Math.hypot(cx - px, cz - pz) || 1);
-                        const inwardZ = (cz - pz) / (Math.hypot(cx - px, cz - pz) || 1);
                         const tx = px + inwardX * inset;
                         const tz = pz + inwardZ * inset;
-                        if (!clearOfSurfaces(tx, tz) || !clearOfRoads(tx, tz, 1.8)) continue;
+                        if (!clearOfSurfaces(tx, tz) || !clearOfRoads(tx, tz, 2.0)) continue;
                         plantTree({
                           x: tx, z: tz,
-                          kind: rand() < 0.35 ? 'palm' : rand() < 0.55 ? 'canopyA' : rand() < 0.75 ? 'canopyB' : 'tall',
-                          scale: 0.9 + rand() * 0.5,
-                          height: 0.9 + rand() * 0.45,
-                          spread: 0.9 + rand() * 0.3,
+                          kind: rand() < 0.32 ? 'palm' : rand() < 0.56 ? 'canopyA' : rand() < 0.78 ? 'canopyB' : 'tall',
+                          scale: 0.96 + rand() * 0.46,
+                          height: 0.92 + rand() * 0.42,
+                          spread: 0.95 + rand() * 0.3,
                           rotY: rand() * Math.PI * 2,
                           shade: rand(),
-                        }, 4.8);
+                        }, 6.2);
                       }
                     }
                   }
 
-                  // Dense lawn forest. A jittered lattice is used instead of
-                  // another random scatter: random sampling always leaves bald
-                  // pockets, while a lattice plus per-cell jitter covers every
-                  // lawn patch between buildings, walks and the boundary.
-                  // Crowns are now much wider than the old lollipops, so the
-                  // canopy closes without needing a tree in every square metre.
-                  const fillStepX = 6.4;
-                  const fillStepZ = 6.0;
-                  for (let gz = minZ + 3; gz <= maxZ - 3; gz += fillStepZ) {
-                    for (let gx = minX + 3; gx <= maxX - 3; gx += fillStepX) {
-                      const x = gx + (rand() - 0.5) * 2.2;
-                      const z = gz + (rand() - 0.5) * 2.2;
-                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.1)) continue;
+                  // Balanced lawn forest strictly inside campus bounds (~1,000 trees total).
+                  // Wider spacing + broader crowns keep the campus lush without GPU lag.
+                  const fillStepX = 11.2;
+                  const fillStepZ = 10.6;
+                  for (let gz = minZ + 5; gz <= maxZ - 5; gz += fillStepZ) {
+                    for (let gx = minX + 5; gx <= maxX - 5; gx += fillStepX) {
+                      const x = gx + (rand() - 0.5) * 3.4;
+                      const z = gz + (rand() - 0.5) * 3.4;
+                      if (!clearOfSurfaces(x, z) || !clearOfRoads(x, z, 1.5)) continue;
                       plantTree({
                         x, z,
                         kind: pickLawnKind(),
-                        scale: 0.8 + rand() * 0.55,
-                        height: 0.78 + rand() * 0.66,
-                        spread: 0.88 + rand() * 0.38,
+                        scale: 0.96 + rand() * 0.52,
+                        height: 0.85 + rand() * 0.55,
+                        spread: 1.0 + rand() * 0.36,
                         rotY: rand() * Math.PI * 2,
                         shade: rand(),
-                      }, 3.7);
-                    }
-                  }
-
-                  // The terrain beyond the campus wall was a bare green plane.
-                  // A surrounding belt of filler trees closes that empty
-                  // horizon. Raw OSM roads (not just the clipped campus ones)
-                  // are used for clearance so the approach highway stays open.
-                  const outerBand = 32;
-                  const outerStep = 6.6;
-                  const rawRoadsW = (payload.roads ?? []).map((road) => ({
-                    pts: road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
-                    clearance: Math.max(1.2, (road.width ?? 3) / 2) + 2.4,
-                  }));
-                  for (let gz = minZ - outerBand; gz <= maxZ + outerBand; gz += outerStep) {
-                    for (let gx = minX - outerBand; gx <= maxX + outerBand; gx += outerStep) {
-                      const x = gx + (rand() - 0.5) * 2.6;
-                      const z = gz + (rand() - 0.5) * 2.6;
-                      if (pointInRingW(x, z, boundaryW)) continue;
-                      const wallDistance = distToRingW(x, z, boundaryW);
-                      if (wallDistance < 4.5 || wallDistance > outerBand) continue;
-                      if (buildingRings.some((ring) => pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 3.4)) continue;
-                      if (rawRoadsW.some((road) => distToPolylineW(x, z, road.pts) < road.clearance)) continue;
-                      plantTree({
-                        x, z,
-                        kind: pickOuterKind(),
-                        scale: 0.82 + rand() * 0.58,
-                        height: 0.8 + rand() * 0.72,
-                        spread: 0.85 + rand() * 0.4,
-                        rotY: rand() * Math.PI * 2,
-                        shade: rand(),
-                      }, 4.4);
+                      }, 6.2);
                     }
                   }
                 }
@@ -1540,64 +1553,16 @@ export function Campus3DCanvas({
 
                 addInstancedForest(canopyATrees, trunkAGeometry, trunkMaterial, trunkShades, 0);
                 addInstancedForest(canopyATrees, crownAGeometry, crownMaterial, canopyShades, 0);
-                addInstancedForest(canopyBTrees, trunkBGeometry, trunkMaterial, trunkShades, 0, false);
-                addInstancedForest(canopyBTrees, crownBGeometry, crownMaterial, canopyShades.slice(2), 0, false);
+                addInstancedForest(canopyBTrees, trunkBGeometry, trunkMaterial, trunkShades, 0, true);
+                addInstancedForest(canopyBTrees, crownBGeometry, crownMaterial, canopyShades.slice(2), 0, true);
                 addInstancedForest(palmTrees, palmTrunkGeometry, palmTrunkMaterial, palmTrunkShades, 0, false);
                 addInstancedForest(palmTrees, palmCrownGeometry, palmFrondMaterial, palmShades, 0, false);
                 addInstancedForest(fillerTrees, fillerTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(fillerTrees, fillerCrownGeometry, crownMaterial, canopyShades, 0, false, false);
+                addInstancedForest(fillerTrees, fillerCrownGeometry, crownMaterial, canopyShades, 0, false, true);
                 addInstancedForest(tallTrees, tallTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(tallTrees, tallCrownGeometry, crownMaterial, canopyShades.slice(0, 6), 0, false, false);
-                addInstancedForest(umbrellaTrees, umbrellaTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(umbrellaTrees, umbrellaCrownGeometry, crownMaterial, canopyShades.slice(3, 9), 0, false, false);
-
-                // Soft contact shadows under every tree. The sun shadow map is
-                // deliberately limited to the hero species for mobile cost, so
-                // these cheap instanced discs ground the fill canopy instead of
-                // leaving trees floating on the lawn.
-                const shadowCanvas = document.createElement('canvas');
-                shadowCanvas.width = 64;
-                shadowCanvas.height = 64;
-                const shadowCtx = shadowCanvas.getContext('2d');
-                if (shadowCtx) {
-                  const gradient = shadowCtx.createRadialGradient(32, 32, 2, 32, 32, 31);
-                  gradient.addColorStop(0, 'rgba(22, 34, 16, 0.55)');
-                  gradient.addColorStop(0.55, 'rgba(22, 34, 16, 0.28)');
-                  gradient.addColorStop(1, 'rgba(22, 34, 16, 0)');
-                  shadowCtx.fillStyle = gradient;
-                  shadowCtx.fillRect(0, 0, 64, 64);
-                }
-                const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
-                const shadowMaterial = new THREE.MeshBasicMaterial({
-                  map: shadowTexture,
-                  transparent: true,
-                  opacity: 0.24,
-                  depthWrite: false,
-                  polygonOffset: true,
-                  polygonOffsetFactor: -1,
-                  polygonOffsetUnits: -1,
-                });
-                const shadowGeometry = new THREE.CircleGeometry(1, 12);
-                shadowGeometry.rotateX(-Math.PI / 2);
-                if (planted.length > 0) {
-                  const contactShadows = new THREE.InstancedMesh(shadowGeometry, shadowMaterial, planted.length);
-                  const shadowMatrix = new THREE.Matrix4();
-                  const shadowPosition = new THREE.Vector3();
-                  const shadowScale = new THREE.Vector3();
-                  const shadowQuaternion = new THREE.Quaternion();
-                  planted.forEach((tree, index) => {
-                    const radius = Math.max(1.2, tree.scale * tree.spread * 1.9);
-                    shadowPosition.set(tree.x, 0.185, tree.z);
-                    shadowScale.set(radius, 1, radius);
-                    shadowMatrix.compose(shadowPosition, shadowQuaternion, shadowScale);
-                    contactShadows.setMatrixAt(index, shadowMatrix);
-                  });
-                  contactShadows.instanceMatrix.needsUpdate = true;
-                  contactShadows.renderOrder = 1;
-                  contactShadows.frustumCulled = false;
-                  contactShadows.name = 'CampusTreeContactShadows';
-                  campusGroup.add(contactShadows);
-                }
+                addInstancedForest(tallTrees, tallCrownGeometry, crownMaterial, canopyShades.slice(0, 6), 0, false, true);
+                addInstancedForest(umbrellaTrees, umbrellaTrunkGeometry, trunkMaterial, trunkShades, 0, true, false);
+                addInstancedForest(umbrellaTrees, umbrellaCrownGeometry, crownMaterial, canopyShades.slice(3, 9), 0, true, true);
 
                 // Boundary wall on the audience side of the amphi: two arcs
                 // beside the open bowl with a central entry gap, set outside
@@ -1659,6 +1624,7 @@ export function Campus3DCanvas({
                 }
               };
               plantTrees();
+              sceneStateRef.current?.requestRender?.(true);
             })
             .catch(() => undefined);
           const arenaCenter = toCampusMeters(74.899424, 12.911408);
@@ -1794,6 +1760,7 @@ export function Campus3DCanvas({
           arenaGroup.add(stageBack);
           campusGroup.add(arenaGroup);
           setGlbReady(true);
+          sceneStateRef.current?.requestRender?.(true);
         },
         undefined,
         () => {
@@ -1805,6 +1772,7 @@ export function Campus3DCanvas({
           plane.receiveShadow = true;
           campusGroup.add(plane);
           setGlbReady(true);
+          sceneStateRef.current?.requestRender?.(true);
         }
       );
 
@@ -1835,6 +1803,148 @@ export function Campus3DCanvas({
       renderer.domElement.addEventListener('pointerdown', onPointerDown);
       renderer.domElement.addEventListener('pointerup', onPointerUp);
 
+      const projVec = new THREE.Vector3();
+      const prevCamPos = new THREE.Vector3();
+      const prevTargetPos = new THREE.Vector3();
+      let labelsDirty = true;
+      let lastLabelSyncMs = 0;
+      let labelSignature = '';
+      let settleFrames = 2;
+
+      const syncLabels = (force = false) => {
+        const st = sceneStateRef.current;
+        if (!st || !mountRef.current) return;
+        const now = performance.now();
+        if (!force && now - lastLabelSyncMs < 55) return;
+        lastLabelSyncMs = now;
+        labelsDirty = false;
+
+        const cw = mountRef.current.clientWidth;
+        const ch = mountRef.current.clientHeight;
+        const leftGuard = leftInsetRef.current > 0 ? leftInsetRef.current + 52 : 46;
+        const isOccluded = (anchorId: string, pos: THREE_NS.Vector3): boolean => {
+          const dx = pos.x - camera.position.x;
+          const dy = pos.y - camera.position.y;
+          const dz = pos.z - camera.position.z;
+          for (const box of st.buildingOccluders) {
+            if (box.id === anchorId) continue;
+            let tmin = 0.05;
+            let tmax = 0.92;
+            const checkAxis = (orig: number, dir: number, minB: number, maxB: number) => {
+              if (Math.abs(dir) < 1e-6) return orig >= minB && orig <= maxB;
+              let t1 = (minB - orig) / dir;
+              let t2 = (maxB - orig) / dir;
+              if (t1 > t2) [t1, t2] = [t2, t1];
+              tmin = Math.max(tmin, t1);
+              tmax = Math.min(tmax, t2);
+              return tmin <= tmax;
+            };
+            if (
+              checkAxis(camera.position.x, dx, box.minX, box.maxX) &&
+              checkAxis(camera.position.y, dy, box.minY, box.maxY) &&
+              checkAxis(camera.position.z, dz, box.minZ, box.maxZ)
+            ) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        const nextLabels: ProjectedLabel[] = st.anchorMeta.map((a) => {
+          projVec.copy(a.pos).project(camera);
+          const x = Math.round(((projVec.x + 1) / 2) * cw);
+          const y = Math.round(((-projVec.y + 1) / 2) * ch);
+          const nearEdge = x < leftGuard || x > cw - 52 || y < 32 || y > ch - 28;
+          const occluded = !a.selected && a.kind !== 'room' && isOccluded(a.id, a.pos);
+          const visible =
+            projVec.z < 1 &&
+            projVec.x > -1.02 &&
+            projVec.x < 1.02 &&
+            projVec.y > -1.02 &&
+            projVec.y < 1.02 &&
+            ((!nearEdge && !occluded) || Boolean(a.selected));
+          return {
+            id: a.id,
+            title: a.title,
+            subtitle: a.subtitle,
+            kind: a.kind,
+            x,
+            y,
+            visible,
+            selected: a.selected,
+          };
+        });
+
+        const nextSig = nextLabels
+          .map((l) => `${l.id}:${l.visible ? 1 : 0}:${l.selected ? 1 : 0}:${l.x},${l.y}:${l.subtitle ?? ''}`)
+          .join('|');
+        if (nextSig !== labelSignature) {
+          labelSignature = nextSig;
+          setLabels(nextLabels);
+        }
+      };
+
+      const renderFrame = () => {
+        if (disposed) return;
+        frameId = 0;
+        const st = sceneStateRef.current;
+        if (!st) return;
+
+        prevCamPos.copy(camera.position);
+        prevTargetPos.copy(controls.target);
+
+        let animating = false;
+        if (st.cameraGoal) {
+          camera.position.lerp(st.cameraGoal.pos, 0.14);
+          controls.target.lerp(st.cameraGoal.target, 0.16);
+          if (
+            camera.position.distanceTo(st.cameraGoal.pos) < 0.35 &&
+            controls.target.distanceTo(st.cameraGoal.target) < 0.35
+          ) {
+            camera.position.copy(st.cameraGoal.pos);
+            controls.target.copy(st.cameraGoal.target);
+            st.cameraGoal = undefined;
+          } else {
+            animating = true;
+          }
+          labelsDirty = true;
+        }
+
+        controls.update();
+        const moved =
+          prevCamPos.distanceToSquared(camera.position) > 1e-4 ||
+          prevTargetPos.distanceToSquared(controls.target) > 1e-4;
+        if (moved) {
+          labelsDirty = true;
+          settleFrames = 2;
+        }
+
+        renderer.render(scene, camera);
+
+        if (animating || moved || settleFrames > 0) {
+          if (!animating && !moved) settleFrames--;
+          if (labelsDirty) syncLabels(false);
+          frameId = requestAnimationFrame(renderFrame);
+        } else {
+          // Idle state: finalize labels once and pause WebGL loop until next interaction.
+          if (labelsDirty) syncLabels(true);
+        }
+      };
+
+      const requestRender = (forceLabels = false) => {
+        if (disposed) return;
+        if (forceLabels) labelsDirty = true;
+        settleFrames = Math.max(settleFrames, 2);
+        if (!frameId) frameId = requestAnimationFrame(renderFrame);
+      };
+
+      if (sceneStateRef.current) {
+        sceneStateRef.current.requestRender = requestRender;
+      }
+
+      const onControlsChange = () => requestRender(true);
+      controls.addEventListener('change', onControlsChange);
+
       const onResize = () => {
         if (!mountRef.current) return;
         const nw = mountRef.current.clientWidth || 800;
@@ -1842,99 +1952,15 @@ export function Campus3DCanvas({
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
+        requestRender(true);
       };
       const ro = new ResizeObserver(onResize);
       ro.observe(container);
 
-      const projVec = new THREE.Vector3();
-      let labelTick = 0;
-
-      const animate = () => {
-        if (disposed) return;
-        frameId = requestAnimationFrame(animate);
-        const st = sceneStateRef.current;
-        if (!st) return;
-
-        if (st.cameraGoal) {
-          camera.position.lerp(st.cameraGoal.pos, 0.1);
-          controls.target.lerp(st.cameraGoal.target, 0.12);
-          if (
-            camera.position.distanceTo(st.cameraGoal.pos) < 0.4 &&
-            controls.target.distanceTo(st.cameraGoal.target) < 0.4
-          ) {
-            st.cameraGoal = undefined;
-          }
-        }
-
-        controls.update();
-        renderer.render(scene, camera);
-
-        labelTick++;
-        if (labelTick % 3 === 0 && mountRef.current) {
-          const cw = mountRef.current.clientWidth;
-          const ch = mountRef.current.clientHeight;
-          const leftGuard = leftInsetRef.current > 0 ? leftInsetRef.current + 52 : 46;
-          const isOccluded = (anchorId: string, pos: THREE_NS.Vector3): boolean => {
-            const dx = pos.x - camera.position.x;
-            const dy = pos.y - camera.position.y;
-            const dz = pos.z - camera.position.z;
-            for (const box of st.buildingOccluders) {
-              if (box.id === anchorId) continue;
-              let tmin = 0.05;
-              let tmax = 0.92;
-              const checkAxis = (orig: number, dir: number, minB: number, maxB: number) => {
-                if (Math.abs(dir) < 1e-6) return orig >= minB && orig <= maxB;
-                let t1 = (minB - orig) / dir;
-                let t2 = (maxB - orig) / dir;
-                if (t1 > t2) [t1, t2] = [t2, t1];
-                tmin = Math.max(tmin, t1);
-                tmax = Math.min(tmax, t2);
-                return tmin <= tmax;
-              };
-              if (
-                checkAxis(camera.position.x, dx, box.minX, box.maxX) &&
-                checkAxis(camera.position.y, dy, box.minY, box.maxY) &&
-                checkAxis(camera.position.z, dz, box.minZ, box.maxZ)
-              ) {
-                return true;
-              }
-            }
-            return false;
-          };
-          const nextLabels: ProjectedLabel[] = st.anchorMeta.map((a) => {
-            projVec.copy(a.pos).project(camera);
-            const x = ((projVec.x + 1) / 2) * cw;
-            const y = ((-projVec.y + 1) / 2) * ch;
-            // A label whose anchor is near the frame edge or under the open
-            // desktop discovery panel renders clipped ("B-I / floors"). Drop it
-            // unless it is the current selection, which always stays discoverable.
-            const nearEdge = x < leftGuard || x > cw - 52 || y < 32 || y > ch - 28;
-            const occluded = !a.selected && a.kind !== 'room' && isOccluded(a.id, a.pos);
-            const visible =
-              projVec.z < 1 &&
-              projVec.x > -1.02 &&
-              projVec.x < 1.02 &&
-              projVec.y > -1.02 &&
-              projVec.y < 1.02 &&
-              ((!nearEdge && !occluded) || Boolean(a.selected));
-            return {
-              id: a.id,
-              title: a.title,
-              subtitle: a.subtitle,
-              kind: a.kind,
-              x,
-              y,
-              visible,
-              selected: a.selected,
-            };
-          });
-          setLabels(nextLabels);
-        }
-      };
-
-      animate();
+      requestRender(true);
 
       return () => {
+        controls.removeEventListener('change', onControlsChange);
         ro.disconnect();
         renderer.domElement.removeEventListener('pointerdown', onPointerDown);
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -1963,6 +1989,7 @@ export function Campus3DCanvas({
       st.skyMat.uniforms.uTop.value.set(top);
       st.skyMat.uniforms.uHorizon.value.set(horizon);
     }
+    st.requestRender?.(false);
   }, [theme, nightMode]);
 
   useEffect(() => {
@@ -2926,6 +2953,7 @@ export function Campus3DCanvas({
         target: new THREE.Vector3(0, 1, 0),
       };
     }
+    st.requestRender?.(true);
   }, [
     glbReady,
     buildings,
@@ -2940,12 +2968,14 @@ export function Campus3DCanvas({
   ]);
 
   const cleanLabels = (() => {
-    const labelPriority = (l: ProjectedLabel) => l.selected ? 0 : l.kind === 'building' ? 1 : l.kind === 'landmark' ? 2 : 3;
+    const labelPriority = (l: ProjectedLabel) =>
+      l.selected ? 0 : HERO_BLOCK_CODES[l.id] ? 1 : l.kind === 'building' ? 2 : l.kind === 'place' ? 3 : 4;
     const ordered = [...labels].filter((l) => l.visible).sort((a, b) => labelPriority(a) - labelPriority(b));
     const accepted: Array<{ label: ProjectedLabel; x0: number; x1: number; y0: number; y1: number }> = [];
     for (const label of ordered) {
-      const w = Math.max(92, label.title.length * 7.6 + 24, (label.subtitle?.length ?? 0) * 5.6 + 20);
-      const h = label.subtitle ? 42 : 28;
+      const isHero = Boolean(HERO_BLOCK_CODES[label.id]);
+      const w = Math.max(isHero ? 112 : 84, label.title.length * 7.4 + (isHero ? 38 : 22));
+      const h = label.subtitle && !isHero ? 34 : 28;
       const x0 = label.x - w / 2 - 6;
       const x1 = label.x + w / 2 + 6;
       const y0 = label.y - h - 4;
@@ -2978,14 +3008,14 @@ export function Campus3DCanvas({
 
       {!glbReady && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-          <div className="glass flex items-center gap-2.5 rounded-2xl border border-subtle/80 px-4 py-2.5 shadow-lg animate-fade-in">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-subtle bg-surface px-4 py-2.5 shadow-lg animate-fade-in">
             <span className="h-4 w-4 rounded-full border-2 border-atlas-accent/30 border-t-atlas-accent animate-spin shrink-0" />
             <span className="text-xs font-medium text-ink-primary"><MessageText source={"Loading 3D SJEC Campus…"} /></span>
           </div>
         </div>
       )}
 
-      {/* Projected 3D Labels */}
+      {/* Projected 3D Labels (Opaque two-tier pills for fast compositing & clarity) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
           if (!lbl.visible || !cleanLabels.has(lbl.id)) return null;
@@ -2994,12 +3024,41 @@ export function Campus3DCanvas({
               <div
                 key={lbl.id}
                 style={{ left: `${lbl.x}px`, top: `${lbl.y}px`, transform: 'translate(-50%, -100%)' }}
-                className="pointer-events-none absolute rounded-md bg-surface/75 px-1.5 py-0.5 text-[9px] font-medium text-ink-secondary backdrop-blur-sm border border-subtle/60 whitespace-nowrap"
+                className="pointer-events-none absolute rounded-full bg-slate-900/95 px-2 py-0.5 text-[9.5px] font-semibold text-white border border-white/15 shadow-sm whitespace-nowrap"
               >
                 {lbl.title}
               </div>
             );
           }
+
+          const heroCode = lbl.kind === 'building' ? HERO_BLOCK_CODES[lbl.id] : undefined;
+          if (heroCode) {
+            return (
+              <button
+                key={lbl.id}
+                type="button"
+                onClick={() => onSelectBuilding(lbl.id)}
+                style={{ left: `${lbl.x}px`, top: `${lbl.y}px`, transform: 'translate(-50%, -100%)' }}
+                className={cn(
+                  'pointer-events-auto absolute inline-flex items-center gap-1.5 rounded-full border pl-1 pr-2.5 py-1 text-left shadow-md transition-transform hover:scale-105',
+                  lbl.selected
+                    ? 'border-atlas-accent bg-atlas-accent text-white'
+                    : 'border-subtle bg-surface text-ink-primary'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                    lbl.selected ? 'bg-white text-atlas-accent' : 'bg-atlas-accent text-white'
+                  )}
+                >
+                  {heroCode}
+                </span>
+                <span className="text-[11px] font-bold leading-none whitespace-nowrap">{lbl.title}</span>
+              </button>
+            );
+          }
+
           return (
             <button
               key={lbl.id}
@@ -3015,22 +3074,19 @@ export function Campus3DCanvas({
                 transform: 'translate(-50%, -100%)',
               }}
               className={cn(
-                'pointer-events-auto absolute rounded-lg border px-2 py-0.5 text-left shadow-sm backdrop-blur-md transition-all hover:scale-105',
+                'pointer-events-auto absolute rounded-full border px-2.5 py-0.5 text-left shadow-sm transition-transform hover:scale-105',
                 lbl.selected
                   ? 'border-atlas-accent bg-atlas-accent text-white shadow-md'
-                  : lbl.kind === 'building'
-                  ? 'border-subtle/80 bg-surface/90 text-ink-primary'
-                  : 'border-subtle/80 bg-surface/90 text-ink-primary'
+                  : lbl.kind === 'room'
+                  ? 'border-subtle bg-surface text-ink-primary'
+                  : 'border-white/15 bg-slate-900/95 text-white'
               )}
             >
-              <div className="flex items-center gap-1 text-[10.5px] font-semibold leading-tight whitespace-nowrap">
-                {lbl.subtitle?.includes('Indoor') && !lbl.selected && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                )}
+              <div className="flex items-center gap-1 text-[10px] font-semibold leading-tight whitespace-nowrap">
                 <span>{lbl.title}</span>
-                {lbl.subtitle && (
+                {lbl.kind === 'room' && lbl.subtitle && (
                   <span className={cn('text-[9px] font-medium tabular-nums', lbl.selected ? 'text-white/85' : 'text-ink-muted')}>
-                    · {lbl.subtitle.replace(' · Indoor', '')}
+                    · {lbl.subtitle}
                   </span>
                 )}
               </div>
@@ -3040,8 +3096,8 @@ export function Campus3DCanvas({
       </div>
 
       {/* Right-side Floating Map Controls */}
-      <div className="absolute right-3 bottom-24 lg:bottom-8 flex flex-col items-end gap-1.5 z-10">
-        <div className="glass inline-flex flex-col rounded-xl border border-subtle/80 shadow-md overflow-hidden">
+      <div className="absolute right-3 bottom-24 lg:bottom-4 flex flex-col items-end gap-1.5 z-10">
+        <div className="bg-surface inline-flex flex-col rounded-xl border border-subtle shadow-md overflow-hidden">
           <button
             type="button"
             onClick={() => {
@@ -3054,10 +3110,11 @@ export function Campus3DCanvas({
                 pos: st.controls.target.clone().add(offset),
                 target: st.controls.target.clone(),
               };
+              st.requestRender?.(true);
             }}
             aria-label="Zoom in 3D campus"
             title="Zoom in"
-            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors border-b border-subtle/60"
+            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated transition-colors border-b border-subtle"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -3073,10 +3130,11 @@ export function Campus3DCanvas({
                 pos: st.controls.target.clone().add(offset),
                 target: st.controls.target.clone(),
               };
+              st.requestRender?.(true);
             }}
             aria-label="Zoom out 3D campus"
             title="Zoom out"
-            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors"
+            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated transition-colors"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -3086,7 +3144,7 @@ export function Campus3DCanvas({
           type="button"
           onClick={onSwitchTo2DMap}
           aria-label="Switch to 2D MapLibre map"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-semibold text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="bg-surface inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle px-2.5 min-h-[36px] text-xs font-semibold text-ink-primary shadow-md hover:bg-elevated transition-colors"
         >
           <Layers className="h-3.5 w-3.5 text-atlas-accent" /> <MessageText source={"2D Map"} /></button>
 
@@ -3094,7 +3152,7 @@ export function Campus3DCanvas({
           type="button"
           onClick={onOpenStartPicker}
           aria-label="Set starting location manually"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="bg-surface inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated transition-colors"
         >
           <Navigation2 className="h-3.5 w-3.5 text-atlas-confirmed" /> <MessageText source={"Start"} /></button>
 
@@ -3112,20 +3170,55 @@ export function Campus3DCanvas({
                 pos: target.clone().add(offset),
                 target,
               };
+              st.requestRender?.(true);
             }
           }}
           aria-label="Recenter 3D campus"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="bg-surface inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated transition-colors"
         >
           <LocateFixed className="h-3.5 w-3.5" /> {selectedBuildingId ? 'Outside' : 'Reset'}
         </button>
+      </div>
+
+      {/* Quick Campus / Hero Block Switcher Pill Bar */}
+      <div
+        role="group"
+        aria-label="Quick campus block switcher"
+        className="hidden sm:inline-flex items-center gap-0.5 rounded-full border border-subtle bg-surface p-1 shadow-md absolute bottom-3 left-1/2 -translate-x-1/2 z-10"
+      >
+        <button
+          type="button"
+          onClick={() => onSelectBuilding(undefined)}
+          className={cn(
+            'rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
+            !selectedBuildingId ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:bg-elevated hover:text-ink-primary'
+          )}
+        >
+          <MessageText source={"Campus"} />
+        </button>
+        {QUICK_SWITCH_BLOCKS.map((blk) => {
+          const active = selectedBuildingId === blk.id;
+          return (
+            <button
+              key={blk.id}
+              type="button"
+              onClick={() => onSelectBuilding(blk.id)}
+              className={cn(
+                'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                active ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:bg-elevated hover:text-ink-primary'
+              )}
+            >
+              {blk.short}
+            </button>
+          );
+        })}
       </div>
 
       {/* Right-Edge Vertical Floor Rail when a Building is Selected */}
       {selectedBuilding && (
         <nav
           aria-label={`${selectedBuilding.abbreviation} floor selector`}
-          className="glass absolute right-3 top-1/2 -translate-y-1/2 z-10 flex max-h-[62vh] overflow-y-auto flex-col gap-1 rounded-2xl border border-subtle/80 p-1.5 shadow-xl scrollbar-hide animate-scale-in"
+          className="bg-surface absolute right-3 top-1/2 -translate-y-1/2 z-10 flex max-h-[62vh] overflow-y-auto flex-col gap-1 rounded-2xl border border-subtle p-1.5 shadow-xl scrollbar-hide animate-scale-in"
         >
           <button
             type="button"
@@ -3144,10 +3237,10 @@ export function Campus3DCanvas({
                 title={flr.label}
                 aria-pressed={active}
                 className={cn(
-                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-xl text-xs font-bold transition-all',
+                  'flex h-11 min-w-[44px] px-2 items-center justify-center rounded-xl text-xs font-bold transition-colors',
                   active
                     ? 'bg-atlas-accent text-white shadow-sm'
-                    : 'bg-elevated/70 text-ink-primary hover:bg-elevated'
+                    : 'bg-elevated text-ink-primary hover:bg-elevated/80'
                 )}
               >
                 {flr.shortLabel}
@@ -3158,9 +3251,9 @@ export function Campus3DCanvas({
       )}
 
       {/* Minimal Bottom Attribution & Legend */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3 flex flex-wrap items-center gap-1.5 z-10 max-w-[calc(100%-80px)]">
+      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5 z-10 max-w-[calc(100%-80px)]">
         {floorLayout ? (
-          <span className="glass inline-flex items-center gap-2 rounded-xl border border-subtle/80 px-2.5 py-1 text-[10px] font-medium text-ink-secondary shadow-sm">
+          <span className="bg-surface inline-flex items-center gap-2 rounded-xl border border-subtle px-2.5 py-1 text-[10px] font-medium text-ink-secondary shadow-sm">
             <span>{selectedBuilding?.name}</span>
             <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-blue-500 inline-block" /> <MessageText source={"Class"} /></span>
             <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-500 inline-block" /> <MessageText source={"Lab"} /></span>
@@ -3168,7 +3261,7 @@ export function Campus3DCanvas({
             <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-amber-500 inline-block" /> <MessageText source={"Office"} /></span>
           </span>
         ) : (
-          <span className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-subtle/80 bg-surface/90 px-2.5 py-1 text-[10px] font-medium text-ink-secondary backdrop-blur-md shadow-sm">
+          <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-subtle bg-surface px-2.5 py-1 text-[10px] font-medium text-ink-secondary shadow-sm">
             <Box className="h-3 w-3 text-ink-muted" />
             <span>{selectedBuilding ? selectedBuilding.name : <MessageText source={"SJEC Vamanjoor · © OpenStreetMap"} />}</span>
           </span>

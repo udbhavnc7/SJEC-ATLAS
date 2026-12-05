@@ -37,7 +37,7 @@ export function createNaturalTurfTexture(
 ): THREE_NS.CanvasTexture {
   const { canvas, ctx } = makeCanvas(256, 256);
   if (ctx) {
-    ctx.fillStyle = '#6B884C';
+    ctx.fillStyle = '#58783A';
     ctx.fillRect(0, 0, 256, 256);
 
     // Broad organic soil & clover patches (wrapped across edges)
@@ -249,34 +249,36 @@ export function createSurroundingCountryside(
   nightMode: boolean,
   isDark: boolean
 ): THREE_NS.Mesh {
-  const geo = new THREE.RingGeometry(165, 920, 84, 24);
+  const geo = new THREE.RingGeometry(155, 1150, 72, 22);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.getAttribute('position');
   const colors = new Float32Array(pos.count * 3);
-  const lowColor = new THREE.Color(nightMode ? '#1A2B1F' : isDark ? '#243825' : '#6D884F');
-  const ridgeColor = new THREE.Color(nightMode ? '#24382C' : isDark ? '#324B32' : '#587540');
-  const mistColor = new THREE.Color(nightMode ? '#16233A' : isDark ? '#1B2632' : '#DCE5E6');
+  const lowColor = new THREE.Color(nightMode ? '#142118' : isDark ? '#1F3120' : '#4E6B33');
+  const ridgeColor = new THREE.Color(nightMode ? '#1E3124' : isDark ? '#2B422B' : '#3E5929');
+  const mistColor = new THREE.Color(nightMode ? '#121D31' : isDark ? '#18222C' : '#D4E1E4');
   const temp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const r = Math.hypot(x, z);
-    const blend = Math.max(0, Math.min(1, (r - 205) / 360));
+    // Stay flat underneath CampusInnerLawn (which reaches r ~455 m east)
+    // before rising gently into distant coastal Karnataka ridges.
+    const blend = Math.max(0, Math.min(1, (r - 455) / 420));
     const smooth = blend * blend * (3 - 2 * blend);
 
     const hills =
       Math.sin(x * 0.011 + 0.6) * Math.cos(z * 0.013 - 0.3) * 14 +
-      Math.sin((x + z) * 0.0065) * 9 +
-      Math.cos(x * 0.023 - z * 0.019) * 4.5 +
-      11;
-    const y = -0.22 + smooth * Math.max(0, hills);
+      Math.sin((x + z) * 0.0065) * 8 +
+      Math.cos(x * 0.023 - z * 0.019) * 4 +
+      10;
+    const y = -0.14 + smooth * Math.max(0, hills);
     pos.setY(i, y);
 
-    const ridgeMix = Math.max(0, Math.min(1, (y / 26) + Math.sin(x * 0.035 + z * 0.031) * 0.18));
-    const farFade = Math.max(0, Math.min(1, (r - 420) / 420));
-    temp.copy(lowColor).lerp(ridgeColor, ridgeMix).lerp(mistColor, farFade * 0.88);
+    const ridgeMix = Math.max(0, Math.min(1, (y / 24) + Math.sin(x * 0.035 + z * 0.031) * 0.16));
+    const farFade = Math.max(0, Math.min(1, (r - 560) / 520));
+    temp.copy(lowColor).lerp(ridgeColor, ridgeMix).lerp(mistColor, farFade * 0.82);
     colors[i * 3] = temp.r;
     colors[i * 3 + 1] = temp.g;
     colors[i * 3 + 2] = temp.b;

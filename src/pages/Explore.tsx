@@ -534,16 +534,16 @@ export default function Explore() {
 
   return (
     <div className="relative flex h-full w-full flex-col lg:flex-row overflow-hidden">
-      {/* Full-bleed Edge-to-Edge 3D / 2D Canvas with Floating Glassmorphic Search */}
-      <div className="relative flex-1 min-h-0">
-        {/* Top Floating Search + Chips */}
+        {/* Full-bleed Edge-to-Edge 3D / 2D Canvas */}
+      <div className="relative flex-1 min-h-0 min-w-0">
+        {/* Top Floating Controls */}
         <div className={cn('pointer-events-none absolute top-3 left-3 right-3 z-10 flex flex-col gap-2 lg:top-4', inUiV2Shell && 'atlas-v2-map-toolbar')}>
           <div className={cn('pointer-events-auto flex flex-wrap items-center justify-between gap-2', inUiV2Shell && 'atlas-v2-map-toolbar__row')}>
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              {!inUiV2Shell && <h1 className="text-base font-bold text-ink-primary tracking-tight lg:hidden rounded-xl bg-surface/90 px-2.5 py-1 shadow-sm backdrop-blur-md border border-subtle">
+              {!inUiV2Shell && <h1 className="text-base font-bold text-ink-primary tracking-tight lg:hidden rounded-xl bg-surface px-2.5 py-1 shadow-sm border border-subtle">
                 <MessageText source={"SJEC ATLAS"} /></h1>}
               {startNode ? (
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50/95 dark:border-green-800/60 dark:bg-green-950/80 px-2.5 py-1 text-xs font-medium text-atlas-confirmed shadow-sm backdrop-blur-md">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-green-300/60 bg-green-50 dark:border-green-800/60 dark:bg-green-950/90 px-2.5 py-1 text-xs font-medium text-atlas-confirmed shadow-sm">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <button
                     type="button"
@@ -565,7 +565,7 @@ export default function Explore() {
                 <button
                   type="button"
                   onClick={() => setStartPickerOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink-secondary shadow-sm backdrop-blur-md hover:bg-elevated"
+                  className="inline-flex items-center gap-1 rounded-full border border-subtle bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary shadow-sm hover:bg-elevated"
                 >
                   <MapPin className="h-3 w-3 text-ink-muted" />
                   {inUiV2Shell ? 'Set start' : 'Location unavailable · Set start'}
@@ -577,7 +577,7 @@ export default function Explore() {
               <button
                 type="button"
                 onClick={() => openDirections()}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-subtle bg-surface/90 px-3 text-xs font-semibold text-ink-primary shadow-sm backdrop-blur-md hover:border-atlas-accent/50"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-subtle bg-surface px-3 text-xs font-semibold text-ink-primary shadow-sm hover:border-atlas-accent/50"
               >
                 <Navigation className="h-3.5 w-3.5 text-atlas-accent" /> <MessageText source={"Directions"} /></button>
               {inUiV2Shell ? (
@@ -585,17 +585,17 @@ export default function Explore() {
                   type="button"
                   onClick={() => setViewMode((current) => current === '3d' ? '2d' : '3d')}
                   aria-label={`Switch to ${viewMode === '3d' ? '2D map' : '3D campus'}`}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-subtle/80 bg-surface/90 px-3 text-xs font-semibold text-ink-primary shadow-lg backdrop-blur-xl"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-subtle bg-surface px-3 text-xs font-semibold text-ink-primary shadow-md"
                 >
                   {viewMode === '3d' ? <MapIcon className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
                   {viewMode === '3d' ? '2D Map' : '3D Campus'}
                 </button>
-              ) : <div className="inline-flex rounded-full border border-subtle/80 bg-surface/90 p-1 shadow-lg backdrop-blur-xl">
+              ) : <div className="inline-flex rounded-full border border-subtle bg-surface p-1 shadow-md">
                 <button
                   type="button"
                   onClick={() => setViewMode('3d')}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
                     viewMode === '3d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
@@ -604,7 +604,7 @@ export default function Explore() {
                   type="button"
                   onClick={() => setViewMode('2d')}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
                     viewMode === '2d' ? 'bg-atlas-accent text-white' : 'text-ink-secondary hover:text-ink-primary'
                   )}
                 >
@@ -618,7 +618,7 @@ export default function Explore() {
                   variant="secondary"
                   size="sm"
                   onClick={() => setDesktopPanelOpen(true)}
-                  className="hidden lg:inline-flex min-h-[38px] shadow-sm backdrop-blur-md"
+                  className="hidden lg:inline-flex min-h-[38px] shadow-sm bg-surface"
                   aria-label="Open discovery panel"
                 >
                   <PanelRightOpen className="h-4 w-4" /> <MessageText source={"Panel"} /></Button>
@@ -630,7 +630,7 @@ export default function Explore() {
             <button
               type="button"
               onClick={() => navigate('/search')}
-              className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle/80 glass px-4 min-h-[48px] text-left shadow-lg transition-all hover:shadow-xl hover:border-subtle lg:hidden"
+              className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-subtle bg-surface px-4 min-h-[48px] text-left shadow-md transition-colors hover:border-atlas-accent/40 lg:hidden"
             >
               <Search className="h-5 w-5 text-ink-muted shrink-0" />
               <span className="text-sm text-ink-muted"><MessageText source={"Where do you want to go?"} /></span>
@@ -669,7 +669,7 @@ export default function Explore() {
               onSelectRoom={(rid) => setSelectedRoomId(rid)}
               onOpenStartPicker={() => setStartPickerOpen(true)}
               onSwitchTo2DMap={() => setViewMode('2d')}
-              leftInsetPx={desktopPanelOpen && isDesktopLayout ? 356 : 0}
+              leftInsetPx={0}
               nightMode={nightMode}
             />
           ) : (
@@ -690,11 +690,11 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Desktop Contextual Side Panel (Clean Architectural Inspector) */}
+      {/* Desktop Contextual Side Panel (Docked Left Architecture matching navigator layout) */}
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
-          className="absolute left-3 top-[4.5rem] bottom-4 z-20 hidden w-[316px] flex-col overflow-hidden rounded-2xl border border-subtle/80 bg-surface/90 shadow-xl backdrop-blur-2xl lg:flex xl:left-4 xl:w-[336px] dark:border-white/10"
+          className="hidden lg:order-first lg:flex lg:h-full lg:w-[348px] xl:w-[368px] lg:shrink-0 z-20 flex-col overflow-hidden border-r border-subtle bg-surface shadow-sm"
         >
           <div className="border-b border-subtle/70 px-3.5 pb-2.5 pt-3">
             {!inUiV2Shell && <div className="mb-3 flex items-center justify-between gap-2">
@@ -770,7 +770,7 @@ export default function Explore() {
       <section
         aria-label="Campus places sheet"
         className={cn(
-          'lg:hidden fixed left-0 right-0 bottom-[56px] z-20 flex flex-col rounded-t-sheet border-t border-subtle bg-surface/95 backdrop-blur-lg shadow-xl transition-[height] duration-250 ease-out group',
+          'lg:hidden fixed left-0 right-0 bottom-[56px] z-20 flex flex-col rounded-t-sheet border-t border-subtle bg-surface shadow-xl transition-[height] duration-200 ease-out group',
           mobileSnap === 'collapsed' && 'h-20',
           mobileSnap === 'half' && 'h-[48vh]',
           mobileSnap === 'full' && 'h-[78vh]'
