@@ -466,6 +466,26 @@
           "verificationStatus": "unverified"
         },
         {
+          "id": "room:rm-mech-workshop-g-shell",
+          "entityType": "room",
+          "entityId": "rm-mech-workshop-g-shell",
+          "title": "IDEA-Lab Open Floorplate (Pending Survey)",
+          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-g&room=rm-mech-workshop-g-shell",
+          "matchedBy": "prefix",
+          "score": 85,
+          "verificationStatus": "unverified"
+        },
+        {
+          "id": "room:rm-mech-workshop-1-shell",
+          "entityType": "room",
+          "entityId": "rm-mech-workshop-1-shell",
+          "title": "IDEA-Lab Open Floorplate (Pending Survey)",
+          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-1&room=rm-mech-workshop-1-shell",
+          "matchedBy": "prefix",
+          "score": 85,
+          "verificationStatus": "unverified"
+        },
+        {
           "id": "place:plc-lab-3502",
           "entityType": "place",
           "entityId": "plc-lab-3502",
@@ -481,26 +501,6 @@
           "entityId": "rm-ab3-g-g-hw",
           "title": "Physics Lab 01",
           "canonicalPath": "/building/bld-ab3?floor=flr-ab3-0&room=rm-ab3-g-g-hw",
-          "matchedBy": "fuzzy",
-          "score": 55,
-          "verificationStatus": "needs_review"
-        },
-        {
-          "id": "room:rm-ab3-1-1-he",
-          "entityType": "room",
-          "entityId": "rm-ab3-1-1-he",
-          "title": "CAD Lab",
-          "canonicalPath": "/building/bld-ab3?floor=flr-ab3-1&room=rm-ab3-1-1-he",
-          "matchedBy": "fuzzy",
-          "score": 55,
-          "verificationStatus": "needs_review"
-        },
-        {
-          "id": "room:rm-ab3-2-2-ccc",
-          "entityType": "room",
-          "entityId": "rm-ab3-2-2-ccc",
-          "title": "Central Computer Center",
-          "canonicalPath": "/building/bld-ab3?floor=flr-ab3-2&room=rm-ab3-2-2-ccc",
           "matchedBy": "fuzzy",
           "score": 55,
           "verificationStatus": "needs_review"
@@ -4378,6 +4378,26 @@
           "verificationStatus": "unverified"
         },
         {
+          "id": "room:rm-mech-workshop-g-shell",
+          "entityType": "room",
+          "entityId": "rm-mech-workshop-g-shell",
+          "title": "IDEA-Lab Open Floorplate (Pending Survey)",
+          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-g&room=rm-mech-workshop-g-shell",
+          "matchedBy": "prefix",
+          "score": 85,
+          "verificationStatus": "unverified"
+        },
+        {
+          "id": "room:rm-mech-workshop-1-shell",
+          "entityType": "room",
+          "entityId": "rm-mech-workshop-1-shell",
+          "title": "IDEA-Lab Open Floorplate (Pending Survey)",
+          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-1&room=rm-mech-workshop-1-shell",
+          "matchedBy": "prefix",
+          "score": 85,
+          "verificationStatus": "unverified"
+        },
+        {
           "id": "place:plc-lab-3502",
           "entityType": "place",
           "entityId": "plc-lab-3502",
@@ -4396,26 +4416,6 @@
           "matchedBy": "fuzzy",
           "score": 55,
           "verificationStatus": "needs_review"
-        },
-        {
-          "id": "room:rm-ab3-1-1-he",
-          "entityType": "room",
-          "entityId": "rm-ab3-1-1-he",
-          "title": "CAD Lab",
-          "canonicalPath": "/building/bld-ab3?floor=flr-ab3-1&room=rm-ab3-1-1-he",
-          "matchedBy": "fuzzy",
-          "score": 55,
-          "verificationStatus": "needs_review"
-        },
-        {
-          "id": "room:rm-ab3-2-2-ccc",
-          "entityType": "room",
-          "entityId": "rm-ab3-2-2-ccc",
-          "title": "Central Computer Center",
-          "canonicalPath": "/building/bld-ab3?floor=flr-ab3-2&room=rm-ab3-2-2-ccc",
-          "matchedBy": "fuzzy",
-          "score": 55,
-          "verificationStatus": "needs_review"
         }
       ]
     },
@@ -4431,26 +4431,6 @@
           "canonicalPath": "/building/bld-mech-workshop",
           "matchedBy": "alias",
           "score": 92,
-          "verificationStatus": "unverified"
-        },
-        {
-          "id": "room:rm-mech-workshop-g-shell",
-          "entityType": "room",
-          "entityId": "rm-mech-workshop-g-shell",
-          "title": "Workshops Open Floorplate (Pending Survey)",
-          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-g&room=rm-mech-workshop-g-shell",
-          "matchedBy": "prefix",
-          "score": 85,
-          "verificationStatus": "unverified"
-        },
-        {
-          "id": "room:rm-mech-workshop-1-shell",
-          "entityType": "room",
-          "entityId": "rm-mech-workshop-1-shell",
-          "title": "Workshops Open Floorplate (Pending Survey)",
-          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-1&room=rm-mech-workshop-1-shell",
-          "matchedBy": "prefix",
-          "score": 85,
           "verificationStatus": "unverified"
         },
         {
@@ -4500,23 +4480,13 @@
           "verificationStatus": "unverified"
         },
         {
-          "id": "room:rm-mech-workshop-g-shell",
-          "entityType": "room",
-          "entityId": "rm-mech-workshop-g-shell",
-          "title": "Workshops Open Floorplate (Pending Survey)",
-          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-g&room=rm-mech-workshop-g-shell",
+          "id": "place:plc-stationery",
+          "entityType": "place",
+          "entityId": "plc-stationery",
+          "title": "Campus Stationery Shop",
+          "canonicalPath": "/place/plc-stationery",
           "matchedBy": "fuzzy",
-          "score": 45,
-          "verificationStatus": "unverified"
-        },
-        {
-          "id": "room:rm-mech-workshop-1-shell",
-          "entityType": "room",
-          "entityId": "rm-mech-workshop-1-shell",
-          "title": "Workshops Open Floorplate (Pending Survey)",
-          "canonicalPath": "/building/bld-mech-workshop?floor=flr-mech-workshop-1&room=rm-mech-workshop-1-shell",
-          "matchedBy": "fuzzy",
-          "score": 45,
+          "score": 35,
           "verificationStatus": "unverified"
         }
       ]
