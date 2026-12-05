@@ -731,4 +731,4 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - `npm test` - 46 files, 588 tests passed.
 - `npm run golden:check` - 32 route cases and 143 search queries verified.
 - `npm run build` - passed (pre-existing Vite chunk-size warning only).
-- Playwright captures (desktop 1440x900 and mobile 390x844, light and dark, 2D and 3D) confirmed flat building fills, visible tiled walks, the reframed 3D opening view, and no console errors.
+- Playwright captures (desktop 1440x900 and mobile 390x844, light and dark, 2D and 3D) confirmed flat building fills, visible tiled walks, the reframed 3D opening view, and no console errors. Final evidence: `round12-desktop-3d.png`, `round12-desktop-3d-dark.png`, `round12-desktop-2d.png`, `round12-desktop-2d-dark.png`, `round12-mobile-3d.png`, `round12-mobile-3d-dark.png`, `round12-mobile-2d.png`, `round12-mobile-2d-dark.png`.
