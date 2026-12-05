@@ -6,3 +6,6 @@ dist
 coverage
 playwright-report
 test-results
+
+# Local SITU design tooling drop; vendored plugin assets, not app code
+public/plugins/
