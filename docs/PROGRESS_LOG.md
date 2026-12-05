@@ -715,3 +715,20 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - `npm test -- --run` - 46 files, 588 tests passed.
 - `npm run build` - passed (pre-existing Vite chunk-size warning only).
 - Playwright (port 5199): 4,520 trees at runtime, zero console errors; `sjec-v4-full.png` (wide), `sjec-v4-zoom.png` (Admin / Student Square / court close view), `sjec-v4-orbit.png` (night mode) and `sjec-v4-mobile.png` (390 x 844) refreshed. The Student Square label now sits on the apron north of the basketball court, the canopy shows distinct dark / mid / light and columnar / umbrella silhouettes, and night mode renders a lit scene.
+
+### 2026-12-05 - Map Polish: Administrative Block Height, Tile Walks, Grounds and 2D Declutter
+
+**Status:** Complete; verified via typecheck, unit tests, golden baselines, and production build.
+
+- **Canonical data:** the Administrative Block is recorded as two storeys (`storeyCount: 2`, 8 m in the 3D scene) with a description that no longer claims a third floor. The two workshop floorplate shells now carry IDEA-Lab in their names so search, the directory and route destinations agree with the building.
+- **2D MapLibre:** a zero-height extrusion is culled, so plan view now uses a 0.4 m flat fill and keeps true heights for 3D. Base-style POI pins and OSM building shells are hidden in favour of canonical campus layers, those layers are restored after a theme/style switch, every symbol layer declares the Noto font, shop/food pins appear from zoom 17.6, and the opening frame is wider on phones. Scene areas/roads sit under the campus extrusions, and pedestrian walks are drawn after vehicle ways so white tile paths win shared corridors.
+- **3D campus:** seeded mottled turf with mowing bands replaces the pale terrain slab; every internal way renders as white tile with a soldier-course edge over stone vehicle ways; walks are lined with formal tree avenues, lawns with grove clusters, and the boundary with a two-rank fringe. Palms are slimmer, the opening camera and Reset share one framing constant (slightly wider on phones), labels respect the docked desktop panel, and the AB-II/AB-III/Admin GLB wall heights were retuned to the canonical scene levels.
+- **Mobile overlays:** category chips stay on one scrolling line with a fade edge on the map overlay while still wrapping in the side panel.
+
+### Verification Evidence
+
+- `npm run typecheck` - clean.
+- `npm test` - 46 files, 588 tests passed.
+- `npm run golden:check` - 32 route cases and 143 search queries verified.
+- `npm run build` - passed (pre-existing Vite chunk-size warning only).
+- Playwright captures (desktop 1440x900 and mobile 390x844, light and dark, 2D and 3D) confirmed flat building fills, visible tiled walks, the reframed 3D opening view, and no console errors.
