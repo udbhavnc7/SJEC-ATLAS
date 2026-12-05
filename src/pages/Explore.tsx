@@ -464,18 +464,18 @@ export default function Explore() {
       <div className="flex flex-col gap-3">
         {buildings.length > 0 && (
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-muted">
               <MessageText source={"Campus Blocks (Inspect Floors)"} /></span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)]">
               {buildings.slice(0, 10).map((b) => (
                 <button
                   key={b.id}
                   type="button"
                   onClick={() => handleSelectBuilding(b.id)}
                   className={cn(
-                    'rounded-md border px-2 py-1 text-[11px] font-medium transition-colors',
+                    'shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
                     b.hasIndoorMap
-                      ? 'border-atlas-accent/40 bg-elevated text-ink-primary hover:border-atlas-accent hover:bg-atlas-accent/10'
+                      ? 'border-atlas-accent/35 bg-elevated/80 text-ink-primary hover:border-atlas-accent hover:bg-atlas-accent/10'
                       : 'border-subtle bg-surface text-ink-secondary hover:bg-elevated'
                   )}
                 >
@@ -669,7 +669,7 @@ export default function Explore() {
               onSelectRoom={(rid) => setSelectedRoomId(rid)}
               onOpenStartPicker={() => setStartPickerOpen(true)}
               onSwitchTo2DMap={() => setViewMode('2d')}
-              leftInsetPx={desktopPanelOpen && isDesktopLayout ? 390 : 0}
+              leftInsetPx={desktopPanelOpen && isDesktopLayout ? 356 : 0}
               nightMode={nightMode}
             />
           ) : (
@@ -694,34 +694,34 @@ export default function Explore() {
       {desktopPanelOpen && (
         <aside
           aria-label="Campus places discovery panel"
-          className="absolute left-3 top-[5.25rem] bottom-4 z-20 hidden w-[340px] flex-col overflow-hidden rounded-[1.75rem] border border-white/50 bg-surface/90 shadow-2xl backdrop-blur-2xl lg:flex xl:left-4 xl:w-[370px] dark:border-white/10"
+          className="absolute left-3 top-[4.5rem] bottom-4 z-20 hidden w-[316px] flex-col overflow-hidden rounded-2xl border border-subtle/80 bg-surface/90 shadow-xl backdrop-blur-2xl lg:flex xl:left-4 xl:w-[336px] dark:border-white/10"
         >
-          <div className="border-b border-subtle/70 px-4 pb-3 pt-4">
-            {!inUiV2Shell && <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="border-b border-subtle/70 px-3.5 pb-2.5 pt-3">
+            {!inUiV2Shell && <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-atlas-accent/10 text-atlas-accent">
-                  <Building2 className="h-5 w-5" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-atlas-accent/10 text-atlas-accent">
+                  <Building2 className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="truncate text-[15px] font-bold tracking-tight text-ink-primary"><MessageText source={"SJEC ATLAS"} /></h1>
+                  <h1 className="truncate text-sm font-bold tracking-tight text-ink-primary"><MessageText source={"SJEC ATLAS"} /></h1>
                   <p className="text-[11px] text-ink-muted"><MessageText source={"Vamanjoor · Campus guide"} /></p>
                 </div>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#22c55e]" /> <MessageText source={"Live"} /></span>
             </div>}
             {!inUiV2Shell && (
               <button
                 type="button"
                 onClick={() => navigate('/search')}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl border border-subtle/80 bg-canvas/85 px-3.5 text-left shadow-inner transition-colors hover:border-atlas-accent/40"
+                className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-subtle/80 bg-canvas/85 px-3 text-left shadow-inner transition-colors hover:border-atlas-accent/40"
               >
                 <Search className="h-4 w-4 text-ink-muted" />
                 <span className="flex-1 text-xs text-ink-muted"><MessageText source={"Search campus places"} /></span>
               </button>
             )}
             {!selectedBuilding && isDesktopLayout && (
-              <div className="mt-3">
+              <div className={cn(!inUiV2Shell && 'mt-2.5')}>
                 <div role="group" aria-label="Detailed category filters" className="sr-only">
                   {[
                     ['food', 'Food & Dining'],
@@ -742,27 +742,27 @@ export default function Explore() {
                     </label>
                   ))}
                 </div>
-                <CategoryChips selected={urlState.categories} onToggle={toggleCategory} onClearAll={clearCategories} />
+                <CategoryChips selected={urlState.categories} onToggle={toggleCategory} onClearAll={clearCategories} scroll />
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold text-ink-primary">{listTitle}</h2>
-              <p className="mt-0.5 text-[10px] text-ink-muted"><MessageText source={"Explore places and campus blocks"} /></p>
+              <h2 className="truncate text-[13px] font-semibold text-ink-primary">{listTitle}</h2>
+              <p className="text-[10px] text-ink-muted"><MessageText source={"Explore places and campus blocks"} /></p>
             </div>
             <button
               type="button"
               onClick={() => setDesktopPanelOpen(false)}
               aria-label="Collapse discovery panel"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-elevated hover:text-ink-primary"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-elevated hover:text-ink-primary"
             >
               <PanelRightClose className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-3.5 pb-4">{directionsOpen ? renderDirectionsPanel() : renderDiscoveryList(true)}</div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3">{directionsOpen ? renderDirectionsPanel() : renderDiscoveryList(true)}</div>
         </aside>
       )}
 

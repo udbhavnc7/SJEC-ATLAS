@@ -732,3 +732,11 @@ Real building floor-layout ingestion remains queued until the user supplies each
 - `npm run golden:check` - 32 route cases and 143 search queries verified.
 - `npm run build` - passed (pre-existing Vite chunk-size warning only).
 - Playwright captures (desktop 1440x900 and mobile 390x844, light and dark, 2D and 3D) confirmed flat building fills, visible tiled walks, the reframed 3D opening view, and no console errors. Final evidence: `round12-desktop-3d.png`, `round12-desktop-3d-dark.png`, `round12-desktop-2d.png`, `round12-desktop-2d-dark.png`, `round12-mobile-3d.png`, `round12-mobile-3d-dark.png`, `round12-mobile-2d.png`, `round12-mobile-2d-dark.png`.
+
+### 2026-12-05 (later) - Natural 3D Scenery, Material Realism & Cleaner UI
+
+**Status:** Complete; verified via full quality gate, Playwright E2E, and visual captures.
+
+- **3D Scenery & Lighting:** Replaced the hard-edged floating terrain slab with an extended rolling coastal hillside ring (`createSurroundingCountryside`) fading smoothly into atmospheric horizon fog, added an offscreen equirectangular sky+ground PMREM environment (`createSkyEnvironment`) for glass & water reflections, and replaced repeating diagonal mowing stripes with multi-scale organic coastal grass (`createNaturalTurfTexture`).
+- **Organic Trees & Architectural Detail:** Added dappled foliage cluster texturing (`createFoliageCanopyTexture`), smooth vertex shading (`flatShading: false`), arched Catmull-Rom palm fronds, coastal Karnataka shades, and softer contact shadows. Upgraded GLB & procedural roofs and walls with staggered Mangalore terracotta clay tiles (`createTerracottaTileTexture`), weathered plaster stucco (`createPlasterTexture`), reflective window glazing, concrete chajja sunshades, AB-III rooftop solar PV arrays, and basketball court backboards.
+- **Cleaner UI & Labels:** Narrowed the desktop discovery drawer, turned category filters and campus blocks into compact horizontal scroll rails, consolidated bottom controls into a single minimal attribution pill, aligned mobile zoom controls cleanly, and streamlined 3D map labels (`· NF` + indoor status dot) with solid `bg-surface/90` card readability.

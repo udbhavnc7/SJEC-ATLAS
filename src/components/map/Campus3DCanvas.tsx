@@ -10,6 +10,14 @@ import { getShapeColor } from './FloorSpaceBreakdown';
 import { getCampusRoadNetwork, type CampusSceneJsonPayload } from '@/engines/mapping/geojsonBuilders';
 import { routeEdges as campusRouteEdges, routeNodes as campusRouteNodes } from '@/data/routeGraph';
 import { MessageText } from '@/ui-v2/i18n';
+import {
+  createFoliageCanopyTexture,
+  createNaturalTurfTexture,
+  createPlasterTexture,
+  createSkyEnvironment,
+  createSurroundingCountryside,
+  createTerracottaTileTexture,
+} from './campusSceneVisuals';
 
 const ORIGIN_LNG = 74.8991;
 const ORIGIN_LAT = 12.9106;
@@ -138,6 +146,8 @@ export function Campus3DCanvas({
     campusGroup: THREE_NS.Group;
     cutawayGroup: THREE_NS.Group;
     markerGroup: THREE_NS.Group;
+    plasterTexture: THREE_NS.CanvasTexture;
+    terracottaTexture: THREE_NS.CanvasTexture;
     interactiveMeshes: THREE_NS.Object3D[];
     buildingOccluders: Array<{
       id: string;
@@ -204,12 +214,13 @@ export function Campus3DCanvas({
 
       const scene = new THREE.Scene();
       const isDark = theme === 'dark';
-      const skyColor = nightMode ? '#050913' : isDark ? '#0B1120' : '#CEE5F9';
-      scene.background = new THREE.Color(skyColor);
-      scene.fog = new THREE.FogExp2(skyColor, nightMode ? 0.0018 : 0.0014);
+      const skyTop = nightMode ? '#070E1C' : isDark ? '#0E1926' : '#5897D2';
+      const skyHorizon = nightMode ? '#16233A' : isDark ? '#1B2632' : '#DCE5E6';
+      scene.background = new THREE.Color(skyHorizon);
+      scene.fog = new THREE.FogExp2(skyHorizon, nightMode ? 0.0014 : 0.00105);
 
       const compactScreen = window.matchMedia('(max-width: 768px)').matches;
-      const camera = new THREE.PerspectiveCamera(compactScreen ? 52 : 42, w / h, 1.2, 1200);
+      const camera = new THREE.PerspectiveCamera(compactScreen ? 52 : 42, w / h, 1.2, 1400);
       const homeTarget = new THREE.Vector3(...DEFAULT_CAMERA_TARGET);
       const homeOffset = new THREE.Vector3(...DEFAULT_CAMERA_POSITION).sub(homeTarget);
       if (compactScreen) homeOffset.multiplyScalar(COMPACT_CAMERA_SCALE);
@@ -225,33 +236,35 @@ export function Campus3DCanvas({
       renderer.shadowMap.enabled = !nightMode;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = nightMode ? 0.96 : isDark ? 0.95 : 1.12;
+      renderer.toneMappingExposure = nightMode ? 0.98 : isDark ? 1.02 : 1.08;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const envTex = createSkyEnvironment(THREE, renderer, nightMode, isDark);
+      scene.environment = envTex;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.075;
-      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.maxPolarAngle = Math.PI * 0.455;
       controls.minDistance = 16;
       controls.maxDistance = CAMERA_MAX_DISTANCE;
       controls.target.copy(homeTarget);
       controls.update();
 
-      // Cinematic 3-point outdoor campus lighting
+      // Natural coastal sunlight + soft sky/foliage bounce
       const hemi = new THREE.HemisphereLight(
-        nightMode ? '#9DB6E3' : '#FFFDF7',
-        nightMode ? '#17233A' : '#475569',
-        nightMode ? 0.58 : isDark ? 0.75 : 1.15
+        nightMode ? '#8DA8DA' : isDark ? '#9BBCE0' : '#DDF0FF',
+        nightMode ? '#14202C' : '#4E613C',
+        nightMode ? 0.56 : isDark ? 0.68 : 0.92
       );
       scene.add(hemi);
 
       const sun = new THREE.DirectionalLight(
-        nightMode ? '#9BB9F5' : '#FFF6E5',
-        nightMode ? 0.4 : isDark ? 1.15 : 1.65
+        nightMode ? '#9AB6EE' : '#FFF1D6',
+        nightMode ? 0.42 : isDark ? 1.18 : 1.85
       );
-      sun.position.set(115, 180, 95);
+      sun.position.set(125, 170, 92);
       sun.castShadow = true;
       sun.shadow.mapSize.set(compactScreen ? 1024 : 2048, compactScreen ? 1024 : 2048);
       sun.shadow.bias = -0.00015;
@@ -265,8 +278,8 @@ export function Campus3DCanvas({
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
 
-      const rimFill = new THREE.DirectionalLight('#D6E6F2', nightMode ? 0.42 : isDark ? 0.35 : 0.45);
-      rimFill.position.set(-120, 80, -100);
+      const rimFill = new THREE.DirectionalLight('#CDE2F5', nightMode ? 0.38 : isDark ? 0.32 : 0.42);
+      rimFill.position.set(-120, 75, -105);
       scene.add(rimFill);
 
       if (nightMode) {
@@ -414,19 +427,19 @@ export function Campus3DCanvas({
       }
 
       // Coastal horizon-to-zenith gradient sky dome
-      const skyGeo = new THREE.SphereGeometry(900, 28, 16);
+      const skyGeo = new THREE.SphereGeometry(1150, 28, 16);
       const skyMat = new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
         uniforms: {
-          uTop: { value: new THREE.Color(nightMode ? '#050913' : isDark ? '#0B121A' : '#6FA4D6') },
-          uHorizon: { value: new THREE.Color(nightMode ? '#16233A' : isDark ? '#1A242D' : '#EFECE4') },
+          uTop: { value: new THREE.Color(skyTop) },
+          uHorizon: { value: new THREE.Color(skyHorizon) },
         },
         vertexShader:
           'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         fragmentShader:
-          'uniform vec3 uTop; uniform vec3 uHorizon; varying vec3 vP; void main(){ float h = clamp(vP.y * 1.8, 0.0, 1.0); gl_FragColor = vec4(mix(uHorizon, uTop, pow(h, 0.72)), 1.0); }',
+          'uniform vec3 uTop; uniform vec3 uHorizon; varying vec3 vP; void main(){ float h = clamp(vP.y * 1.9, 0.0, 1.0); gl_FragColor = vec4(mix(uHorizon, uTop, pow(h, 0.68)), 1.0); }',
       });
       const skyDome = new THREE.Mesh(skyGeo, skyMat);
       scene.add(skyDome);
@@ -434,9 +447,16 @@ export function Campus3DCanvas({
       const campusGroup = new THREE.Group();
       const cutawayGroup = new THREE.Group();
       const markerGroup = new THREE.Group();
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      const turfTexture = createNaturalTurfTexture(THREE, maxAniso);
+      campusGroup.add(createSurroundingCountryside(THREE, nightMode, isDark));
       scene.add(campusGroup);
       scene.add(cutawayGroup);
       scene.add(markerGroup);
+
+      const plasterTexture = createPlasterTexture(THREE, maxAniso);
+      const terracottaTexture = createTerracottaTileTexture(THREE, maxAniso);
+      const foliageTexture = createFoliageCanopyTexture(THREE, maxAniso);
 
       sceneStateRef.current = {
         THREE,
@@ -446,6 +466,8 @@ export function Campus3DCanvas({
         campusGroup,
         cutawayGroup,
         markerGroup,
+        plasterTexture,
+        terracottaTexture,
         interactiveMeshes: [],
         buildingOccluders: [],
         anchorMeta: [],
@@ -454,68 +476,24 @@ export function Campus3DCanvas({
 
       const loader = new GLTFLoader();
 
-      // The imported terrain is a single very pale slab. Replace it (and the
-      // baked lawn materials) with a mottled coastal-green turf so the campus
-      // reads as a real landscaped ground instead of a blank canvas.
-      const createTurfTexture = (): THREE_NS.CanvasTexture => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        const texture = new THREE.CanvasTexture(canvas);
-        if (!ctx) return texture;
-        ctx.fillStyle = '#7F9B5E';
-        ctx.fillRect(0, 0, 256, 256);
-        // Mowing stripes: a maintained campus lawn reads as broad alternating
-        // bands, not a flat fill. The texture repeats every 9 m, so two bands
-        // per repeat give roughly 4.5 m wide passes.
-        for (let band = 0; band < 2; band++) {
-          ctx.fillStyle = band === 0 ? 'rgba(255, 255, 240, 0.055)' : 'rgba(32, 58, 24, 0.05)';
-          ctx.fillRect(band * 128, 0, 128, 256);
-        }
-        for (let blob = 0; blob < 190; blob++) {
-          const x = (blob * 73 + (blob % 11) * 31) % 256;
-          const y = (blob * 41 + (blob % 7) * 53) % 256;
-          const radius = 6 + ((blob * 13) % 26);
-          const tone = 84 + ((blob * 17) % 34);
-          ctx.fillStyle = `rgba(${tone - 24}, ${tone + 26}, ${tone - 40}, 0.16)`;
-          ctx.beginPath();
-          ctx.ellipse(x, y, radius, radius * 0.6, (blob % 9) * 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        for (let blade = 0; blade < 900; blade++) {
-          const x = (blade * 59 + (blade % 13) * 19) % 256;
-          const y = (blade * 37 + (blade % 17) * 11) % 256;
-          const tone = 66 + ((blade * 7) % 42);
-          ctx.strokeStyle = `rgba(${tone}, ${tone + 38}, ${tone - 28}, 0.34)`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + ((blade % 3) - 1) * 1.5, y - 2 - (blade % 4));
-          ctx.stroke();
-        }
-        texture.wrapS = THREE.RepeatWrapping;
-        texture.wrapT = THREE.RepeatWrapping;
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        return texture;
-      };
-      const turfTexture = createTurfTexture();
-
       const applyPlanarGrassUvs = (mesh: THREE_NS.Mesh, metresPerRepeat: number) => {
         const geometry = mesh.geometry;
         const position = geometry.getAttribute('position');
         if (!position) return;
-        let minX = Number.POSITIVE_INFINITY;
-        let minZ = Number.POSITIVE_INFINITY;
-        for (let index = 0; index < position.count; index++) {
-          minX = Math.min(minX, position.getX(index));
-          minZ = Math.min(minZ, position.getZ(index));
-        }
+        const normal = geometry.getAttribute('normal');
         const uvs = new Float32Array(position.count * 2);
         for (let index = 0; index < position.count; index++) {
-          uvs[index * 2] = (position.getX(index) - minX) / metresPerRepeat;
-          uvs[index * 2 + 1] = (position.getZ(index) - minZ) / metresPerRepeat;
+          const x = position.getX(index);
+          const y = position.getY(index);
+          const z = position.getZ(index);
+          const ny = normal ? Math.abs(normal.getY(index)) : 1;
+          if (ny < 0.55) {
+            uvs[index * 2] = (x + z) / metresPerRepeat;
+            uvs[index * 2 + 1] = y / metresPerRepeat;
+          } else {
+            uvs[index * 2] = x / metresPerRepeat;
+            uvs[index * 2 + 1] = z / metresPerRepeat;
+          }
         }
         geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
       };
@@ -527,9 +505,9 @@ export function Campus3DCanvas({
           gltf.scene.updateMatrixWorld(true);
           const retiredRoofMeshes: THREE_NS.Object3D[] = [];
           const turfMaterial = new THREE.MeshStandardMaterial({
-            color: '#FFFFFF',
+            color: nightMode ? '#3D4D3E' : isDark ? '#5A6E4E' : '#F4F7EE',
             map: turfTexture,
-            roughness: 1,
+            roughness: 0.96,
           });
           const isTurfMaterial = (material: THREE_NS.Material) =>
             /CampusTerrain|RoundaboutLawn|CampusInnerLawn|AmphiTurf/i.test(material.name);
@@ -559,7 +537,37 @@ export function Campus3DCanvas({
               const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
               if (materials.some(isTurfMaterial)) {
                 mesh.material = turfMaterial;
-                applyPlanarGrassUvs(mesh, 9);
+                applyPlanarGrassUvs(mesh, 18);
+              } else if (materials.some((m) => /RoofTerracotta|^Roof_/i.test(m.name))) {
+                applyPlanarGrassUvs(mesh, 1);
+                for (const m of materials) {
+                  const std = m as THREE_NS.MeshStandardMaterial;
+                  if (std.isMeshStandardMaterial) {
+                    std.map = terracottaTexture;
+                    std.roughness = 0.74;
+                    std.needsUpdate = true;
+                  }
+                }
+              } else if (materials.some((m) => /^Wall_|BuildingWall|LateritePlinth/i.test(m.name))) {
+                applyPlanarGrassUvs(mesh, 1);
+                for (const m of materials) {
+                  const std = m as THREE_NS.MeshStandardMaterial;
+                  if (std.isMeshStandardMaterial) {
+                    std.map = plasterTexture;
+                    std.roughness = 0.88;
+                    std.needsUpdate = true;
+                  }
+                }
+              } else if (materials.some((m) => /Glass/i.test(m.name))) {
+                for (const m of materials) {
+                  const std = m as THREE_NS.MeshStandardMaterial;
+                  if (std.isMeshStandardMaterial) {
+                    std.roughness = 0.12;
+                    std.metalness = 0.34;
+                    std.envMapIntensity = 1.3;
+                    std.needsUpdate = true;
+                  }
+                }
               }
               obj.castShadow = true;
               obj.receiveShadow = true;
@@ -1294,18 +1302,29 @@ export function Campus3DCanvas({
                 const palmParts: THREE_NS.BufferGeometry[] = [];
                 for (let frond = 0; frond < 9; frond++) {
                   const angle = (frond / 9) * Math.PI * 2 + (frond % 2) * 0.2;
-                  const frondGeometry = new THREE.ConeGeometry(0.14, 2.05, 4);
-                  frondGeometry.translate(0, 1.02, 0);
-                  frondGeometry.rotateX(1.52 + (frond % 3) * 0.1);
+                  const leafCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0, 0.35, 0.72),
+                    new THREE.Vector3(0, 0.05, 1.48),
+                    new THREE.Vector3(0, -0.58, 2.08),
+                  ]);
+                  const frondGeometry = new THREE.TubeGeometry(leafCurve, 6, 0.09, 4, false);
+                  frondGeometry.scale(1.45, 0.52, 1);
+                  frondGeometry.rotateX((frond % 3) * 0.06);
                   frondGeometry.rotateY(angle);
                   frondGeometry.translate(0, 3.92, 0);
                   palmParts.push(frondGeometry);
                 }
                 for (let frond = 0; frond < 5; frond++) {
                   const angle = (frond / 5) * Math.PI * 2 + 0.35;
-                  const frondGeometry = new THREE.ConeGeometry(0.11, 1.35, 4);
-                  frondGeometry.translate(0, 0.67, 0);
-                  frondGeometry.rotateX(0.9);
+                  const leafCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0, 0.48, 0.52),
+                    new THREE.Vector3(0, 0.45, 1.05),
+                    new THREE.Vector3(0, 0.05, 1.38),
+                  ]);
+                  const frondGeometry = new THREE.TubeGeometry(leafCurve, 5, 0.075, 4, false);
+                  frondGeometry.scale(1.3, 0.5, 1);
                   frondGeometry.rotateY(angle);
                   frondGeometry.translate(0, 3.96, 0);
                   palmParts.push(frondGeometry);
@@ -1431,46 +1450,53 @@ export function Campus3DCanvas({
                 // green mass; separating deep forest, blue-green, mid,
                 // yellow-green and light lime keeps individual crowns legible
                 // while staying muted enough to read as real vegetation.
+                // Authentic coastal Karnataka tropical foliage shades: deep jackfruit
+                // evergreen, mango canopy green, olive rain-tree and warm bronze-green
+                // accents replace bright cartoon lime tones.
                 const canopyShades = [
-                  { h: 0.3, s: 0.45, l: 0.16 },
-                  { h: 0.34, s: 0.43, l: 0.2 },
-                  { h: 0.28, s: 0.45, l: 0.24 },
-                  { h: 0.36, s: 0.36, l: 0.27 },
-                  { h: 0.31, s: 0.46, l: 0.3 },
-                  { h: 0.25, s: 0.48, l: 0.33 },
-                  { h: 0.33, s: 0.4, l: 0.36 },
-                  { h: 0.22, s: 0.5, l: 0.39 },
-                  { h: 0.29, s: 0.43, l: 0.42 },
-                  { h: 0.2, s: 0.48, l: 0.45 },
+                  { h: 0.31, s: 0.44, l: 0.14 },
+                  { h: 0.34, s: 0.42, l: 0.17 },
+                  { h: 0.29, s: 0.41, l: 0.2 },
+                  { h: 0.36, s: 0.34, l: 0.22 },
+                  { h: 0.32, s: 0.4, l: 0.25 },
+                  { h: 0.27, s: 0.42, l: 0.27 },
+                  { h: 0.33, s: 0.36, l: 0.3 },
+                  { h: 0.24, s: 0.42, l: 0.31 },
+                  { h: 0.28, s: 0.38, l: 0.33 },
+                  { h: 0.22, s: 0.38, l: 0.35 },
                 ];
                 const palmShades = [
-                  { h: 0.28, s: 0.5, l: 0.2 },
-                  { h: 0.32, s: 0.45, l: 0.23 },
-                  { h: 0.24, s: 0.52, l: 0.27 },
-                  { h: 0.35, s: 0.4, l: 0.3 },
-                  { h: 0.21, s: 0.52, l: 0.33 },
-                  { h: 0.29, s: 0.46, l: 0.36 },
+                  { h: 0.29, s: 0.46, l: 0.18 },
+                  { h: 0.32, s: 0.42, l: 0.21 },
+                  { h: 0.26, s: 0.45, l: 0.24 },
+                  { h: 0.34, s: 0.38, l: 0.26 },
+                  { h: 0.24, s: 0.44, l: 0.28 },
+                  { h: 0.3, s: 0.42, l: 0.31 },
                 ];
                 const trunkShades = [
-                  { h: 0.08, s: 0.3, l: 0.22 },
-                  { h: 0.09, s: 0.28, l: 0.28 },
-                  { h: 0.07, s: 0.24, l: 0.33 },
-                  { h: 0.1, s: 0.2, l: 0.37 },
+                  { h: 0.08, s: 0.28, l: 0.2 },
+                  { h: 0.09, s: 0.26, l: 0.25 },
+                  { h: 0.07, s: 0.22, l: 0.3 },
+                  { h: 0.1, s: 0.18, l: 0.34 },
                 ];
                 const palmTrunkShades = [
-                  { h: 0.09, s: 0.22, l: 0.3 },
-                  { h: 0.1, s: 0.18, l: 0.36 },
-                  { h: 0.08, s: 0.2, l: 0.42 },
+                  { h: 0.09, s: 0.22, l: 0.28 },
+                  { h: 0.1, s: 0.18, l: 0.34 },
+                  { h: 0.08, s: 0.2, l: 0.39 },
                 ];
 
-                const trunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.94 });
-                const palmTrunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.92 });
+                const trunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+                const palmTrunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.93 });
                 const crownMaterial = new THREE.MeshStandardMaterial({
-                  roughness: 0.9,
+                  map: foliageTexture,
+                  roughness: 0.92,
                   vertexColors: true,
-                  flatShading: true,
+                  flatShading: false,
                 });
-                const palmFrondMaterial = new THREE.MeshStandardMaterial({ roughness: 0.88 });
+                const palmFrondMaterial = new THREE.MeshStandardMaterial({
+                  map: foliageTexture,
+                  roughness: 0.86,
+                });
 
                 const addInstancedForest = (
                   trees: PlantedTree[],
@@ -1545,7 +1571,7 @@ export function Campus3DCanvas({
                 const shadowMaterial = new THREE.MeshBasicMaterial({
                   map: shadowTexture,
                   transparent: true,
-                  opacity: 0.5,
+                  opacity: 0.24,
                   depthWrite: false,
                   polygonOffset: true,
                   polygonOffsetFactor: -1,
@@ -1560,7 +1586,7 @@ export function Campus3DCanvas({
                   const shadowScale = new THREE.Vector3();
                   const shadowQuaternion = new THREE.Quaternion();
                   planted.forEach((tree, index) => {
-                    const radius = Math.max(1.4, tree.scale * tree.spread * 2.5);
+                    const radius = Math.max(1.2, tree.scale * tree.spread * 1.9);
                     shadowPosition.set(tree.x, 0.185, tree.z);
                     shadowScale.set(radius, 1, radius);
                     shadowMatrix.compose(shadowPosition, shadowQuaternion, shadowScale);
@@ -1928,19 +1954,21 @@ export function Campus3DCanvas({
     const st = sceneStateRef.current;
     if (!st) return;
     const isDark = theme === 'dark';
-    const bg = new st.THREE.Color(nightMode ? '#050913' : isDark ? '#0B121A' : '#EFECE4');
+    const top = nightMode ? '#070E1C' : isDark ? '#0E1926' : '#5897D2';
+    const horizon = nightMode ? '#16233A' : isDark ? '#1B2632' : '#DCE5E6';
+    const bg = new st.THREE.Color(horizon);
     st.scene.background = bg;
     if (st.scene.fog) st.scene.fog.color = bg;
     if (st.skyMat) {
-      st.skyMat.uniforms.uTop.value.set(nightMode ? '#050913' : isDark ? '#0B121A' : '#6FA4D6');
-      st.skyMat.uniforms.uHorizon.value.set(nightMode ? '#16233A' : isDark ? '#1A242D' : '#EFECE4');
+      st.skyMat.uniforms.uTop.value.set(top);
+      st.skyMat.uniforms.uHorizon.value.set(horizon);
     }
   }, [theme, nightMode]);
 
   useEffect(() => {
     const st = sceneStateRef.current;
     if (!st) return;
-    const { THREE, campusGroup, cutawayGroup, markerGroup } = st;
+    const { THREE, campusGroup, cutawayGroup, markerGroup, plasterTexture, terracottaTexture } = st;
 
     while (cutawayGroup.children.length) cutawayGroup.remove(cutawayGroup.children[0]);
     while (markerGroup.children.length) markerGroup.remove(markerGroup.children[0]);
@@ -1979,11 +2007,12 @@ export function Campus3DCanvas({
         return area + point.x * next.z - next.x * point.z;
       }, 0);
       const glassMaterial = new THREE.MeshStandardMaterial({
-        color: nightMode ? '#D99255' : '#365765',
-        roughness: nightMode ? 0.38 : 0.24,
-        metalness: nightMode ? 0.04 : 0.18,
-        emissive: nightMode ? '#FFAA55' : '#172D38',
-        emissiveIntensity: nightMode ? 0.72 : 0.14,
+        color: nightMode ? '#D99255' : '#2E4C5B',
+        roughness: nightMode ? 0.38 : 0.14,
+        metalness: nightMode ? 0.04 : 0.34,
+        envMapIntensity: nightMode ? 0.3 : 1.3,
+        emissive: nightMode ? '#FFAA55' : '#132630',
+        emissiveIntensity: nightMode ? 0.72 : 0.1,
       });
       const windowPlacements: Array<{ x: number; y: number; z: number; width: number; height: number; rotationY: number }> = [];
 
@@ -2041,6 +2070,11 @@ export function Campus3DCanvas({
           trim,
           windowPlacements.length
         );
+        const sunshades = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(1, 0.12, 0.36),
+          trim,
+          windowPlacements.length
+        );
         const transform = new THREE.Object3D();
         windowPlacements.forEach((window, index) => {
           transform.position.set(window.x, window.y, window.z);
@@ -2051,10 +2085,16 @@ export function Campus3DCanvas({
           transform.scale.set(0.1, window.height + 0.08, 1);
           transform.updateMatrix();
           mullions.setMatrixAt(index, transform.matrix);
+          transform.position.set(window.x, window.y + window.height * 0.5 + 0.06, window.z);
+          transform.scale.set(window.width + 0.22, 1, 1);
+          transform.updateMatrix();
+          sunshades.setMatrixAt(index, transform.matrix);
         });
         windows.instanceMatrix.needsUpdate = true;
         mullions.instanceMatrix.needsUpdate = true;
-        markerGroup.add(windows, mullions);
+        sunshades.instanceMatrix.needsUpdate = true;
+        sunshades.castShadow = true;
+        markerGroup.add(windows, mullions, sunshades);
       }
     };
 
@@ -2204,12 +2244,13 @@ export function Campus3DCanvas({
             const isCanteen = b.id === 'bld-canteen';
             const isMech = b.id === 'bld-mech-complex';
             const wallMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#D6D0C2' : isAb2 ? '#D9D0C1' : isLibrary ? '#E4DED1' : isPnb ? '#D8E3D8' : isBethania ? '#E8D9C7' : isCanteen ? '#E7DDD0' : isMech ? '#D8D4C9' : '#D7D8D0',
-              roughness: 0.82,
+              color: isAdmin ? '#DFD8C8' : isAb2 ? '#DED5C6' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : '#DCDCD4',
+              map: plasterTexture,
+              roughness: 0.88,
             });
             const trimMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#A78F70' : '#B7B8B1',
-              roughness: 0.68,
+              color: isAdmin ? '#B49E80' : '#BEBFB7',
+              roughness: 0.7,
             });
 
             const plinth = new THREE.Mesh(
@@ -2250,10 +2291,22 @@ export function Campus3DCanvas({
             const addSlopedRoof = (vertices: number[], color: string) => {
               const roofGeometry = new THREE.BufferGeometry();
               roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+              const roofPos = roofGeometry.getAttribute('position');
+              const roofUvs = new Float32Array(roofPos.count * 2);
+              for (let idx = 0; idx < roofPos.count; idx++) {
+                roofUvs[idx * 2] = roofPos.getX(idx);
+                roofUvs[idx * 2 + 1] = roofPos.getZ(idx);
+              }
+              roofGeometry.setAttribute('uv', new THREE.BufferAttribute(roofUvs, 2));
               roofGeometry.computeVertexNormals();
               const roof = new THREE.Mesh(
                 roofGeometry,
-                new THREE.MeshStandardMaterial({ color, roughness: 0.76, side: THREE.DoubleSide })
+                new THREE.MeshStandardMaterial({
+                  color,
+                  map: terracottaTexture,
+                  roughness: 0.74,
+                  side: THREE.DoubleSide,
+                })
               );
               roof.position.set(centerX, 0, centerZ);
               if (!longAlongX) roof.rotation.y = Math.PI / 2;
@@ -2366,6 +2419,25 @@ export function Campus3DCanvas({
                   serviceRoom.position.set(centerX, roofY + 1.46, centerZ);
                   serviceRoom.castShadow = true;
                   markerGroup.add(serviceRoom);
+                }
+
+                // Rooftop photovoltaic solar array on AB-III's flat concrete deck
+                if (b.id === 'bld-ab3') {
+                  const solarMat = new THREE.MeshStandardMaterial({
+                    color: '#192942',
+                    roughness: 0.16,
+                    metalness: 0.55,
+                    envMapIntensity: 1.25,
+                  });
+                  for (const rowOff of [-10.5, 10.5]) {
+                    for (const colOff of [-6.2, 6.2]) {
+                      const panel = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.12, 3.8), solarMat);
+                      panel.position.set(centerX + rowOff, roofY + 0.85, centerZ + colOff);
+                      panel.rotation.x = 0.24;
+                      panel.castShadow = true;
+                      markerGroup.add(panel);
+                    }
+                  }
                 }
               }
 
@@ -2519,9 +2591,7 @@ export function Campus3DCanvas({
           st.anchorMeta.push({
             id: b.id,
             title: b.abbreviation,
-            subtitle: b.hasIndoorMap
-              ? `${displayFloors} floors · Indoor`
-              : `${displayFloors} floor${displayFloors === 1 ? '' : 's'}`,
+            subtitle: b.hasIndoorMap ? `${displayFloors}F · Indoor` : `${displayFloors}F`,
             kind: 'building',
             pos: new THREE.Vector3(cx, h + (b.id === 'bld-admin' ? 10.6 : 3.2), cz),
             selected: b.id === selectedBuildingId,
@@ -2580,7 +2650,15 @@ export function Campus3DCanvas({
         markerGroup.add(drum);
         const dome = new THREE.Mesh(
           new THREE.SphereGeometry(domeRadius, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2),
-          new THREE.MeshPhysicalMaterial({ color: '#A9D7E5', roughness: 0.18, metalness: 0.18, transmission: 0.45, transparent: true, opacity: 0.82 })
+          new THREE.MeshPhysicalMaterial({
+            color: '#9ED2E6',
+            roughness: 0.08,
+            metalness: 0.24,
+            envMapIntensity: 1.45,
+            transmission: 0.45,
+            transparent: true,
+            opacity: 0.86,
+          })
         );
         dome.position.set(ax, domeBaseY + domeRadius * 0.04, az);
         dome.userData = { kind: 'building', id: admin.id };
@@ -2615,6 +2693,24 @@ export function Campus3DCanvas({
           );
           rib.castShadow = true;
           markerGroup.add(rib);
+        }
+      }
+
+      // Basketball court stanchions & backboards framing the paved sports court
+      {
+        const hoopPostMat = new THREE.MeshStandardMaterial({ color: '#374151', metalness: 0.55, roughness: 0.4 });
+        const boardMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.35 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: '#C2410C', roughness: 0.4 });
+        for (const [hz, dir] of [[10.6, 1], [31.6, -1]] as const) {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.6, 8), hoopPostMat);
+          pole.position.set(-11.9, 1.8, hz);
+          pole.castShadow = true;
+          const board = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.1, 0.08), boardMat);
+          board.position.set(-11.9, 3.35, hz + dir * 0.6);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 6, 16), rimMat);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.set(-11.9, 3.05, hz + dir * 0.9);
+          markerGroup.add(pole, board, rim);
         }
       }
 
@@ -2919,27 +3015,32 @@ export function Campus3DCanvas({
                 transform: 'translate(-50%, -100%)',
               }}
               className={cn(
-                'pointer-events-auto absolute rounded-md border px-2 py-0.5 text-left shadow-sm backdrop-blur-md transition-transform hover:scale-105',
+                'pointer-events-auto absolute rounded-lg border px-2 py-0.5 text-left shadow-sm backdrop-blur-md transition-all hover:scale-105',
                 lbl.selected
-                  ? 'border-atlas-accent bg-atlas-accent text-white'
+                  ? 'border-atlas-accent bg-atlas-accent text-white shadow-md'
                   : lbl.kind === 'building'
-                  ? 'border-subtle bg-surface/90 text-ink-primary'
+                  ? 'border-subtle/80 bg-surface/90 text-ink-primary'
                   : 'border-subtle/80 bg-surface/90 text-ink-primary'
               )}
             >
-              <div className="text-[11px] font-bold leading-tight whitespace-nowrap">{lbl.title}</div>
-              {lbl.subtitle && (
-                <div className={cn('text-[9px] tabular-nums leading-tight whitespace-nowrap', lbl.selected ? 'text-white/90' : 'text-ink-muted')}>
-                  {lbl.subtitle}
-                </div>
-              )}
+              <div className="flex items-center gap-1 text-[10.5px] font-semibold leading-tight whitespace-nowrap">
+                {lbl.subtitle?.includes('Indoor') && !lbl.selected && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                )}
+                <span>{lbl.title}</span>
+                {lbl.subtitle && (
+                  <span className={cn('text-[9px] font-medium tabular-nums', lbl.selected ? 'text-white/85' : 'text-ink-muted')}>
+                    · {lbl.subtitle.replace(' · Indoor', '')}
+                  </span>
+                )}
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Right-side Floating Map Controls (positioned clear of top floating search) */}
-      <div className="absolute right-3 bottom-24 lg:bottom-12 flex flex-col gap-1.5 z-10">
+      {/* Right-side Floating Map Controls */}
+      <div className="absolute right-3 bottom-24 lg:bottom-8 flex flex-col items-end gap-1.5 z-10">
         <div className="glass inline-flex flex-col rounded-xl border border-subtle/80 shadow-md overflow-hidden">
           <button
             type="button"
@@ -2956,7 +3057,7 @@ export function Campus3DCanvas({
             }}
             aria-label="Zoom in 3D campus"
             title="Zoom in"
-            className="flex h-10 w-full items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors border-b border-subtle/60"
+            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors border-b border-subtle/60"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -2975,7 +3076,7 @@ export function Campus3DCanvas({
             }}
             aria-label="Zoom out 3D campus"
             title="Zoom out"
-            className="flex h-10 w-full items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors"
+            className="flex h-9 w-9 items-center justify-center text-ink-primary hover:bg-elevated/80 transition-colors"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -2985,7 +3086,7 @@ export function Campus3DCanvas({
           type="button"
           onClick={onSwitchTo2DMap}
           aria-label="Switch to 2D MapLibre map"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-semibold text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-semibold text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <Layers className="h-3.5 w-3.5 text-atlas-accent" /> <MessageText source={"2D Map"} /></button>
 
@@ -2993,7 +3094,7 @@ export function Campus3DCanvas({
           type="button"
           onClick={onOpenStartPicker}
           aria-label="Set starting location manually"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <Navigation2 className="h-3.5 w-3.5 text-atlas-confirmed" /> <MessageText source={"Start"} /></button>
 
@@ -3014,7 +3115,7 @@ export function Campus3DCanvas({
             }
           }}
           aria-label="Recenter 3D campus"
-          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-3 min-h-[42px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
+          className="glass inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle/80 px-2.5 min-h-[36px] text-xs font-medium text-ink-primary shadow-md hover:bg-elevated/80 transition-colors"
         >
           <LocateFixed className="h-3.5 w-3.5" /> {selectedBuildingId ? 'Outside' : 'Reset'}
         </button>
@@ -3056,29 +3157,22 @@ export function Campus3DCanvas({
         </nav>
       )}
 
-      {/* Subtle Bottom Legend & Attribution */}
+      {/* Minimal Bottom Attribution & Legend */}
       <div className="pointer-events-none absolute bottom-2.5 left-3 flex flex-wrap items-center gap-1.5 z-10 max-w-[calc(100%-80px)]">
-        <span className="glass rounded-xl border border-subtle/80 px-3 py-1.5 text-[11px] font-medium text-ink-secondary shadow-sm">
-          {selectedBuilding
-            ? `${selectedBuilding.name}${floorLayout ? ' · 3D Floor Cutaway (tap rooms)' : ' · Exterior focus'}`
-          : 'Tap a building to inspect it · labels stay clear as you explore'}
-        </span>
-        <span className="hidden md:inline-flex items-center gap-2 rounded-xl border border-subtle bg-surface/90 px-2.5 py-1.5 text-[10px] text-ink-secondary backdrop-blur-md shadow-sm">
-          {floorLayout ? (
-            <>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-blue-500 inline-block" /> <MessageText source={"Class"} /></span>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-emerald-500 inline-block" /> <MessageText source={"Lab"} /></span>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-purple-500 inline-block" /> <MessageText source={"Hall"} /></span>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-amber-500 inline-block" /> <MessageText source={"Office"} /></span>
-            </>
-          ) : (
-            <>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-emerald-600 inline-block" /> <MessageText source={"Greenery"} /></span>
-              <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-orange-600 inline-block" /> <MessageText source={"Track &amp; Courts"} /></span>
-              <span className="inline-flex items-center gap-1"><Box className="h-3 w-3" /> <MessageText source={"© OSM"} /></span>
-            </>
-          )}
-        </span>
+        {floorLayout ? (
+          <span className="glass inline-flex items-center gap-2 rounded-xl border border-subtle/80 px-2.5 py-1 text-[10px] font-medium text-ink-secondary shadow-sm">
+            <span>{selectedBuilding?.name}</span>
+            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-blue-500 inline-block" /> <MessageText source={"Class"} /></span>
+            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-500 inline-block" /> <MessageText source={"Lab"} /></span>
+            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-purple-500 inline-block" /> <MessageText source={"Hall"} /></span>
+            <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-amber-500 inline-block" /> <MessageText source={"Office"} /></span>
+          </span>
+        ) : (
+          <span className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-subtle/80 bg-surface/90 px-2.5 py-1 text-[10px] font-medium text-ink-secondary backdrop-blur-md shadow-sm">
+            <Box className="h-3 w-3 text-ink-muted" />
+            <span>{selectedBuilding ? selectedBuilding.name : <MessageText source={"SJEC Vamanjoor · © OpenStreetMap"} />}</span>
+          </span>
+        )}
       </div>
     </div>
   );
