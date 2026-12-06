@@ -18,7 +18,7 @@ interface Props {
 }
 
 const btnClass =
-  'flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface/95 text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated transition-colors';
+  'flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface text-ink-primary shadow-sm hover:bg-elevated transition-colors';
 
 export function MapControls({
   styleMode,

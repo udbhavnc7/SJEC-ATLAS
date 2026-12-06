@@ -168,7 +168,7 @@ export function createPlasterTexture(
   if (ctx) {
     ctx.fillStyle = '#F5F4F0';
     ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < 600; i++) {
       const x = (i * 47 + (i % 13) * 19) % 256;
       const y = (i * 83 + (i % 17) * 11) % 256;
       const v = 224 + ((i * 7) % 28);

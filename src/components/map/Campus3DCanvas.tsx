@@ -241,6 +241,7 @@ export function Campus3DCanvas({
     if (!webgl || !mountRef.current) return;
     let disposed = false;
     let frameId = 0;
+    let cleanupScene: (() => void) | null = null;
 
     Promise.all([
       import('three'),
@@ -292,7 +293,7 @@ export function Campus3DCanvas({
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.14;
+      controls.dampingFactor = lowTierDevice ? 0.18 : 0.14;
       controls.maxPolarAngle = Math.PI * 0.415;
       controls.minDistance = 16;
       controls.maxDistance = CAMERA_MAX_DISTANCE;
@@ -2028,20 +2029,25 @@ export function Campus3DCanvas({
       const projVec = new THREE.Vector3();
       const prevCamPos = new THREE.Vector3();
       const prevTargetPos = new THREE.Vector3();
+      let cachedW = w;
+      let cachedH = h;
       let labelsDirty = true;
       let lastLabelSyncMs = 0;
       let settleFrames = 2;
+      let renderQueued = false;
+      let inRenderFrame = false;
+      const labelStyleCache = new Map<string, string>();
 
       const syncLabels = (force = false) => {
         const st = sceneStateRef.current;
-        if (!st || !mountRef.current) return;
+        if (!st || !cachedW || !cachedH) return;
         const now = performance.now();
         if (!force && now - lastLabelSyncMs < 48) return;
         lastLabelSyncMs = now;
         labelsDirty = false;
 
-        const cw = mountRef.current.clientWidth;
-        const ch = mountRef.current.clientHeight;
+        const cw = cachedW;
+        const ch = cachedH;
         const leftGuard = leftInsetRef.current > 0 ? leftInsetRef.current + 52 : 46;
         const isOccluded = (anchorId: string, pos: THREE_NS.Vector3): boolean => {
           const dx = pos.x - camera.position.x;
@@ -2130,6 +2136,9 @@ export function Campus3DCanvas({
         for (const item of projected) {
           const el = labelDomRefs.current.get(item.id);
           if (!el) continue;
+          const nextKey = shownIds.has(item.id) ? `${item.x},${item.y}` : 'none';
+          if (labelStyleCache.get(item.id) === nextKey) continue;
+          labelStyleCache.set(item.id, nextKey);
           if (shownIds.has(item.id)) {
             el.style.display = '';
             el.style.transform = `translate3d(${item.x}px,${item.y}px,0) translate(-50%,-100%)`;
@@ -2141,6 +2150,7 @@ export function Campus3DCanvas({
 
       const renderFrame = () => {
         if (disposed) return;
+        renderQueued = false;
         frameId = 0;
         const st = sceneStateRef.current;
         if (!st) return;
@@ -2150,11 +2160,11 @@ export function Campus3DCanvas({
 
         let animating = false;
         if (st.cameraGoal) {
-          camera.position.lerp(st.cameraGoal.pos, 0.14);
-          controls.target.lerp(st.cameraGoal.target, 0.16);
+          camera.position.lerp(st.cameraGoal.pos, 0.18);
+          controls.target.lerp(st.cameraGoal.target, 0.2);
           if (
-            camera.position.distanceTo(st.cameraGoal.pos) < 0.35 &&
-            controls.target.distanceTo(st.cameraGoal.target) < 0.35
+            camera.position.distanceTo(st.cameraGoal.pos) < 0.4 &&
+            controls.target.distanceTo(st.cameraGoal.target) < 0.4
           ) {
             camera.position.copy(st.cameraGoal.pos);
             controls.target.copy(st.cameraGoal.target);
@@ -2165,7 +2175,11 @@ export function Campus3DCanvas({
           labelsDirty = true;
         }
 
+        // Guard against synchronous 'change' events emitted by OrbitControls.update()
+        // so damping never schedules a duplicate requestAnimationFrame for the same frame.
+        inRenderFrame = true;
         controls.update();
+        inRenderFrame = false;
         const moved =
           prevCamPos.distanceToSquared(camera.position) > 1e-4 ||
           prevTargetPos.distanceToSquared(controls.target) > 1e-4;
@@ -2179,7 +2193,10 @@ export function Campus3DCanvas({
         if (animating || moved || settleFrames > 0) {
           if (!animating && !moved) settleFrames--;
           if (labelsDirty) syncLabels(false);
-          frameId = requestAnimationFrame(renderFrame);
+          if (!renderQueued) {
+            renderQueued = true;
+            frameId = requestAnimationFrame(renderFrame);
+          }
         } else {
           // Idle state: finalize labels once and pause WebGL loop until next interaction.
           if (labelsDirty) syncLabels(true);
@@ -2190,7 +2207,10 @@ export function Campus3DCanvas({
         if (disposed) return;
         if (forceLabels) labelsDirty = true;
         settleFrames = Math.max(settleFrames, 2);
-        if (!frameId) frameId = requestAnimationFrame(renderFrame);
+        if (!renderQueued && !inRenderFrame) {
+          renderQueued = true;
+          frameId = requestAnimationFrame(renderFrame);
+        }
       };
 
       if (sceneStateRef.current) {
@@ -2207,6 +2227,8 @@ export function Campus3DCanvas({
         if (!mountRef.current) return;
         const nw = mountRef.current.clientWidth || 800;
         const nh = mountRef.current.clientHeight || 520;
+        cachedW = nw;
+        cachedH = nh;
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
@@ -2217,12 +2239,25 @@ export function Campus3DCanvas({
 
       requestRender(true);
 
-      return () => {
+      cleanupScene = () => {
         controls.removeEventListener('change', onControlsChange);
         ro.disconnect();
         renderer.domElement.removeEventListener('pointerdown', onPointerDown);
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         controls.dispose();
+        scene.traverse((obj) => {
+          const m = obj as THREE_NS.Mesh;
+          if (m.geometry) m.geometry.dispose();
+          if (m.material) {
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            for (const mat of mats) mat.dispose();
+          }
+        });
+        plasterTexture.dispose();
+        terracottaTexture.dispose();
+        foliageTexture.dispose();
+        turfTexture.dispose();
+        (scene.environment as THREE_NS.Texture | null)?.dispose?.();
         renderer.dispose();
       };
     });
@@ -2230,6 +2265,8 @@ export function Campus3DCanvas({
     return () => {
       disposed = true;
       cancelAnimationFrame(frameId);
+      cleanupScene?.();
+      cleanupScene = null;
       sceneStateRef.current = null;
     };
   }, [webgl, nightMode]);

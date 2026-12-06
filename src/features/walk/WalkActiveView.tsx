@@ -187,7 +187,7 @@ export function WalkActiveView({
       role="region"
       aria-label={translate('Walk with me')}
     >
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-subtle bg-surface/95 px-4 py-3 backdrop-blur-sm">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-subtle bg-surface px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={[

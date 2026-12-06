@@ -366,7 +366,7 @@ export function CampusMapView({
           type="button"
           onClick={() => setZoom((z) => Math.min(2, +(z + 0.25).toFixed(2)))}
           aria-label="Zoom in map"
-          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface/95 text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface text-ink-primary shadow-sm hover:bg-elevated"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -374,7 +374,7 @@ export function CampusMapView({
           type="button"
           onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
           aria-label="Zoom out map"
-          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface/95 text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface text-ink-primary shadow-sm hover:bg-elevated"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -382,7 +382,7 @@ export function CampusMapView({
           type="button"
           onClick={() => setZoom(1)}
           aria-label="Recenter campus map"
-          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface/95 text-ink-primary shadow-sm backdrop-blur-sm hover:bg-elevated"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-subtle bg-surface text-ink-primary shadow-sm hover:bg-elevated"
         >
           <LocateFixed className="h-4 w-4" />
         </button>
@@ -390,9 +390,9 @@ export function CampusMapView({
 
       {/* Schematic badge & legend */}
       <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none">
-        <span className="rounded-md bg-surface/90 px-2 py-1 text-[10px] text-ink-muted border border-subtle backdrop-blur-sm">
+        <span className="rounded-md bg-surface px-2 py-1 text-[10px] text-ink-muted border border-subtle">
           <MessageText source={"Schematic Campus View (Phase 1)"} /></span>
-        <div className="flex items-center gap-2 rounded-lg bg-surface/90 px-2.5 py-1 text-[10px] text-ink-muted backdrop-blur-sm border border-subtle">
+        <div className="flex items-center gap-2 rounded-lg bg-surface px-2.5 py-1 text-[10px] text-ink-muted border border-subtle">
           <Building2 className="h-3 w-3" /> <MessageText source={"Buildings"} /><MapPin className="h-3 w-3 ml-1" /> <MessageText source={"Places"} /></div>
       </div>
     </div>

@@ -27,7 +27,7 @@ export function Sheet({ open, onClose, title, children, className }: Props) {
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-xs animate-fade-in"
+        className="fixed inset-0 z-40 bg-black/35 animate-fade-in"
         onClick={onClose}
       />
       <div
@@ -44,7 +44,7 @@ export function Sheet({ open, onClose, title, children, className }: Props) {
         )}
       >
         {title && (
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-subtle bg-surface/95 backdrop-blur-md px-5 py-3.5">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-subtle bg-surface px-5 py-3.5">
             <h2 className="text-base font-semibold text-ink-primary truncate">{title}</h2>
             <button
               onClick={onClose}
