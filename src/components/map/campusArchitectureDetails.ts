@@ -329,6 +329,15 @@ export function enhanceAcademicBlock({
     roof.castShadow = true;
     roof.receiveShadow = true;
     group.add(roof);
+
+    // Architectural ridge cap beam for crisp silhouette
+    const ridgeCap = new THREE.Mesh(
+      new THREE.BoxGeometry(ridge * 2 + 0.35, 0.22, 0.34),
+      accentBandMat
+    );
+    ridgeCap.position.set(cx, top + 0.04, cz);
+    if (!longX) ridgeCap.rotation.y = Math.PI / 2;
+    group.add(ridgeCap);
   };
 
   if (buildingId === 'bld-ab1') {
@@ -633,4 +642,59 @@ export function addCampusMicroRealism({
       group.add(post);
     }
   }
+
+  // 5. Athletics Ground Spectator Bleachers & Viewing Pavilion (south apron z=100..107, clear of running track z<=96.8)
+  const standGroup = new THREE.Group();
+  standGroup.position.set(fieldCx, 0, 102.5);
+  const concreteMat = new THREE.MeshStandardMaterial({ color: '#CFC8B8', roughness: 0.88 });
+  const tierMat = new THREE.MeshStandardMaterial({ color: '#B44B34', roughness: 0.78 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.55, roughness: 0.42 });
+  for (let tier = 0; tier < 3; tier++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(56, 0.72, 2.1), tier === 1 ? tierMat : concreteMat);
+    step.position.set(0, 0.36 + tier * 0.72, (tier - 1) * 1.9);
+    step.castShadow = true;
+    step.receiveShadow = true;
+    standGroup.add(step);
+  }
+  for (const px of [-24, -12, 0, 12, 24]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.32), steelMat);
+    pillar.position.set(px, 2.4, 2.3);
+    pillar.castShadow = true;
+    standGroup.add(pillar);
+  }
+  const pavilionCanopy = new THREE.Mesh(new THREE.BoxGeometry(57.5, 0.28, 7.6), tierMat);
+  pavilionCanopy.position.set(0, 4.75, 0.4);
+  pavilionCanopy.rotation.x = 0.12;
+  pavilionCanopy.castShadow = true;
+  standGroup.add(pavilionCanopy);
+  group.add(standGroup);
+
+  // 6. Zebra crosswalk markings at Main Gate plaza & Central Academic crossing
+  const crosswalkClusters: Array<{ x: number; z: number; yaw: number; count: number }> = [
+    { x: -118, z: -109, yaw: 0.25, count: 4 },
+    { x: -66, z: -42, yaw: -0.4, count: 4 },
+    { x: 10, z: 10, yaw: 0.02, count: 4 },
+    { x: -29, z: 66, yaw: 1.35, count: 4 },
+  ];
+  const totalStripes = crosswalkClusters.reduce((sum, c) => sum + c.count, 0);
+  const crosswalkMesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.45, 0.04, 2.6),
+    new THREE.MeshBasicMaterial({ color: '#F5F2E8' }),
+    totalStripes
+  );
+  let cwIdx = 0;
+  for (const c of crosswalkClusters) {
+    const cosY = Math.cos(c.yaw);
+    const sinY = Math.sin(c.yaw);
+    for (let s = 0; s < c.count; s++) {
+      const offset = (s - (c.count - 1) / 2) * 0.95;
+      dummy.position.set(c.x + cosY * offset, 0.172, c.z - sinY * offset);
+      dummy.rotation.set(0, c.yaw, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
+    }
+  }
+  crosswalkMesh.instanceMatrix.needsUpdate = true;
+  group.add(crosswalkMesh);
 }

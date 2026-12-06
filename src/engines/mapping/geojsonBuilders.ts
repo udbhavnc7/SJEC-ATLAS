@@ -67,8 +67,23 @@ export function buildBuildingsGeoJson(
     selected: boolean;
     verificationStatus: string;
     height: number;
+    roofColor: string;
+    darkRoofColor: string;
+    labelPriority: number;
   }
 > {
+  const getBuildingColors = (id: string): { light: string; dark: string; priority: number } => {
+    if (id === 'bld-ab3') return { light: '#CEC5B3', dark: '#5B6472', priority: 1 };
+    if (id === 'bld-admin') return { light: '#DDD2BC', dark: '#6E695C', priority: 1 };
+    if (id === 'bld-chapel') return { light: '#EDE8DF', dark: '#7C7A74', priority: 2 };
+    if (id === 'bld-substation') return { light: '#5D6E7E', dark: '#3D4B59', priority: 3 };
+    if (id === 'bld-mech-workshop') return { light: '#3A6B52', dark: '#274E3B', priority: 2 };
+    if (id === 'bld-cafeteria' || id === 'bld-lassi-mech') return { light: '#CE7748', dark: '#9B5633', priority: 2 };
+    if (id === 'bld-ab1' || id === 'bld-ab2' || id === 'bld-ab4') return { light: '#B45B42', dark: '#884330', priority: 1 };
+    if (id === 'bld-gents-hostel' || id === 'bld-girls-hostel') return { light: '#B86248', dark: '#8A4834', priority: 2 };
+    return { light: '#C06E4F', dark: '#8D4F38', priority: 3 };
+  };
+
   return {
     type: 'FeatureCollection',
     features: buildings.filter((b) => !hiddenMapBuildingIds.has(b.id)).map((b) => {
@@ -77,6 +92,7 @@ export function buildBuildingsGeoJson(
         : fallbackBoxAround(b.center);
       // Ground/mezzanine records are selectable indoor levels, not extra storeys.
       const estimatedLevels = b.storeyCount ?? Math.max(1, b.floorIds.length);
+      const colors = getBuildingColors(b.id);
       return {
         type: 'Feature',
         id: b.id,
@@ -93,6 +109,9 @@ export function buildBuildingsGeoJson(
           selected: b.id === selectedBuildingId,
           verificationStatus: b.verification.status,
           height: Math.round(estimatedLevels * 3.8),
+          roofColor: colors.light,
+          darkRoofColor: colors.dark,
+          labelPriority: colors.priority,
         },
       };
     }),

@@ -51,6 +51,7 @@ const GLB_WALL_SPECS: Record<string, { base: number; height: number }> = {
   'bld-canteen': { base: 0.8, height: 7.6 },
   'bld-bethania': { base: 0.8, height: 11.4 },
   'bld-mech-complex': { base: 0.8, height: 19.0 },
+  'bld-lassi-mech': { base: 0.65, height: 3.6 },
 };
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
@@ -570,6 +571,7 @@ export function Campus3DCanvas({
               obj.name.startsWith('GUEST_') ||
               obj.name.startsWith('MECH_ENG_') ||
               obj.name.startsWith('CANTEEN_') ||
+              obj.name.startsWith('LASSI_') ||
               obj.name.startsWith('Josarena_') ||
               obj.name.includes('Administrative Block') ||
               obj.name.includes('Maintenance Depot') ||
@@ -637,7 +639,7 @@ export function Campus3DCanvas({
             if ((node as THREE_NS.Mesh).isMesh) (node as THREE_NS.Mesh).geometry?.dispose();
           }
           campusGroup.add(gltf.scene);
-          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-01-campus-pathway-rebuild-v4'))
+          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-06-roads-roofs-v5'))
             .then((response) => response.ok ? response.json() as Promise<CampusSceneJsonPayload> : null)
             .then((payload) => {
               if (disposed || !payload) return;
@@ -721,26 +723,37 @@ export function Campus3DCanvas({
                 const offsets: Array<readonly [number, number]> = [];
                 for (let i = 0; i < count; i++) {
                   const [px, pz] = worldPoints[i];
-                  const prev = worldPoints[Math.max(0, i - 1)];
-                  const next = worldPoints[Math.min(count - 1, i + 1)];
-                  let dx = next[0] - prev[0];
-                  let dz = next[1] - prev[1];
-                  const len = Math.hypot(dx, dz) || 1;
-                  dx /= len;
-                  dz /= len;
-                  let hw = halfWidth;
-                  if (i > 0 && i < count - 1) {
+                  if (i === 0 || i === count - 1) {
+                    const prev = worldPoints[Math.max(0, i - 1)];
+                    const next = worldPoints[Math.min(count - 1, i + 1)];
+                    const dx = next[0] - prev[0];
+                    const dz = next[1] - prev[1];
+                    const len = Math.hypot(dx, dz) || 1;
+                    offsets.push([(-dz / len) * halfWidth, (dx / len) * halfWidth]);
+                  } else {
                     const inDx = px - worldPoints[i - 1][0];
                     const inDz = pz - worldPoints[i - 1][1];
                     const outDx = worldPoints[i + 1][0] - px;
                     const outDz = worldPoints[i + 1][1] - pz;
                     const inLen = Math.hypot(inDx, inDz) || 1;
                     const outLen = Math.hypot(outDx, outDz) || 1;
-                    const dot = (inDx / inLen) * (outDx / outLen) + (inDz / inLen) * (outDz / outLen);
-                    const halfSin = Math.sqrt(Math.max(0.05, (1 - dot) / 2));
-                    hw = halfWidth * Math.min(1 / Math.max(halfSin, 0.34), 2.2);
+                    const nInX = -inDz / inLen;
+                    const nInZ = inDx / inLen;
+                    const nOutX = -outDz / outLen;
+                    const nOutZ = outDx / outLen;
+                    let bx = nInX + nOutX;
+                    let bz = nInZ + nOutZ;
+                    const bLen = Math.hypot(bx, bz);
+                    if (bLen < 0.08) {
+                      offsets.push([nOutX * halfWidth, nOutZ * halfWidth]);
+                    } else {
+                      bx /= bLen;
+                      bz /= bLen;
+                      const cosHalf = Math.max(0.45, bx * nOutX + bz * nOutZ);
+                      const scale = Math.min(1 / cosHalf, 1.75);
+                      offsets.push([bx * halfWidth * scale, bz * halfWidth * scale]);
+                    }
                   }
-                  offsets.push([-dz * hw, dx * hw]);
                 }
                 const positions: number[] = [];
                 const uvs: number[] = [];
@@ -2347,6 +2360,132 @@ export function Campus3DCanvas({
       staticBuildingsGroup.add(windows);
     };
 
+    const fitOrientedRect = (ptsXZ: ReadonlyArray<readonly [number, number]>, fixedAlpha?: number) => {
+      let alpha = fixedAlpha ?? 0;
+      if (fixedAlpha === undefined) {
+        let bestLen = -1;
+        for (let i = 0; i < ptsXZ.length; i++) {
+          const [x1, z1] = ptsXZ[i];
+          const [x2, z2] = ptsXZ[(i + 1) % ptsXZ.length];
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          if (len > bestLen) {
+            bestLen = len;
+            alpha = Math.atan2(z2 - z1, x2 - x1);
+          }
+        }
+      }
+      const ca = Math.cos(alpha);
+      const sa = Math.sin(alpha);
+      let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
+      for (const [x, z] of ptsXZ) {
+        const u = x * ca + z * sa;
+        const v = -x * sa + z * ca;
+        if (u < uMin) uMin = u;
+        if (u > uMax) uMax = u;
+        if (v < vMin) vMin = v;
+        if (v > vMax) vMax = v;
+      }
+      const uMid = (uMin + uMax) / 2;
+      const vMid = (vMin + vMax) / 2;
+      return {
+        cx: uMid * ca - vMid * sa,
+        cz: uMid * sa + vMid * ca,
+        lenU: uMax - uMin,
+        lenV: vMax - vMin,
+        alpha,
+      };
+    };
+
+    const addOrientedRoof = (params: {
+      cx: number;
+      cz: number;
+      lenU: number;
+      lenV: number;
+      alpha: number;
+      eaveY: number;
+      peakHeight: number;
+      color: string;
+      mode: 'hip' | 'gable';
+      gableWallMaterial?: THREE_NS.Material;
+      materialMap?: THREE_NS.Texture | null;
+      ridgeColor?: string;
+    }) => {
+      const { cx, cz, lenU, lenV, alpha, eaveY, peakHeight, color, mode, gableWallMaterial, materialMap, ridgeColor } = params;
+      const longAlongU = lenU >= lenV;
+      const spanLong = (longAlongU ? lenU : lenV) / 2 + 0.65;
+      const spanShort = (longAlongU ? lenV : lenU) / 2 + 0.6;
+      const yaw = -alpha + (longAlongU ? 0 : Math.PI / 2);
+      const halfRidge = mode === 'gable' ? spanLong - 0.08 : Math.max(0.5, spanLong - spanShort * 0.92);
+      const ridgeY = eaveY + peakHeight;
+      const verts = [
+        -spanLong, eaveY, -spanShort, spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0,
+        -spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
+        -spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0, spanLong, eaveY, spanShort,
+        spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
+      ];
+      if (mode === 'hip') {
+        verts.push(
+          -spanLong, eaveY, -spanShort, -spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0,
+          spanLong, eaveY, spanShort, spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0
+        );
+      }
+      const roofGeometry = new THREE.BufferGeometry();
+      roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      const roofPos = roofGeometry.getAttribute('position');
+      const roofUvs = new Float32Array(roofPos.count * 2);
+      for (let idx = 0; idx < roofPos.count; idx++) {
+        roofUvs[idx * 2] = roofPos.getX(idx);
+        roofUvs[idx * 2 + 1] = roofPos.getZ(idx);
+      }
+      roofGeometry.setAttribute('uv', new THREE.BufferAttribute(roofUvs, 2));
+      roofGeometry.computeVertexNormals();
+      const roof = new THREE.Mesh(
+        roofGeometry,
+        new THREE.MeshStandardMaterial({
+          color,
+          map: materialMap === undefined ? terracottaTexture : materialMap,
+          roughness: materialMap === null ? 0.56 : 0.74,
+          metalness: materialMap === null ? 0.25 : 0.02,
+          side: THREE.DoubleSide,
+        })
+      );
+      roof.position.set(cx, 0, cz);
+      roof.rotation.y = yaw;
+      roof.castShadow = true;
+      roof.receiveShadow = true;
+      staticBuildingsGroup.add(roof);
+
+      const ridgeCap = new THREE.Mesh(
+        new THREE.BoxGeometry(halfRidge * 2 + 0.28, 0.2, 0.32),
+        new THREE.MeshStandardMaterial({ color: ridgeColor ?? '#6E3224', roughness: 0.65 })
+      );
+      ridgeCap.position.set(cx, ridgeY + 0.03, cz);
+      ridgeCap.rotation.y = yaw;
+      staticBuildingsGroup.add(ridgeCap);
+
+      if (mode === 'gable' && gableWallMaterial) {
+        const wallHalfLong = (longAlongU ? lenU : lenV) / 2;
+        const wallHalfShort = (longAlongU ? lenV : lenU) / 2;
+        const gableGeo = new THREE.BufferGeometry();
+        gableGeo.setAttribute(
+          'position',
+          new THREE.Float32BufferAttribute(
+            [
+              -wallHalfLong, ridgeY, 0, -wallHalfLong, eaveY, -wallHalfShort, -wallHalfLong, eaveY, wallHalfShort,
+              wallHalfLong, ridgeY, 0, wallHalfLong, eaveY, wallHalfShort, wallHalfLong, eaveY, -wallHalfShort,
+            ],
+            3
+          )
+        );
+        gableGeo.computeVertexNormals();
+        const gableEnds = new THREE.Mesh(gableGeo, gableWallMaterial);
+        gableEnds.position.set(cx, 0, cz);
+        gableEnds.rotation.y = yaw;
+        gableEnds.castShadow = true;
+        staticBuildingsGroup.add(gableEnds);
+      }
+    };
+
     for (const b of displayedBuildings) {
       const ring = b.footprintPolygon ?? [];
       const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
@@ -2402,7 +2541,7 @@ export function Campus3DCanvas({
         st.staticBuildingInteractives.push(mesh);
         st.buildingHighlightMeshes.set(b.id, mesh);
 
-          if (b.id === 'bld-ab1' || b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-ab4' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen') {
+          if (b.id === 'bld-ab1' || b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-ab4' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen' || b.id === 'bld-lassi-mech') {
             const spec = GLB_WALL_SPECS[b.id];
             const storyCount = spec
               ? Math.max(1, Math.round(spec.height / 3.8))
@@ -2420,8 +2559,9 @@ export function Campus3DCanvas({
             const isBethania = b.id === 'bld-bethania';
             const isCanteen = b.id === 'bld-canteen';
             const isMech = b.id === 'bld-mech-complex';
+            const isLassi = b.id === 'bld-lassi-mech';
             const wallMaterial = new THREE.MeshStandardMaterial({
-              color: isAdmin ? '#DFD8C8' : isAb1 ? '#EAE1D0' : isAb2 ? '#DED5C6' : isAb3 ? '#ECEAE0' : isAb4 ? '#E7DFCF' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : '#DCDCD4',
+              color: isAdmin ? '#DFD8C8' : isAb1 ? '#EAE1D0' : isAb2 ? '#DED5C6' : isAb3 ? '#ECEAE0' : isAb4 ? '#E7DFCF' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : isLassi ? '#EFE6D5' : '#DCDCD4',
               map: plasterTexture,
               roughness: 0.88,
             });
@@ -2453,8 +2593,9 @@ export function Campus3DCanvas({
             addFacadeDetails(ring, storyCount, wallBaseY, trimMaterial);
 
             const roofY = wallBaseY + height;
-            const xs = ring.map((point) => toCampusMeters(point.lng, point.lat)[0]);
-            const zs = ring.map((point) => toCampusMeters(point.lng, point.lat)[1]);
+            const ringPtsM = ring.map((point) => toCampusMeters(point.lng, point.lat));
+            const xs = ringPtsM.map(([x]) => x);
+            const zs = ringPtsM.map(([, z]) => z);
             const minX = Math.min(...xs);
             const maxX = Math.max(...xs);
             const minZ = Math.min(...zs);
@@ -2465,41 +2606,12 @@ export function Campus3DCanvas({
             const spanLong = longAlongX ? maxX - minX : maxZ - minZ;
             const spanShort = longAlongX ? maxZ - minZ : maxX - minX;
 
-            const addSlopedRoof = (vertices: number[], color: string) => {
-              const roofGeometry = new THREE.BufferGeometry();
-              roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-              const roofPos = roofGeometry.getAttribute('position');
-              const roofUvs = new Float32Array(roofPos.count * 2);
-              for (let idx = 0; idx < roofPos.count; idx++) {
-                roofUvs[idx * 2] = roofPos.getX(idx);
-                roofUvs[idx * 2 + 1] = roofPos.getZ(idx);
-              }
-              roofGeometry.setAttribute('uv', new THREE.BufferAttribute(roofUvs, 2));
-              roofGeometry.computeVertexNormals();
-              const roof = new THREE.Mesh(
-                roofGeometry,
-                new THREE.MeshStandardMaterial({
-                  color,
-                  map: terracottaTexture,
-                  roughness: 0.74,
-                  side: THREE.DoubleSide,
-                })
-              );
-              roof.position.set(centerX, 0, centerZ);
-              if (!longAlongX) roof.rotation.y = Math.PI / 2;
-              roof.castShadow = true;
-              roof.receiveShadow = true;
-              staticBuildingsGroup.add(roof);
-              return roof;
-            };
-
             if (isAb1 || isAb2 || isAb3 || isAb4) {
-              const academicPtsM = ring.map((point) => toCampusMeters(point.lng, point.lat));
               enhanceAcademicBlock({
                 THREE,
                 group: staticBuildingsGroup,
                 buildingId: b.id,
-                ptsM: academicPtsM,
+                ptsM: ringPtsM,
                 wallBaseY,
                 height,
                 roofY,
@@ -2518,62 +2630,128 @@ export function Campus3DCanvas({
             if (isAb1 || isAb4) {
               // Roof & skybridge already sculpted in enhanceAcademicBlock; close off block slab cleanly.
             } else if (isAb2) {
-              // Proper hip roof: eaves overhang the walls and slightly overlap
-              // the wall top, the ridge is inset so both hip ends are real
-              // triangles instead of degenerate slivers.
-              const halfLong = spanLong / 2 + 0.7;
-              const halfShort = spanShort / 2 + 0.7;
-              const halfRidge = Math.max(4, halfLong - halfShort * 1.05);
-              const eaveY = roofY - 0.06;
-              const ridgeY = roofY + 2.5;
-              addSlopedRoof(
-                [
-                  // long-side planes (trapezoids)
-                  -halfLong, eaveY, -halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-                  -halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
-                  -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
-                  halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
-                  // hip end triangles
-                  -halfLong, eaveY, -halfShort, -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0,
-                  halfLong, eaveY, halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-                ],
-                '#824536'
-              );
+              // Stepped footprint: fit separate intersecting terracotta hip roofs for the main auditorium hall and north alcove (zero air overhang).
+              addOrientedRoof({
+                cx: 25.65,
+                cz: -12.85,
+                lenU: 25.5,
+                lenV: 33.5,
+                alpha: 0,
+                eaveY: roofY - 0.08,
+                peakHeight: 2.55,
+                color: '#824536',
+                mode: 'hip',
+              });
+              addOrientedRoof({
+                cx: 25.15,
+                cz: -31.5,
+                lenU: 17.7,
+                lenV: 6.4,
+                alpha: 0,
+                eaveY: roofY - 0.08,
+                peakHeight: 2.05,
+                color: '#7A3E30',
+                mode: 'hip',
+              });
             } else if (isCanteen) {
-              // Gable roof with the ridge along the long axis; the gable ends
-              // are closed with wall-coloured triangles so the roof reads solid.
-              const halfLong = spanLong / 2 + 0.7;
-              const halfShort = spanShort / 2 + 0.6;
-              const halfRidge = halfLong - 0.05;
-              const eaveY = roofY - 0.06;
-              const ridgeY = roofY + 1.9;
-              addSlopedRoof(
-                [
-                  -halfLong, eaveY, -halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-                  -halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
-                  -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
-                  halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
-                ],
-                '#9C5636'
+              const box = fitOrientedRect(ringPtsM);
+              addOrientedRoof({
+                ...box,
+                eaveY: roofY - 0.06,
+                peakHeight: 1.95,
+                color: '#9C5636',
+                mode: 'gable',
+                gableWallMaterial: wallMaterial,
+              });
+            } else if (isPnb) {
+              const box = fitOrientedRect(ringPtsM);
+              addOrientedRoof({
+                ...box,
+                eaveY: roofY - 0.06,
+                peakHeight: 1.65,
+                color: '#8E4735',
+                mode: 'hip',
+              });
+            } else if (isBethania) {
+              // L-shaped rotated twin wings + connecting glazed stair hub
+              const swWing = fitOrientedRect(ringPtsM.slice(0, 4));
+              const neWing = fitOrientedRect(ringPtsM.slice(7, 11));
+              addOrientedRoof({
+                ...swWing,
+                eaveY: roofY - 0.06,
+                peakHeight: 2.35,
+                color: '#944A36',
+                mode: 'hip',
+              });
+              addOrientedRoof({
+                ...neWing,
+                eaveY: roofY - 0.06,
+                peakHeight: 2.15,
+                color: '#8C4331',
+                mode: 'hip',
+              });
+              const nexus = new THREE.Mesh(
+                new THREE.BoxGeometry(7.6, 1.35, 7.6),
+                trimMaterial
               );
-              const gableGeometry = new THREE.BufferGeometry();
-              const wallHalfLong = spanLong / 2;
-              gableGeometry.setAttribute(
-                'position',
-                new THREE.Float32BufferAttribute(
-                  [
-                    -halfRidge, roofY, 0, -wallHalfLong, eaveY, -halfShort, -wallHalfLong, eaveY, halfShort,
-                    halfRidge, roofY, 0, wallHalfLong, eaveY, halfShort, wallHalfLong, eaveY, -halfShort,
-                  ],
-                  3
-                )
+              nexus.position.set(0.2, roofY + 0.65, -112.5);
+              nexus.rotation.y = Math.PI / 4;
+              nexus.castShadow = true;
+              staticBuildingsGroup.add(nexus);
+            } else if (isMech) {
+              // L-shaped 5-storey complex: south main bar + northeast perpendicular wing
+              addOrientedRoof({
+                cx: 114.95,
+                cz: -57.3,
+                lenU: 21.7,
+                lenV: 13.0,
+                alpha: 0,
+                eaveY: roofY - 0.08,
+                peakHeight: 2.3,
+                color: '#8D4332',
+                mode: 'hip',
+              });
+              addOrientedRoof({
+                cx: 118.5,
+                cz: -69.2,
+                lenU: 14.6,
+                lenV: 12.2,
+                alpha: 0,
+                eaveY: roofY - 0.08,
+                peakHeight: 2.1,
+                color: '#853D2D',
+                mode: 'hip',
+              });
+            } else if (isLibrary) {
+              const box = fitOrientedRect(ringPtsM);
+              addOrientedRoof({
+                ...box,
+                eaveY: roofY - 0.05,
+                peakHeight: 1.45,
+                color: '#8F4736',
+                mode: 'hip',
+              });
+              const clerestory = new THREE.Mesh(
+                new THREE.BoxGeometry(11.5, 0.55, 1.45),
+                new THREE.MeshStandardMaterial({ color: '#263B47', roughness: 0.2, metalness: 0.35 })
               );
-              gableGeometry.computeVertexNormals();
-              const gableEnds = new THREE.Mesh(gableGeometry, wallMaterial);
-              gableEnds.position.set(centerX, 0, centerZ);
-              if (!longAlongX) gableEnds.rotation.y = Math.PI / 2;
-              gableEnds.castShadow = true;
-              staticBuildingsGroup.add(gableEnds);
+              clerestory.position.set(box.cx, roofY + 1.32, box.cz);
+              staticBuildingsGroup.add(clerestory);
+            } else if (isLassi) {
+              const box = fitOrientedRect(ringPtsM);
+              addOrientedRoof({
+                ...box,
+                eaveY: roofY - 0.05,
+                peakHeight: 1.65,
+                color: '#9A4B34',
+                mode: 'hip',
+              });
+              const kioskCounter = new THREE.Mesh(
+                new THREE.BoxGeometry(3.4, 1.25, 0.24),
+                new THREE.MeshStandardMaterial({ color: '#1F3A48', roughness: 0.2, metalness: 0.3 })
+              );
+              kioskCounter.position.set(centerX, wallBaseY + 1.45, maxZ + 0.05);
+              staticBuildingsGroup.add(kioskCounter);
             } else {
               const roofDeck = new THREE.Mesh(
                 new THREE.ExtrudeGeometry(buildingShape, { depth: 0.24, bevelEnabled: false }),
@@ -2585,10 +2763,10 @@ export function Campus3DCanvas({
               roofDeck.receiveShadow = true;
               staticBuildingsGroup.add(roofDeck);
 
-              if (!isAdmin && !isLibrary) {
+              if (!isAdmin) {
                 for (let edge = 0; edge < ring.length; edge++) {
-                  const [x1, z1] = toCampusMeters(ring[edge].lng, ring[edge].lat);
-                  const [x2, z2] = toCampusMeters(ring[(edge + 1) % ring.length].lng, ring[(edge + 1) % ring.length].lat);
+                  const [x1, z1] = ringPtsM[edge];
+                  const [x2, z2] = ringPtsM[(edge + 1) % ring.length];
                   const dx = x2 - x1;
                   const dz = z2 - z1;
                   const edgeLength = Math.hypot(dx, dz);
@@ -2603,9 +2781,6 @@ export function Campus3DCanvas({
                   staticBuildingsGroup.add(parapet);
                 }
 
-                // Rooftop service rooms only on footprints big enough to hold
-                // them; sized as a fraction of the roof so they never hang off
-                // small blocks like the bank or canteen.
                 if (spanLong >= 30) {
                   const roomLong = Math.min(Math.max(spanLong * 0.32, 4.5), 9);
                   const roomShort = Math.min(Math.max(spanShort * 0.35, 3), 5.5);
@@ -2740,6 +2915,57 @@ export function Campus3DCanvas({
                 sign.rotation.y = faceYaw;
                 staticBuildingsGroup.add(sign);
               }
+            }
+          } else if (b.id === 'bld-gents-hostel' && ring.length >= 15) {
+            // Boys Hostel GLB walls reach y=31.2 / parapet 32.3, but its legacy RoofPart was retired.
+            // Fit 3 terracotta hipped wings in the building's rotated local frame (alpha ~ 159.3°).
+            const ptsM = ring.map((pt) => toCampusMeters(pt.lng, pt.lat));
+            const alpha = Math.atan2(ptsM[14][1] - ptsM[0][1], ptsM[14][0] - ptsM[0][0]);
+            const ca = Math.cos(alpha);
+            const sa = Math.sin(alpha);
+            const addLocalWing = (u0: number, u1: number, v0: number, v1: number, peak: number, color: string) => {
+              const uMid = (u0 + u1) / 2;
+              const vMid = (v0 + v1) / 2;
+              addOrientedRoof({
+                cx: uMid * ca - vMid * sa,
+                cz: uMid * sa + vMid * ca,
+                lenU: Math.abs(u1 - u0),
+                lenV: Math.abs(v1 - v0),
+                alpha,
+                eaveY: 32.15,
+                peakHeight: peak,
+                color,
+                mode: 'hip',
+              });
+            };
+            addLocalWing(-206.0, -166.4, 26.5, 79.6, 2.65, '#8D4332');
+            addLocalWing(-201.0, -163.8, 13.1, 29.5, 2.2, '#863F2E');
+            addLocalWing(-168.5, -155.1, 23.1, 36.3, 1.85, '#7D392A');
+          } else if (b.id === 'bld-substation' && ring.length >= 4) {
+            // Power Substation GLB walls reach y=4.6 / parapet 5.7, legacy RoofPart_21 was retired.
+            const ptsM = ring.map((pt) => toCampusMeters(pt.lng, pt.lat));
+            const box = fitOrientedRect(ptsM);
+            addOrientedRoof({
+              ...box,
+              eaveY: 5.55,
+              peakHeight: 1.9,
+              color: '#4A5868',
+              mode: 'hip',
+              materialMap: null,
+              ridgeColor: '#2D3748',
+            });
+            const solarMat = new THREE.MeshStandardMaterial({
+              color: '#172844',
+              roughness: 0.16,
+              metalness: 0.55,
+            });
+            for (const uOff of [-9, -3, 3, 9]) {
+              const panel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 3.2), solarMat);
+              const ca = Math.cos(box.alpha);
+              const sa = Math.sin(box.alpha);
+              panel.position.set(box.cx + uOff * ca, 6.75, box.cz + uOff * sa);
+              panel.rotation.set(0, -box.alpha, 0);
+              staticBuildingsGroup.add(panel);
             }
           }
         }

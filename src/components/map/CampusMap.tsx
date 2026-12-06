@@ -169,7 +169,7 @@ export function CampusMap({
         if (!map) return;
         if (!sceneGeoCache) {
           try {
-            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-01-campus-pathway-rebuild-v4'));
+            const res = await fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-06-roads-roofs-v5'));
             if (res.ok) {
               const payload = (await res.json()) as CampusSceneJsonPayload;
               sceneGeoCache = buildCampusSceneGeoJson(payload);
@@ -180,9 +180,16 @@ export function CampusMap({
         }
         if (!sceneGeoCache || !map) return;
 
+        const darkMode = activeStyleModeRef.current === 'dark';
+
         // Scene layers belong under the interactive building extrusions so
         // labels, outlines and selected states always read above the ground.
-        const beforeBuildings = () => (map?.getLayer('sjec-buildings-3d') ? 'sjec-buildings-3d' : undefined);
+        const beforeBuildings = () =>
+          map?.getLayer('sjec-buildings-shadow')
+            ? 'sjec-buildings-shadow'
+            : map?.getLayer('sjec-buildings-3d')
+              ? 'sjec-buildings-3d'
+              : undefined;
 
         if (!map.getSource(SRC_SCENE_AREAS)) {
           map.addSource(SRC_SCENE_AREAS, { type: 'geojson', data: sceneGeoCache.areasFc as GeoJSON.FeatureCollection });
@@ -192,8 +199,30 @@ export function CampusMap({
               type: 'fill',
               source: SRC_SCENE_AREAS,
               paint: {
-                'fill-color': ['get', 'color'],
-                'fill-opacity': ['case', ['==', ['get', 'kind'], 'campus_lawn'], 0.55, 0.85],
+                'fill-color': [
+                  'match',
+                  ['get', 'kind'],
+                  'campus_lawn',
+                  darkMode ? '#1A2D1F' : '#D9EBC1',
+                  'manicured_lawn',
+                  darkMode ? '#214029' : '#8AD37D',
+                  'football_pitch',
+                  darkMode ? '#225937' : '#40A65B',
+                  'running_track',
+                  darkMode ? '#7C3E2A' : '#BD5D3E',
+                  'plaza_pavement',
+                  darkMode ? '#2D3540' : '#ECE4D3',
+                  'amphitheatre',
+                  darkMode ? '#334155' : '#F3F0E6',
+                  'basketball_court',
+                  darkMode ? '#1E293B' : '#E2E8F0',
+                  'volleyball_court',
+                  darkMode ? '#273244' : '#CBD5E1',
+                  'parking_lot',
+                  darkMode ? '#334155' : '#737D7C',
+                  ['get', 'color'],
+                ],
+                'fill-opacity': ['case', ['==', ['get', 'kind'], 'campus_lawn'], 0.78, 0.92],
               },
             },
             beforeBuildings()
@@ -204,7 +233,7 @@ export function CampusMap({
             source: SRC_SCENE_AREAS,
             filter: ['==', ['get', 'kind'], 'amphitheatre'],
             paint: {
-              'line-color': '#78716C',
+              'line-color': darkMode ? '#94A3B8' : '#78716C',
               'line-width': 1.5,
               'line-opacity': 0.9,
             },
@@ -220,8 +249,8 @@ export function CampusMap({
               source: SRC_SCENE_MARKS,
               paint: {
                 'line-color': ['get', 'color'],
-                'line-width': 1.3,
-                'line-opacity': 0.9,
+                'line-width': 1.4,
+                'line-opacity': darkMode ? 0.68 : 0.9,
               },
             },
             beforeBuildings()
@@ -237,11 +266,9 @@ export function CampusMap({
               source: SRC_SCENE_ROADS,
               layout: { 'line-cap': 'round', 'line-join': 'round' },
               paint: {
-                // A quiet stone edging keeps the walks legible on the base map
-                // without painting a second set of black roads on top of it.
-                'line-color': '#D8CDB8',
-                'line-width': ['case', ['get', 'pedestrian'], 5.6, 7.0],
-                'line-opacity': 0.92,
+                'line-color': darkMode ? '#1E293B' : '#C9BFA9',
+                'line-width': ['case', ['get', 'pedestrian'], 5.2, 7.2],
+                'line-opacity': 0.95,
               },
             },
             beforeBuildings()
@@ -252,8 +279,13 @@ export function CampusMap({
             source: SRC_SCENE_ROADS,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
-              'line-color': ['case', ['get', 'pedestrian'], '#F8F2E4', '#C8BBA1'],
-              'line-width': ['case', ['get', 'pedestrian'], 4.0, 4.9],
+              'line-color': [
+                'case',
+                ['get', 'pedestrian'],
+                darkMode ? '#475569' : '#FAF6EC',
+                darkMode ? '#334155' : '#DED3BD',
+              ],
+              'line-width': ['case', ['get', 'pedestrian'], 3.7, 5.2],
               'line-opacity': 1,
             },
           }, beforeBuildings());
@@ -287,17 +319,34 @@ export function CampusMap({
           position: [1.5, 135, 35],
         });
 
+        const darkMode = activeStyleModeRef.current === 'dark';
+
         if (!map.getSource(SRC_BUILDINGS)) {
           map.addSource(SRC_BUILDINGS, { type: 'geojson', data: bFc as GeoJSON.FeatureCollection });
+          map.addLayer({
+            id: 'sjec-buildings-shadow',
+            type: 'fill',
+            source: SRC_BUILDINGS,
+            paint: {
+              'fill-color': darkMode ? '#020617' : '#4A4032',
+              'fill-opacity': darkMode ? 0.36 : 0.18,
+              'fill-translate': [3, 3],
+            },
+          });
           map.addLayer({
             id: 'sjec-buildings-3d',
             type: 'fill-extrusion',
             source: SRC_BUILDINGS,
             paint: {
-              'fill-extrusion-color': ['case', ['get', 'selected'], '#9E331E', '#BBA689'],
+              'fill-extrusion-color': [
+                'case',
+                ['get', 'selected'],
+                '#9E331E',
+                darkMode ? ['coalesce', ['get', 'darkRoofColor'], '#64748B'] : ['coalesce', ['get', 'roofColor'], '#B45B42'],
+              ],
               'fill-extrusion-height': is3DRef.current ? ['get', 'height'] : FLAT_BUILDING_HEIGHT,
               'fill-extrusion-base': 0,
-              'fill-extrusion-opacity': 0.95,
+              'fill-extrusion-opacity': 0.96,
             },
           });
           map.addLayer({
@@ -305,8 +354,13 @@ export function CampusMap({
             type: 'line',
             source: SRC_BUILDINGS,
             paint: {
-              'line-color': ['case', ['get', 'selected'], '#7C2614', '#4A443B'],
-              'line-width': ['case', ['get', 'selected'], 2.5, 1.6],
+              'line-color': [
+                'case',
+                ['get', 'selected'],
+                '#FCD34D',
+                darkMode ? '#CBD5E1' : '#3E332A',
+              ],
+              'line-width': ['case', ['get', 'selected'], 2.6, 1.5],
             },
           });
           map.addLayer({
@@ -316,13 +370,15 @@ export function CampusMap({
             layout: {
               'text-field': ['get', 'label'],
               'text-font': MAP_FONT,
-              'text-size': 12,
-              'text-offset': [0, -0.5],
+              'text-size': 11.5,
+              'text-offset': [0, -0.4],
+              'text-padding': 6,
+              'symbol-sort-key': ['coalesce', ['get', 'labelPriority'], 3],
             },
             paint: {
-              'text-color': '#0F172A',
-              'text-halo-color': '#FFFFFF',
-              'text-halo-width': 2,
+              'text-color': darkMode ? '#F8FAFC' : '#1E293B',
+              'text-halo-color': darkMode ? '#0F172A' : '#FFFFFF',
+              'text-halo-width': 2.2,
             },
           });
         }
@@ -386,9 +442,9 @@ export function CampusMap({
               'text-anchor': 'top',
             },
             paint: {
-              'text-color': '#0F172A',
-              'text-halo-color': '#FFFFFF',
-              'text-halo-width': 1.5,
+              'text-color': darkMode ? '#F1F5F9' : '#0F172A',
+              'text-halo-color': darkMode ? '#0F172A' : '#FFFFFF',
+              'text-halo-width': 1.8,
             },
           });
         }
