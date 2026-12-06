@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE_NS from 'three';
 import { Box, Layers, LocateFixed, Navigation2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Building, CampusPlace, Floor, PlaceCategory } from '@/types/atlas';
@@ -51,6 +51,7 @@ const GLB_WALL_SPECS: Record<string, { base: number; height: number }> = {
   'bld-canteen': { base: 0.8, height: 7.6 },
   'bld-bethania': { base: 0.8, height: 11.4 },
   'bld-mech-complex': { base: 0.8, height: 19.0 },
+  'bld-lassi-mech': { base: 0.65, height: 3.6 },
 };
 const M_PER_LAT = 111320;
 const M_PER_LNG = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
@@ -150,6 +151,7 @@ export function Campus3DCanvas({
   const [webgl] = useState(detectWebGL);
   const [glbReady, setGlbReady] = useState(false);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
+  const labelDomRefs = useRef<Map<string, HTMLElement>>(new Map());
   const leftInsetRef = useRef(leftInsetPx);
   leftInsetRef.current = leftInsetPx;
 
@@ -168,6 +170,9 @@ export function Campus3DCanvas({
     interactiveMeshes: THREE_NS.Object3D[];
     staticBuildingInteractives: THREE_NS.Object3D[];
     buildingHighlightMeshes: Map<string, THREE_NS.Mesh>;
+    staticBuildingPolys: Array<{ id: string; ring: Array<[number, number]> }>;
+    lowTierDevice?: boolean;
+    mergeStaticMeshes?: (root: THREE_NS.Object3D, excludeRoots?: Set<THREE_NS.Object3D>) => void;
     staticOccluders: Array<{
       id: string;
       minX: number;
@@ -257,32 +262,37 @@ export function Campus3DCanvas({
       scene.fog = new THREE.FogExp2(skyHorizon, nightMode ? 0.00095 : 0.00048);
 
       const compactScreen = window.matchMedia('(max-width: 768px)').matches;
+      const lowTierDevice =
+        compactScreen ||
+        (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 4) <= 4);
       const camera = new THREE.PerspectiveCamera(compactScreen ? 50 : 42, w / h, 1.2, 1400);
       const homeTarget = new THREE.Vector3(...DEFAULT_CAMERA_TARGET);
       const homeOffset = new THREE.Vector3(...DEFAULT_CAMERA_POSITION).sub(homeTarget);
       if (compactScreen) homeOffset.multiplyScalar(COMPACT_CAMERA_SCALE);
       camera.position.copy(homeTarget).add(homeOffset);
-      const renderer = new THREE.WebGLRenderer({ antialias: !nightMode, powerPreference: 'high-performance' });
-      // Cap pixel ratio aggressively for silky performance on phones, tablets & integrated laptops.
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !nightMode && !lowTierDevice,
+        powerPreference: 'high-performance',
+      });
+      // Cap pixel ratio cleanly so Android 6, iOS 13, and high-DPI laptops hit steady frame times.
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, nightMode ? 1.1 : compactScreen ? 1.15 : 1.35)
+        Math.min(window.devicePixelRatio || 1, lowTierDevice ? 1.0 : 1.15)
       );
       renderer.setSize(w, h);
-      renderer.shadowMap.enabled = !nightMode;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.enabled = !nightMode && !lowTierDevice;
+      renderer.shadowMap.type = THREE.BasicShadowMap;
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.needsUpdate = true;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMapping = lowTierDevice ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = nightMode ? 0.98 : isDark ? 1.0 : 1.04;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      const envTex = createSkyEnvironment(THREE, renderer, nightMode, isDark);
-      scene.environment = envTex;
+      scene.environment = lowTierDevice ? null : createSkyEnvironment(THREE, renderer, nightMode, isDark);
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.09;
+      controls.dampingFactor = 0.14;
       controls.maxPolarAngle = Math.PI * 0.415;
       controls.minDistance = 16;
       controls.maxDistance = CAMERA_MAX_DISTANCE;
@@ -464,7 +474,7 @@ export function Campus3DCanvas({
       }
 
       // Coastal horizon-to-zenith gradient sky dome
-      const skyGeo = new THREE.SphereGeometry(1150, 28, 16);
+      const skyGeo = new THREE.SphereGeometry(1150, 18, 10);
       const skyMat = new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
@@ -491,10 +501,147 @@ export function Campus3DCanvas({
       scene.add(cutawayGroup);
       scene.add(markerGroup);
 
-      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      const maxAniso = lowTierDevice ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
       const plasterTexture = createPlasterTexture(THREE, maxAniso);
       const terracottaTexture = createTerracottaTileTexture(THREE, maxAniso);
       const foliageTexture = createFoliageCanopyTexture(THREE, maxAniso);
+
+      const normalizeMergeGeometry = (src: THREE_NS.BufferGeometry, hasColor: boolean): THREE_NS.BufferGeometry => {
+        const g = src.index ? src.toNonIndexed() : src.clone();
+        const pos = g.getAttribute('position');
+        if (!g.getAttribute('normal')) g.computeVertexNormals();
+        if (!g.getAttribute('uv') && pos) {
+          g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+        }
+        for (const key of Object.keys(g.attributes)) {
+          if (key === 'position' || key === 'normal' || key === 'uv') continue;
+          if (hasColor && key === 'color') continue;
+          g.deleteAttribute(key);
+        }
+        return g;
+      };
+
+      const mergeStaticMeshesByMaterial = (
+        root: THREE_NS.Object3D,
+        excludeRoots?: Set<THREE_NS.Object3D>
+      ) => {
+        root.updateMatrixWorld(true);
+        const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+        const relMatrix = new THREE.Matrix4();
+
+        interface MergeBucket {
+          material: THREE_NS.Material;
+          meshes: THREE_NS.Mesh[];
+          hasColor: boolean;
+          castShadow: boolean;
+          receiveShadow: boolean;
+        }
+        const buckets = new Map<string, MergeBucket>();
+
+        const visit = (obj: THREE_NS.Object3D) => {
+          if (!obj.visible || excludeRoots?.has(obj)) return;
+          if (
+            (obj as THREE_NS.InstancedMesh).isInstancedMesh ||
+            (obj as THREE_NS.Points).isPoints ||
+            (obj as THREE_NS.Line).isLine ||
+            obj.name === 'CampusTrees' ||
+            obj.name === 'SurroundingCountryside' ||
+            obj.name === 'MergedStaticBatch'
+          ) {
+            return;
+          }
+          const mesh = obj as THREE_NS.Mesh;
+          if (mesh.isMesh && !mesh.userData?.kind) {
+            const rawMat = mesh.material;
+            const mat = Array.isArray(rawMat) ? (rawMat.length === 1 ? rawMat[0] : null) : rawMat;
+            if (mat && mesh.geometry?.getAttribute('position')) {
+              const std = mat as THREE_NS.MeshStandardMaterial;
+              const lam = mat as THREE_NS.MeshLambertMaterial;
+              const colorHex = (std.color ?? lam.color)?.getHexString?.() ?? 'none';
+              const emissiveHex = (std.emissive ?? lam.emissive)?.getHexString?.() ?? 'none';
+              const ei = Math.round(((std.emissiveIntensity ?? lam.emissiveIntensity ?? 0)) * 100);
+              const mapUuid = (std.map ?? lam.map)?.uuid ?? 'none';
+              const rough = Math.round((std.roughness ?? 1) * 100);
+              const metal = Math.round((std.metalness ?? 0) * 100);
+              const hasColor = Boolean(mesh.geometry.getAttribute('color'));
+              const key = [
+                mat.type,
+                colorHex,
+                emissiveHex,
+                ei,
+                mapUuid,
+                rough,
+                metal,
+                mat.side,
+                mat.transparent ? 1 : 0,
+                Math.round((mat.opacity ?? 1) * 100),
+                mat.depthWrite ? 1 : 0,
+                mat.vertexColors ? 1 : 0,
+                hasColor ? 1 : 0,
+                mesh.castShadow ? 1 : 0,
+                mesh.receiveShadow ? 1 : 0,
+              ].join('|');
+              let bucket = buckets.get(key);
+              if (!bucket) {
+                bucket = {
+                  material: mat,
+                  meshes: [],
+                  hasColor,
+                  castShadow: mesh.castShadow,
+                  receiveShadow: mesh.receiveShadow,
+                };
+                buckets.set(key, bucket);
+              }
+              bucket.meshes.push(mesh);
+            }
+          }
+          for (let i = 0; i < obj.children.length; i++) {
+            visit(obj.children[i]);
+          }
+        };
+        visit(root);
+
+        const batchGroup = new THREE.Group();
+        batchGroup.name = 'MergedStaticBatch';
+        const mergedOutGeos: THREE_NS.BufferGeometry[] = [];
+        const retiredGeos = new Set<THREE_NS.BufferGeometry>();
+
+        for (const bucket of buckets.values()) {
+          if (bucket.meshes.length < 2) continue;
+          const parts: THREE_NS.BufferGeometry[] = [];
+          for (const mesh of bucket.meshes) {
+            const g = normalizeMergeGeometry(mesh.geometry, bucket.hasColor);
+            relMatrix.multiplyMatrices(rootInv, mesh.matrixWorld);
+            g.applyMatrix4(relMatrix);
+            parts.push(g);
+          }
+          const merged = mergeGeometries(parts, false);
+          for (const part of parts) part.dispose();
+          if (!merged) continue;
+          const batchMesh = new THREE.Mesh(merged, bucket.material);
+          batchMesh.name = 'MergedStaticBatch';
+          batchMesh.castShadow = bucket.castShadow;
+          batchMesh.receiveShadow = bucket.receiveShadow;
+          batchGroup.add(batchMesh);
+          mergedOutGeos.push(merged);
+          for (const mesh of bucket.meshes) {
+            retiredGeos.add(mesh.geometry);
+            mesh.parent?.remove(mesh);
+          }
+        }
+
+        if (batchGroup.children.length > 0) {
+          root.add(batchGroup);
+          const stillUsed = new Set<THREE_NS.BufferGeometry>(mergedOutGeos);
+          root.traverse((obj) => {
+            const m = obj as THREE_NS.Mesh;
+            if (m.isMesh && m.geometry) stillUsed.add(m.geometry);
+          });
+          for (const g of retiredGeos) {
+            if (!stillUsed.has(g)) g.dispose();
+          }
+        }
+      };
 
       sceneStateRef.current = {
         THREE,
@@ -510,6 +657,9 @@ export function Campus3DCanvas({
         interactiveMeshes: [],
         staticBuildingInteractives: [],
         buildingHighlightMeshes: new Map(),
+        staticBuildingPolys: [],
+        lowTierDevice,
+        mergeStaticMeshes: mergeStaticMeshesByMaterial,
         staticOccluders: [],
         staticAnchors: [],
         buildingOccluders: [],
@@ -543,19 +693,36 @@ export function Campus3DCanvas({
       };
 
       loader.load(
-        resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-11-29-campus-road-roof-rebuild-v1'),
+        resolvePublicAssetUrl('/models/sjec-campus.glb?v=2026-12-06-compact-glb-v2'),
         (gltf) => {
           if (disposed) return;
           gltf.scene.updateMatrixWorld(true);
           const retiredGlbNodes: THREE_NS.Object3D[] = [];
           const glbRoadMeshes: THREE_NS.Mesh[] = [];
-          const turfMaterial = new THREE.MeshStandardMaterial({
+          const turfMaterial = new THREE.MeshLambertMaterial({
             color: nightMode ? '#374936' : isDark ? '#4F6642' : '#DAE7C4',
             map: turfTexture,
-            roughness: 0.96,
           });
           const isTurfMaterial = (material: THREE_NS.Material) =>
             /CampusTerrain|RoundaboutLawn|CampusInnerLawn|AmphiTurf/i.test(material.name);
+          const toLambert = (
+            mat: THREE_NS.Material,
+            mapOverride?: THREE_NS.Texture | null
+          ): THREE_NS.Material => {
+            const std = mat as THREE_NS.MeshStandardMaterial;
+            if (!std.isMeshStandardMaterial) return mat;
+            return new THREE.MeshLambertMaterial({
+              name: std.name,
+              color: std.color.clone(),
+              map: mapOverride !== undefined ? mapOverride : std.map,
+              emissive: std.emissive?.clone(),
+              emissiveIntensity: std.emissiveIntensity ?? 0,
+              transparent: std.transparent,
+              opacity: std.opacity,
+              side: std.side,
+              vertexColors: std.vertexColors,
+            });
+          };
           gltf.scene.traverse((obj) => {
             // Detach the 8,400+ baked GLB tree/palm/shrub & retired nodes from the scene graph
             // completely so Three.js never traverses dead objects during frame matrix updates.
@@ -571,6 +738,7 @@ export function Campus3DCanvas({
               obj.name.startsWith('GUEST_') ||
               obj.name.startsWith('MECH_ENG_') ||
               obj.name.startsWith('CANTEEN_') ||
+              obj.name.startsWith('LASSI_') ||
               obj.name.startsWith('Josarena_') ||
               obj.name.includes('Administrative Block') ||
               obj.name.includes('Maintenance Depot') ||
@@ -600,34 +768,34 @@ export function Campus3DCanvas({
                 applyPlanarGrassUvs(mesh, 18);
               } else if (materials.some((m) => /RoofTerracotta|^Roof_/i.test(m.name))) {
                 applyPlanarGrassUvs(mesh, 1);
-                for (const m of materials) {
-                  const std = m as THREE_NS.MeshStandardMaterial;
-                  if (std.isMeshStandardMaterial) {
-                    std.map = terracottaTexture;
-                    std.roughness = 0.74;
-                    std.needsUpdate = true;
-                  }
-                }
+                mesh.material = Array.isArray(mesh.material)
+                  ? mesh.material.map((m) => toLambert(m, terracottaTexture))
+                  : toLambert(mesh.material, terracottaTexture);
               } else if (materials.some((m) => /^Wall_|BuildingWall|LateritePlinth/i.test(m.name))) {
                 applyPlanarGrassUvs(mesh, 1);
-                for (const m of materials) {
-                  const std = m as THREE_NS.MeshStandardMaterial;
-                  if (std.isMeshStandardMaterial) {
-                    std.map = plasterTexture;
-                    std.roughness = 0.88;
-                    std.needsUpdate = true;
-                  }
-                }
+                mesh.material = Array.isArray(mesh.material)
+                  ? mesh.material.map((m) => toLambert(m, plasterTexture))
+                  : toLambert(mesh.material, plasterTexture);
               } else if (materials.some((m) => /Glass/i.test(m.name))) {
-                for (const m of materials) {
-                  const std = m as THREE_NS.MeshStandardMaterial;
-                  if (std.isMeshStandardMaterial) {
-                    std.roughness = 0.12;
-                    std.metalness = 0.34;
-                    std.envMapIntensity = 1.3;
-                    std.needsUpdate = true;
+                if (lowTierDevice) {
+                  mesh.material = Array.isArray(mesh.material)
+                    ? mesh.material.map((m) => toLambert(m))
+                    : toLambert(mesh.material);
+                } else {
+                  for (const m of materials) {
+                    const std = m as THREE_NS.MeshStandardMaterial;
+                    if (std.isMeshStandardMaterial) {
+                      std.roughness = 0.12;
+                      std.metalness = 0.34;
+                      std.envMapIntensity = 1.3;
+                      std.needsUpdate = true;
+                    }
                   }
                 }
+              } else {
+                mesh.material = Array.isArray(mesh.material)
+                  ? mesh.material.map((m) => toLambert(m))
+                  : toLambert(mesh.material);
               }
               obj.castShadow = !isGround;
               obj.receiveShadow = true;
@@ -638,7 +806,7 @@ export function Campus3DCanvas({
             if ((node as THREE_NS.Mesh).isMesh) (node as THREE_NS.Mesh).geometry?.dispose();
           }
           campusGroup.add(gltf.scene);
-          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-01-campus-pathway-rebuild-v4'))
+          void fetch(resolvePublicAssetUrl('/data/sjec-campus-3d-scene.json?v=2026-12-06-roads-roofs-v5'))
             .then((response) => response.ok ? response.json() as Promise<CampusSceneJsonPayload> : null)
             .then((payload) => {
               if (disposed || !payload) return;
@@ -676,37 +844,30 @@ export function Campus3DCanvas({
                 texture.wrapS = THREE.RepeatWrapping;
                 texture.wrapT = THREE.RepeatWrapping;
                 texture.colorSpace = THREE.SRGBColorSpace;
-                texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                texture.anisotropy = maxAniso;
                 // UVs are in metres; four tiles per repeat gives ~0.55 m pavers.
                 texture.repeat.set(1 / 2.2, 1 / 2.2);
                 return texture;
               };
               const paverTexture = createPaverTexture();
-              const paverMaterial = new THREE.MeshStandardMaterial({
-                // Tiled campus pathways: SJEC is a pedestrian campus of white
-                // tile walks, not internal asphalt roads.
+              const paverMaterial = new THREE.MeshLambertMaterial({
                 color: nightMode ? '#8D8778' : '#FFFDF6',
                 map: nightMode ? null : paverTexture,
-                roughness: 0.8,
                 side: THREE.DoubleSide,
                 polygonOffset: true,
                 polygonOffsetFactor: -2,
                 polygonOffsetUnits: -2,
               });
-              // Vehicle access ways keep a warm stone tone for legibility but
-              // are drawn under the pedestrian walks, never as black asphalt.
-              const vehiclePaverMaterial = new THREE.MeshStandardMaterial({
+              const vehiclePaverMaterial = new THREE.MeshLambertMaterial({
                 color: nightMode ? '#7D7668' : '#E8DFCE',
                 map: nightMode ? null : paverTexture,
-                roughness: 0.86,
                 side: THREE.DoubleSide,
                 polygonOffset: true,
                 polygonOffsetFactor: -1,
                 polygonOffsetUnits: -1,
               });
-              const paverEdgeMaterial = new THREE.MeshStandardMaterial({
+              const paverEdgeMaterial = new THREE.MeshLambertMaterial({
                 color: nightMode ? '#6E6758' : '#BDB29C',
-                roughness: 0.9,
                 side: THREE.DoubleSide,
               });
 
@@ -859,10 +1020,9 @@ export function Campus3DCanvas({
               addMergedSurface(pedestrianGeos, paverMaterial, 'CampusPedestrianWalks');
 
               // Surveyed plaza polygons (Student Square, forecourts, chapel steps)
-              const plazaMaterial = new THREE.MeshStandardMaterial({
+              const plazaMaterial = new THREE.MeshLambertMaterial({
                 color: nightMode ? '#837C6D' : '#F3EDE1',
                 map: nightMode ? null : paverTexture,
-                roughness: 0.82,
                 side: THREE.DoubleSide,
                 polygonOffset: true,
                 polygonOffsetFactor: -1,
@@ -903,10 +1063,8 @@ export function Campus3DCanvas({
                   }
                   return inside;
                 };
-                const highwayMaterial = new THREE.MeshStandardMaterial({
+                const highwayMaterial = new THREE.MeshLambertMaterial({
                   color: nightMode ? '#222831' : '#3C424A',
-                  roughness: 0.88,
-                  metalness: 0.04,
                 });
                 const highwayBox = new THREE.Box3();
                 const highwayCenter = new THREE.Vector3();
@@ -949,15 +1107,13 @@ export function Campus3DCanvas({
                   bGroup.position.set(s.x, 0, s.z);
                   bGroup.rotation.y = highwayFacingYaw;
 
-                  const wallMat = new THREE.MeshStandardMaterial({
+                  const wallMat = new THREE.MeshLambertMaterial({
                     color: nightMode ? '#74726A' : s.wall,
                     map: plasterTexture,
-                    roughness: 0.88,
                   });
-                  const roofMat = new THREE.MeshStandardMaterial({
+                  const roofMat = new THREE.MeshLambertMaterial({
                     color: nightMode ? '#52342C' : s.roof,
                     map: terracottaTexture,
-                    roughness: 0.76,
                   });
 
                   const body = new THREE.Mesh(new THREE.BoxGeometry(s.d, s.h, s.w), wallMat);
@@ -976,7 +1132,7 @@ export function Campus3DCanvas({
 
                   const canopy = new THREE.Mesh(
                     new THREE.BoxGeometry(2.2, 0.18, s.w * 0.86),
-                    new THREE.MeshStandardMaterial({ color: nightMode ? '#4A5560' : '#57606A', roughness: 0.75 })
+                    new THREE.MeshLambertMaterial({ color: nightMode ? '#4A5560' : '#57606A' })
                   );
                   canopy.position.set(s.d / 2 + 1.0, 2.9, 0);
                   canopy.castShadow = true;
@@ -1285,10 +1441,11 @@ export function Campus3DCanvas({
                   const outerMaxX = 338;
                   const outerMinZ = -345;
                   const outerMaxZ = 216;
-                  const outerStep = 14.8;
+                  const outerStep = lowTierDevice ? 22.5 : 19.5;
+                  const maxPlanted = lowTierDevice ? 700 : 1020;
                   for (let gz = outerMinZ; gz <= outerMaxZ; gz += outerStep) {
                     for (let gx = outerMinX; gx <= outerMaxX; gx += outerStep) {
-                      if (planted.length >= 1900) break;
+                      if (planted.length >= maxPlanted) break;
                       const x = gx + (rand() - 0.5) * 5.2;
                       const z = gz + (rand() - 0.5) * 5.2;
                       if (x < outerMinX || x > outerMaxX || z < outerMinZ || z > outerMaxZ) continue;
@@ -1303,13 +1460,13 @@ export function Campus3DCanvas({
                       const roll = rand();
                       plantTree({
                         x, z,
-                        kind: roll < 0.28 ? 'canopyA' : roll < 0.52 ? 'filler' : roll < 0.74 ? 'tall' : roll < 0.9 ? 'umbrella' : 'palm',
-                        scale: 1.04 + rand() * 0.56,
+                        kind: roll < 0.52 ? 'filler' : roll < 0.7 ? 'tall' : roll < 0.86 ? 'umbrella' : 'palm',
+                        scale: 1.15 + rand() * 0.58,
                         height: 0.92 + rand() * 0.6,
-                        spread: 1.08 + rand() * 0.38,
+                        spread: 1.15 + rand() * 0.4,
                         rotY: rand() * Math.PI * 2,
                         shade: rand(),
-                      }, 8.6);
+                      }, lowTierDevice ? 12.2 : 11.2);
                     }
                   }
                 }
@@ -1382,76 +1539,47 @@ export function Campus3DCanvas({
                 // branches that reach into a wide, flat-bottomed, irregular
                 // crown built from many overlapping lobes (not one blob).
                 const treeATrunkParts: THREE_NS.BufferGeometry[] = [];
-                const trunkA = new THREE.CylinderGeometry(0.18, 0.36, 3.1, 7);
+                const trunkA = new THREE.CylinderGeometry(0.18, 0.36, 3.1, 4, 1, true);
                 trunkA.translate(0, 1.55, 0);
                 treeATrunkParts.push(trunkA);
-                for (let branch = 0; branch < 4; branch++) {
-                  const branchGeometry = new THREE.CylinderGeometry(0.05, 0.12, 1.7, 5);
+                for (let branch = 0; branch < 2; branch++) {
+                  const branchGeometry = new THREE.CylinderGeometry(0.05, 0.12, 1.7, 4, 1, true);
                   branchGeometry.translate(0, 0.85, 0);
-                  branchGeometry.rotateZ(0.55 + branch * 0.16);
-                  branchGeometry.rotateY((branch / 4) * Math.PI * 2 + 0.4);
+                  branchGeometry.rotateZ(0.58 + branch * 0.22);
+                  branchGeometry.rotateY((branch / 2) * Math.PI * 2 + 0.4);
                   branchGeometry.translate(0, 2.35, 0);
                   treeATrunkParts.push(branchGeometry);
                 }
                 const trunkAGeometry = mergeGeometries(treeATrunkParts);
                 if (!trunkAGeometry) return;
-                // Detail 1 is enough at campus viewing distance and cuts the
-                // crown triangle count by ~75% versus detail 2 - the single
-                // biggest mobile GPU saving in the tree system.
-                const lobeUnitA = new THREE.IcosahedronGeometry(1, 1);
+                // Detail 0 (20 tris/lobe) preserves full organic cluster silhouette at ~1/3 vertex cost.
+                const lobeUnitA = new THREE.IcosahedronGeometry(1, 0);
                 const crownAParts: THREE_NS.BufferGeometry[] = [];
                 const mainA = lobeUnitA.clone();
-                mainA.scale(2.7, 1.45, 2.7);
+                mainA.scale(2.8, 1.48, 2.8);
                 mainA.translate(0.15, 4.15, -0.1);
                 crownAParts.push(mainA);
-                for (let lobe = 0; lobe < 5; lobe++) {
-                  const angle = (lobe / 5) * Math.PI * 2 + rand() * 0.5;
-                  const radius = 2.05 + rand() * 0.6;
-                  const lobeGeometry = lobeUnitA.clone();
-                  const size = 1.05 + rand() * 0.5;
-                  lobeGeometry.scale(size, size * 0.82, size);
-                  lobeGeometry.translate(Math.cos(angle) * radius, 3.35 + rand() * 0.95, Math.sin(angle) * radius);
-                  crownAParts.push(lobeGeometry);
-                }
-                for (let top = 0; top < 2; top++) {
-                  const topGeometry = lobeUnitA.clone();
-                  const topSize = 0.7 + rand() * 0.35;
-                  topGeometry.scale(topSize, topSize * 0.9, topSize);
-                  topGeometry.translate((rand() - 0.5) * 1.6, 4.75 + rand() * 0.55, (rand() - 0.5) * 1.6);
-                  crownAParts.push(topGeometry);
-                }
+                const subA = lobeUnitA.clone();
+                subA.scale(1.55, 1.12, 1.55);
+                subA.translate(-1.35, 3.55, 0.85);
+                crownAParts.push(subA);
                 const crownAGeometry = mergeGeometries(crownAParts);
                 if (!crownAGeometry) return;
-                deformCrown(crownAGeometry, 0.12, 1.7);
+                deformCrown(crownAGeometry, 0.14, 1.7);
                 shadeCanopyVertices(crownAGeometry);
 
-                // Species B: upright tree - a taller slim trunk and a
-                // stack of offset lobes that reads as a shaggy oval crown.
-                const treeBTrunkParts: THREE_NS.BufferGeometry[] = [];
-                const trunkB = new THREE.CylinderGeometry(0.13, 0.27, 3.9, 7);
-                trunkB.translate(0, 1.95, 0);
-                treeBTrunkParts.push(trunkB);
-                for (let branch = 0; branch < 2; branch++) {
-                  const branchGeometry = new THREE.CylinderGeometry(0.04, 0.09, 1.3, 5);
-                  branchGeometry.translate(0, 0.65, 0);
-                  branchGeometry.rotateZ(0.7 + branch * 0.25);
-                  branchGeometry.rotateY(branch * Math.PI + 0.6);
-                  branchGeometry.translate(0, 3.1, 0);
-                  treeBTrunkParts.push(branchGeometry);
-                }
-                const trunkBGeometry = mergeGeometries(treeBTrunkParts);
-                if (!trunkBGeometry) return;
-                const lobeUnitB = new THREE.IcosahedronGeometry(1, 1);
+                // Species B: upright tree (2 lobes = 40 tris)
+                const trunkBGeometry = new THREE.CylinderGeometry(0.13, 0.27, 3.9, 4, 1, true);
+                trunkBGeometry.translate(0, 1.95, 0);
+                const lobeUnitB = new THREE.IcosahedronGeometry(1, 0);
                 const crownBParts: THREE_NS.BufferGeometry[] = [];
                 const bStack = [
-                  { y: 3.8, size: 1.5, x: 0.0, z: 0.0 },
-                  { y: 4.55, size: 1.32, x: 0.45, z: -0.3 },
-                  { y: 5.3, size: 1.1, x: -0.4, z: 0.35 },
-                  { y: 5.95, size: 0.78, x: 0.1, z: -0.15 },
+                  { y: 4.15, size: 1.62, x: 0.0, z: 0.0 },
+                  { y: 5.3, size: 1.15, x: -0.22, z: 0.2 },
                 ];
                 for (const layer of bStack) {
                   const lobeGeometry = lobeUnitB.clone();
-                  lobeGeometry.scale(layer.size, layer.size * 0.92, layer.size);
+                  lobeGeometry.scale(layer.size, layer.size * 0.96, layer.size);
                   lobeGeometry.translate(layer.x, layer.y, layer.z);
                   crownBParts.push(lobeGeometry);
                 }
@@ -1460,140 +1588,67 @@ export function Campus3DCanvas({
                 deformCrown(crownBGeometry, 0.1, 3.4);
                 shadeCanopyVertices(crownBGeometry);
 
-                // Palm: curved trunk tube plus a radial frond crown with coconuts.
-                // Kept compact: the old 5 m trunk with 2.8 m fronds read as a
-                // giant spider once the avenue rows multiplied it.
-                const trunkCurve = new THREE.CatmullRomCurve3([
-                  new THREE.Vector3(0, 0, 0),
-                  new THREE.Vector3(0.22, 1.4, 0.1),
-                  new THREE.Vector3(0.12, 2.8, 0.05),
-                  new THREE.Vector3(-0.14, 3.9, 0),
-                ]);
-                const palmTrunkGeometry = new THREE.TubeGeometry(trunkCurve, 7, 0.14, 5, false);
+                // Palm: lightweight curved 2-segment trunk + 5 arched blade fronds (~32 tris total).
+                const palmTrunkLow = new THREE.CylinderGeometry(0.14, 0.22, 2.1, 4, 1, true);
+                palmTrunkLow.translate(0, 1.05, 0);
+                const palmTrunkTop = new THREE.CylinderGeometry(0.09, 0.14, 2.0, 4, 1, true);
+                palmTrunkTop.rotateZ(0.09);
+                palmTrunkTop.translate(-0.08, 3.0, 0);
+                const palmTrunkGeometry = mergeGeometries([palmTrunkLow, palmTrunkTop]);
+                if (!palmTrunkGeometry) return;
                 const palmParts: THREE_NS.BufferGeometry[] = [];
-                for (let frond = 0; frond < 7; frond++) {
-                  const angle = (frond / 7) * Math.PI * 2 + (frond % 2) * 0.24;
-                  const leafCurve = new THREE.CatmullRomCurve3([
-                    new THREE.Vector3(0, 0, 0),
-                    new THREE.Vector3(0, 0.38, 0.72),
-                    new THREE.Vector3(0, 0.05, 1.48),
-                    new THREE.Vector3(0, -0.58, 2.08),
-                  ]);
-                  const frondGeometry = new THREE.TubeGeometry(leafCurve, 4, 0.095, 3, false);
-                  frondGeometry.scale(1.5, 0.54, 1);
+                const bladePositions = new Float32Array([
+                  0, 0, 0,  -0.22, 0.34, 0.85,  0.22, 0.34, 0.85,
+                  -0.22, 0.34, 0.85,  0, -0.42, 2.05,  0.22, 0.34, 0.85,
+                ]);
+                const bladeUvs = new Float32Array([
+                  0.5, 0.0,  0.15, 0.45,  0.85, 0.45,
+                  0.15, 0.45,  0.5, 1.0,  0.85, 0.45,
+                ]);
+                for (let frond = 0; frond < 5; frond++) {
+                  const angle = (frond / 5) * Math.PI * 2 + (frond % 2) * 0.18;
+                  const frondGeometry = new THREE.BufferGeometry();
+                  frondGeometry.setAttribute('position', new THREE.BufferAttribute(bladePositions.slice(), 3));
+                  frondGeometry.setAttribute('uv', new THREE.BufferAttribute(bladeUvs.slice(), 2));
+                  frondGeometry.computeVertexNormals();
                   frondGeometry.rotateX((frond % 3) * 0.06);
                   frondGeometry.rotateY(angle);
-                  frondGeometry.translate(0, 3.92, 0);
+                  frondGeometry.translate(-0.14, 3.92, 0);
                   palmParts.push(frondGeometry);
                 }
-                const spear = new THREE.ConeGeometry(0.09, 1.0, 4);
-                spear.translate(0, 4.28, 0);
+                const spearRaw = new THREE.ConeGeometry(0.09, 0.95, 4);
+                const spear = spearRaw.toNonIndexed();
+                spearRaw.dispose();
+                spear.translate(-0.14, 4.28, 0);
                 palmParts.push(spear);
                 const palmCrownGeometry = mergeGeometries(palmParts);
                 if (!palmCrownGeometry) return;
 
-                // Species C: compact filler tree. Low-poly on purpose - these
-                // are planted by the thousand to close the canopy between the
-                // detailed avenue trees, so keeping each one cheap matters.
-                const fillerTrunk = new THREE.CylinderGeometry(0.14, 0.3, 3.2, 5);
-                fillerTrunk.translate(0, 1.6, 0);
-                const fillerTrunkGeometry = mergeGeometries([fillerTrunk]);
-                if (!fillerTrunkGeometry) return;
-                const fillerLobeUnit = new THREE.IcosahedronGeometry(1, 1);
-                const fillerCrownParts: THREE_NS.BufferGeometry[] = [];
-                const fillerMain = fillerLobeUnit.clone();
-                fillerMain.scale(2.3, 1.55, 2.3);
-                fillerMain.translate(0, 3.75, 0);
-                fillerCrownParts.push(fillerMain);
-                for (let lobe = 0; lobe < 3; lobe++) {
-                  const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.6;
-                  const radius = 1.3 + rand() * 0.45;
-                  const size = 1.2 + rand() * 0.45;
-                  const lobeGeometry = fillerLobeUnit.clone();
-                  lobeGeometry.scale(size, size * 0.82, size);
-                  lobeGeometry.translate(Math.cos(angle) * radius, 3.35 + rand() * 0.8, Math.sin(angle) * radius);
-                  fillerCrownParts.push(lobeGeometry);
-                }
-                const fillerCrownGeometry = mergeGeometries(fillerCrownParts);
-                if (!fillerCrownGeometry) return;
-                deformCrown(fillerCrownGeometry, 0.15, 5.6);
+                // Species C: ultra-light filler tree (1 deformed icosahedron = 20 tris).
+                const fillerTrunkGeometry = new THREE.CylinderGeometry(0.14, 0.3, 3.2, 4, 1, true);
+                fillerTrunkGeometry.translate(0, 1.6, 0);
+                const fillerCrownGeometry = new THREE.IcosahedronGeometry(1, 0);
+                fillerCrownGeometry.scale(2.55, 1.65, 2.55);
+                fillerCrownGeometry.translate(0, 3.75, 0);
+                deformCrown(fillerCrownGeometry, 0.16, 5.6);
                 shadeCanopyVertices(fillerCrownGeometry);
 
-                // Species D: tall columnar tree. A straight trunk carries a
-                // narrow stack of stretched lobes that rises above the general
-                // canopy - the vertical accent that stops the woodland reading
-                // as one flat green carpet from the wide camera.
-                const tallTrunk = new THREE.CylinderGeometry(0.13, 0.3, 4.8, 6);
-                tallTrunk.translate(0, 2.4, 0);
-                const tallTrunkGeometry = mergeGeometries([tallTrunk]);
-                if (!tallTrunkGeometry) return;
-                const tallLobeUnit = new THREE.IcosahedronGeometry(1, 1);
-                const tallCrownParts: THREE_NS.BufferGeometry[] = [];
-                const tallMain = tallLobeUnit.clone();
-                tallMain.scale(1.55, 2.9, 1.55);
-                tallMain.translate(0, 6.0, 0);
-                tallCrownParts.push(tallMain);
-                for (let lobe = 0; lobe < 3; lobe++) {
-                  const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.5;
-                  const radius = 0.55 + rand() * 0.45;
-                  const size = 0.72 + rand() * 0.38;
-                  const lobeGeometry = tallLobeUnit.clone();
-                  lobeGeometry.scale(size, size * 1.5, size);
-                  lobeGeometry.translate(
-                    Math.cos(angle) * radius,
-                    4.9 + rand() * 2.0,
-                    Math.sin(angle) * radius
-                  );
-                  tallCrownParts.push(lobeGeometry);
-                }
-                const tallTop = tallLobeUnit.clone();
-                tallTop.scale(0.62, 0.95, 0.62);
-                tallTop.translate(0, 8.0, 0);
-                tallCrownParts.push(tallTop);
-                const tallCrownGeometry = mergeGeometries(tallCrownParts);
-                if (!tallCrownGeometry) return;
-                deformCrown(tallCrownGeometry, 0.1, 7.4);
+                // Species D: tall columnar tree (1 deformed icosahedron = 20 tris).
+                const tallTrunkGeometry = new THREE.CylinderGeometry(0.13, 0.3, 4.8, 4, 1, true);
+                tallTrunkGeometry.translate(0, 2.4, 0);
+                const tallCrownGeometry = new THREE.IcosahedronGeometry(1, 0);
+                tallCrownGeometry.scale(1.68, 3.15, 1.68);
+                tallCrownGeometry.translate(0, 6.2, 0);
+                deformCrown(tallCrownGeometry, 0.14, 7.4);
                 shadeCanopyVertices(tallCrownGeometry);
 
-                // Species E: umbrella tree. Short trunk, wide flattened crown -
-                // a broad low silhouette that contrasts with the round and
-                // columnar species at every zoom level.
-                const umbrellaTrunkParts: THREE_NS.BufferGeometry[] = [];
-                const umbrellaTrunk = new THREE.CylinderGeometry(0.16, 0.34, 3.6, 6);
-                umbrellaTrunk.translate(0, 1.8, 0);
-                umbrellaTrunkParts.push(umbrellaTrunk);
-                for (let branch = 0; branch < 3; branch++) {
-                  const branchGeometry = new THREE.CylinderGeometry(0.06, 0.12, 1.5, 5);
-                  branchGeometry.translate(0, 0.75, 0);
-                  branchGeometry.rotateZ(0.9);
-                  branchGeometry.rotateY((branch / 3) * Math.PI * 2);
-                  branchGeometry.translate(0, 3.1, 0);
-                  umbrellaTrunkParts.push(branchGeometry);
-                }
-                const umbrellaTrunkGeometry = mergeGeometries(umbrellaTrunkParts);
-                if (!umbrellaTrunkGeometry) return;
-                const umbrellaLobeUnit = new THREE.IcosahedronGeometry(1, 1);
-                const umbrellaCrownParts: THREE_NS.BufferGeometry[] = [];
-                const umbrellaMain = umbrellaLobeUnit.clone();
-                umbrellaMain.scale(3.5, 0.8, 3.5);
-                umbrellaMain.translate(0, 4.6, 0);
-                umbrellaCrownParts.push(umbrellaMain);
-                for (let lobe = 0; lobe < 3; lobe++) {
-                  const angle = (lobe / 3) * Math.PI * 2 + rand() * 0.4;
-                  const radius = 1.9 + rand() * 0.55;
-                  const size = 1.25 + rand() * 0.4;
-                  const lobeGeometry = umbrellaLobeUnit.clone();
-                  lobeGeometry.scale(size, size * 0.42, size);
-                  lobeGeometry.translate(
-                    Math.cos(angle) * radius,
-                    4.3 + rand() * 0.4,
-                    Math.sin(angle) * radius
-                  );
-                  umbrellaCrownParts.push(lobeGeometry);
-                }
-                const umbrellaCrownGeometry = mergeGeometries(umbrellaCrownParts);
-                if (!umbrellaCrownGeometry) return;
-                deformCrown(umbrellaCrownGeometry, 0.1, 9.2);
+                // Species E: umbrella tree (1 deformed icosahedron = 20 tris).
+                const umbrellaTrunkGeometry = new THREE.CylinderGeometry(0.16, 0.34, 3.6, 4, 1, true);
+                umbrellaTrunkGeometry.translate(0, 1.8, 0);
+                const umbrellaCrownGeometry = new THREE.IcosahedronGeometry(1, 0);
+                umbrellaCrownGeometry.scale(3.65, 0.92, 3.65);
+                umbrellaCrownGeometry.translate(0, 4.58, 0);
+                deformCrown(umbrellaCrownGeometry, 0.14, 9.2);
                 shadeCanopyVertices(umbrellaCrownGeometry);
 
                 // Discrete shade bands instead of one base colour with tiny
@@ -1636,17 +1691,14 @@ export function Campus3DCanvas({
                   { h: 0.08, s: 0.2, l: 0.39 },
                 ];
 
-                const trunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.95 });
-                const palmTrunkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.93 });
-                const crownMaterial = new THREE.MeshStandardMaterial({
+                const trunkMaterial = new THREE.MeshLambertMaterial({});
+                const palmTrunkMaterial = new THREE.MeshLambertMaterial({});
+                const crownMaterial = new THREE.MeshLambertMaterial({
                   map: foliageTexture,
-                  roughness: 0.92,
                   vertexColors: true,
-                  flatShading: false,
                 });
-                const palmFrondMaterial = new THREE.MeshStandardMaterial({
+                const palmFrondMaterial = new THREE.MeshLambertMaterial({
                   map: foliageTexture,
-                  roughness: 0.86,
                 });
 
                 const addInstancedForest = (
@@ -1655,8 +1707,8 @@ export function Campus3DCanvas({
                   material: THREE_NS.Material,
                   shades: ReadonlyArray<{ h: number; s: number; l: number }>,
                   yOffset: number,
-                  castShadow = true,
-                  receiveShadow = true
+                  castShadow = false,
+                  receiveShadow = false
                 ) => {
                   if (trees.length === 0) return;
                   const mesh = new THREE.InstancedMesh(geometry, material, trees.length);
@@ -1691,16 +1743,16 @@ export function Campus3DCanvas({
 
                 addInstancedForest(canopyATrees, trunkAGeometry, trunkMaterial, trunkShades, 0);
                 addInstancedForest(canopyATrees, crownAGeometry, crownMaterial, canopyShades, 0);
-                addInstancedForest(canopyBTrees, trunkBGeometry, trunkMaterial, trunkShades, 0, false);
-                addInstancedForest(canopyBTrees, crownBGeometry, crownMaterial, canopyShades.slice(2), 0, false);
-                addInstancedForest(palmTrees, palmTrunkGeometry, palmTrunkMaterial, palmTrunkShades, 0, false);
-                addInstancedForest(palmTrees, palmCrownGeometry, palmFrondMaterial, palmShades, 0, false);
-                addInstancedForest(fillerTrees, fillerTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(fillerTrees, fillerCrownGeometry, crownMaterial, canopyShades, 0, false, true);
-                addInstancedForest(tallTrees, tallTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(tallTrees, tallCrownGeometry, crownMaterial, canopyShades.slice(0, 6), 0, false, true);
-                addInstancedForest(umbrellaTrees, umbrellaTrunkGeometry, trunkMaterial, trunkShades, 0, false, false);
-                addInstancedForest(umbrellaTrees, umbrellaCrownGeometry, crownMaterial, canopyShades.slice(3, 9), 0, false, true);
+                addInstancedForest(canopyBTrees, trunkBGeometry, trunkMaterial, trunkShades, 0);
+                addInstancedForest(canopyBTrees, crownBGeometry, crownMaterial, canopyShades.slice(2), 0);
+                addInstancedForest(palmTrees, palmTrunkGeometry, palmTrunkMaterial, palmTrunkShades, 0);
+                addInstancedForest(palmTrees, palmCrownGeometry, palmFrondMaterial, palmShades, 0);
+                addInstancedForest(fillerTrees, fillerTrunkGeometry, trunkMaterial, trunkShades, 0);
+                addInstancedForest(fillerTrees, fillerCrownGeometry, crownMaterial, canopyShades, 0);
+                addInstancedForest(tallTrees, tallTrunkGeometry, trunkMaterial, trunkShades, 0);
+                addInstancedForest(tallTrees, tallCrownGeometry, crownMaterial, canopyShades.slice(0, 6), 0);
+                addInstancedForest(umbrellaTrees, umbrellaTrunkGeometry, trunkMaterial, trunkShades, 0);
+                addInstancedForest(umbrellaTrees, umbrellaCrownGeometry, crownMaterial, canopyShades.slice(3, 9), 0);
 
                 // Boundary wall on the audience side of the amphi: two arcs
                 // beside the open bowl with a central entry gap, set outside
@@ -1712,9 +1764,8 @@ export function Campus3DCanvas({
                   const stageDeg = payload.amphi.stageDirDeg ?? 52.4;
                   const frontDeg = stageDeg + 180;
                   const wallRadius = 22.6;
-                  const wallMaterial = new THREE.MeshStandardMaterial({
+                  const wallMaterial = new THREE.MeshLambertMaterial({
                     color: nightMode ? '#8D887B' : '#CFC8B6',
-                    roughness: 0.86,
                   });
                   const wallParts: THREE_NS.BufferGeometry[] = [];
                   const buildWallArc = (fromDeg: number, toDeg: number) => {
@@ -1748,7 +1799,7 @@ export function Campus3DCanvas({
                     const gapRad = ((frontDeg + side * 9) * Math.PI) / 180;
                     const pillar = new THREE.Mesh(
                       new THREE.BoxGeometry(0.95, 2.25, 0.95),
-                      new THREE.MeshStandardMaterial({ color: nightMode ? '#9A9486' : '#DDD6C4', roughness: 0.82 })
+                      new THREE.MeshLambertMaterial({ color: nightMode ? '#9A9486' : '#DDD6C4' })
                     );
                     pillar.position.set(
                       amphiX + Math.cos(gapRad) * wallRadius,
@@ -1762,6 +1813,7 @@ export function Campus3DCanvas({
                 }
               };
               plantTrees();
+              mergeStaticMeshesByMaterial(campusGroup, new Set([staticBuildingsGroup]));
               sceneStateRef.current?.markShadowDirty?.();
               sceneStateRef.current?.requestRender?.(true);
             })
@@ -1773,16 +1825,14 @@ export function Campus3DCanvas({
           const arcSpan = (230 * Math.PI) / 180;
           const arcStart = stageAngle + Math.PI - arcSpan / 2;
           const arcEnd = stageAngle + Math.PI + arcSpan / 2;
-          const stoneMaterial = new THREE.MeshStandardMaterial({
+          const stoneMaterial = new THREE.MeshLambertMaterial({
             color: nightMode ? '#B7B0A2' : '#D9D5CA',
-            roughness: 0.84,
             emissive: nightMode ? '#383126' : '#000000',
             emissiveIntensity: nightMode ? 0.13 : 0,
             side: THREE.DoubleSide,
           });
-          const grassMaterial = new THREE.MeshStandardMaterial({
+          const grassMaterial = new THREE.MeshLambertMaterial({
             color: nightMode ? '#245A35' : '#348448',
-            roughness: 0.95,
             side: THREE.DoubleSide,
           });
           const makeAnnularSector = (inner: number, outer: number, start: number, end: number) => {
@@ -1794,7 +1844,7 @@ export function Campus3DCanvas({
             return shape;
           };
           const addHorizontalSector = (name: string, shape: THREE_NS.Shape, height: number, y: number, material: THREE_NS.Material) => {
-            const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 32 });
+            const geometry = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 14 });
             geometry.rotateX(-Math.PI / 2);
             const mesh = new THREE.Mesh(geometry, material);
             mesh.name = name;
@@ -1881,7 +1931,7 @@ export function Campus3DCanvas({
           stageShape.absarc(0, 0, 4.7, stageStart, stageEnd, false);
           stageShape.lineTo(4.7 * Math.cos(stageStart), 4.7 * Math.sin(stageStart));
           stageShape.closePath();
-          const stageGeometry = new THREE.ExtrudeGeometry(stageShape, { depth: 0.24, bevelEnabled: false, curveSegments: 40 });
+          const stageGeometry = new THREE.ExtrudeGeometry(stageShape, { depth: 0.24, bevelEnabled: false, curveSegments: 18 });
           stageGeometry.rotateX(-Math.PI / 2);
           const stage = new THREE.Mesh(stageGeometry, stoneMaterial);
           stage.name = 'Josarena_SemicircularStage';
@@ -1890,8 +1940,8 @@ export function Campus3DCanvas({
           stage.receiveShadow = true;
           arenaGroup.add(stage);
           const stageBack = new THREE.Mesh(
-            new THREE.TorusGeometry(4.85, 0.28, 8, 40, Math.PI),
-            new THREE.MeshStandardMaterial({ color: '#B7A88E', roughness: 0.86, side: THREE.DoubleSide })
+            new THREE.TorusGeometry(4.85, 0.28, 6, 20, Math.PI),
+            new THREE.MeshLambertMaterial({ color: '#B7A88E', side: THREE.DoubleSide })
           );
           stageBack.rotation.x = Math.PI / 2;
           stageBack.rotation.y = Math.PI / 2 - stageAngle;
@@ -1906,7 +1956,7 @@ export function Campus3DCanvas({
         () => {
           const plane = new THREE.Mesh(
             new THREE.PlaneGeometry(420, 420),
-            new THREE.MeshStandardMaterial({ color: isDark ? '#111827' : '#DDE5D9', roughness: 0.95 })
+            new THREE.MeshLambertMaterial({ color: isDark ? '#111827' : '#DDE5D9' })
           );
           plane.rotation.x = -Math.PI / 2;
           plane.receiveShadow = true;
@@ -1918,7 +1968,21 @@ export function Campus3DCanvas({
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
+      const groundPickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -2.5);
+      const groundPickPoint = new THREE.Vector3();
       let downPos = { x: 0, y: 0 };
+
+      const pointInRing2D = (x: number, z: number, ring: Array<[number, number]>): boolean => {
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, zi] = ring[i];
+          const [xj, zj] = ring[j];
+          if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) {
+            inside = !inside;
+          }
+        }
+        return inside;
+      };
 
       const onPointerDown = (e: PointerEvent) => {
         downPos = { x: e.clientX, y: e.clientY };
@@ -1933,11 +1997,29 @@ export function Campus3DCanvas({
         raycaster.setFromCamera(pointer, state.camera);
         const hits = raycaster.intersectObjects(state.interactiveMeshes, false);
         const hit = hits[0]?.object;
-        if (!hit) return;
-        const { kind, id } = hit.userData as { kind?: string; id?: string };
-        if (kind === 'building' && id) callbacksRef.current.onSelectBuilding(id);
-        if (kind === 'place' && id) callbacksRef.current.onSelectPlace(id);
-        if (kind === 'room' && id) callbacksRef.current.onSelectRoom(id);
+        if (hit) {
+          const { kind, id, pinPlaceIds } = hit.userData as {
+            kind?: string;
+            id?: string;
+            pinPlaceIds?: string[];
+          };
+          if (kind === 'building' && id) callbacksRef.current.onSelectBuilding(id);
+          if (kind === 'place') {
+            const instId = hits[0]?.instanceId;
+            const resolvedId = typeof instId === 'number' && pinPlaceIds ? pinPlaceIds[instId] : id;
+            if (resolvedId) callbacksRef.current.onSelectPlace(resolvedId);
+          }
+          if (kind === 'room' && id) callbacksRef.current.onSelectRoom(id);
+          return;
+        }
+        if (raycaster.ray.intersectPlane(groundPickPlane, groundPickPoint)) {
+          for (const poly of state.staticBuildingPolys) {
+            if (pointInRing2D(groundPickPoint.x, groundPickPoint.z, poly.ring)) {
+              callbacksRef.current.onSelectBuilding(poly.id);
+              return;
+            }
+          }
+        }
       };
 
       renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -1948,14 +2030,13 @@ export function Campus3DCanvas({
       const prevTargetPos = new THREE.Vector3();
       let labelsDirty = true;
       let lastLabelSyncMs = 0;
-      let labelSignature = '';
       let settleFrames = 2;
 
       const syncLabels = (force = false) => {
         const st = sceneStateRef.current;
         if (!st || !mountRef.current) return;
         const now = performance.now();
-        if (!force && now - lastLabelSyncMs < 55) return;
+        if (!force && now - lastLabelSyncMs < 48) return;
         lastLabelSyncMs = now;
         labelsDirty = false;
 
@@ -1990,12 +2071,23 @@ export function Campus3DCanvas({
           return false;
         };
 
-        const nextLabels: ProjectedLabel[] = st.anchorMeta.map((a) => {
+        const projected: Array<{
+          id: string;
+          title: string;
+          subtitle?: string;
+          kind: ProjectedLabel['kind'];
+          selected?: boolean;
+          x: number;
+          y: number;
+          visible: boolean;
+        }> = [];
+        for (const a of st.anchorMeta) {
           projVec.copy(a.pos).project(camera);
           const x = Math.round(((projVec.x + 1) / 2) * cw);
           const y = Math.round(((-projVec.y + 1) / 2) * ch);
           const nearEdge = x < leftGuard || x > cw - 52 || y < 32 || y > ch - 28;
-          const occluded = !a.selected && a.kind !== 'room' && isOccluded(a.id, a.pos);
+          // Run heavy box-ray occlusion checks only when camera settles (force) to keep drag 60 FPS.
+          const occluded = force && !a.selected && a.kind !== 'room' && isOccluded(a.id, a.pos);
           const visible =
             projVec.z < 1 &&
             projVec.x > -1.02 &&
@@ -2003,24 +2095,47 @@ export function Campus3DCanvas({
             projVec.y > -1.02 &&
             projVec.y < 1.02 &&
             ((!nearEdge && !occluded) || Boolean(a.selected));
-          return {
+          projected.push({
             id: a.id,
             title: a.title,
             subtitle: a.subtitle,
             kind: a.kind,
+            selected: a.selected,
             x,
             y,
             visible,
-            selected: a.selected,
-          };
-        });
+          });
+        }
 
-        const nextSig = nextLabels
-          .map((l) => `${l.id}:${l.visible ? 1 : 0}:${l.selected ? 1 : 0}:${l.x},${l.y}:${l.subtitle ?? ''}`)
-          .join('|');
-        if (nextSig !== labelSignature) {
-          labelSignature = nextSig;
-          setLabels(nextLabels);
+        const labelPriority = (l: (typeof projected)[number]) =>
+          l.selected ? 0 : HERO_BLOCK_CODES[l.id] ? 1 : l.kind === 'building' ? 2 : l.kind === 'place' ? 3 : 4;
+        const ordered = projected.filter((l) => l.visible).sort((a, b) => labelPriority(a) - labelPriority(b));
+        const accepted: Array<{ id: string; x0: number; x1: number; y0: number; y1: number }> = [];
+        const shownIds = new Set<string>();
+        for (const label of ordered) {
+          const isHero = Boolean(HERO_BLOCK_CODES[label.id]);
+          const w = Math.max(isHero ? 112 : 84, label.title.length * 7.4 + (isHero ? 38 : 22));
+          const h = label.subtitle && !isHero ? 34 : 28;
+          const x0 = label.x - w / 2 - 6;
+          const x1 = label.x + w / 2 + 6;
+          const y0 = label.y - h - 4;
+          const y1 = label.y + 4;
+          const collides = accepted.some((other) => x0 < other.x1 && x1 > other.x0 && y0 < other.y1 && y1 > other.y0);
+          if (!collides || label.selected) {
+            accepted.push({ id: label.id, x0, x1, y0, y1 });
+            shownIds.add(label.id);
+          }
+        }
+
+        for (const item of projected) {
+          const el = labelDomRefs.current.get(item.id);
+          if (!el) continue;
+          if (shownIds.has(item.id)) {
+            el.style.display = '';
+            el.style.transform = `translate3d(${item.x}px,${item.y}px,0) translate(-50%,-100%)`;
+          } else {
+            el.style.display = 'none';
+          }
         }
       };
 
@@ -2164,6 +2279,7 @@ export function Campus3DCanvas({
       disposeSubtree(child);
     }
     st.staticBuildingInteractives = [];
+    st.staticBuildingPolys = [];
     st.staticOccluders = [];
     st.staticAnchors = [];
     st.buildingHighlightMeshes.clear();
@@ -2182,11 +2298,14 @@ export function Campus3DCanvas({
       return shape;
     };
 
+    const pooledWindows: Array<{ x: number; y: number; z: number; width: number; height: number; rotationY: number; trimHex: string }> = [];
+    const pooledBelts: Array<{ x: number; y: number; z: number; length: number; yaw: number; trimHex: string }> = [];
+
     const addFacadeDetails = (
       ring: NonNullable<Building['footprintPolygon']>,
       storeys: number,
       wallBaseY: number,
-      trim: THREE_NS.Material
+      trimHex: string
     ) => {
       const points = ring.map((point) => {
         const [x, z] = toCampusMeters(point.lng, point.lat);
@@ -2198,16 +2317,6 @@ export function Campus3DCanvas({
         const next = points[(i + 1) % points.length];
         return area + point.x * next.z - next.x * point.z;
       }, 0);
-      const glassMaterial = new THREE.MeshStandardMaterial({
-        color: nightMode ? '#D99255' : '#2E4C5B',
-        roughness: nightMode ? 0.38 : 0.14,
-        metalness: nightMode ? 0.04 : 0.34,
-        envMapIntensity: nightMode ? 0.3 : 1.3,
-        emissive: nightMode ? '#FFAA55' : '#132630',
-        emissiveIntensity: nightMode ? 0.72 : 0.1,
-      });
-      const windowPlacements: Array<{ x: number; y: number; z: number; width: number; height: number; rotationY: number }> = [];
-      const beltPlacements: Array<{ x: number; y: number; z: number; length: number; yaw: number }> = [];
 
       for (let i = 0; i < points.length; i++) {
         const start = points[i];
@@ -2231,12 +2340,13 @@ export function Campus3DCanvas({
           const windowHeight = storey === 0 ? 1.85 : 1.72;
           const windowY = floorY + (storey === 0 ? 1.9 : 2.05);
 
-          beltPlacements.push({
+          pooledBelts.push({
             x: beltX,
             y: floorY + 3.56,
             z: beltZ,
             length: edgeLength + 0.16,
             yaw: beltYaw,
+            trimHex,
           });
 
           for (let pane = 0; pane < windowCount; pane++) {
@@ -2245,48 +2355,69 @@ export function Campus3DCanvas({
             const width = Math.min(2.25, segment * 0.72);
             const x = start.x + dx * t + outwardX * 0.16;
             const z = start.z + dz * t + outwardZ * 0.16;
-            windowPlacements.push({ x, y: windowY, z, width, height: windowHeight, rotationY });
+            pooledWindows.push({ x, y: windowY, z, width, height: windowHeight, rotationY, trimHex });
           }
         }
       }
+    };
 
-      if (beltPlacements.length > 0) {
+    const flushPooledFacadeDetails = () => {
+      const trimMat = new THREE.MeshLambertMaterial({ color: '#FFFFFF' });
+      const color = new THREE.Color();
+      if (pooledBelts.length > 0) {
         const belts = new THREE.InstancedMesh(
           new THREE.BoxGeometry(1, 0.2, 0.34),
-          trim,
-          beltPlacements.length
+          trimMat,
+          pooledBelts.length
         );
         const beltTransform = new THREE.Object3D();
-        beltPlacements.forEach((b, index) => {
+        pooledBelts.forEach((b, index) => {
           beltTransform.position.set(b.x, b.y, b.z);
           beltTransform.rotation.set(0, b.yaw, 0);
           beltTransform.scale.set(b.length, 1, 1);
           beltTransform.updateMatrix();
           belts.setMatrixAt(index, beltTransform.matrix);
+          color.set(b.trimHex);
+          belts.setColorAt(index, color);
         });
         belts.instanceMatrix.needsUpdate = true;
+        if (belts.instanceColor) belts.instanceColor.needsUpdate = true;
         belts.castShadow = false;
         staticBuildingsGroup.add(belts);
       }
 
-      if (windowPlacements.length > 0) {
+      if (pooledWindows.length > 0) {
+        const glassMaterial = st.lowTierDevice
+          ? new THREE.MeshLambertMaterial({
+              color: nightMode ? '#D99255' : '#2E4C5B',
+              emissive: nightMode ? '#FFAA55' : '#132630',
+              emissiveIntensity: nightMode ? 0.72 : 0.12,
+            })
+          : new THREE.MeshStandardMaterial({
+              color: nightMode ? '#D99255' : '#2E4C5B',
+              roughness: nightMode ? 0.38 : 0.14,
+              metalness: nightMode ? 0.04 : 0.34,
+              envMapIntensity: nightMode ? 0.3 : 1.3,
+              emissive: nightMode ? '#FFAA55' : '#132630',
+              emissiveIntensity: nightMode ? 0.72 : 0.1,
+            });
         const windows = new THREE.InstancedMesh(
           new THREE.BoxGeometry(1, 1, 0.12),
           glassMaterial,
-          windowPlacements.length
+          pooledWindows.length
         );
         const mullions = new THREE.InstancedMesh(
           new THREE.BoxGeometry(1, 1, 0.2),
-          trim,
-          windowPlacements.length
+          trimMat,
+          pooledWindows.length
         );
         const sunshades = new THREE.InstancedMesh(
           new THREE.BoxGeometry(1, 0.12, 0.36),
-          trim,
-          windowPlacements.length
+          trimMat,
+          pooledWindows.length
         );
         const transform = new THREE.Object3D();
-        windowPlacements.forEach((window, index) => {
+        pooledWindows.forEach((window, index) => {
           transform.position.set(window.x, window.y, window.z);
           transform.rotation.set(0, window.rotationY, 0);
           transform.scale.set(window.width, window.height, 1);
@@ -2299,10 +2430,15 @@ export function Campus3DCanvas({
           transform.scale.set(window.width + 0.22, 1, 1);
           transform.updateMatrix();
           sunshades.setMatrixAt(index, transform.matrix);
+          color.set(window.trimHex);
+          mullions.setColorAt(index, color);
+          sunshades.setColorAt(index, color);
         });
         windows.instanceMatrix.needsUpdate = true;
         mullions.instanceMatrix.needsUpdate = true;
         sunshades.instanceMatrix.needsUpdate = true;
+        if (mullions.instanceColor) mullions.instanceColor.needsUpdate = true;
+        if (sunshades.instanceColor) sunshades.instanceColor.needsUpdate = true;
         sunshades.castShadow = false;
         staticBuildingsGroup.add(windows, mullions, sunshades);
       }
@@ -2379,6 +2515,130 @@ export function Campus3DCanvas({
       staticBuildingsGroup.add(windows);
     };
 
+    const fitOrientedRect = (ptsXZ: ReadonlyArray<readonly [number, number]>, fixedAlpha?: number) => {
+      let alpha = fixedAlpha ?? 0;
+      if (fixedAlpha === undefined) {
+        let bestLen = -1;
+        for (let i = 0; i < ptsXZ.length; i++) {
+          const [x1, z1] = ptsXZ[i];
+          const [x2, z2] = ptsXZ[(i + 1) % ptsXZ.length];
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          if (len > bestLen) {
+            bestLen = len;
+            alpha = Math.atan2(z2 - z1, x2 - x1);
+          }
+        }
+      }
+      const ca = Math.cos(alpha);
+      const sa = Math.sin(alpha);
+      let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
+      for (const [x, z] of ptsXZ) {
+        const u = x * ca + z * sa;
+        const v = -x * sa + z * ca;
+        if (u < uMin) uMin = u;
+        if (u > uMax) uMax = u;
+        if (v < vMin) vMin = v;
+        if (v > vMax) vMax = v;
+      }
+      const uMid = (uMin + uMax) / 2;
+      const vMid = (vMin + vMax) / 2;
+      return {
+        cx: uMid * ca - vMid * sa,
+        cz: uMid * sa + vMid * ca,
+        lenU: uMax - uMin,
+        lenV: vMax - vMin,
+        alpha,
+      };
+    };
+
+    const addOrientedRoof = (params: {
+      cx: number;
+      cz: number;
+      lenU: number;
+      lenV: number;
+      alpha: number;
+      eaveY: number;
+      peakHeight: number;
+      color: string;
+      mode: 'hip' | 'gable';
+      gableWallMaterial?: THREE_NS.Material;
+      materialMap?: THREE_NS.Texture | null;
+      ridgeColor?: string;
+    }) => {
+      const { cx, cz, lenU, lenV, alpha, eaveY, peakHeight, color, mode, gableWallMaterial, materialMap, ridgeColor } = params;
+      const longAlongU = lenU >= lenV;
+      const spanLong = (longAlongU ? lenU : lenV) / 2 + 0.65;
+      const spanShort = (longAlongU ? lenV : lenU) / 2 + 0.6;
+      const yaw = -alpha + (longAlongU ? 0 : Math.PI / 2);
+      const halfRidge = mode === 'gable' ? spanLong - 0.08 : Math.max(0.5, spanLong - spanShort * 0.92);
+      const ridgeY = eaveY + peakHeight;
+      const verts = [
+        -spanLong, eaveY, -spanShort, spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0,
+        -spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
+        -spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0, spanLong, eaveY, spanShort,
+        spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
+      ];
+      if (mode === 'hip') {
+        verts.push(
+          -spanLong, eaveY, -spanShort, -spanLong, eaveY, spanShort, -halfRidge, ridgeY, 0,
+          spanLong, eaveY, spanShort, spanLong, eaveY, -spanShort, halfRidge, ridgeY, 0
+        );
+      }
+      const roofGeometry = new THREE.BufferGeometry();
+      roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      const roofPos = roofGeometry.getAttribute('position');
+      const roofUvs = new Float32Array(roofPos.count * 2);
+      for (let idx = 0; idx < roofPos.count; idx++) {
+        roofUvs[idx * 2] = roofPos.getX(idx);
+        roofUvs[idx * 2 + 1] = roofPos.getZ(idx);
+      }
+      roofGeometry.setAttribute('uv', new THREE.BufferAttribute(roofUvs, 2));
+      roofGeometry.computeVertexNormals();
+      const roof = new THREE.Mesh(
+        roofGeometry,
+        new THREE.MeshLambertMaterial({
+          color,
+          map: materialMap === undefined ? terracottaTexture : materialMap,
+          side: THREE.DoubleSide,
+        })
+      );
+      roof.position.set(cx, 0, cz);
+      roof.rotation.y = yaw;
+      roof.castShadow = true;
+      roof.receiveShadow = true;
+      staticBuildingsGroup.add(roof);
+
+      const ridgeCap = new THREE.Mesh(
+        new THREE.BoxGeometry(halfRidge * 2 + 0.28, 0.2, 0.32),
+        new THREE.MeshLambertMaterial({ color: ridgeColor ?? '#6E3224' })
+      );
+      ridgeCap.position.set(cx, ridgeY + 0.03, cz);
+      ridgeCap.rotation.y = yaw;
+      staticBuildingsGroup.add(ridgeCap);
+
+      if (mode === 'gable' && gableWallMaterial) {
+        const wallHalfLong = (longAlongU ? lenU : lenV) / 2;
+        const wallHalfShort = (longAlongU ? lenV : lenU) / 2;
+        const gableGeo = new THREE.BufferGeometry();
+        gableGeo.setAttribute(
+          'position',
+          new THREE.Float32BufferAttribute(
+            [
+              -wallHalfLong, ridgeY, 0, -wallHalfLong, eaveY, -wallHalfShort, -wallHalfLong, eaveY, wallHalfShort,
+              wallHalfLong, ridgeY, 0, wallHalfLong, eaveY, wallHalfShort, wallHalfLong, eaveY, -wallHalfShort,
+            ],
+            3
+          )
+        );
+        gableGeo.computeVertexNormals();
+        const gableEnds = new THREE.Mesh(gableGeo, gableWallMaterial);
+        gableEnds.position.set(cx, 0, cz);
+        gableEnds.rotation.y = yaw;
+        gableEnds.castShadow = true;
+        staticBuildingsGroup.add(gableEnds);
+      }
+    };
+
     for (const b of displayedBuildings) {
       const ring = b.footprintPolygon ?? [];
       const [cx, cz] = toCampusMeters(b.center.lng, b.center.lat);
@@ -2429,12 +2689,16 @@ export function Campus3DCanvas({
         });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.rotation.x = -Math.PI / 2;
+        mesh.visible = false;
         mesh.userData = { kind: 'building', id: b.id };
         staticBuildingsGroup.add(mesh);
-        st.staticBuildingInteractives.push(mesh);
         st.buildingHighlightMeshes.set(b.id, mesh);
+        st.staticBuildingPolys.push({
+          id: b.id,
+          ring: ring.map((pt) => toCampusMeters(pt.lng, pt.lat)),
+        });
 
-        if (b.id === 'bld-ab1' || b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-ab4' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen') {
+        if (b.id === 'bld-ab1' || b.id === 'bld-ab2' || b.id === 'bld-ab3' || b.id === 'bld-ab4' || b.id === 'bld-admin' || b.id === 'bld-library' || b.id === 'bld-pnb-bank' || b.id === 'bld-bethania' || b.id === 'bld-mech-complex' || b.id === 'bld-canteen' || b.id === 'bld-lassi-mech') {
           const spec = GLB_WALL_SPECS[b.id];
           const storyCount = spec
             ? Math.max(1, Math.round(spec.height / 3.8))
@@ -2452,19 +2716,18 @@ export function Campus3DCanvas({
           const isBethania = b.id === 'bld-bethania';
           const isCanteen = b.id === 'bld-canteen';
           const isMech = b.id === 'bld-mech-complex';
-          const wallMaterial = new THREE.MeshStandardMaterial({
-            color: isAdmin ? '#DFD8C8' : isAb1 ? '#EAE1D0' : isAb2 ? '#DED5C6' : isAb3 ? '#ECEAE0' : isAb4 ? '#E7DFCF' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : '#DCDCD4',
+          const isLassi = b.id === 'bld-lassi-mech';
+          const wallMaterial = new THREE.MeshLambertMaterial({
+            color: isAdmin ? '#DFD8C8' : isAb1 ? '#EAE1D0' : isAb2 ? '#DED5C6' : isAb3 ? '#ECEAE0' : isAb4 ? '#E7DFCF' : isLibrary ? '#E7E1D4' : isPnb ? '#D8E3D8' : isBethania ? '#EADBC9' : isCanteen ? '#E9DFD2' : isMech ? '#DCD8CE' : isLassi ? '#EFE6D5' : '#DCDCD4',
             map: plasterTexture,
-            roughness: 0.88,
           });
-          const trimMaterial = new THREE.MeshStandardMaterial({
+          const trimMaterial = new THREE.MeshLambertMaterial({
             color: isAdmin ? '#B49E80' : '#BEBFB7',
-            roughness: 0.7,
           });
 
           const plinth = new THREE.Mesh(
             new THREE.ExtrudeGeometry(buildingShape, { depth: wallBaseY, bevelEnabled: false }),
-            new THREE.MeshStandardMaterial({ color: '#77766D', roughness: 0.9 })
+            new THREE.MeshLambertMaterial({ color: '#77766D' })
           );
           plinth.rotation.x = -Math.PI / 2;
           plinth.castShadow = true;
@@ -2482,11 +2745,12 @@ export function Campus3DCanvas({
           shell.receiveShadow = true;
           staticBuildingsGroup.add(shell);
           st.staticBuildingInteractives.push(shell);
-          addFacadeDetails(ring, storyCount, wallBaseY, trimMaterial);
+          addFacadeDetails(ring, storyCount, wallBaseY, isAdmin ? '#B49E80' : '#BEBFB7');
 
           const roofY = wallBaseY + height;
-          const xs = ring.map((point) => toCampusMeters(point.lng, point.lat)[0]);
-          const zs = ring.map((point) => toCampusMeters(point.lng, point.lat)[1]);
+          const ringPtsM = ring.map((point) => toCampusMeters(point.lng, point.lat));
+          const xs = ringPtsM.map(([x]) => x);
+          const zs = ringPtsM.map(([, z]) => z);
           const minX = Math.min(...xs);
           const maxX = Math.max(...xs);
           const minZ = Math.min(...zs);
@@ -2497,41 +2761,12 @@ export function Campus3DCanvas({
           const spanLong = longAlongX ? maxX - minX : maxZ - minZ;
           const spanShort = longAlongX ? maxZ - minZ : maxX - minX;
 
-          const addSlopedRoof = (vertices: number[], color: string) => {
-            const roofGeometry = new THREE.BufferGeometry();
-            roofGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-            const roofPos = roofGeometry.getAttribute('position');
-            const roofUvs = new Float32Array(roofPos.count * 2);
-            for (let idx = 0; idx < roofPos.count; idx++) {
-              roofUvs[idx * 2] = roofPos.getX(idx);
-              roofUvs[idx * 2 + 1] = roofPos.getZ(idx);
-            }
-            roofGeometry.setAttribute('uv', new THREE.BufferAttribute(roofUvs, 2));
-            roofGeometry.computeVertexNormals();
-            const roof = new THREE.Mesh(
-              roofGeometry,
-              new THREE.MeshStandardMaterial({
-                color,
-                map: terracottaTexture,
-                roughness: 0.74,
-                side: THREE.DoubleSide,
-              })
-            );
-            roof.position.set(centerX, 0, centerZ);
-            if (!longAlongX) roof.rotation.y = Math.PI / 2;
-            roof.castShadow = true;
-            roof.receiveShadow = true;
-            staticBuildingsGroup.add(roof);
-            return roof;
-          };
-
           if (isAb1 || isAb2 || isAb3 || isAb4) {
-            const academicPtsM = ring.map((point) => toCampusMeters(point.lng, point.lat));
             enhanceAcademicBlock({
               THREE,
               group: staticBuildingsGroup,
               buildingId: b.id,
-              ptsM: academicPtsM,
+              ptsM: ringPtsM,
               wallBaseY,
               height,
               roofY,
@@ -2550,66 +2785,129 @@ export function Campus3DCanvas({
           if (isAb1 || isAb4) {
             // Roof & skybridge already sculpted in enhanceAcademicBlock; close off block slab cleanly.
           } else if (isAb2) {
-            // Proper hip roof: eaves overhang the walls and slightly overlap
-            // the wall top, the ridge is inset so both hip ends are real
-            // triangles instead of degenerate slivers.
-            const halfLong = spanLong / 2 + 0.7;
-            const halfShort = spanShort / 2 + 0.7;
-            const halfRidge = Math.max(4, halfLong - halfShort * 1.05);
-            const eaveY = roofY - 0.06;
-            const ridgeY = roofY + 2.5;
-            addSlopedRoof(
-              [
-                // long-side planes (trapezoids)
-                -halfLong, eaveY, -halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-                -halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
-                -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
-                halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
-                // hip end triangles
-                -halfLong, eaveY, -halfShort, -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0,
-                halfLong, eaveY, halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-              ],
-              '#824536'
-            );
+            addOrientedRoof({
+              cx: 25.65,
+              cz: -12.85,
+              lenU: 25.5,
+              lenV: 33.5,
+              alpha: 0,
+              eaveY: roofY - 0.08,
+              peakHeight: 2.55,
+              color: '#824536',
+              mode: 'hip',
+            });
+            addOrientedRoof({
+              cx: 25.15,
+              cz: -31.5,
+              lenU: 17.7,
+              lenV: 6.4,
+              alpha: 0,
+              eaveY: roofY - 0.08,
+              peakHeight: 2.05,
+              color: '#7A3E30',
+              mode: 'hip',
+            });
           } else if (isCanteen) {
-            // Gable roof with the ridge along the long axis; the gable ends
-            // are closed with wall-coloured triangles so the roof reads solid.
-            const halfLong = spanLong / 2 + 0.7;
-            const halfShort = spanShort / 2 + 0.6;
-            const halfRidge = halfLong - 0.05;
-            const eaveY = roofY - 0.06;
-            const ridgeY = roofY + 1.9;
-            addSlopedRoof(
-              [
-                -halfLong, eaveY, -halfShort, halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0,
-                -halfLong, eaveY, -halfShort, halfRidge, ridgeY, 0, -halfRidge, ridgeY, 0,
-                -halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfLong, eaveY, halfShort,
-                halfLong, eaveY, halfShort, -halfRidge, ridgeY, 0, halfRidge, ridgeY, 0,
-              ],
-              '#9C5636'
+            const box = fitOrientedRect(ringPtsM);
+            addOrientedRoof({
+              ...box,
+              eaveY: roofY - 0.06,
+              peakHeight: 1.95,
+              color: '#9C5636',
+              mode: 'gable',
+              gableWallMaterial: wallMaterial,
+            });
+          } else if (isPnb) {
+            const box = fitOrientedRect(ringPtsM);
+            addOrientedRoof({
+              ...box,
+              eaveY: roofY - 0.06,
+              peakHeight: 1.65,
+              color: '#8E4735',
+              mode: 'hip',
+            });
+          } else if (isBethania) {
+            const swWing = fitOrientedRect(ringPtsM.slice(0, 4));
+            const neWing = fitOrientedRect(ringPtsM.slice(7, 11));
+            addOrientedRoof({
+              ...swWing,
+              eaveY: roofY - 0.06,
+              peakHeight: 2.35,
+              color: '#944A36',
+              mode: 'hip',
+            });
+            addOrientedRoof({
+              ...neWing,
+              eaveY: roofY - 0.06,
+              peakHeight: 2.15,
+              color: '#8C4331',
+              mode: 'hip',
+            });
+            const nexus = new THREE.Mesh(
+              new THREE.BoxGeometry(7.6, 1.35, 7.6),
+              trimMaterial
             );
-            const gableGeometry = new THREE.BufferGeometry();
-            const wallHalfLong = spanLong / 2;
-            gableGeometry.setAttribute(
-              'position',
-              new THREE.Float32BufferAttribute(
-                [
-                  -halfRidge, roofY, 0, -wallHalfLong, eaveY, -halfShort, -wallHalfLong, eaveY, halfShort,
-                  halfRidge, roofY, 0, wallHalfLong, eaveY, halfShort, wallHalfLong, eaveY, -halfShort,
-                ],
-                3
-              )
+            nexus.position.set(0.2, roofY + 0.65, -112.5);
+            nexus.rotation.y = Math.PI / 4;
+            nexus.castShadow = true;
+            staticBuildingsGroup.add(nexus);
+          } else if (isMech) {
+            addOrientedRoof({
+              cx: 114.95,
+              cz: -57.3,
+              lenU: 21.7,
+              lenV: 13.0,
+              alpha: 0,
+              eaveY: roofY - 0.08,
+              peakHeight: 2.3,
+              color: '#8D4332',
+              mode: 'hip',
+            });
+            addOrientedRoof({
+              cx: 118.5,
+              cz: -69.2,
+              lenU: 14.6,
+              lenV: 12.2,
+              alpha: 0,
+              eaveY: roofY - 0.08,
+              peakHeight: 2.1,
+              color: '#853D2D',
+              mode: 'hip',
+            });
+          } else if (isLibrary) {
+            const box = fitOrientedRect(ringPtsM);
+            addOrientedRoof({
+              ...box,
+              eaveY: roofY - 0.05,
+              peakHeight: 1.45,
+              color: '#8F4736',
+              mode: 'hip',
+            });
+            const clerestory = new THREE.Mesh(
+              new THREE.BoxGeometry(11.5, 0.55, 1.45),
+              new THREE.MeshStandardMaterial({ color: '#263B47', roughness: 0.2, metalness: 0.35 })
             );
-            gableGeometry.computeVertexNormals();
-            const gableEnds = new THREE.Mesh(gableGeometry, wallMaterial);
-            gableEnds.position.set(centerX, 0, centerZ);
-            if (!longAlongX) gableEnds.rotation.y = Math.PI / 2;
-            gableEnds.castShadow = true;
-            staticBuildingsGroup.add(gableEnds);
+            clerestory.position.set(box.cx, roofY + 1.32, box.cz);
+            staticBuildingsGroup.add(clerestory);
+          } else if (isLassi) {
+            const box = fitOrientedRect(ringPtsM);
+            addOrientedRoof({
+              ...box,
+              eaveY: roofY - 0.05,
+              peakHeight: 1.65,
+              color: '#9A4B34',
+              mode: 'hip',
+            });
+            const kioskCounter = new THREE.Mesh(
+              new THREE.BoxGeometry(3.4, 1.25, 0.24),
+              new THREE.MeshStandardMaterial({ color: '#1F3A48', roughness: 0.2, metalness: 0.3 })
+            );
+            kioskCounter.position.set(centerX, wallBaseY + 1.45, maxZ + 0.05);
+            staticBuildingsGroup.add(kioskCounter);
           } else {
             const roofDeck = new THREE.Mesh(
               new THREE.ExtrudeGeometry(buildingShape, { depth: 0.24, bevelEnabled: false }),
-              new THREE.MeshStandardMaterial({ color: isAdmin ? '#B6AB99' : '#AAAFA9', roughness: 0.76 })
+              new THREE.MeshLambertMaterial({ color: isAdmin ? '#B6AB99' : '#AAAFA9' })
             );
             roofDeck.rotation.x = -Math.PI / 2;
             roofDeck.position.y = roofY;
@@ -2617,27 +2915,41 @@ export function Campus3DCanvas({
             roofDeck.receiveShadow = true;
             staticBuildingsGroup.add(roofDeck);
 
-            if (!isAdmin && !isLibrary) {
+            if (!isAdmin) {
+              const parapetEdges: Array<{ x: number; z: number; len: number; yaw: number }> = [];
               for (let edge = 0; edge < ring.length; edge++) {
-                const [x1, z1] = toCampusMeters(ring[edge].lng, ring[edge].lat);
-                const [x2, z2] = toCampusMeters(ring[(edge + 1) % ring.length].lng, ring[(edge + 1) % ring.length].lat);
+                const [x1, z1] = ringPtsM[edge];
+                const [x2, z2] = ringPtsM[(edge + 1) % ring.length];
                 const dx = x2 - x1;
                 const dz = z2 - z1;
                 const edgeLength = Math.hypot(dx, dz);
                 if (edgeLength < 1.8) continue;
-                const parapet = new THREE.Mesh(
-                  new THREE.BoxGeometry(edgeLength + 0.12, 0.82, 0.3),
-                  trimMaterial
+                parapetEdges.push({
+                  x: (x1 + x2) / 2,
+                  z: (z1 + z2) / 2,
+                  len: edgeLength + 0.12,
+                  yaw: -Math.atan2(dz, dx),
+                });
+              }
+              if (parapetEdges.length > 0) {
+                const parapets = new THREE.InstancedMesh(
+                  new THREE.BoxGeometry(1, 0.82, 0.3),
+                  trimMaterial,
+                  parapetEdges.length
                 );
-                parapet.position.set((x1 + x2) / 2, roofY + 0.65, (z1 + z2) / 2);
-                parapet.rotation.y = -Math.atan2(dz, dx);
-                parapet.castShadow = false;
-                staticBuildingsGroup.add(parapet);
+                const pDummy = new THREE.Object3D();
+                parapetEdges.forEach((pe, idx) => {
+                  pDummy.position.set(pe.x, roofY + 0.65, pe.z);
+                  pDummy.rotation.set(0, pe.yaw, 0);
+                  pDummy.scale.set(pe.len, 1, 1);
+                  pDummy.updateMatrix();
+                  parapets.setMatrixAt(idx, pDummy.matrix);
+                });
+                parapets.instanceMatrix.needsUpdate = true;
+                parapets.castShadow = false;
+                staticBuildingsGroup.add(parapets);
               }
 
-              // Rooftop service rooms only on footprints big enough to hold
-              // them; sized as a fraction of the roof so they never hang off
-              // small blocks like the bank or canteen.
               if (spanLong >= 30) {
                 const roomLong = Math.min(Math.max(spanLong * 0.32, 4.5), 9);
                 const roomShort = Math.min(Math.max(spanShort * 0.35, 3), 5.5);
@@ -2647,7 +2959,7 @@ export function Campus3DCanvas({
                     2.15,
                     longAlongX ? roomShort : roomLong
                   ),
-                  new THREE.MeshStandardMaterial({ color: '#C5C8C2', roughness: 0.82 })
+                  new THREE.MeshLambertMaterial({ color: '#C5C8C2' })
                 );
                 serviceRoom.position.set(centerX, roofY + 1.46, centerZ);
                 serviceRoom.castShadow = true;
@@ -2683,10 +2995,12 @@ export function Campus3DCanvas({
               const porticoDepth = 5.8;
               const porticoX = edgeX + outwardX * (porticoDepth / 2);
               const porticoZ = edgeZ + outwardZ * (porticoDepth / 2);
-              const stone = new THREE.MeshStandardMaterial({ color: '#D8CFBC', roughness: 0.84 });
-              const canopy = new THREE.MeshStandardMaterial({ color: '#5C594E', roughness: 0.78 });
-              const column = new THREE.MeshStandardMaterial({ color: '#E1D3B5', roughness: 0.78 });
-              const glass = new THREE.MeshStandardMaterial({ color: '#20363B', roughness: 0.32, metalness: 0.18 });
+              const stone = new THREE.MeshLambertMaterial({ color: '#D8CFBC' });
+              const canopy = new THREE.MeshLambertMaterial({ color: '#5C594E' });
+              const column = new THREE.MeshLambertMaterial({ color: '#E1D3B5' });
+              const glass = st.lowTierDevice
+                ? new THREE.MeshLambertMaterial({ color: '#20363B' })
+                : new THREE.MeshStandardMaterial({ color: '#20363B', roughness: 0.32, metalness: 0.18 });
               const addEntryBox = (name: string, geometry: THREE_NS.BufferGeometry, material: THREE_NS.Material, x: number, y: number, z: number, rotation = edgeYaw) => {
                 const mesh = new THREE.Mesh(geometry, material);
                 mesh.name = name;
@@ -2773,6 +3087,54 @@ export function Campus3DCanvas({
               staticBuildingsGroup.add(sign);
             }
           }
+        } else if (b.id === 'bld-gents-hostel' && ring.length >= 15) {
+          const ptsM = ring.map((pt) => toCampusMeters(pt.lng, pt.lat));
+          const alpha = Math.atan2(ptsM[14][1] - ptsM[0][1], ptsM[14][0] - ptsM[0][0]);
+          const ca = Math.cos(alpha);
+          const sa = Math.sin(alpha);
+          const addLocalWing = (u0: number, u1: number, v0: number, v1: number, peak: number, color: string) => {
+            const uMid = (u0 + u1) / 2;
+            const vMid = (v0 + v1) / 2;
+            addOrientedRoof({
+              cx: uMid * ca - vMid * sa,
+              cz: uMid * sa + vMid * ca,
+              lenU: Math.abs(u1 - u0),
+              lenV: Math.abs(v1 - v0),
+              alpha,
+              eaveY: 32.15,
+              peakHeight: peak,
+              color,
+              mode: 'hip',
+            });
+          };
+          addLocalWing(-206.0, -166.4, 26.5, 79.6, 2.65, '#8D4332');
+          addLocalWing(-201.0, -163.8, 13.1, 29.5, 2.2, '#863F2E');
+          addLocalWing(-168.5, -155.1, 23.1, 36.3, 1.85, '#7D392A');
+        } else if (b.id === 'bld-substation' && ring.length >= 4) {
+          const ptsM = ring.map((pt) => toCampusMeters(pt.lng, pt.lat));
+          const box = fitOrientedRect(ptsM);
+          addOrientedRoof({
+            ...box,
+            eaveY: 5.55,
+            peakHeight: 1.9,
+            color: '#4A5868',
+            mode: 'hip',
+            materialMap: null,
+            ridgeColor: '#2D3748',
+          });
+          const solarMat = new THREE.MeshStandardMaterial({
+            color: '#172844',
+            roughness: 0.16,
+            metalness: 0.55,
+          });
+          for (const uOff of [-9, -3, 3, 9]) {
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 3.2), solarMat);
+            const ca = Math.cos(box.alpha);
+            const sa = Math.sin(box.alpha);
+            panel.position.set(box.cx + uOff * ca, 6.75, box.cz + uOff * sa);
+            panel.rotation.set(0, -box.alpha, 0);
+            staticBuildingsGroup.add(panel);
+          }
         }
       }
 
@@ -2819,43 +3181,43 @@ export function Campus3DCanvas({
       }
     }
 
-      // Open parking beside the substation: a 40 × 38 m pad, twice the
-      // roughly 753 m² substation footprint, with clear individual bays.
-      const substation = displayedBuildings.find((b) => b.id === 'bld-substation');
-      if (substation) {
-        const [sx, sz] = toCampusMeters(substation.center.lng, substation.center.lat);
-        const lotX = sx + 51;
-        const pad = new THREE.Mesh(new THREE.BoxGeometry(39.45, 0.2, 38.18), new THREE.MeshStandardMaterial({ color: '#68736D', roughness: 0.9 }));
-        pad.position.set(lotX, 0.18, sz);
-        staticBuildingsGroup.add(pad);
-        const bayStripes = new THREE.InstancedMesh(
-          new THREE.BoxGeometry(0.16, 0.08, 35),
-          new THREE.MeshBasicMaterial({ color: '#F3EEE1' }),
-          7
-        );
-        const stripeDummy = new THREE.Object3D();
-        for (let bay = -3; bay <= 3; bay++) {
-          stripeDummy.position.set(lotX + bay * 5.35, 0.33, sz);
-          stripeDummy.rotation.set(0, 0, 0);
-          stripeDummy.scale.set(1, 1, 1);
-          stripeDummy.updateMatrix();
-          bayStripes.setMatrixAt(bay + 3, stripeDummy.matrix);
-        }
-        bayStripes.instanceMatrix.needsUpdate = true;
-        staticBuildingsGroup.add(bayStripes);
+    // Open parking beside the substation: a 40 × 38 m pad, twice the
+    // roughly 753 m² substation footprint, with clear individual bays.
+    const substation = displayedBuildings.find((b) => b.id === 'bld-substation');
+    if (substation) {
+      const [sx, sz] = toCampusMeters(substation.center.lng, substation.center.lat);
+      const lotX = sx + 51;
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(39.45, 0.2, 38.18), new THREE.MeshStandardMaterial({ color: '#68736D', roughness: 0.9 }));
+      pad.position.set(lotX, 0.18, sz);
+      staticBuildingsGroup.add(pad);
+      const bayStripes = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(0.16, 0.08, 35),
+        new THREE.MeshBasicMaterial({ color: '#F3EEE1' }),
+        7
+      );
+      const stripeDummy = new THREE.Object3D();
+      for (let bay = -3; bay <= 3; bay++) {
+        stripeDummy.position.set(lotX + bay * 5.35, 0.33, sz);
+        stripeDummy.rotation.set(0, 0, 0);
+        stripeDummy.scale.set(1, 1, 1);
+        stripeDummy.updateMatrix();
+        bayStripes.setMatrixAt(bay + 3, stripeDummy.matrix);
       }
+      bayStripes.instanceMatrix.needsUpdate = true;
+      staticBuildingsGroup.add(bayStripes);
+    }
 
-      const admin = displayedBuildings.find((b) => b.id === 'bld-admin');
-      if (admin) {
-        const circleCurb = new THREE.Mesh(
-          new THREE.TorusGeometry(3.92, 0.17, 10, 72),
-          new THREE.MeshStandardMaterial({ color: '#C9BBA0', roughness: 0.82 })
-        );
-        circleCurb.name = 'Admin_StJosephCircle_Curb';
-        circleCurb.rotation.x = Math.PI / 2;
-        circleCurb.position.set(-45.57, 0.2, 6.68);
-        circleCurb.receiveShadow = true;
-        staticBuildingsGroup.add(circleCurb);
+    const admin = displayedBuildings.find((b) => b.id === 'bld-admin');
+    if (admin) {
+      const circleCurb = new THREE.Mesh(
+        new THREE.TorusGeometry(3.92, 0.17, 10, 48),
+        new THREE.MeshLambertMaterial({ color: '#C9BBA0' })
+      );
+      circleCurb.name = 'Admin_StJosephCircle_Curb';
+      circleCurb.rotation.x = Math.PI / 2;
+      circleCurb.position.set(-45.57, 0.2, 6.68);
+      circleCurb.receiveShadow = true;
+      staticBuildingsGroup.add(circleCurb);
 
       const [ax, az] = toCampusMeters(admin.center.lng, admin.center.lat);
       const adminSpec = GLB_WALL_SPECS['bld-admin'];
@@ -2864,15 +3226,15 @@ export function Campus3DCanvas({
       const drumHeight = 0.85;
       const domeBaseY = roofDeckY + drumHeight;
       const drum = new THREE.Mesh(
-        new THREE.CylinderGeometry(domeRadius + 0.28, domeRadius + 0.45, drumHeight, 28),
-        new THREE.MeshStandardMaterial({ color: '#D6D0C2', roughness: 0.78 })
+        new THREE.CylinderGeometry(domeRadius + 0.28, domeRadius + 0.45, drumHeight, 24),
+        new THREE.MeshLambertMaterial({ color: '#D6D0C2' })
       );
       drum.position.set(ax, roofDeckY + drumHeight / 2 - 0.05, az);
       drum.castShadow = true;
       drum.receiveShadow = true;
       staticBuildingsGroup.add(drum);
       const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(domeRadius, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.SphereGeometry(domeRadius, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2),
         new THREE.MeshStandardMaterial({
           color: '#9ED2E6',
           roughness: 0.1,
@@ -2920,9 +3282,9 @@ export function Campus3DCanvas({
 
     // Basketball court stanchions & backboards framing the paved sports court
     {
-      const hoopPostMat = new THREE.MeshStandardMaterial({ color: '#374151', metalness: 0.55, roughness: 0.4 });
-      const boardMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.35 });
-      const rimMat = new THREE.MeshStandardMaterial({ color: '#C2410C', roughness: 0.4 });
+      const hoopPostMat = new THREE.MeshLambertMaterial({ color: '#374151' });
+      const boardMat = new THREE.MeshLambertMaterial({ color: '#F8FAFC' });
+      const rimMat = new THREE.MeshLambertMaterial({ color: '#C2410C' });
       for (const [hz, dir] of [[10.6, 1], [31.6, -1]] as const) {
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.6, 7), hoopPostMat);
         pole.position.set(-11.9, 1.8, hz);
@@ -2941,16 +3303,18 @@ export function Campus3DCanvas({
       const gx = -163;
       const gz = -4.5;
       for (const side of [-1, 1]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.6, 0.55), new THREE.MeshStandardMaterial({ color: '#E8E0D2', roughness: 0.65 }));
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.6, 0.55), new THREE.MeshLambertMaterial({ color: '#E8E0D2' }));
         post.position.set(gx + side * 2.9, 1.3, gz);
         post.castShadow = true;
         staticBuildingsGroup.add(post);
       }
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: '#9E331E', metalness: 0.25, roughness: 0.45 }));
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.16, 0.16), new THREE.MeshLambertMaterial({ color: '#9E331E' }));
       bar.position.set(gx, 1.35, gz);
       staticBuildingsGroup.add(bar);
     }
 
+    flushPooledFacadeDetails();
+    st.mergeStaticMeshes?.(staticBuildingsGroup);
     for (const lm of SECONDARY_LANDMARKS) {
       st.staticAnchors.push({
         id: `lm-${lm.name}`,
@@ -3007,9 +3371,12 @@ export function Campus3DCanvas({
     if (!inFloorCutaway) {
       for (const [bId, mesh] of st.buildingHighlightMeshes) {
         const isSel = bId === selectedBuildingId;
-        const mat = mesh.material as THREE_NS.MeshBasicMaterial;
-        mat.color.set(isSel ? '#9E331E' : '#166534');
-        mat.opacity = isSel ? 0.22 : 0.015;
+        mesh.visible = isSel;
+        if (isSel) {
+          const mat = mesh.material as THREE_NS.MeshBasicMaterial;
+          mat.color.set('#9E331E');
+          mat.opacity = 0.22;
+        }
       }
       st.interactiveMeshes.push(...st.staticBuildingInteractives);
       st.buildingOccluders.push(...st.staticOccluders);
@@ -3020,29 +3387,32 @@ export function Campus3DCanvas({
         });
       }
 
-      const sharedPinMat = new THREE.MeshStandardMaterial({ color: '#B45309', roughness: 0.35 });
-      const sharedSelPinMat = new THREE.MeshStandardMaterial({ color: '#9E331E', roughness: 0.35 });
-      const sharedHeadGeo = new THREE.SphereGeometry(1.55, 14, 14);
-      const sharedSelHeadGeo = new THREE.SphereGeometry(2.2, 16, 16);
-      const sharedStemGeo = new THREE.CylinderGeometry(0.28, 0.28, 6.8, 8);
+      const sharedPinMat = new THREE.MeshLambertMaterial({ color: '#B45309' });
+      const sharedSelPinMat = new THREE.MeshLambertMaterial({ color: '#9E331E' });
+      const sharedHeadGeo = new THREE.SphereGeometry(1.55, 8, 6);
+      const sharedSelHeadGeo = new THREE.SphereGeometry(2.2, 10, 8);
+      const sharedStemGeo = new THREE.CylinderGeometry(0.28, 0.28, 6.8, 6);
 
+      const unselPlaces: Array<{ id: string; px: number; pz: number }> = [];
       for (const p of filteredPlaces) {
         if (!p.coordinates) continue;
         const [px, pz] = toCampusMeters(p.coordinates.lng, p.coordinates.lat);
         const isSel = p.id === selectedPlaceId;
+        if (isSel) {
+          const head = new THREE.Mesh(sharedSelHeadGeo, sharedSelPinMat);
+          head.position.set(px, 8.2, pz);
+          head.castShadow = true;
+          head.userData = { kind: 'place', id: p.id };
 
-        const pinMat = isSel ? sharedSelPinMat : sharedPinMat;
-        const head = new THREE.Mesh(isSel ? sharedSelHeadGeo : sharedHeadGeo, pinMat);
-        head.position.set(px, 8.2, pz);
-        head.castShadow = true;
-        head.userData = { kind: 'place', id: p.id };
+          const stem = new THREE.Mesh(sharedStemGeo, sharedSelPinMat);
+          stem.position.set(px, 4.1, pz);
+          stem.userData = { kind: 'place', id: p.id };
 
-        const stem = new THREE.Mesh(sharedStemGeo, pinMat);
-        stem.position.set(px, 4.1, pz);
-        stem.userData = { kind: 'place', id: p.id };
-
-        markerGroup.add(head, stem);
-        st.interactiveMeshes.push(head, stem);
+          markerGroup.add(head, stem);
+          st.interactiveMeshes.push(head, stem);
+        } else {
+          unselPlaces.push({ id: p.id, px, pz });
+        }
 
         st.anchorMeta.push({
           id: p.id,
@@ -3051,6 +3421,26 @@ export function Campus3DCanvas({
           pos: new THREE.Vector3(px, 11.5, pz),
           selected: isSel,
         });
+      }
+
+      if (unselPlaces.length > 0) {
+        const pinHeads = new THREE.InstancedMesh(sharedHeadGeo, sharedPinMat, unselPlaces.length);
+        const pinStems = new THREE.InstancedMesh(sharedStemGeo, sharedPinMat, unselPlaces.length);
+        const pinPlaceIds = unselPlaces.map((u) => u.id);
+        const mat4 = new THREE.Matrix4();
+        unselPlaces.forEach((u, index) => {
+          mat4.makeTranslation(u.px, 8.2, u.pz);
+          pinHeads.setMatrixAt(index, mat4);
+          mat4.makeTranslation(u.px, 4.1, u.pz);
+          pinStems.setMatrixAt(index, mat4);
+        });
+        pinHeads.instanceMatrix.needsUpdate = true;
+        pinStems.instanceMatrix.needsUpdate = true;
+        pinHeads.castShadow = true;
+        pinHeads.userData = { kind: 'place', pinPlaceIds };
+        pinStems.userData = { kind: 'place', pinPlaceIds };
+        markerGroup.add(pinHeads, pinStems);
+        st.interactiveMeshes.push(pinHeads, pinStems);
       }
 
       if (selectedBuilding) {
@@ -3211,6 +3601,18 @@ export function Campus3DCanvas({
       };
     }
     if (inFloorCutaway) st.markShadowDirty?.();
+    setLabels(
+      st.anchorMeta.map((a) => ({
+        id: a.id,
+        title: a.title,
+        subtitle: a.subtitle,
+        kind: a.kind,
+        x: -9999,
+        y: -9999,
+        visible: true,
+        selected: a.selected,
+      }))
+    );
     st.requestRender?.(true);
   }, [
     glbReady,
@@ -3224,24 +3626,17 @@ export function Campus3DCanvas({
     nightMode,
   ]);
 
-  const cleanLabels = useMemo(() => {
-    const labelPriority = (l: ProjectedLabel) =>
-      l.selected ? 0 : HERO_BLOCK_CODES[l.id] ? 1 : l.kind === 'building' ? 2 : l.kind === 'place' ? 3 : 4;
-    const ordered = [...labels].filter((l) => l.visible).sort((a, b) => labelPriority(a) - labelPriority(b));
-    const accepted: Array<{ label: ProjectedLabel; x0: number; x1: number; y0: number; y1: number }> = [];
-    for (const label of ordered) {
-      const isHero = Boolean(HERO_BLOCK_CODES[label.id]);
-      const w = Math.max(isHero ? 112 : 84, label.title.length * 7.4 + (isHero ? 38 : 22));
-      const h = label.subtitle && !isHero ? 34 : 28;
-      const x0 = label.x - w / 2 - 6;
-      const x1 = label.x + w / 2 + 6;
-      const y0 = label.y - h - 4;
-      const y1 = label.y + 4;
-      const collides = accepted.some((other) => x0 < other.x1 && x1 > other.x0 && y0 < other.y1 && y1 > other.y0);
-      if (!collides || label.selected) accepted.push({ label, x0, x1, y0, y1 });
-    }
-    return new Set(accepted.map((item) => item.label.id));
+  useEffect(() => {
+    sceneStateRef.current?.requestRender?.(true);
   }, [labels]);
+
+  const bindLabelRef = useCallback(
+    (id: string) => (el: HTMLElement | null) => {
+      if (el) labelDomRefs.current.set(id, el);
+      else labelDomRefs.current.delete(id);
+    },
+    []
+  );
 
   if (!webgl) {
     return (
@@ -3272,16 +3667,16 @@ export function Campus3DCanvas({
         </div>
       )}
 
-      {/* Projected 3D Labels (Opaque two-tier pills for fast compositing & clarity) */}
+      {/* Projected 3D Labels (Opaque two-tier pills moved via GPU translate3d without React re-renders) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
-          if (!lbl.visible || !cleanLabels.has(lbl.id)) return null;
           if (lbl.kind === 'landmark') {
             return (
               <div
                 key={lbl.id}
-                style={{ left: `${lbl.x}px`, top: `${lbl.y}px`, transform: 'translate(-50%, -100%)' }}
-                className="pointer-events-none absolute rounded-full bg-slate-900/95 px-2 py-0.5 text-[9.5px] font-semibold text-white border border-white/15 shadow-sm whitespace-nowrap"
+                ref={bindLabelRef(lbl.id)}
+                style={{ left: 0, top: 0, display: 'none', transform: 'translate3d(-9999px,-9999px,0)' }}
+                className="pointer-events-none absolute will-change-transform rounded-full bg-slate-900/95 px-2 py-0.5 text-[9.5px] font-semibold text-white border border-white/15 shadow-sm whitespace-nowrap"
               >
                 {lbl.title}
               </div>
@@ -3291,63 +3686,69 @@ export function Campus3DCanvas({
           const heroCode = lbl.kind === 'building' ? HERO_BLOCK_CODES[lbl.id] : undefined;
           if (heroCode) {
             return (
-              <button
+              <div
                 key={lbl.id}
-                type="button"
-                onClick={() => onSelectBuilding(lbl.id)}
-                style={{ left: `${lbl.x}px`, top: `${lbl.y}px`, transform: 'translate(-50%, -100%)' }}
-                className={cn(
-                  'pointer-events-auto absolute inline-flex items-center gap-1.5 rounded-full border pl-1 pr-2.5 py-1 text-left shadow-md transition-transform hover:scale-105',
-                  lbl.selected
-                    ? 'border-atlas-accent bg-atlas-accent text-white'
-                    : 'border-subtle bg-surface text-ink-primary'
-                )}
+                ref={bindLabelRef(lbl.id)}
+                style={{ left: 0, top: 0, display: 'none', transform: 'translate3d(-9999px,-9999px,0)' }}
+                className="pointer-events-none absolute will-change-transform"
               >
-                <span
+                <button
+                  type="button"
+                  onClick={() => onSelectBuilding(lbl.id)}
                   className={cn(
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
-                    lbl.selected ? 'bg-white text-atlas-accent' : 'bg-atlas-accent text-white'
+                    'pointer-events-auto inline-flex items-center gap-1.5 rounded-full border pl-1 pr-2.5 py-1 text-left shadow-md transition-transform hover:scale-105',
+                    lbl.selected
+                      ? 'border-atlas-accent bg-atlas-accent text-white'
+                      : 'border-subtle bg-surface text-ink-primary'
                   )}
                 >
-                  {heroCode}
-                </span>
-                <span className="text-[11px] font-bold leading-none whitespace-nowrap">{lbl.title}</span>
-              </button>
+                  <span
+                    className={cn(
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                      lbl.selected ? 'bg-white text-atlas-accent' : 'bg-atlas-accent text-white'
+                    )}
+                  >
+                    {heroCode}
+                  </span>
+                  <span className="text-[11px] font-bold leading-none whitespace-nowrap">{lbl.title}</span>
+                </button>
+              </div>
             );
           }
 
           return (
-            <button
+            <div
               key={lbl.id}
-              type="button"
-              onClick={() => {
-                if (lbl.kind === 'building') onSelectBuilding(lbl.id);
-                if (lbl.kind === 'place') onSelectPlace(lbl.id);
-                if (lbl.kind === 'room') onSelectRoom(lbl.id);
-              }}
-              style={{
-                left: `${lbl.x}px`,
-                top: `${lbl.y}px`,
-                transform: 'translate(-50%, -100%)',
-              }}
-              className={cn(
-                'pointer-events-auto absolute rounded-full border px-2.5 py-0.5 text-left shadow-sm transition-transform hover:scale-105',
-                lbl.selected
-                  ? 'border-atlas-accent bg-atlas-accent text-white shadow-md'
-                  : lbl.kind === 'room'
-                    ? 'border-subtle bg-surface text-ink-primary'
-                    : 'border-white/15 bg-slate-900/95 text-white'
-              )}
+              ref={bindLabelRef(lbl.id)}
+              style={{ left: 0, top: 0, display: 'none', transform: 'translate3d(-9999px,-9999px,0)' }}
+              className="pointer-events-none absolute will-change-transform"
             >
-              <div className="flex items-center gap-1 text-[10px] font-semibold leading-tight whitespace-nowrap">
-                <span>{lbl.title}</span>
-                {lbl.kind === 'room' && lbl.subtitle && (
-                  <span className={cn('text-[9px] font-medium tabular-nums', lbl.selected ? 'text-white/85' : 'text-ink-muted')}>
-                    · {lbl.subtitle}
-                  </span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (lbl.kind === 'building') onSelectBuilding(lbl.id);
+                  if (lbl.kind === 'place') onSelectPlace(lbl.id);
+                  if (lbl.kind === 'room') onSelectRoom(lbl.id);
+                }}
+                className={cn(
+                  'pointer-events-auto rounded-full border px-2.5 py-0.5 text-left shadow-sm transition-transform hover:scale-105',
+                  lbl.selected
+                    ? 'border-atlas-accent bg-atlas-accent text-white shadow-md'
+                    : lbl.kind === 'room'
+                      ? 'border-subtle bg-surface text-ink-primary'
+                      : 'border-white/15 bg-slate-900/95 text-white'
                 )}
-              </div>
-            </button>
+              >
+                <div className="flex items-center gap-1 text-[10px] font-semibold leading-tight whitespace-nowrap">
+                  <span>{lbl.title}</span>
+                  {lbl.kind === 'room' && lbl.subtitle && (
+                    <span className={cn('text-[9px] font-medium tabular-nums', lbl.selected ? 'text-white/85' : 'text-ink-muted')}>
+                      · {lbl.subtitle}
+                    </span>
+                  )}
+                </div>
+              </button>
+            </div>
           );
         })}
       </div>

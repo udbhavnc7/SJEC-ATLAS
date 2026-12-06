@@ -50,14 +50,12 @@ export function enhanceAcademicBlock({
     return area + pt[0] * next[1] - next[0] * pt[1];
   }, 0);
 
-  const pilasterMat = new THREE.MeshStandardMaterial({
+  const pilasterMat = new THREE.MeshLambertMaterial({
     color: buildingId === 'bld-ab3' ? '#D6D2C7' : '#D5CBB8',
     map: plasterTexture,
-    roughness: 0.84,
   });
-  const accentBandMat = new THREE.MeshStandardMaterial({
+  const accentBandMat = new THREE.MeshLambertMaterial({
     color: buildingId === 'bld-ab3' ? '#943B29' : '#8F4231',
-    roughness: 0.72,
   });
   const curtainGlassMat = new THREE.MeshStandardMaterial({
     color: nightMode ? '#E09B56' : '#1E3C4B',
@@ -72,9 +70,8 @@ export function enhanceAcademicBlock({
     roughness: 0.42,
     metalness: 0.52,
   });
-  const stoneStepMat = new THREE.MeshStandardMaterial({
+  const stoneStepMat = new THREE.MeshLambertMaterial({
     color: '#CFC6B4',
-    roughness: 0.86,
   });
 
   // 1. Batched architectural structural pilasters (columns along perimeter bays)
@@ -317,10 +314,9 @@ export function enhanceAcademicBlock({
     geo.computeVertexNormals();
     const roof = new THREE.Mesh(
       geo,
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshLambertMaterial({
         color: colorHex,
         map: terracottaTexture,
-        roughness: 0.74,
         side: THREE.DoubleSide,
       })
     );
@@ -646,8 +642,8 @@ export function addCampusMicroRealism({
   // 5. Athletics Ground Spectator Bleachers & Viewing Pavilion (south apron z=100..107, clear of running track z<=96.8)
   const standGroup = new THREE.Group();
   standGroup.position.set(fieldCx, 0, 102.5);
-  const concreteMat = new THREE.MeshStandardMaterial({ color: '#CFC8B8', roughness: 0.88 });
-  const tierMat = new THREE.MeshStandardMaterial({ color: '#B44B34', roughness: 0.78 });
+  const concreteMat = new THREE.MeshLambertMaterial({ color: '#CFC8B8' });
+  const tierMat = new THREE.MeshLambertMaterial({ color: '#B44B34' });
   const steelMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.55, roughness: 0.42 });
   for (let tier = 0; tier < 3; tier++) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(56, 0.72, 2.1), tier === 1 ? tierMat : concreteMat);

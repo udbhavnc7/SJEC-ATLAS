@@ -24,7 +24,7 @@ function configureRepeatTexture(
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, maxAnisotropy);
+  texture.anisotropy = Math.min(4, maxAnisotropy);
   return texture;
 }
 
@@ -249,7 +249,7 @@ export function createSurroundingCountryside(
   nightMode: boolean,
   isDark: boolean
 ): THREE_NS.Mesh {
-  const geo = new THREE.RingGeometry(155, 1150, 72, 22);
+  const geo = new THREE.RingGeometry(155, 1150, 40, 12);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.getAttribute('position');
@@ -288,10 +288,8 @@ export function createSurroundingCountryside(
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
 
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshLambertMaterial({
     vertexColors: true,
-    roughness: 0.98,
-    metalness: 0,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'CampusSurroundingHills';
