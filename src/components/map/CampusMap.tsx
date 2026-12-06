@@ -130,6 +130,10 @@ export function CampusMap({
 
   const dataRef = useRef({ buildingsFc, entrancesFc, placesFc, startFc, routeFc });
   dataRef.current = { buildingsFc, entrancesFc, placesFc, startFc, routeFc };
+  const buildingsRef = useRef(buildings);
+  buildingsRef.current = buildings;
+  const offlineFallbackRef = useRef(offlineFallback);
+  offlineFallbackRef.current = offlineFallback;
 
   const resolveStyle = (): string | maplibregl.StyleSpecification => {
     if (offlineFallback) {
@@ -139,6 +143,8 @@ export function CampusMap({
     if (activeStyleMode === 'dark') return DARK_STYLE;
     return LIGHT_STYLE;
   };
+  const resolveStyleRef = useRef(resolveStyle);
+  resolveStyleRef.current = resolveStyle;
 
   useEffect(() => {
     if (!webglSupported || !containerRef.current) return;
@@ -152,7 +158,7 @@ export function CampusMap({
 
       map = new ml.Map({
         container: containerRef.current,
-        style: resolveStyle(),
+        style: resolveStyleRef.current(),
         center: [DEFAULT_CAMPUS_CENTER.lng, DEFAULT_CAMPUS_CENTER.lat],
         zoom: openingZoom(),
         pitch: is3DRef.current ? PITCH_3D : 0,
@@ -503,7 +509,7 @@ export function CampusMap({
       ensureLayersRef.current = ensureSourcesAndLayers;
       map.on('style.load', ensureSourcesAndLayers);
       map.on('error', () => {
-        if (!offlineFallback) {
+        if (!offlineFallbackRef.current) {
           setOfflineFallback(true);
         }
       });
@@ -523,7 +529,7 @@ export function CampusMap({
         const feature = e.features?.[0];
         const bldId = feature?.properties?.id as string | undefined;
         if (bldId && map) {
-          const bld = buildings.find((b) => b.id === bldId);
+          const bld = buildingsRef.current.find((b) => b.id === bldId);
           if (bld) {
             map.flyTo({ center: [bld.center.lng, bld.center.lat], zoom: Math.max(map.getZoom(), 17.8) });
           }
@@ -552,7 +558,7 @@ export function CampusMap({
     const map = mapRef.current;
     if (!map) return;
     const restore = () => ensureLayersRef.current?.();
-    map.setStyle(resolveStyle() as maplibregl.StyleSpecification | string);
+    map.setStyle(resolveStyleRef.current() as maplibregl.StyleSpecification | string);
     map.once('style.load', restore);
     map.once('idle', restore);
     return () => {

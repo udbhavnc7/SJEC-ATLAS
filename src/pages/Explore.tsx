@@ -119,6 +119,11 @@ export default function Explore() {
       setRouteNodes(graph.nodes);
       setRouteEdges(graph.edges);
       const destinations = new Map(graph.nodes.map((node) => [node.id, { id: node.id, label: node.label, aliases: [] as string[] }]));
+      const plcsById = new Map(plcs.map((item) => [item.id, item]));
+      const plcsByRoomId = new Map(plcs.filter((item) => item.roomId).map((item) => [item.roomId!, item]));
+      const rmsById = new Map(rms.map((item) => [item.id, item]));
+      const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+
       for (const place of plcs) {
         if (!place.routeNodeId || !destinations.has(place.routeNodeId)) continue;
         const current = destinations.get(place.routeNodeId)!;
@@ -130,10 +135,10 @@ export default function Explore() {
         });
       }
       for (const alias of searchAliases) {
-        const place = plcs.find((item) => item.id === alias.entityId || item.id === `plc-${alias.entityId}`);
-        const room = alias.entityType === 'room' ? rms.find((item) => item.id === alias.entityId) : undefined;
-        const roomPlace = room ? plcs.find((item) => item.roomId === room.id) : undefined;
-        const roomNode = room?.entranceNodeId ? graph.nodes.find((node) => node.id === room.entranceNodeId) : undefined;
+        const place = plcsById.get(alias.entityId) ?? plcsById.get(`plc-${alias.entityId}`);
+        const room = alias.entityType === 'room' ? rmsById.get(alias.entityId) : undefined;
+        const roomPlace = room ? plcsByRoomId.get(room.id) : undefined;
+        const roomNode = room?.entranceNodeId ? nodesById.get(room.entranceNodeId) : undefined;
         const nodeId = place?.routeNodeId ?? roomNode?.id ?? roomPlace?.routeNodeId;
         if (!nodeId || !destinations.has(nodeId)) continue;
         const current = destinations.get(nodeId)!;
@@ -502,6 +507,22 @@ export default function Explore() {
     );
   };
 
+  const closeDirections = useCallback(() => {
+    setDirectionsOpen(false);
+    setRouteStatusMessage('');
+    setMobileSnap('collapsed');
+    updateState({ directionsOpen: false, routeFromNodeId: undefined, routeToNodeId: undefined, routeMode: undefined });
+  }, [updateState]);
+
+  useEffect(() => {
+    if (!directionsOpen || startPickerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDirections();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [directionsOpen, startPickerOpen, closeDirections]);
+
   const renderDirectionsPanel = () => (
     <>
       <MapDirectionsPanel
@@ -521,12 +542,7 @@ export default function Explore() {
           localStorage.setItem('atlas-directions-language', language);
         }}
         onUseMyLocation={useCurrentLocationForRoute}
-        onClose={() => {
-          setDirectionsOpen(false);
-          setRouteStatusMessage('');
-          setMobileSnap('collapsed');
-          updateState({ directionsOpen: false, routeFromNodeId: undefined, routeToNodeId: undefined, routeMode: undefined });
-        }}
+        onClose={closeDirections}
       />
       {routeStatusMessage && <p role="status" className="px-3 pb-3 text-[11px] text-ink-muted">{routeStatusMessage}</p>}
     </>
