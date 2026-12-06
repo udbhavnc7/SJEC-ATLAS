@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Footprints, Play, ShieldAlert, ArrowRight, Building2, Layers } from 'lucide-react';
+import { isFeatureEnabled } from '@/config/flags';
 import type { ComputedRoute } from '@/types/navigation';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
@@ -17,6 +19,17 @@ interface Props {
 export function RoutePreviewCard({ route, onStartNavigation }: Props) {
   const [stepsExpanded, setStepsExpanded] = useState(true);
   const { locale } = useLocale();
+  const location = useLocation();
+  const walkModeEnabled = isFeatureEnabled('walk_mode', location.search);
+  const walkParams = new URLSearchParams({
+    from: route.originNodeId,
+    to: route.destinationNodeId,
+    mode: route.preference,
+  });
+  for (const flag of new URLSearchParams(location.search).getAll('flags')) {
+    walkParams.append('flags', flag);
+  }
+  const walkHref = `/walk?${walkParams.toString()}`;
 
   if (route.status === 'same_node') {
     return (
@@ -82,8 +95,19 @@ export function RoutePreviewCard({ route, onStartNavigation }: Props) {
           </div>
         </div>
 
-        <Button className="min-h-[46px] w-full sm:w-auto" onClick={onStartNavigation}>
-          <Play className="h-4 w-4" /> <MessageText source={"Start Navigation"} /></Button>
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <Button className="min-h-[46px] flex-1 sm:flex-initial" onClick={onStartNavigation}>
+            <Play className="h-4 w-4" /> <MessageText source={"Start Navigation"} /></Button>
+          {walkModeEnabled && (
+            <Link
+              to={walkHref}
+              className="inline-flex min-h-[46px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-lg border border-atlas-accent/40 bg-atlas-accent/10 px-4 text-sm font-semibold text-atlas-accent hover:bg-atlas-accent/15"
+            >
+              <Footprints className="h-4 w-4" aria-hidden="true" />
+              <MessageText source="Walk with me" />
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Honest Unverified Segment Notice */}

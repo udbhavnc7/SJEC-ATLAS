@@ -29,4 +29,4 @@
 
 ## Next dependency
 
-WO-09 (NLU, lexicon and dialogue manager) is complete on top of WO-06, WO-07, and WO-08. WO-10 (walk-with-me mode) is next. Keep campus geometry/positions, the current 3D scene, and the legacy voice parser contract protected; verify 2D and 3D separately for visual work.
+WO-10 (walk-with-me mode) is complete on top of WO-06, WO-07, WO-08, and WO-09. Next track work orders are WO-11 / WO-12 (3D replica track, already partially progressed via `Campus3DCanvas.tsx`) or WO-13 (extras bundle). Physical campus surveys, native Tulu/Konkani review, and real building PPTX floor-layout intake remain external owner gates.

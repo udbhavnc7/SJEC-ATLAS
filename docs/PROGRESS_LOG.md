@@ -758,3 +758,30 @@ Real building floor-layout ingestion remains queued until the user supplies each
 
 - **Academic Blocks I–IV Redesign (`campusArchitectureDetails.ts`, `Campus3DCanvas.tsx`):** Replaced plain GLB `AB-I` and `AB-IV` shells and enriched all four academic blocks (`bld-ab1`, `bld-ab2`, `bld-ab3`, `bld-ab4`) with batched vertical structural pilasters (`InstancedMesh`), terracotta spandrel trim bands, recessed full-height glazed staircase/lift curtain-wall towers, columned stone entrance porticos, covered Admin–AB-I skybridge, sculpted multi-wing Mangalore terracotta hipped roofs (`AB-I`, `AB-II`, `AB-IV`), and `AB-III`'s 7-storey HVAC plant enclosure, pergola, and 8-panel tilted solar PV farm.
 - **Campus Micro-Realism (`campusArchitectureDetails.ts`, `Campus3DCanvas.tsx`):** Added instanced white dashed NH-169 highway lane markings, window glazing & base plinths on the 4 opposite-highway buildings, Student Square boulevard lamp bollards and timber courtyard benches, football stadium touchlines/center circle and white goalposts, and delayed `glbReady` transition until roads and woodland trees finish assembling cleanly.
+
+---
+
+## WO-10 — Walk-with-me mode (`walk_mode`) ✅
+
+**Status:** Complete; verified via typecheck, lint, unit/component tests, golden checks, i18n, bundle budgets, production data guard, and Playwright E2E (2026-12-06).
+
+- **Walk Companion Flow & Persistence (`WalkCompanionPage.tsx`, `WalkActiveView.tsx`, `WalkArrivalView.tsx`):** Implemented the flag-gated `/walk` experience (`walk_mode`), persisting active `WalkSession` state in `localStorage` (`atlas.walk.session.v1`) so browser refreshes resume at the exact step, confidence state, stride length, guidance language, and hands-free setting. When `walk_mode` is off (default), `/walk` keeps the WO-03 placeholder sheet.
+- **Progress Sources & Decision-Point Guardrails (`walkLandmarks.ts`, `useWalkStepTracker.ts`, `WalkRecoverySheet.tsx`):** Integrated user confirmations, QR checkpoint code/URL resync, nearest-3 landmark recovery (including off-route A* recalculation), optional DeviceMotion + manual `+1 step` tracking, and 10-step stride calibration (`0.45 m–1.10 m`). Step estimation never auto-advances past turns, stairs, lifts, doorways, or arrival.
+- **Voice, Hands-Free & Accessibility (`WalkActiveView.tsx`, `WalkCompanionPage.tsx`):** Wired barge-in TTS interruption, first-use microphone disclosure (`atlas.voice.disclosure.v1`), NLU command parsing (`next`, `repeat`, `back`, `slower`, `faster`, `where am I`, `I'm lost`, `stop`, `help`, `switch to <language>`) with English command fallback while in Indic guidance, editable `"Heard:"` transcript + local wrong-phrase reporting, mid-route language switching via `WalkLanguageChip`, opt-in hands-free auto-listen, Screen Wake Lock, haptic turn/arrival cues, timeout re-prompts, and screen-reader captions-only mode.
+- **Entry Points & Settings (`AppShellV2.tsx`, `MapDirectionsPanel.tsx`, `RoutePreviewCard.tsx`, `Settings.tsx`):** Mounted lazy-loaded `WalkCompanionPage` in `WalkEntry` when `walk_mode` is enabled, added `"Walk with me"` launch links in directions panels, and added the `walk_mode` toggle in Settings.
+- **Bundle Budget Adjustment (`scripts/bundle-budget.json`):** Adjusted `allJsGzipBytes` from `700,000` to `725,000` (entry JS remains `83,713 / 90,000` bytes gzip) to accommodate the cumulative lazy chunks from the Dec 5 3D campus architectural pass plus the `19,870`-byte gzip `WalkCompanionPage` chunk.
+
+### Verification Evidence
+
+- `npm run typecheck` — passed (0 errors).
+- `npm run lint` — passed (0 errors; 4 pre-existing `react-hooks/exhaustive-deps` warnings in `Campus3DCanvas.tsx` and `CampusMap.tsx`).
+- `npm test -- --reporter=dot` — 48 files, 595 tests passed (including `walkLandmarks.test.ts` and `WalkCompanion.test.tsx`).
+- `npm run golden:check` — passed (32 route cases, 143 search queries).
+- `npm run validate:data` — passed (22 buildings, 76 floors, 282 rooms, 19 places, 69 route nodes, 95 route edges).
+- `npm run i18n:check` — passed (385 UI messages across 6 locales; 0 localized places).
+- `$env:VITE_BASE_PATH='/SJEC-ATLAS/'; npm run build` — passed (`WalkCompanionPage` lazy chunk `19.87 kB` gzip).
+- `npm run check:bundle-budget` — passed (`entryJsGzipBytes`: `83,713 / 90,000`, `searchJsGzipBytes`: `10,187 / 30,000`, `mapLibreJsGzipBytes`: `217,825 / 260,000`, `threeJsGzipBytes`: `192,662 / 230,000`, `allJsGzipBytes`: `710,094 / 725,000`, `allJsRawBytes`: `2,593,521 / 2,700,000`, `allCssGzipBytes`: `23,222 / 35,000`).
+- `npm run check:production-data` — passed.
+- `npm run test:e2e -- --reporter=dot --workers=1` — 32/32 desktop and mobile checks passed, including mocked ASR/TTS Walk-with-me progression, refresh resume, mid-route Kannada switch, and arrival.
+
+**Next recommended work order:** WO-11 / WO-12 (3D replica track) or WO-13 (extras bundle). Physical campus surveys, native Tulu/Konkani review, and building PPTX floor-layout intake remain external owner gates.

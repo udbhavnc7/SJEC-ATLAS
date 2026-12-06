@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Route, X } from 'lucide-react';
+import { Footprints, Route, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { isFeatureEnabled } from '@/config/flags';
 import type { Floor, RouteNode } from '@/types/atlas';
 import type { ComputedRoute, RoutePreference } from '@/types/navigation';
 import { RoutePlannerBar } from './RoutePlannerBar';
@@ -81,6 +83,17 @@ export function MapDirectionsPanel({
   onOriginChange, onDestinationChange, onPreferenceChange, onLanguageChange,
   onUseMyLocation, onClose,
 }: Props) {
+  const location = useLocation();
+  const walkModeEnabled = isFeatureEnabled('walk_mode', location.search);
+  const walkParams = new URLSearchParams({
+    from: originId,
+    to: destinationId,
+    mode: preference,
+  });
+  for (const flag of new URLSearchParams(location.search).getAll('flags')) {
+    walkParams.append('flags', flag);
+  }
+  const walkHref = `/walk?${walkParams.toString()}`;
   const { locale: interfaceLocale } = useLocale();
   const actualLanguage = getDirectionLanguageInUse(language);
   const text = copy[actualLanguage];
@@ -144,6 +157,15 @@ export function MapDirectionsPanel({
             </div>
             <span className="rounded-full bg-atlas-accent/10 px-2.5 py-1 text-[11px] font-semibold text-atlas-accent">{route.steps.length} {text.steps}</span>
           </div>
+          {walkModeEnabled && (
+            <Link
+              to={walkHref}
+              className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-atlas-accent px-4 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+            >
+              <Footprints className="h-4 w-4" aria-hidden="true" />
+              <MessageText source="Walk with me" />
+            </Link>
+          )}
           {route.hasUnverifiedSegments && <p className="mb-3 rounded-lg border border-amber-300/60 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100">{text.survey}</p>}
           {indoorRouteMaps.length > 0 && <section className="mb-4 space-y-2">
             <h3 className="text-xs font-bold text-ink-primary">{text.floorMap}</h3>

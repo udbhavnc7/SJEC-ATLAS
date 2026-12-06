@@ -52,8 +52,7 @@ export function WalkProgressStrip({ session, steps }: Props) {
               aria-hidden="true"
               className={[
                 'h-full flex-1 rounded-full transition-colors duration-200',
-                complete ? 'bg-atlas-accent' : current ? 'bg-atlas-accent/55' : 'bg-elevated',
-                current ? 'ring-1 ring-atlas-accent/50 ring-offset-1 ring-offset-surface' : '',
+                complete ? 'bg-atlas-accent' : current ? 'bg-atlas-accent opacity-45' : 'bg-elevated',
               ].join(' ')}
             />
           );

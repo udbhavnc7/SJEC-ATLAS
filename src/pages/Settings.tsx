@@ -34,6 +34,7 @@ export default function SettingsPage() {
   const inUiV2Shell = useUiV2Shell();
   const { locale, setLocale, translate } = useLocale();
   const [voiceEnabled, setVoiceEnabled] = useState(() => getFeatureFlags().voice);
+  const [walkModeEnabled, setWalkModeEnabled] = useState(() => getFeatureFlags().walk_mode);
   const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [wrongPhraseCount, setWrongPhraseCount] = useState(0);
 
@@ -126,6 +127,25 @@ export default function SettingsPage() {
               setVoiceEnabled(enabled);
             }}
             aria-label={translate('Enable voice features')}
+            className="h-5 w-5 accent-atlas-accent"
+          />
+        </label>
+
+        <label className="flex items-center justify-between gap-4 rounded-lg bg-elevated/60 p-3">
+          <span>
+            <span className="block text-sm font-medium text-ink-primary"><MessageText source="Enable Walk-with-me companion" /></span>
+            <span className="block text-xs text-ink-muted"><MessageText source="Step-by-step guided walking with checkpoints, voice commands, and resume support." /></span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={walkModeEnabled}
+            onChange={(event) => {
+              const enabled = event.currentTarget.checked;
+              setFeatureFlagOverride('walk_mode', enabled);
+              setWalkModeEnabled(enabled);
+            }}
+            aria-label={translate('Enable Walk-with-me companion')}
             className="h-5 w-5 accent-atlas-accent"
           />
         </label>

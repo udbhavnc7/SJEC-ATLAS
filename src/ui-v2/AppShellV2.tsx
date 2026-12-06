@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Bookmark, Compass, Footprints, GraduationCap, MapPin, Settings } from 'lucide-react';
 import { useThemeContext } from '@/contexts/ThemeContext';
+import { isFeatureEnabled } from '@/config/flags';
 import { BottomSheet, EmptyState, OfflineBanner, SearchField } from './components';
 import { appModeFromUrl, appModeReducer } from './appMode';
 import { UiV2ShellProvider } from './ShellContext';
@@ -32,7 +33,17 @@ function navHref(to: string, currentParams: URLSearchParams) {
   return `${url.pathname}${url.search}`;
 }
 
+const WalkCompanionPage = lazy(() => import('@/features/walk/WalkCompanionPage'));
+
 export function WalkEntry() {
+  const location = useLocation();
+  if (isFeatureEnabled('walk_mode', location.search)) {
+    return (
+      <Suspense fallback={<div className="atlas-v2-shell__loading" role="status"><MessageText source="Loading walk companion…" /></div>}>
+        <WalkCompanionPage />
+      </Suspense>
+    );
+  }
   return (
     <div className="atlas-v2-shell__walk">
       <div className="atlas-v2-shell__walk-card">

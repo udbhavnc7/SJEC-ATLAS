@@ -302,3 +302,110 @@ test('captures the language-first onboarding visual baseline', async ({ page }, 
     animations: 'disabled',
   });
 });
+
+test('walk-with-me companion advances with mocked voice/TTS, switches language mid-route, and resumes after refresh', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem('atlas-splash-seen', '1');
+    window.localStorage.setItem('atlas.v2.onboarding', JSON.stringify({ complete: true, preferredLanguage: 'en' }));
+    window.localStorage.setItem('atlas.voice.disclosure.v1', 'accepted');
+
+    const win = window as unknown as {
+      __walkSpoken: string[];
+      SpeechRecognition: unknown;
+      SpeechSynthesisUtterance: unknown;
+    };
+    win.__walkSpoken = [];
+    if (!window.sessionStorage.getItem('__walkTranscripts')) {
+      window.sessionStorage.setItem('__walkTranscripts', JSON.stringify(['next', 'switch to Kannada', 'next']));
+    }
+
+    class FakeUtterance {
+      text: string;
+      lang = 'en-IN';
+      rate = 1;
+      voice: unknown = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) { this.text = text; }
+    }
+    win.SpeechSynthesisUtterance = FakeUtterance;
+
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices: () => [
+          { lang: 'en-IN', name: 'English India', localService: true },
+          { lang: 'kn-IN', name: 'Kannada India', localService: true },
+        ],
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        speak: (utterance: FakeUtterance) => {
+          win.__walkSpoken.push(utterance.text);
+          window.setTimeout(() => utterance.onend?.(), 10);
+        },
+        cancel: () => undefined,
+        pause: () => undefined,
+        resume: () => undefined,
+      },
+    });
+
+    class FakeSpeechRecognition {
+      lang = 'en-IN';
+      continuous = false;
+      interimResults = true;
+      maxAlternatives = 1;
+      onresult: ((event: unknown) => void) | null = null;
+      onerror: ((event: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        const queue = JSON.parse(window.sessionStorage.getItem('__walkTranscripts') ?? '[]') as string[];
+        const spoken = queue.shift() ?? 'repeat';
+        window.sessionStorage.setItem('__walkTranscripts', JSON.stringify(queue));
+        window.setTimeout(() => {
+          this.onresult?.({
+            resultIndex: 0,
+            results: [{ 0: { transcript: spoken, confidence: 0.95 }, isFinal: true }],
+          });
+          window.setTimeout(() => this.onend?.(), 10);
+        }, 20);
+      }
+      stop() { this.onend?.(); }
+      abort() { /* no-op */ }
+    }
+    win.SpeechRecognition = FakeSpeechRecognition;
+  });
+
+  await page.goto('walk?from=node-admin-main-ent&to=node-admin-sanjosh-hall&flags=ui_v2,walk_mode,voice');
+  await expect(page.getByRole('heading', { name: 'Walk with me', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Start walking' }).click();
+
+  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+  await expect(page.getByText(/Enter the Administrative Block/)).toBeVisible();
+
+  // Voice "next" advances to Step 2 and confirms position.
+  await page.getByRole('button', { name: /Speak command/ }).click();
+  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+  await expect(page.getByText('Location confirmed')).toBeVisible();
+
+  // Refresh the page and verify session resumes at Step 2 of 3.
+  await page.reload();
+  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+  await expect(page.getByText('Location confirmed')).toBeVisible();
+
+  // Voice "switch to Kannada" updates remaining instructions mid-route without resetting step.
+  await page.getByRole('button', { name: /Speak command/ }).click();
+  await expect(page.getByText(/Draft route text/)).toBeVisible();
+  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+
+  await page.evaluate(async () => document.fonts.ready);
+  await page.screenshot({ path: testInfo.outputPath('walk-active.png'), fullPage: true, animations: 'disabled' });
+
+  // Voice "next" moves to Step 3 (final step), then touch Confirm arrival completes walk.
+  await page.getByRole('button', { name: /Speak command/ }).click();
+  await expect(page.getByText('Step 3 of 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm arrival' }).click();
+  await expect(page.getByRole('heading', { name: /You have reached Sanjosh Hall/ })).toBeVisible();
+
+  const spokenCount = await page.evaluate(() => (window as unknown as { __walkSpoken: string[] }).__walkSpoken.length);
+  expect(spokenCount).toBeGreaterThan(0);
+});
