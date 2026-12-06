@@ -1198,19 +1198,45 @@ export function Campus3DCanvas({
                   return min;
                 };
 
+                const withBounds = <T,>(pts: ReadonlyArray<readonly [number, number]>, extra?: T) => {
+                  let minX = Number.POSITIVE_INFINITY;
+                  let maxX = Number.NEGATIVE_INFINITY;
+                  let minZ = Number.POSITIVE_INFINITY;
+                  let maxZ = Number.NEGATIVE_INFINITY;
+                  for (const [px, pz] of pts) {
+                    if (px < minX) minX = px;
+                    if (px > maxX) maxX = px;
+                    if (pz < minZ) minZ = pz;
+                    if (pz > maxZ) maxZ = pz;
+                  }
+                  return { pts, minX, maxX, minZ, maxZ, extra };
+                };
+
                 const buildingRings = (payload.buildings ?? [])
                   .filter((b) => b.id !== 'bldg-main-gate')
-                  .map((b) => worldRing(b.polygonM));
+                  .map((b) => withBounds(worldRing(b.polygonM)));
                 const blockedAreaRings = (payload.areas ?? [])
                   .filter((a) =>
                     a.kind === 'running_track' || a.kind === 'football_pitch' || a.kind === 'parking_lot' ||
                     a.kind.includes('court') || a.kind === 'plaza_pavement' || a.kind === 'architectural_monument'
                   )
-                  .map((a) => worldRing(a.polygonM));
+                  .map((a) => withBounds(worldRing(a.polygonM)));
                 const amphiW = payload.amphi
                   ? { x: payload.amphi.centerM[0], z: -payload.amphi.centerM[1], r: payload.amphi.radius }
                   : null;
                 const boundaryW = payload.boundaryM ? worldRing(payload.boundaryM) : null;
+
+                const insideOrNearRing = (
+                  x: number,
+                  z: number,
+                  entry: { pts: ReadonlyArray<readonly [number, number]>; minX: number; maxX: number; minZ: number; maxZ: number },
+                  pad: number
+                ) => {
+                  if (x < entry.minX - pad || x > entry.maxX + pad || z < entry.minZ - pad || z > entry.maxZ + pad) {
+                    return false;
+                  }
+                  return pointInRingW(x, z, entry.pts) || distToRingW(x, z, entry.pts) < pad;
+                };
 
                 const clearOfSurfaces = (x: number, z: number) => {
                   // Keep all tree trunks and crowns strictly inside the campus land boundary
@@ -1218,22 +1244,28 @@ export function Campus3DCanvas({
                   if (x < -260 || x > 340 || z < -390 || z > 220) return false;
                   if (boundaryW && (!pointInRingW(x, z, boundaryW) || distToRingW(x, z, boundaryW) < 4.4)) return false;
                   for (const ring of buildingRings) {
-                    if (pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 3.6) return false;
+                    if (insideOrNearRing(x, z, ring, 3.6)) return false;
                   }
                   for (const ring of blockedAreaRings) {
-                    if (pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 1.8) return false;
+                    if (insideOrNearRing(x, z, ring, 1.8)) return false;
                   }
                   if (amphiW && Math.hypot(x - amphiW.x, z - amphiW.z) < amphiW.r + 4.5) return false;
                   return true;
                 };
-                const networkRoadsW = networkRoads.map((road) => ({
-                  pts: road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
-                  halfWidth: Math.max(1.1, road.width / 2),
-                }));
-                const clearOfRoads = (x: number, z: number, margin = 2.6) =>
-                  networkRoadsW.every(
-                    (road) => distToPolylineW(x, z, road.pts) > road.halfWidth + margin
-                  );
+                const networkRoadsW = networkRoads.map((road) =>
+                  withBounds(
+                    road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
+                    Math.max(1.1, road.width / 2)
+                  )
+                );
+                const clearOfRoads = (x: number, z: number, margin = 2.6) => {
+                  for (const road of networkRoadsW) {
+                    const pad = (road.extra ?? 1.5) + margin;
+                    if (x < road.minX - pad || x > road.maxX + pad || z < road.minZ - pad || z > road.maxZ + pad) continue;
+                    if (distToPolylineW(x, z, road.pts) <= pad) return false;
+                  }
+                  return true;
+                };
 
                 // Deterministic RNG so the campus looks the same on every load.
                 let seed = 0x5fec21;
@@ -1434,10 +1466,12 @@ export function Campus3DCanvas({
 
                   // Fill all unfilled spaces outside the college campus boundary evenly
                   // on flat ground, except Main Gate highway corridor and the 4 opposite buildings.
-                  const rawRoadsW = (payload.roads ?? []).map((road) => ({
-                    pts: road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
-                    clearance: Math.max(1.6, (road.width ?? 3) / 2) + 5.2,
-                  }));
+                  const rawRoadsW = (payload.roads ?? []).map((road) =>
+                    withBounds(
+                      road.pointsM.map(([mx, mn]) => [mx, -mn] as [number, number]),
+                      Math.max(1.6, (road.width ?? 3) / 2) + 5.2
+                    )
+                  );
                   const outerMinX = -258;
                   const outerMaxX = 338;
                   const outerMinZ = -345;
@@ -1455,9 +1489,12 @@ export function Campus3DCanvas({
                       if (Math.hypot(x + 158, z + 120) < 28) continue;
                       // Clear the 4 opposite-highway neighborhood buildings & their frontage apron
                       if (oppositeStructures.some((s) => Math.hypot(x - s.x, z - s.z) < 13.5)) continue;
-                      if (buildingRings.some((ring) => pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 3.6)) continue;
-                      if (blockedAreaRings.some((ring) => pointInRingW(x, z, ring) || distToRingW(x, z, ring) < 2.0)) continue;
-                      if (rawRoadsW.some((road) => distToPolylineW(x, z, road.pts) < road.clearance)) continue;
+                      if (buildingRings.some((ring) => insideOrNearRing(x, z, ring, 3.6))) continue;
+                      if (blockedAreaRings.some((ring) => insideOrNearRing(x, z, ring, 2.0))) continue;
+                      if (rawRoadsW.some((road) => {
+                        const c = road.extra ?? 6.8;
+                        return x >= road.minX - c && x <= road.maxX + c && z >= road.minZ - c && z <= road.maxZ + c && distToPolylineW(x, z, road.pts) < c;
+                      })) continue;
                       const roll = rand();
                       plantTree({
                         x, z,
@@ -1813,10 +1850,14 @@ export function Campus3DCanvas({
                   }
                 }
               };
-              plantTrees();
-              mergeStaticMeshesByMaterial(campusGroup, new Set([staticBuildingsGroup]));
-              sceneStateRef.current?.markShadowDirty?.();
               sceneStateRef.current?.requestRender?.(true);
+              window.setTimeout(() => {
+                if (disposed) return;
+                plantTrees();
+                mergeStaticMeshesByMaterial(campusGroup, new Set([staticBuildingsGroup]));
+                sceneStateRef.current?.markShadowDirty?.();
+                sceneStateRef.current?.requestRender?.(true);
+              }, 0);
             })
             .catch(() => undefined);
           const arenaCenter = toCampusMeters(74.899424, 12.911408);
